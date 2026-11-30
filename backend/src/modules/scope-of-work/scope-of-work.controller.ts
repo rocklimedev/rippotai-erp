@@ -1,15 +1,22 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { downloadDisposition } from '@/common/download-name';
+import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import {
   Body,
   Controller,
   Delete,
   Get,
+  Header,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
+  Req,
+  StreamableFile,
 } from '@nestjs/common';
 
 import { ScopeOfWorkService } from './scope-of-work.service';
+import { ScopeOfWorkPdfService } from './scope-of-work-pdf.service';
 
 import { CreateScopeCategoryDto } from './dto/create-scope-category.dto';
 import { UpdateScopeCategoryDto } from './dto/update-scope-category.dto';
@@ -27,7 +34,10 @@ import { UpdateScopeOfWorkDto } from './dto/update-scope-of-work.dto';
 import { CreateCompleteScopeOfWorkDto } from './dto/create-complete-scope-of-work.dto';
 @Controller('scope-of-work')
 export class ScopeOfWorkController {
-  constructor(private readonly scopeOfWorkService: ScopeOfWorkService) {}
+  constructor(
+    private readonly scopeOfWorkService: ScopeOfWorkService,
+    private readonly scopeOfWorkPdf: ScopeOfWorkPdfService,
+  ) {}
 
   // ============================================================
   // SCOPE CATEGORIES
@@ -211,6 +221,20 @@ export class ScopeOfWorkController {
   @Get('by-id/:id')
   getScopeOfWorkById(@Param('id') id: string) {
     return this.scopeOfWorkService.getScopeOfWorkById(id);
+  }
+
+  @RequirePermission('scope-of-work:read')
+  @Get('by-id/:id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: CurrentUserPayload },
+  ) {
+    const { bytes, filename } = await this.scopeOfWorkPdf.export(id, req.user);
+    return new StreamableFile(bytes, {
+      type: 'application/pdf',
+      disposition: downloadDisposition(filename),
+    });
   }
 
   /**

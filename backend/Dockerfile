@@ -1,3 +1,11 @@
+FROM node:22-alpine AS document-pdf
+
+WORKDIR /build/rippotai-erp-frontend
+COPY rippotai-erp-frontend/package*.json ./
+RUN npm ci
+COPY rippotai-erp-frontend/ ./
+RUN npm run build:document-pdf
+
 FROM node:22-alpine
 
 WORKDIR /app
@@ -14,13 +22,14 @@ RUN apk add --no-cache \
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
-COPY package*.json ./
+COPY backend/package*.json ./
 
 RUN npm ci
 
-COPY . .
+COPY backend/ ./
 
 RUN npm run build
+COPY --from=document-pdf /build/backend/generated/document-pdf ./generated/document-pdf
 
 EXPOSE 5000
 

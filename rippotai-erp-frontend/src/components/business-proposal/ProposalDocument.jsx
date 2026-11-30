@@ -4,7 +4,7 @@
 import { forwardRef } from "react";
 import ProposalDeck from "./proposal-deck/ProposalDeck";
 import { KV, kvHas, SignOff, has, fmtDate } from "@/components/print-document";
-import { buildSowSections } from "@/pages/scope-of-work/ScopeOfWorkView";
+import { buildSowSections } from "@/pages/scope-of-work/ScopeOfWorkLayout";
 import {
   buildPoaSections,
   normalizePoaPhases,

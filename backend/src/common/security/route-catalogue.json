@@ -1072,6 +1072,16 @@
   {
     "module": "brief",
     "controller": "ProjectBriefsController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/project-briefs/:id/download",
+    "permission": "project-briefs:read",
+    "public": false,
+    "file": "src/modules/brief/brief.controller.ts"
+  },
+  {
+    "module": "brief",
+    "controller": "ProjectBriefsController",
     "handler": "findAll",
     "method": "GET",
     "path": "/project-briefs",
@@ -4570,6 +4580,36 @@
     "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
   },
   {
+    "module": "project-templates",
+    "controller": "ProjectTemplatesController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/project-templates/:projectId/files/:fileId/download",
+    "permission": "projects:read",
+    "public": false,
+    "file": "src/modules/project-templates/project-templates.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectTemplatesController",
+    "handler": "listFiles",
+    "method": "GET",
+    "path": "/project-templates/:projectId/files",
+    "permission": "projects:read",
+    "public": false,
+    "file": "src/modules/project-templates/project-templates.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectTemplatesController",
+    "handler": "listProjects",
+    "method": "GET",
+    "path": "/project-templates",
+    "permission": "projects:read",
+    "public": false,
+    "file": "src/modules/project-templates/project-templates.controller.ts"
+  },
+  {
     "module": "projects",
     "controller": "AppBadgesController",
     "handler": "appBadges",
@@ -5822,6 +5862,16 @@
   {
     "module": "reki",
     "controller": "SiteRecceController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/site-recces/:id/download",
+    "permission": "site-recces:read",
+    "public": false,
+    "file": "src/modules/reki/reki.controller.ts"
+  },
+  {
+    "module": "reki",
+    "controller": "SiteRecceController",
     "handler": "findAll",
     "method": "GET",
     "path": "/site-recces",
@@ -6026,6 +6076,16 @@
     "method": "DELETE",
     "path": "/scope-of-work/by-id/:id",
     "permission": "scope-of-work:delete",
+    "public": false,
+    "file": "src/modules/scope-of-work/scope-of-work.controller.ts"
+  },
+  {
+    "module": "scope-of-work",
+    "controller": "ScopeOfWorkController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/scope-of-work/by-id/:id/download",
+    "permission": "scope-of-work:read",
     "public": false,
     "file": "src/modules/scope-of-work/scope-of-work.controller.ts"
   },

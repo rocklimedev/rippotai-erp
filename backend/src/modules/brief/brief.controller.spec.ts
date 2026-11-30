@@ -2,8 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 import { ProjectBriefsController } from './brief.controller';
 import { ProjectBriefsService } from './brief.service';
 import { CdnService } from '../cdn/cdn.service';
+import { BriefPdfService } from './brief-pdf.service';
 
 jest.mock('../cdn/cdn.service', () => ({ CdnService: class {} }));
+jest.mock('./brief-pdf.service', () => ({ BriefPdfService: class {} }));
 
 describe('Brief reference image uploads', () => {
   const uploadFile = jest
@@ -12,6 +14,7 @@ describe('Brief reference image uploads', () => {
   const controller = new ProjectBriefsController(
     {} as ProjectBriefsService,
     { uploadFile } as unknown as CdnService,
+    {} as BriefPdfService,
   );
   beforeEach(() => uploadFile.mockClear());
   it('rejects missing files and non-image uploads', () => {

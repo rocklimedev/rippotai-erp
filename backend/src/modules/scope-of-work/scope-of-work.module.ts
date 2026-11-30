@@ -8,22 +8,29 @@ import { ScopeItem } from './models/scope-item.model';
 import { ScopeOfWork } from './models/scope-of-work.model';
 import { ScopeOfWorkController } from './scope-of-work.controller';
 import { ScopeOfWorkService } from './scope-of-work.service';
+import { ScopeOfWorkPdfService } from './scope-of-work-pdf.service';
+import { ProjectBriefsModule } from '../brief/brief.module';
+import { DocumentType } from '../documents/models/document-type.model';
+import { ProjectsModule } from '../projects/projects.module';
 
 @Module({
   imports: [
+    ProjectBriefsModule,
+    ProjectsModule,
     SequelizeModule.forFeature([
       ScopeCategory,
       ProjectSpace,
       ProjectScopeCategory,
       ScopeItem,
       ScopeOfWork,
+      DocumentType,
     ]),
   ],
 
   controllers: [ScopeOfWorkController],
 
-  providers: [ScopeOfWorkService],
+  providers: [ScopeOfWorkService, ScopeOfWorkPdfService],
 
-  exports: [ScopeOfWorkService, SequelizeModule],
+  exports: [ScopeOfWorkPdfService, ScopeOfWorkService, SequelizeModule],
 })
 export class ScopeOfWorkModule {}

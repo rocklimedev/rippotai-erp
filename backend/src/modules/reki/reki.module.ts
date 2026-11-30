@@ -3,6 +3,8 @@ import { SequelizeModule } from '@nestjs/sequelize';
 
 import { SiteRecceController } from './reki.controller';
 import { SiteRecceService } from './reki.service';
+import { SiteReccePdfService } from './reki-pdf.service';
+import { DocumentType } from '../documents/models/document-type.model';
 
 import { SiteRecce } from './models/site-recce.model';
 import { SiteRecceRoom } from './models/site-recce-room.model';
@@ -21,6 +23,7 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
 
     SequelizeModule.forFeature([
       SiteRecce,
+      DocumentType,
       SiteRecceRoom,
       SiteReccePhoto,
       Project,
@@ -44,12 +47,12 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
   // SERVICES
   // ============================================================
 
-  providers: [SiteRecceService],
+  providers: [SiteRecceService, SiteReccePdfService],
 
   // ============================================================
   // EXPORTS
   // ============================================================
 
-  exports: [SiteRecceService],
+  exports: [SiteReccePdfService, SiteRecceService],
 })
 export class SiteRecceModule {}

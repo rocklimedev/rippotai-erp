@@ -90,7 +90,7 @@ const ICONS = {
   Calendar: Calendar,
   Automation: Zap,
   Monitoring: Gauge,
-  'File Manager': FolderOpen,
+  Templates: FolderOpen,
   Account: UserCog,
 
   // Projects

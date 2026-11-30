@@ -4,6 +4,9 @@ import { SequelizeModule } from '@nestjs/sequelize';
 
 import { ProjectBriefsController } from './brief.controller';
 import { ProjectBriefsService } from './brief.service';
+import { BriefPdfService } from './brief-pdf.service';
+import { DocumentType } from '../documents/models/document-type.model';
+import { ProjectsModule } from '../projects/projects.module';
 
 import { ProjectBrief } from './models/project-brief.model';
 import { ProjectBriefDocument } from './models/project-brief-document.model';
@@ -21,8 +24,10 @@ import { ProjectBriefSiteRestriction } from './models/project-brief-site-restric
 @Module({
   imports: [
     CdnModule,
+    ProjectsModule,
     SequelizeModule.forFeature([
       ProjectBrief,
+      DocumentType,
       ProjectBriefDocument,
       ProjectBriefWorkType,
       ProjectBriefService,
@@ -39,8 +44,8 @@ import { ProjectBriefSiteRestriction } from './models/project-brief-site-restric
 
   controllers: [ProjectBriefsController],
 
-  providers: [ProjectBriefsService],
+  providers: [ProjectBriefsService, BriefPdfService],
 
-  exports: [ProjectBriefsService],
+  exports: [BriefPdfService, ProjectBriefsService],
 })
 export class ProjectBriefsModule {}

@@ -2,7 +2,8 @@
 // Scope of Work documents. A filled document prints only the chosen option
 // ("Residential — Villa", "Other: …"); the full ☐ grid of the template is kept for a blank
 // template print (answer={false}) and lives in the input forms.
-import { WAnswer, WCheck, WCheckColumns, has } from '../print-document';
+import { WAnswer, WCheck, WCheckColumns } from '../print-document/word';
+import { has } from '../print-document/format';
 import {
   CATS,
   SITE_TYPE_GRID,

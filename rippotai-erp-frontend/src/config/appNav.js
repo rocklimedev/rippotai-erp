@@ -99,6 +99,7 @@ export const APP_MENUS = {
   projects: [
     { label: 'Projects', slug: '/projects' },
     { label: 'Clients', slug: '/clients' },
+    { label: 'Templates', slug: '/projects/file-manager' },
   ],
 
   // ------------------------------------------------------------
@@ -243,12 +244,7 @@ export const APP_MENUS = {
     },
   ],
 
-  commandCenter: [
-    {
-      label: 'File Manager',
-      slug: 'file-manager',
-    },
-  ],
+  commandCenter: [],
 
   settings: [
     {

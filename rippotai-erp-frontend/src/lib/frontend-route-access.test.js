@@ -55,3 +55,17 @@ test('catalogues protected pages and blocks only the route React Router matched'
   assert.equal(canOpenFrontendRoute(user, '/tasks'), true);
   assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: ['/tasks/*'] }, '/tasks/new'), false);
 });
+
+test('File Manager keeps existing route restrictions after moving to Projects', (t) => {
+  setFrontendRouteCatalogue([
+    { path: '/projects', children: [{ path: 'file-manager', handle: { restrictable: true } }] },
+  ]);
+  t.after(() => setFrontendRouteCatalogue([]));
+
+  for (const pattern of ['/command-center/file-manager', '/command-center/*', '/projects/file-manager']) {
+    const user = { frontend_route_restrictions: [pattern] };
+    assert.equal(canOpenFrontendRoute(user, '/projects/file-manager'), false);
+    assert.equal(canOpenFrontendRoute(user, '/projects'), true);
+  }
+  assert.equal(canOpenFrontendRoute({}, '/projects/file-manager'), true);
+});

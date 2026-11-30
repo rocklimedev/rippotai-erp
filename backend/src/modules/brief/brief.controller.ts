@@ -2,6 +2,8 @@ import { RequirePermission } from '@/common/decorator/require-permission.decorat
 import { JwtAuthGuard } from '@/common/guards/jwt-auth-guard';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { UpdateBriefStatusDto } from './dto/update-brief-status.dto';
+import { downloadDisposition } from '@/common/download-name';
+import { BriefPdfService } from './brief-pdf.service';
 import {
   Body,
   Req,
@@ -16,6 +18,9 @@ import {
   BadRequestException,
   UploadedFile,
   UseInterceptors,
+  ParseUUIDPipe,
+  Header,
+  StreamableFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -32,6 +37,7 @@ export class ProjectBriefsController {
   constructor(
     private readonly projectBriefsService: ProjectBriefsService,
     private readonly cdnService: CdnService,
+    private readonly briefPdf: BriefPdfService,
   ) {}
 
   @RequirePermission('project-briefs:upload')
@@ -101,6 +107,20 @@ export class ProjectBriefsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.projectBriefsService.findOne(id);
+  }
+
+  @RequirePermission('project-briefs:read')
+  @Get(':id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: CurrentUserPayload },
+  ) {
+    const { bytes, filename } = await this.briefPdf.export(id, req.user);
+    return new StreamableFile(bytes, {
+      type: 'application/pdf',
+      disposition: downloadDisposition(filename),
+    });
   }
 
   // =========================================================

@@ -4,11 +4,12 @@ import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { BRIEF_STATUS_LABELS, briefTransitions } from './brief-status';
-import React, { useRef } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
-import { usePdfDownload, pdfFileName, DocumentPreview } from '@/components/print-document';
+import { DocumentPreview } from '@/components/print-document';
+import { useDocumentDownload } from '@/hooks/use-document-download';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import ClientBriefDocument from '@/components/brief-document/ClientBriefDocument';
 import {
@@ -48,8 +49,7 @@ export function ProjectBriefView() {
       toast.error(e?.data?.message || 'Could not create version');
     }
   };
-  const docRef = useRef(null);
-  const { download, downloading } = usePdfDownload(docRef);
+  const { download, downloading } = useDocumentDownload();
 
   const { data: brief, isFetching, isError } = useGetProjectBriefQuery(id, { skip: !id });
   const [deleteProjectBrief, { isLoading: deleting }] = useDeleteProjectBriefMutation();
@@ -69,12 +69,6 @@ export function ProjectBriefView() {
       toast.error(e?.data?.detail || e?.data?.message || 'Failed to delete');
     }
   };
-
-  const downloadPdf = () =>
-    download(pdfFileName('Client-Brief', brief?.project?.name || 'project', brief?.version || 1), {
-      title: `Client Brief — ${brief?.project?.name || 'Project'}`,
-      label: 'client brief',
-    });
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
@@ -149,7 +143,7 @@ export function ProjectBriefView() {
             >
               Edit
             </Button>
-            <Button variant="primary" icon={Download} onClick={downloadPdf} loading={downloading}>
+            <Button variant="primary" icon={Download} onClick={() => download('/project-briefs', id, 'Client Brief.pdf')} loading={downloading}>
               Download PDF
             </Button>
           </>
@@ -158,7 +152,7 @@ export function ProjectBriefView() {
       <RecordContext type="client-brief" id={id} />
 
       <DocumentPreview>
-        <ClientBriefDocument ref={docRef} brief={brief} />
+        <ClientBriefDocument brief={brief} />
       </DocumentPreview>
       <VersionHistory type="client-brief" id={id} />
     </Page>
