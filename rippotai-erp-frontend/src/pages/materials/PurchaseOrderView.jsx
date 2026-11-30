@@ -1,3 +1,4 @@
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import React, { useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
@@ -81,8 +82,13 @@ export default function PurchaseOrderView() {
   const busy = updating || approving || cancelling;
 
   const status = String(po?.status || 'DRAFT').toUpperCase();
-  const canApprove = ['DRAFT', 'PENDING_APPROVAL', 'REJECTED'].includes(status);
-  const canReject = ['DRAFT', 'PENDING_APPROVAL'].includes(status);
+  const { data: approval } = useGetDocCapabilitiesQuery(
+    { type: 'purchase-order', id },
+    { skip: !id },
+  );
+  const canApprove =
+    !!approval?.canReview && ['DRAFT', 'PENDING_APPROVAL', 'REJECTED'].includes(status);
+  const canReject = !!approval?.canReview && ['DRAFT', 'PENDING_APPROVAL'].includes(status);
   const canCancel = !['CANCELLED', 'RECEIVED'].includes(status);
 
   const closeDialog = () => {

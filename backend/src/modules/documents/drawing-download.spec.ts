@@ -31,7 +31,7 @@ describe('drawing download responses', () => {
     return {
       service,
       response,
-      controller: new DrawingsController(service as any),
+      controller: new DrawingsController(service as any, null!),
     };
   }
 

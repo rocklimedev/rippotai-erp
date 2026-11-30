@@ -1,3 +1,5 @@
+import { SettingsModule } from '../settings/settings.module';
+import { ProcurementQuotationPdfService } from './procurement-quotation-pdf.service';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { MaterialProcurementModule } from '../material-procurement/material-procurement.module';
@@ -33,9 +35,10 @@ import { ProcurementQuotationsService } from './procurement-quotations.service';
       Unit,
     ]),
     MaterialProcurementModule,
+    SettingsModule,
   ],
   controllers: [ProcurementQuotationsController],
-  providers: [ProcurementQuotationsService],
-  exports: [ProcurementQuotationsService],
+  providers: [ProcurementQuotationsService, ProcurementQuotationPdfService],
+  exports: [ProcurementQuotationsService, ProcurementQuotationPdfService],
 })
 export class ProcurementQuotationsModule {}

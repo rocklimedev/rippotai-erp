@@ -1,4 +1,5 @@
 import { GateEngineModule } from '../gates/gate-engine.module';
+import { ApprovalPolicyModule } from '../doc-flow/approval-policy.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 
@@ -54,6 +55,7 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
 
 @Module({
   imports: [
+    ApprovalPolicyModule,
     SequelizeModule.forFeature([
       // ============================================
       // DOCUMENTS

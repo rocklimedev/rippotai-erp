@@ -1,4 +1,5 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { ApprovalPolicyService } from '../doc-flow/approval-policy.service';
 import { downloadDisposition, downloadName } from '@/common/download-name';
 import {
   Body,
@@ -31,7 +32,7 @@ const PRE_DESIGN_LAYOUT_TYPES = new Set([
 
 @Controller('drawings')
 export class DrawingsController {
-  constructor(private readonly drawingsService: DrawingsService) {}
+  constructor(private readonly drawingsService: DrawingsService, private readonly approvalPolicy: ApprovalPolicyService) {}
 
   @RequirePermission('drawings:create')
   @Post()
@@ -109,11 +110,14 @@ export class DrawingsController {
   @Post(':id/revisions')
   @UseGuards(UploadRateGuard)
   @UseInterceptors(DiskUploadInterceptor)
-  addRevision(
+  async addRevision(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CreateDrawingRevisionDto,
     @UploadedFile() file: Express.Multer.File,
+    @Req() req: any,
   ) {
+    if (String(dto.status).toLowerCase() === 'approved' || String(dto.status).toLowerCase() === 'rejected')
+      await this.approvalPolicy.assertDecision(req.user, 'drawing', id);
     return this.drawingsService.addRevision(id, dto, file);
   }
 

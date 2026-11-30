@@ -3,12 +3,17 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Actor, DocFlowService } from './doc-flow.service';
 import { DOC_TYPES, DocType } from './doc-registry';
+import { approvalText } from './approval-sql';
+import {
+  ApprovalPolicyService,
+  assignedApprover,
+} from './approval-policy.service';
+import { LEVEL_RANK } from '../rbac/access-catalogue';
 
 // "My approvals": every flow document waiting for the current user's
 // decision. A document is waiting when its own status is one of its type's
 // pending states (submitted / awaiting approval / under review …) and no
-// review was recorded since it was last saved. Only types the user can review
-// (Full access on the type's part, or ADMIN / SUPERADMIN) are included.
+// review was recorded since it was last saved, or it was explicitly submitted.
 
 const COMMON_PENDING = [
   'submitted',
@@ -38,6 +43,7 @@ const PENDING: Record<
   'scope-of-work': { prefix: 'SOW' },
   'procurement-sheet': { codeCol: 'procurement_no', prefix: 'PS' },
   boq: { codeCol: 'boq_number', nameCol: 'title', prefix: 'BOQ' },
+  'budget-estimate': { codeCol: 'estimate_number', prefix: 'EST' },
   quotation: {
     codeCol: 'quotation_number',
     nameCol: 'vendor_name',
@@ -73,6 +79,7 @@ export type PendingApproval = {
   submitted_by: string | null;
   submitted_by_name: string | null;
   since: string | null;
+  can_decide?: boolean;
 };
 
 const SAFE = /^[a-z_]+$/;
@@ -88,6 +95,7 @@ export class ApprovalsService {
   constructor(
     private readonly sequelize: Sequelize,
     private readonly flow: DocFlowService,
+    private readonly policy: ApprovalPolicyService,
   ) {}
 
   private async columns(table: string) {
@@ -103,11 +111,10 @@ export class ApprovalsService {
   }
 
   private async pendingOf(d: DocType): Promise<PendingApproval[]> {
-    const cfg = PENDING[d.key];
-    if (!cfg || !d.statusCol || d.projectLevel) return [];
+    const cfg = PENDING[d.key] ?? { prefix: d.label };
     const cols = await this.columns(d.table);
     const has = (c?: string) => !!c && SAFE.test(c) && cols.has(c);
-    if (!has(d.statusCol)) return [];
+    if (!has('id')) return [];
     const projectCols = await this.columns('projects');
     const states = cfg.only ?? [...COMMON_PENDING, ...(cfg.extra ?? [])];
     const t = (c?: string) => (has(c) ? `t.${q(c!)}` : 'NULL');
@@ -116,7 +123,9 @@ export class ApprovalsService {
         ? 'COALESCE(t.updated_at, t.created_at)'
         : 't.updated_at'
       : t('created_at');
-    const owner = has(d.ownerCol) ? `t.${q(d.ownerCol!)}` : null;
+    const owner = has(d.ownerCol)
+      ? `COALESCE(${approvalText('a.requested_by')}, ${approvalText(`t.${q(d.ownerCol!)}`)})`
+      : 'a.requested_by';
     const project = has(d.projectCol ?? undefined)
       ? `t.${q(d.projectCol!)}`
       : null;
@@ -126,16 +135,18 @@ export class ApprovalsService {
               ${project ?? 'NULL'} AS project_id, p.name AS project_name,
               ${projectCols.has('code') ? 'p.code' : 'NULL'} AS project_code,
               ${owner ?? 'NULL'} AS submitted_by, u.name AS submitted_by_name,
-              ${updated} AS since
+              COALESCE(a.requested_at, ${updated}) AS since, a.entity_id AS requested
          FROM ${q(d.table)} t
-         ${project ? `LEFT JOIN projects p ON p.id = ${project}` : 'LEFT JOIN projects p ON 1 = 0'}
-         ${owner ? `LEFT JOIN users u ON u.id = ${owner}` : 'LEFT JOIN users u ON 1 = 0'}
-        WHERE LOWER(${t(d.statusCol)}) IN (:states)
-          ${has(d.deletedCol) ? `AND t.${q(d.deletedCol!)} IS NULL` : ''}
-          AND NOT EXISTS (
+         LEFT JOIN document_approval_requests a ON a.entity_type = :type AND ${approvalText('a.entity_id')} = ${approvalText('t.id')}
+           AND (${approvalText('a.source_status')} <=> ${approvalText(t(d.statusCol))})
+         ${project ? `LEFT JOIN projects p ON ${approvalText('p.id')} = ${approvalText(project)}` : 'LEFT JOIN projects p ON 1 = 0'}
+         LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText(owner)}
+        WHERE (a.entity_id IS NOT NULL OR (LOWER(${t(d.statusCol)}) IN (:states) AND NOT EXISTS (
             SELECT 1 FROM document_reviews r
-             WHERE r.entity_type = :type AND r.entity_id = t.id
-               AND r.created_at >= ${updated})
+             WHERE r.entity_type = :type AND ${approvalText('r.entity_id')} = ${approvalText('t.id')}
+               AND r.created_at >= ${updated})))
+          ${has(d.deletedCol ?? 'deleted_at') ? `AND t.${q(d.deletedCol ?? 'deleted_at')} IS NULL` : ''}
+          ${d.rowsWhere ? `AND t.id IN (SELECT id FROM ${q(d.table)} WHERE ${d.rowsWhere})` : ''}
         ORDER BY since ASC
         LIMIT 500`,
       { replacements: { states, type: d.key }, type: QueryTypes.SELECT },
@@ -154,7 +165,7 @@ export class ApprovalsService {
           (r.project_code ? `${cfg.prefix}-${r.project_code}` : cfg.prefix),
         name: r.name || d.label,
         version: Number.isFinite(v) ? v : null,
-        status: r.status,
+        status: r.requested ? 'pending_approval' : r.status,
         project_id: r.project_id,
         project_name: r.project_name,
         project_code: r.project_code,
@@ -166,13 +177,33 @@ export class ApprovalsService {
   }
 
   /** Documents waiting for this user's review, oldest first. */
-  async pending(actor: Actor) {
-    const out: PendingApproval[] = [];
-    for (const d of DOC_TYPES) {
-      if (!PENDING[d.key]) continue;
-      if (!(await this.flow.canReview(actor, d))) continue;
-      out.push(...(await this.pendingOf(d)));
-    }
+  async pending(actor: Actor, manage = false) {
+    const rules = await this.policy.rules();
+    const byDocument = new Map(
+      rules.map((rule) => [`${rule.entity_type}:${rule.entity_id}`, rule]),
+    );
+    const eligibleTypes = new Set(
+      rules
+        .filter((rule) => assignedApprover(actor, rule))
+        .map((rule) => rule.entity_type),
+    );
+    const out = (
+      await Promise.all(
+        DOC_TYPES.map(async (d) => {
+          const canDecide =
+            eligibleTypes.has(d.key) &&
+            LEVEL_RANK[await this.flow.levelOf(actor, d)] >= LEVEL_RANK.view;
+          if (!manage && !canDecide) return [];
+          return (await this.pendingOf(d)).flatMap((row) => {
+            const rule =
+              byDocument.get(`${d.key}:${row.id}`) ??
+              byDocument.get(`${d.key}:`);
+            const assigned = canDecide && assignedApprover(actor, rule);
+            return manage || assigned ? [{ ...row, can_decide: assigned }] : [];
+          });
+        }),
+      )
+    ).flat();
     out.sort(
       (a, b) =>
         new Date(a.since ?? 0).getTime() - new Date(b.since ?? 0).getTime(),

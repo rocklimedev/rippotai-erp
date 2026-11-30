@@ -48,6 +48,7 @@ import { PRE_DESIGN_SLOTS, PROJECT_DOCUMENTS } from '@/config/projectDocuments';
 import ProjectDocumentsHub from '@/components/projects/ProjectDocumentsHub';
 import ProjectDrawingsTab from '@/components/projects/ProjectDrawingsTab';
 import { useAccess } from '@/hooks/use-permission';
+import { canUseDocumentRoute } from '@/lib/permissions';
 import RecentActivity from '@/components/record-context/RecentActivity';
 import { phaseLabel } from '@/components/record-context/codes';
 
@@ -132,6 +133,7 @@ function StatusCard({ project, progress }) {
 
 function ActionRequired({ projectId }) {
   const nav = useNavigate();
+  const { user } = useAccess();
   const { data: work = {} } = useGetProjectPendingWorkQuery(projectId);
   const { data: hub } = useGetDocumentHubQuery(projectId);
 
@@ -158,38 +160,46 @@ function ActionRequired({ projectId }) {
     );
     (work.awaiting_approval || []).forEach((a) => {
       const boq = String(a.title || '').startsWith('BOQ: ');
+      const to = boq ? `/ledger/boq/${a.id}` : `/projects/documents/${a.id}`;
+      if (!canUseDocumentRoute(user, to)) return;
       out.push({
         key: `a${a.id}`,
         tone: 'warn',
         tag: 'Approval',
         title: a.title,
-        to: boq ? `/ledger/boq/${a.id}` : `/projects/documents/${a.id}`,
+        to,
       });
     });
     if (hub) {
       // Next documents of the flow this project does not have yet.
-      const missing = PROJECT_DOCUMENTS.filter(
-        (d) => d.kind !== 'register' && d.key !== 'quotation',
-      ).filter((d) =>
-        d.kind === 'stage' ? !PRE_DESIGN_SLOTS.every((s) => hub[s.key]?.count) : !hub[d.key]?.count,
-      );
-      missing.slice(0, 3).forEach((d) =>
-        out.push({
-          key: `m${d.key}`,
-          tone: 'mute',
-          tag: 'Pending',
-          title: d.name,
-          to:
-            d.kind === 'stage'
-              ? d.stagePath(projectId)
-              : d.kind === 'form'
-                ? d.createPath(projectId)
-                : `${d.listPath}?projectId=${projectId}`,
-        }),
-      );
+      const slots = PRE_DESIGN_SLOTS.filter((slot) => hub[slot.key]);
+      const missing = PROJECT_DOCUMENTS.flatMap((d) => {
+        if (d.kind === 'register') return [];
+        const pending =
+          d.kind === 'stage'
+            ? slots.some((slot) => !hub[slot.key].count)
+            : hub[d.key] && !hub[d.key].count;
+        if (!pending) return [];
+        const to =
+          d.stagePath?.(projectId) ??
+          d.createPath?.(projectId) ??
+          `${d.listPath}?projectId=${projectId}`;
+        return canUseDocumentRoute(user, to)
+          ? [
+              {
+                key: `m${d.key}`,
+                tone: 'mute',
+                tag: 'Pending',
+                title: d.name,
+                to,
+              },
+            ]
+          : [];
+      });
+      out.push(...missing.slice(0, 3));
     }
     return out.slice(0, 10);
-  }, [work, hub, projectId]);
+  }, [work, hub, projectId, user]);
 
   return (
     <Card

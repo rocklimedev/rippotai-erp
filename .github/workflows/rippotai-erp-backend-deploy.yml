@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'backend/**'
+      - '.github/workflows/rippotai-erp-backend-deploy.yml'
       - 'docker-compose.yml'
       - '.github/workflows/**'
 
@@ -32,7 +33,7 @@ jobs:
         run: |
           docker build --no-cache \
             -t ghcr.io/rocklimedev/rippotai-erp-api:latest \
-            ./backend
+            -f backend/Dockerfile .
 
           docker push ghcr.io/rocklimedev/rippotai-erp-api:latest
 

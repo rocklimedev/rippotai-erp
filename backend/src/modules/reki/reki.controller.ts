@@ -1,9 +1,12 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { downloadDisposition } from '@/common/download-name';
+import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import {
   Body,
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -12,6 +15,7 @@ import {
   Post,
   Query,
   Req,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -19,13 +23,17 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { SiteRecceService } from './reki.service';
+import { SiteReccePdfService } from './reki-pdf.service';
 
 import { CreateSiteRecceDto } from './dto/create-site-recce.dto';
 import { UpdateSiteRecceDto } from './dto/update-site-recce.dto';
 
 @Controller('site-recces')
 export class SiteRecceController {
-  constructor(private readonly siteRecceService: SiteRecceService) {}
+  constructor(
+    private readonly siteRecceService: SiteRecceService,
+    private readonly siteReccePdf: SiteReccePdfService,
+  ) {}
 
   // ============================================================
   // CREATE
@@ -77,6 +85,20 @@ export class SiteRecceController {
     id: string,
   ) {
     return this.siteRecceService.findOne(id);
+  }
+
+  @RequirePermission('site-recces:read')
+  @Get(':id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: CurrentUserPayload },
+  ) {
+    const { bytes, filename } = await this.siteReccePdf.export(id, req.user);
+    return new StreamableFile(bytes, {
+      type: 'application/pdf',
+      disposition: downloadDisposition(filename),
+    });
   }
 
   // ============================================================

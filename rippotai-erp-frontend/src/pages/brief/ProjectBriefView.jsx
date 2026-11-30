@@ -1,16 +1,17 @@
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm } from '@/lib/app-dialog';
 import { useAuth } from '@/context/AuthContext';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { BRIEF_STATUS_LABELS, briefTransitions } from './brief-status';
-import React, { useRef } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
-import { usePdfDownload, pdfFileName, DocumentPreview } from '@/components/print-document';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
-import ClientBriefDocument from '@/components/brief-document/ClientBriefDocument';
+import { useDocumentPdf } from '@/hooks/use-document-pdf';
+import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
 import {
   useGetProjectBriefQuery,
   useDeleteProjectBriefMutation,
@@ -22,6 +23,10 @@ import {
 // downloads the same pages as a PDF.
 export function ProjectBriefView() {
   const { id } = useParams();
+  const { data: approval } = useGetDocCapabilitiesQuery(
+    { type: 'client-brief', id },
+    { skip: !id },
+  );
   const recordInfo = useRecordInfo('client-brief', id);
   const nav = useNavigate();
   const { user } = useAuth();
@@ -48,10 +53,8 @@ export function ProjectBriefView() {
       toast.error(e?.data?.message || 'Could not create version');
     }
   };
-  const docRef = useRef(null);
-  const { download, downloading } = usePdfDownload(docRef);
-
   const { data: brief, isFetching, isError } = useGetProjectBriefQuery(id, { skip: !id });
+  const pdf = useDocumentPdf('/project-briefs', id, brief, 'Client Brief');
   const [deleteProjectBrief, { isLoading: deleting }] = useDeleteProjectBriefMutation();
 
   const removeBrief = async () => {
@@ -69,12 +72,6 @@ export function ProjectBriefView() {
       toast.error(e?.data?.detail || e?.data?.message || 'Failed to delete');
     }
   };
-
-  const downloadPdf = () =>
-    download(pdfFileName('Client-Brief', brief?.project?.name || 'project', brief?.version || 1), {
-      title: `Client Brief — ${brief?.project?.name || 'Project'}`,
-      label: 'client brief',
-    });
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
@@ -117,7 +114,7 @@ export function ProjectBriefView() {
           <>
             {briefTransitions(
               brief.status || 'DRAFT',
-              user?.permissions?.includes('documents:approve'),
+              approval?.canReview && user?.permissions?.includes('documents:approve'),
             ).map((status) => (
               <Button
                 key={status}
@@ -149,7 +146,7 @@ export function ProjectBriefView() {
             >
               Edit
             </Button>
-            <Button variant="primary" icon={Download} onClick={downloadPdf} loading={downloading}>
+            <Button variant="primary" icon={Download} disabled={!pdf.url} onClick={pdf.download}>
               Download PDF
             </Button>
           </>
@@ -157,9 +154,7 @@ export function ProjectBriefView() {
       />
       <RecordContext type="client-brief" id={id} />
 
-      <DocumentPreview>
-        <ClientBriefDocument ref={docRef} brief={brief} />
-      </DocumentPreview>
+      <ServerPdfPreview pdf={pdf} title="Client Brief" />
       <VersionHistory type="client-brief" id={id} />
     </Page>
   );

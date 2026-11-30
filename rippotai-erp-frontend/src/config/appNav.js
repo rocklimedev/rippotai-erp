@@ -99,6 +99,7 @@ export const APP_MENUS = {
   projects: [
     { label: 'Projects', slug: '/projects' },
     { label: 'Clients', slug: '/clients' },
+    { label: 'Templates', slug: '/projects/file-manager' },
   ],
 
   // ------------------------------------------------------------
@@ -184,6 +185,7 @@ export const APP_MENUS = {
         I('Client', 'clients'),
         I('Users', 'users'),
         I('Roles & Permissions', 'roles-permissions'),
+        I('Approval Queue', 'approval-queue'),
         I('Project Phases', 'project-phases'),
         I('Document Types', 'document-types'),
         I('Project Structure', 'project-structure'),
@@ -243,12 +245,7 @@ export const APP_MENUS = {
     },
   ],
 
-  commandCenter: [
-    {
-      label: 'File Manager',
-      slug: 'file-manager',
-    },
-  ],
+  commandCenter: [],
 
   settings: [
     {

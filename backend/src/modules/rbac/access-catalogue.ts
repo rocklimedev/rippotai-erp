@@ -203,7 +203,7 @@ export const ACCESS_CATALOGUE: AccessApp[] = [
         'projects.documents',
         'All documents & files',
         ['documents', 'document-requirements'],
-        'Document register, generic documents and requirements',
+        'Document register, Templates and document requirements',
       ),
       part(
         'projects.gates',
@@ -337,7 +337,7 @@ export const ACCESS_CATALOGUE: AccessApp[] = [
         'commandCenter.board',
         'Command center & evidence',
         ['command-center'],
-        'Gate evidence, reviews and file manager',
+        'Gate evidence and reviews',
       ),
       part(
         'commandCenter.authority',

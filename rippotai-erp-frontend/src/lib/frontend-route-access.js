@@ -32,6 +32,11 @@ export function canOpenFrontendRoute(user, path) {
     route.path?.startsWith('/') ? route.path : [parent, route.path].filter(Boolean).join('/'), '');
   if (registeredPattern && restrictions.includes(registeredPattern.toLowerCase())) return false;
 
+  if (registeredPattern?.toLowerCase() === '/projects/file-manager' &&
+    matchRoutes(restrictions.map((pattern) => ({ path: pattern })), '/command-center/file-manager')) {
+    return false;
+  }
+
   // Existing URL-specific and wildcard restrictions keep their pattern semantics.
   return !matchRoutes(
     restrictions.filter((pattern) => !routePatterns.has(pattern)).map((pattern) => ({ path: pattern })),

@@ -33,6 +33,7 @@ import { TermsModule } from './modules/metas/terms.module';
 
 // Documents
 import { DocumentsModule } from './modules/documents/document.module';
+import { ProjectTemplatesModule } from './modules/project-templates/project-templates.module';
 import { SharedProjectDataModule } from './modules/documents/shared-project-data.module';
 import { DrawingsModule } from './modules/documents/drawing.module';
 
@@ -135,6 +136,7 @@ import { ExportJobsModule } from './modules/exports/export-jobs.module';
     // Documents
     // ============================================================
     DocumentsModule,
+    ProjectTemplatesModule,
     SharedProjectDataModule,
     DrawingsModule,
     SyncModule,

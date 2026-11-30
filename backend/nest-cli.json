@@ -6,6 +6,36 @@
     "deleteOutDir": true,
     "assets": [
       {
+        "include": "common/document-pdf/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
+        "include": "modules/reki/document/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
+        "include": "modules/scope-of-work/document/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
+        "include": "modules/payments/document/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
+        "include": "modules/plan-of-action/document/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
+        "include": "modules/procurement-quotations/document/assets/*",
+        "outDir": "dist/src",
+        "watchAssets": true
+      },
+      {
         "include": "modules/tasks/templates/*",
         "outDir": "dist/src",
         "watchAssets": true

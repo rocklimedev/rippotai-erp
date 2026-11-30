@@ -185,12 +185,21 @@ export function documentAccess(user, resource) {
   };
 }
 
+export function canUseDocumentRoute(user, destination) {
+  if (!destination || !canOpenFrontendRoute(user, destination)) return false;
+  const [pathname, search] = destination.split('?');
+  const req = routeRequirement(pathname, search);
+  return !req || hasPermission(user, req.resource, req.action);
+}
+
 /** Drop nav items the user cannot open; drop groups left empty. */
 export function filterMenus(menus = [], app, user, toPath) {
   const allowed = (slug) => {
     if (!slug) return true;
     const destination = toPath(app, slug);
     if (!canOpenFrontendRoute(user, destination)) return false;
+    if (destination === '/console/approval-queue')
+      return hasPermission(user, 'role-permissions', 'assign');
     const path = destination.split('?')[0];
     const req = routeRequirement(path);
     if (!req) return true;

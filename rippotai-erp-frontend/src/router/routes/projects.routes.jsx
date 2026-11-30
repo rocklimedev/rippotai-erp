@@ -8,10 +8,12 @@ import ProjectPlannerList from "../../pages/projects/ProjectPlannerList";
 import ProjectPlannerView from "../../pages/projects/ProjectPlannerView";
 import ProjectPlannerWorkspace from "../../pages/projects/ProjectPlannerWorkspace";
 import DocumentView from "@/pages/documents/DocumentView";
+import OneDriveFileManager from "@/pages/documents/FileManager";
 import { DocumentUpload } from "@/pages/documents/DocumentUpload";
 import SnapshotView from "@/pages/records/SnapshotView";
 
 export const projectsRoutes = [
+  { type: "redirect", path: "/command-center/file-manager", to: "/projects/file-manager" },
   {
     type: "layout",
     path: "/document",
@@ -35,6 +37,7 @@ export const projectsRoutes = [
       // "/projects/all" is the projects list (the index page), not a project id.
       { path: "all", element: <Navigate to="/projects" replace /> },
       { path: "new", element: <ProjectNew /> },
+      { path: "file-manager", element: <OneDriveFileManager /> },
       { path: ":id/handover", element: <ProjectHandover /> },
       { path: ":id/edit", element: <ProjectNew /> },
       { path: "planner/list", element: <ProjectPlannerList /> },

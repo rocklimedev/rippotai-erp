@@ -20,6 +20,13 @@ export const procurementQuotationApi = baseApi.injectEndpoints({
       query: (id) => `/procurement-quotations/${id}`,
       providesTags: (result, error, id) => [{ type: TAG, id }],
     }),
+    getProcurementQuotationPreview: builder.query({
+      query: ({ id, version }) => ({
+        url: '/procurement-quotations/' + encodeURIComponent(id) + '/preview',
+        params: { version },
+      }),
+      providesTags: (result, error, { id }) => [{ type: TAG, id }],
+    }),
     getProcurementQuotationVersion: builder.query({
       query: ({ id, version }) => `/procurement-quotations/${id}/versions/${version}`,
     }),
@@ -61,6 +68,7 @@ export const procurementQuotationApi = baseApi.injectEndpoints({
 export const {
   useGetProcurementQuotationsQuery,
   useGetProcurementQuotationQuery,
+  useGetProcurementQuotationPreviewQuery,
   useGetProcurementQuotationVersionQuery,
   useLazyGetProcurementQuotationVersionQuery,
   useCreateQuotationFromComparisonMutation,

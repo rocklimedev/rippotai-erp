@@ -1,3 +1,4 @@
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import BoqDocument, {
@@ -142,7 +143,10 @@ export default function BoqWorkspace() {
   const disabled = isBoqDisabled(boq);
   const canEditCategories = user?.permissions?.includes('boq:update');
   const canReorderCategories = !disabled && canEditCategories;
-  const { isOwner, canSubmit, canApprove } = getBoqAccess(boq, user);
+  const { isOwner, canSubmit, canApprove: hasNativeApproval } = getBoqAccess(boq, user);
+  const { data: approval } = useGetDocCapabilitiesQuery({ type: 'boq', id }, { skip: !id });
+  const { data: uploadApproval } = useGetDocCapabilitiesQuery('document');
+  const canApprove = hasNativeApproval && !!approval?.canReview;
   const onLockedEdit = useCallback(() => setLockedOpen(true), []);
 
   const withSaveChip = async (promise) => {
@@ -330,7 +334,8 @@ export default function BoqWorkspace() {
 
   const moveCategory = async (index, direction) => {
     const next = index + direction;
-    if (!canReorderCategories || reorderingCategories || next < 0 || next >= boq.categories.length) return;
+    if (!canReorderCategories || reorderingCategories || next < 0 || next >= boq.categories.length)
+      return;
     const orderedIds = arrayMove(boq.categories, index, next).map((category) => category.id);
     setReorderingCategories(true);
     try {
@@ -461,7 +466,7 @@ export default function BoqWorkspace() {
             .replace(/\s+/g, ' ')
             .trim(),
           category: 'Approvals',
-          status: 'approved',
+          status: uploadApproval?.canReview ? 'approved' : 'draft',
           visibility: 'external',
           docType: 'generated',
           docNo: doc.boq_number,
@@ -731,7 +736,9 @@ export default function BoqWorkspace() {
                 </span>
                 {boq.categories.length > 0 && !canReorderCategories && (
                   <span className="text-[12px] text-[#6B7B7C]">
-                    {disabled ? 'Category order is locked.' : 'BOQ edit permission is required to move categories.'}
+                    {disabled
+                      ? 'Category order is locked.'
+                      : 'BOQ edit permission is required to move categories.'}
                   </span>
                 )}
               </div>
@@ -790,42 +797,42 @@ export default function BoqWorkspace() {
                         onDragCancel={() => setDraggingCategory(false)}
                         onDragEnd={onCategoryDragEnd}
                       >
-                      <SortableContext
-                        items={(boq.categories || []).map((c) => catKey(c.id))}
-                        strategy={verticalListSortingStrategy}
-                      >
-                      {boq.categories?.map((cat, index) => (
-                        <CategoryBlock
-                          key={cat.id}
-                          cat={{
-                            ...cat,
-                            code: String(index + 1).padStart(2, '0'),
-                            subtotal: cat.subtotal || 0,
-                          }}
-                          items={cat.items || []}
-                          disabled={disabled}
-                          selectedIds={selectedIds}
-                          onSelectItem={onSelectItem}
-                          onSelectCategory={onSelectCategory}
-                          onPatchItem={patchItem}
-                          onDeleteItem={handleDeleteItem}
-                          onDuplicateItem={handleDuplicateItem}
-                          onOpenDetail={setDetailItem}
-                          onAddItem={handleAddItem}
-                          onDeleteCat={handleDeleteCategory}
-                          onRenameCat={handleRenameCategory}
-                          canRenameCat={canEditCategories}
-                          renamingCategory={renamingCategory}
-                          sortableId={catKey(cat.id)}
-                          dragDisabled={!canReorderCategories || reorderingCategories}
-                          hideItems={draggingCategory}
-                          moving={reorderingCategories}
-                          onReorderItems={handleReorderItems}
-                          onToggleHide={toggleHide}
-                          onLockedEdit={onLockedEdit}
-                        />
-                      ))}
-                      </SortableContext>
+                        <SortableContext
+                          items={(boq.categories || []).map((c) => catKey(c.id))}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          {boq.categories?.map((cat, index) => (
+                            <CategoryBlock
+                              key={cat.id}
+                              cat={{
+                                ...cat,
+                                code: String(index + 1).padStart(2, '0'),
+                                subtotal: cat.subtotal || 0,
+                              }}
+                              items={cat.items || []}
+                              disabled={disabled}
+                              selectedIds={selectedIds}
+                              onSelectItem={onSelectItem}
+                              onSelectCategory={onSelectCategory}
+                              onPatchItem={patchItem}
+                              onDeleteItem={handleDeleteItem}
+                              onDuplicateItem={handleDuplicateItem}
+                              onOpenDetail={setDetailItem}
+                              onAddItem={handleAddItem}
+                              onDeleteCat={handleDeleteCategory}
+                              onRenameCat={handleRenameCategory}
+                              canRenameCat={canEditCategories}
+                              renamingCategory={renamingCategory}
+                              sortableId={catKey(cat.id)}
+                              dragDisabled={!canReorderCategories || reorderingCategories}
+                              hideItems={draggingCategory}
+                              moving={reorderingCategories}
+                              onReorderItems={handleReorderItems}
+                              onToggleHide={toggleHide}
+                              onLockedEdit={onLockedEdit}
+                            />
+                          ))}
+                        </SortableContext>
                       </DndContext>
                     </tbody>
                   </table>

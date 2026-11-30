@@ -58,6 +58,7 @@ const ROUTE_GROUPS = [
   [/^\/console\/super-admin(\/|$)/, 'admin.system'],
   [/^\/tasks\/notes(\/|$)/, 'tasks.notes'],
   [/^\/tasks(\/|$)/, 'tasks.tasks'],
+  [/^\/projects\/file-manager$/, 'projects.documents'],
   [/^\/projects(?:\/(?:new|:[^/]+)(?:\/|$)|$)/, 'projects.register'],
 ];
 
