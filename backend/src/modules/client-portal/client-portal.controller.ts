@@ -6,13 +6,24 @@ import {
   Controller,
   Get,
   Headers,
+  Header,
+  NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
+  Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth-guard';
 import { CurrentUser } from '@/common/decorator/current-user.decorator';
+import { downloadDisposition } from '@/common/download-name';
+import { CdnService } from '../cdn/cdn.service';
+import { UploadRateGuard } from '../cdn/upload-security';
 import { ClientPortalService } from './client-portal.service';
 
 /** Staff side: client magic links, handover package, and the signed-in client's home. */
@@ -29,6 +40,24 @@ export class ClientPortalController {
     @Headers('origin') origin?: string,
   ) {
     return this.svc.createLink(dto, user, origin);
+  }
+
+  @RequirePermission('client-portal:create')
+  @Post('client-links/document/:type/:id')
+  @UseGuards(UploadRateGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 20 * 1024 * 1024, files: 1, fields: 0 },
+    }),
+  )
+  shareDocument(
+    @Param('type') type: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @CurrentUser() user: any,
+    @Headers('origin') origin?: string,
+  ) {
+    return this.svc.createDocumentShare(type, id, file, user, origin);
   }
 
   @RequirePermission('client-portal:read')
@@ -86,13 +115,38 @@ export class ClientPortalController {
 /** Public, token-only endpoints used by /client/:token (no login). */
 @Controller('public/client/:token')
 export class PublicClientController {
-  constructor(private readonly svc: ClientPortalService) {}
+  constructor(
+    private readonly svc: ClientPortalService,
+    private readonly cdn: CdnService,
+  ) {}
 
   @RequirePermission('client-token:read')
   @Public()
   @Get()
+  @Header('Cache-Control', 'private, no-store')
   landing(@Param('token') token: string) {
     return this.svc.publicLanding(token);
+  }
+
+  @RequirePermission('client-token:read')
+  @Public()
+  @Get('document/download')
+  @Header('Cache-Control', 'private, no-store')
+  async downloadDocument(@Param('token') token: string, @Res() res: Response) {
+    const { filename, storage, mime } = await this.svc.publicDocument(token);
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Content-Disposition', downloadDisposition(filename));
+    try {
+      await this.cdn.streamFile(storage, res);
+    } catch (error) {
+      if (
+        (error as NodeJS.ErrnoException)?.code !== 'ENOENT' ||
+        res.headersSent
+      )
+        throw error;
+      res.removeHeader('Content-Disposition');
+      throw new NotFoundException('Shared file not found.');
+    }
   }
 
   @RequirePermission('client-token:read')

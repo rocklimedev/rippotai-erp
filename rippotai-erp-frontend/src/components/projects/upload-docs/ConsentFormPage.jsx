@@ -4,6 +4,7 @@ import { Card, EmptyState, Field, Page, PageHeader, SelectInput } from "@/compon
 import { FileText } from "lucide-react";
 import { useGetProjectByIdQuery } from "@/api/projects/project.api";
 import ProjectTemplatesPanel from "@/components/project-templates/ProjectTemplatesPanel";
+import ShareDocument from '@/components/record-context/ShareDocument';
 import { useProjectsList } from "./uploadDocs";
 
 export default function ConsentFormPage() {
@@ -14,7 +15,8 @@ export default function ConsentFormPage() {
   const project = data?.data || data;
   return (
     <Page>
-      <PageHeader title="Consent Form" />
+      <PageHeader title="Consent Form" actions={project?.id ?
+        <ShareDocument key={project.id} type="consent-form" id={project.id} projectId={project.id} /> : undefined} />
       <Card>
         <Field label="Project">
           <SelectInput

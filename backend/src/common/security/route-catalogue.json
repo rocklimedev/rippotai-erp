@@ -1581,6 +1581,16 @@
   },
   {
     "module": "client-portal",
+    "controller": "ClientPortalController",
+    "handler": "shareDocument",
+    "method": "POST",
+    "path": "/client-links/document/:type/:id",
+    "permission": "client-portal:create",
+    "public": false,
+    "file": "src/modules/client-portal/client-portal.controller.ts"
+  },
+  {
+    "module": "client-portal",
     "controller": "PublicClientController",
     "handler": "accept",
     "method": "POST",
@@ -1605,6 +1615,16 @@
     "handler": "boq",
     "method": "GET",
     "path": "/public/client/:token/boq/:boqId",
+    "permission": "client-token:read",
+    "public": true,
+    "file": "src/modules/client-portal/client-portal.controller.ts"
+  },
+  {
+    "module": "client-portal",
+    "controller": "PublicClientController",
+    "handler": "downloadDocument",
+    "method": "GET",
+    "path": "/public/client/:token/document/download",
     "permission": "client-token:read",
     "public": true,
     "file": "src/modules/client-portal/client-portal.controller.ts"

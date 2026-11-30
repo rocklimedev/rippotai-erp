@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
+import { signInDestination } from '@/lib/sign-in-destination';
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const submit = async (e) => {
     e.preventDefault();
@@ -20,7 +22,7 @@ export default function Login() {
     try {
       const user = await login(email, password);
       toast.success(`Welcome, ${user.name?.split(" ")[0] || "back"}`);
-      navigate("/dashboard", { replace: true });
+      navigate(signInDestination(state), { replace: true });
     } catch (err) {
       toast.error(err?.data?.message || err?.response?.data?.detail || err?.message || "Sign in failed");
     } finally {

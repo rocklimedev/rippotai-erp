@@ -14,6 +14,8 @@ import { NotificationsService } from '../engagement/notifications.service';
 import { CdnService } from '../cdn/cdn.service';
 import { signFileReference, privateFileKey } from '../cdn/file-access';
 import { NotificationType } from '@/common/enums';
+import { downloadName } from '@/common/download-name';
+import { DocFlowService, type Actor } from '../doc-flow/doc-flow.service';
 
 export const PURPOSES = [
   'project_view',
@@ -21,6 +23,7 @@ export const PURPOSES = [
   'handover_acceptance',
 ] as const;
 type Purpose = (typeof PURPOSES)[number];
+const DOCUMENT_SHARE = 'document_share';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const j = (v: any, f: any) => {
@@ -49,6 +52,7 @@ export class ClientPortalService {
     private readonly sequelize: Sequelize,
     private readonly notifications: NotificationsService,
     private readonly cdn: CdnService,
+    private readonly docFlow: DocFlowService,
   ) {}
 
   private select<T = any>(sql: string, r: any[] = []): Promise<T[]> {
@@ -84,7 +88,7 @@ export class ClientPortalService {
       target_id: l.target_id,
       client_name: l.client_name,
       client_email: l.client_email,
-      options: j(l.options_json, {}),
+      options: l.purpose === DOCUMENT_SHARE ? {} : j(l.options_json, {}),
       expires_at: l.expires_at,
       revoked_at: l.revoked_at,
       last_opened_at: l.last_opened_at,
@@ -129,6 +133,74 @@ export class ClientPortalService {
         );
       targetId = b.id;
     }
+    return this.insertLink(dto, user, purpose, targetId, origin);
+  }
+
+  async createDocumentShare(
+    type: string,
+    recordId: string,
+    file: Express.Multer.File | undefined,
+    actor: Actor,
+    origin?: string,
+  ) {
+    const extension = path.extname(file?.originalname ?? '').toLowerCase();
+    const pdf =
+      extension === '.pdf' &&
+      file?.buffer.subarray(0, 5).toString() === '%PDF-';
+    const workbook =
+      extension === '.xlsx' &&
+      file?.buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 3, 4]));
+    if (!file || (!pdf && !workbook))
+      throw new BadRequestException('Choose a PDF or Excel file.');
+    const projectId = await this.docFlow.shareProject(actor, type, recordId);
+    const [client] = await this.select<{ name: string; email: string }>(
+      `SELECT c.name, c.email FROM projects p JOIN clients c ON c.id = p.client_id AND c.deleted_at IS NULL
+        WHERE p.id = ? AND p.deleted_at IS NULL`,
+      [projectId],
+    );
+    if (!client?.email?.trim())
+      throw new BadRequestException(
+        'Add an email address for the project client first.',
+      );
+    const filename = downloadName(
+      [path.parse(file.originalname).name],
+      'export' + extension,
+      'Document',
+    );
+    const stored = await this.cdn.uploadBuffer(file.buffer, filename);
+    try {
+      return await this.insertLink(
+        {
+          project_id: projectId,
+          client_name: client.name,
+          client_email: client.email,
+          options: {
+            filename,
+            storage: stored.filename,
+            mime: pdf
+              ? 'application/pdf'
+              : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          },
+        },
+        actor,
+        DOCUMENT_SHARE,
+        recordId,
+        origin,
+      );
+    } catch (error) {
+      await this.cdn.deleteFile(stored.filename).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  private async insertLink(
+    dto: any,
+    user: any,
+    purpose: Purpose | typeof DOCUMENT_SHARE,
+    targetId: string | null,
+    origin?: string,
+  ) {
+    const projectId = dto.project_id;
     const days = Math.min(Math.max(Number(dto.expires_days) || 30, 1), 180);
     const token = randomBytes(24).toString('base64url');
     const id = randomUUID();
@@ -230,7 +302,10 @@ export class ClientPortalService {
 
   // ================================================================= public (token)
 
-  private async resolve(token: string, opts: { touch?: boolean } = {}) {
+  private async resolve(
+    token: string,
+    opts: { touch?: boolean; documentShare?: boolean } = {},
+  ) {
     if (!token || token.length < 16) throw fail(404, 'This link is not valid.');
     const [l] = await this.select(
       `SELECT l.*, p.name project_name FROM client_links l JOIN projects p ON p.id = l.project_id AND p.deleted_at IS NULL
@@ -238,6 +313,8 @@ export class ClientPortalService {
       [sha(token)],
     );
     if (!l) throw fail(404, 'This link is not valid.');
+    if (l.purpose === DOCUMENT_SHARE && !opts.documentShare)
+      throw fail(403, 'This link only opens the shared document.');
     if (l.revoked_at)
       throw fail(
         410,
@@ -293,7 +370,12 @@ export class ClientPortalService {
   }
 
   async publicLanding(token: string) {
-    const l = await this.resolve(token, { touch: true });
+    const l = await this.resolve(token, { touch: true, documentShare: true });
+    if (l.purpose === DOCUMENT_SHARE)
+      return {
+        link: { purpose: DOCUMENT_SHARE, expires_at: l.expires_at },
+        document: { name: l.options.filename },
+      };
     const [p] = await this.select(
       `SELECT p.id, p.name, p.site_location AS location, pt.name AS project_type, p.current_phase,
               ROUND(COALESCE(p.progress_pct, 0)) AS progress, p.expected_completion_date
@@ -318,6 +400,13 @@ export class ClientPortalService {
       upcoming_milestones: upcoming,
       documents,
     };
+  }
+
+  async publicDocument(token: string) {
+    const l = await this.resolve(token, { documentShare: true });
+    if (l.purpose !== DOCUMENT_SHARE || !l.options.storage)
+      throw fail(404, 'Shared file not found.');
+    return l.options as { filename: string; storage: string; mime: string };
   }
 
   async publicBoq(token: string, boqId: string) {

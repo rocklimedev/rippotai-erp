@@ -74,7 +74,7 @@ function ContinueWorking() {
           </Link>
         ))}
         {count != null && (
-          <Link to="/approvals" className="inos-chip" data-testid="continue-approvals">
+          <Link to="/settings/my-approvals" className="inos-chip" data-testid="continue-approvals">
             <Check size={14} aria-hidden />
             <span>Pending approvals ({count})</span>
           </Link>

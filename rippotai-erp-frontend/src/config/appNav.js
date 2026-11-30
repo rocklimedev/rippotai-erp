@@ -252,6 +252,7 @@ export const APP_MENUS = {
       label: 'Account',
       items: [
         I('Edit Profile', '/settings'),
+        I('My Approvals', 'my-approvals'),
         I('Security', 'security'),
         I('Connectors', 'connectors'),
       ],

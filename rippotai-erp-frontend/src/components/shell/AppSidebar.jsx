@@ -1,11 +1,10 @@
 import { createElement, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Check, ChevronDown, ChevronsLeft } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronsLeft } from 'lucide-react';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { APP_META } from '@/config/appNav';
 import { useAuth } from '@/context/AuthContext';
-import { useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
 import { activeItem, sidebarItems } from './nav-items';
 import { useRecent } from './recent';
 import { navIcon } from './sidebar-icons';
@@ -23,11 +22,8 @@ function SidebarTooltip({ label, enabled, children }) {
 }
 
 function Shortcuts({ collapsed }) {
-  const { user } = useAuth();
   const { project } = useRecent();
-  const count = useMyApprovalsCount(!user?.id);
   const location = useLocation();
-  const onApprovals = location.pathname === '/approvals';
   const projectLabel = project ? `Current project: ${project.label}` : 'Current project';
   return (
     <div className="inos-side__foot" data-testid="sidebar-shortcuts">
@@ -45,22 +41,6 @@ function Shortcuts({ collapsed }) {
             <span className="inos-side__shortcut-text">
               <span>Current project</span>
               {project && <small>{project.label}</small>}
-            </span>
-          )}
-        </Link>
-      </SidebarTooltip>
-      <SidebarTooltip label="My approvals" enabled={collapsed}>
-        <Link
-          to="/approvals"
-          className={`inos-side__shortcut ${onApprovals ? 'is-active' : ''}`}
-          aria-label={collapsed ? 'My approvals' : undefined}
-          title={collapsed ? undefined : 'My approvals'}
-          data-testid="shortcut-my-approvals"
-        >
-          <Check size={15} aria-hidden />
-          {!collapsed && (
-            <span className="inos-side__shortcut-text">
-              <span>My approvals{count != null ? ` (${count})` : ''}</span>
             </span>
           )}
         </Link>

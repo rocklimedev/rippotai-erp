@@ -16,6 +16,24 @@ const config = () => ({
 });
 
 describe('Client-link encryption', () => {
+  it('limits document links to one downloadable file and denies revoked links', async () => {
+    const service: any = Object.create(ClientPortalService.prototype);
+    const row = {
+      id: 'share', purpose: 'document_share', expires_at: new Date(Date.now() + 60_000),
+      revoked_at: null as Date | null,
+      options_json: { filename: 'Client copy.pdf', storage: 'private-key', mime: 'application/pdf' },
+    };
+    service.select = jest.fn().mockResolvedValue([row]);
+    service.exec = jest.fn().mockResolvedValue(undefined);
+    const token = 'document-link-token';
+    expect(await service.publicLanding(token)).toEqual({
+      link: { purpose: 'document_share', expires_at: row.expires_at }, document: { name: 'Client copy.pdf' },
+    });
+    expect(await service.publicDocument(token)).toEqual(row.options_json);
+    await expect(service.publicBoq(token, 'boq')).rejects.toThrow('only opens the shared document');
+    row.revoked_at = new Date();
+    await expect(service.publicDocument(token)).rejects.toThrow('withdrawn');
+  });
   it('keeps unreadable active links listed and revocable', async () => {
     const service: any = Object.create(ClientPortalService.prototype);
     Object.assign(service, {
@@ -75,7 +93,7 @@ describe('Client-link encryption', () => {
             {
               provide: ClientPortalService,
               useFactory: () =>
-                new ClientPortalService({} as any, {} as any, {} as any),
+                new ClientPortalService({} as any, {} as any, {} as any, null!),
             },
           ],
         }).compile(),

@@ -6,6 +6,7 @@ import { allSlugsFor } from "@/config/appNav";
 import SectionPage from "@/pages/SectionPage";
 import ActivityPage from "@/pages/workspace/ActivityPage";
 import AppRolesPage from "@/pages/workspace/AppRolesPage";
+import { signInDestination } from '@/lib/sign-in-destination';
 
 /**
  * Wraps a route element so it requires auth.
@@ -13,7 +14,8 @@ import AppRolesPage from "@/pages/workspace/AppRolesPage";
  */
 export function Protected({ children, blockRoles }) {
   const { user, ready } = useAuth();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   if (!ready)
     return (
@@ -24,7 +26,7 @@ export function Protected({ children, blockRoles }) {
       </div>
     );
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   if (blockRoles && blockRoles.includes(user.role))
     return <Navigate to="/dashboard" replace />;
   if (!canOpenFrontendRoute(user, pathname))
@@ -36,8 +38,9 @@ export function Protected({ children, blockRoles }) {
 /** Wraps a route element so it's only reachable when logged out (login/register/signup). */
 export function PublicOnly({ children }) {
   const { user, ready } = useAuth();
+  const { state } = useLocation();
   if (!ready) return null;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to={signInDestination(state)} replace />;
   return children;
 }
 
