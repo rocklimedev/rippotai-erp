@@ -22,6 +22,7 @@ import { useDeletePurchaseOrderMutation } from '@/api/procuerment/purchase-order
 import { useDeleteDeliveryChallanMutation } from '@/api/procuerment/delivery-challan.api';
 import { docCode, docMeta } from './codes';
 import { currentVersion, useRecordContext, versionLabel } from './useRecordInfo';
+import ShareDocument from './ShareDocument';
 import './record-context.css';
 
 const useNone = () => [null, { isLoading: false }];
@@ -104,6 +105,7 @@ export default function RecordContext({ type, id, listTo, actions, deleteArg, on
       </button>
       <span className="rc-bar__spacer" />
       {actions}
+      <ShareDocument key={`${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
       <ReviewMenu
         type={type}
         id={id}

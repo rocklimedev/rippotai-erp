@@ -153,6 +153,17 @@ export class DocFlowService {
       throw new ForbiddenException(`No access to ${d.label}.`);
   }
 
+  async shareProject(actor: Actor, type: string, id: string) {
+    const d = this.type(type);
+    await this.assertRead(actor, d);
+    const row = await this.row(d, id);
+    const projectId = d.projectCol && row?.[d.projectCol];
+    if (!projectId || row[d.deletedCol ?? 'deleted_at'])
+      throw new NotFoundException('Project document not found.');
+    assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+    return String(projectId);
+  }
+
   /* ------------------------------------------------------------ rows */
 
   private async row(d: DocType, id: string) {

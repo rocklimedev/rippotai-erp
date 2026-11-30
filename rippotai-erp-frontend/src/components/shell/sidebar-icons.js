@@ -165,6 +165,7 @@ const ICONS = {
 
   // Settings
   'Edit Profile': SquarePen,
+  'My Approvals': History,
   Security: Lock,
   Connectors: Plug,
 };

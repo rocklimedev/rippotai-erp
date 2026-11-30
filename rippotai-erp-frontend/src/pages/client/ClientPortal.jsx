@@ -181,6 +181,19 @@ function ClientLanding() {
   const p = data.project;
   const purpose = data.link.purpose;
 
+  if (purpose === 'document_share') {
+    return (
+      <ClientShell purpose={purpose}>
+        <h1 className="text-2xl font-bold">Shared document</h1>
+        <p className="my-4 break-words">{data.document.name}</p>
+        <a className="inline-flex rounded-lg bg-[#1F453B] px-4 py-2 text-white" referrerPolicy="no-referrer"
+          href={publicApi.getUri({ url: `/public/client/${encodeURIComponent(token)}/document/download` })}>
+          Download file
+        </a>
+      </ClientShell>
+    );
+  }
+
   return (
     <ClientShell project={p} purpose={purpose}>
       <div className="text-[13px] text-[#6B7B7C] mb-1">

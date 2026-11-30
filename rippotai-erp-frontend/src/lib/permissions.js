@@ -198,6 +198,7 @@ export function filterMenus(menus = [], app, user, toPath) {
     if (!slug) return true;
     const destination = toPath(app, slug);
     if (!canOpenFrontendRoute(user, destination)) return false;
+    if (destination === '/settings/my-approvals') return hasPermission(user, 'documents', 'read');
     if (destination === '/console/approval-queue')
       return hasPermission(user, 'role-permissions', 'assign');
     const path = destination.split('?')[0];

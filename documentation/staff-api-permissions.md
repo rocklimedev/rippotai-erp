@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 984 routes, 949 staff routes and 381 assignable staff capabilities.
+There are 986 routes, 950 staff routes and 381 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -219,9 +219,11 @@ There are 984 routes, 949 staff routes and 381 assignable staff capabilities.
 | client-portal | `POST /projects/:id/handover/prepare-package` | ClientPortalController.prepare | `client-portal:prepare` | staff |
 | client-portal | `GET /projects/:id/client-responses` | ClientPortalController.responses | `client-portal:read` | staff |
 | client-portal | `POST /client-links/:id/revoke` | ClientPortalController.revoke | `client-portal:revoke` | staff |
+| client-portal | `POST /client-links/document/:type/:id` | ClientPortalController.shareDocument | `client-portal:create` | staff |
 | client-portal | `POST /public/client/:token/handover/accept` | PublicClientController.accept | `client-token:accept` | public |
 | client-portal | `POST /public/client/:token/boq/:boqId/approve` | PublicClientController.approve | `client-token:approve` | public |
 | client-portal | `GET /public/client/:token/boq/:boqId` | PublicClientController.boq | `client-token:read` | public |
+| client-portal | `GET /public/client/:token/document/download` | PublicClientController.downloadDocument | `client-token:read` | public |
 | client-portal | `GET /public/client/:token/handover` | PublicClientController.handover | `client-token:read` | public |
 | client-portal | `GET /public/client/:token` | PublicClientController.landing | `client-token:read` | public |
 | client-portal | `POST /public/client/:token/handover/snag` | PublicClientController.snag | `client-token:create` | public |

@@ -132,7 +132,6 @@ export default function AppShell({ app, children }) {
       : active.to === location.pathname);
 
   useEffect(() => {
-    if (location.pathname === '/approvals') return;
     try {
       sessionStorage.setItem(LAST_APP_KEY, app);
     } catch {

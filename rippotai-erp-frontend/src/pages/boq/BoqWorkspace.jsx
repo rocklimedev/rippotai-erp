@@ -1,4 +1,5 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
+import ShareDocument from '@/components/record-context/ShareDocument';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import BoqDocument, {
@@ -613,6 +614,7 @@ export default function BoqWorkspace() {
             <SaveChip state={saveState} />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <ShareDocument type="boq" id={id} projectId={boq.project_id ?? boq.project?.id} />
             {disabled && (
               <span className="text-[11px] text-[#333333] flex items-center gap-1">
                 <Lock size={12} /> Locked

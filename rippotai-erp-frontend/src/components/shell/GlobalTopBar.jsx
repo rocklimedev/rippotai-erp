@@ -95,7 +95,7 @@ export function ApprovalsButton() {
   if (count == null) return null;
   return (
     <Link
-      to="/approvals"
+      to="/settings/my-approvals"
       className="inos-topbar__tool"
       title={`My approvals (${count})`}
       aria-label={`My approvals: ${count} waiting`}
