@@ -3,7 +3,7 @@
 // Revisions / Download.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, CloudUpload, Eye, FilePlus2, FileText, History, List } from 'lucide-react';
+import { ArrowUpRight, CloudUpload, Download, Eye, FilePlus2, FileText, History, List } from 'lucide-react';
 import { Button, Card, Pill, StatusPill } from '@/components/inos';
 import { useGetDocumentHubQuery } from '@/api/projects/document-hub.api';
 import { useAccess } from '@/hooks/use-permission';
@@ -12,6 +12,7 @@ import { canUseDocumentRoute } from '@/lib/permissions';
 import { formatDay, openRow, useFlowTypes } from './upload-docs/uploadDocs';
 import UploadDocModal from './upload-docs/UploadDocModal';
 import RevisionsModal from './upload-docs/RevisionsModal';
+import ContractTemplateModal from './upload-docs/ContractTemplateModal';
 import './projects-ui.css';
 
 const IconBtn = ({ icon, label, ...rest }) => (
@@ -56,6 +57,7 @@ export default function ProjectDocumentsHub({ project }) {
   const { data: hub = {}, isLoading } = useGetDocumentHubQuery(project.id);
   const [upload, setUpload] = useState(null);
   const [revisions, setRevisions] = useState(null);
+  const [templateConfig, setTemplateConfig] = useState(null);
   const can = (path) => canUseDocumentRoute(access.user, path);
   const listPath = (doc) =>
     doc.projectListPath?.(project.id) ??
@@ -138,6 +140,7 @@ export default function ProjectDocumentsHub({ project }) {
           <tbody>
             {rows.map((r) => {
               const { doc, latest, entry } = r;
+              const uploadConfig = UPLOAD_DOCUMENTS[doc.key];
               const createPath = doc.createPath?.(project.id);
               const createAllowed =
                 can(createPath) &&
@@ -216,6 +219,13 @@ export default function ProjectDocumentsHub({ project }) {
                           onClick={() => nav(doc.createPath(project.id))}
                         />
                       )}
+                      {uploadConfig?.hasTemplates && can(listPath(doc)) && access.can('documents', 'read') && (
+                        <IconBtn
+                          icon={Download}
+                          label="Download template"
+                          onClick={() => setTemplateConfig(uploadConfig)}
+                        />
+                      )}
                       {doc.kind === 'upload' && uploadAllowed && !r.exists && (
                         <Button
                           variant="primary"
@@ -285,6 +295,7 @@ export default function ProjectDocumentsHub({ project }) {
         />
       )}
       {revisions && <RevisionsModal row={revisions} onClose={() => setRevisions(null)} />}
+      {templateConfig && <ContractTemplateModal cfg={templateConfig} projectId={project.id} onClose={() => setTemplateConfig(null)} />}
     </Card>
   );
 }

@@ -1,11 +1,16 @@
 // Quotation comparison — side-by-side vendor quotes for one scope, in the shared Rippotai print format.
 import React, { forwardRef, useMemo } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import { PrintDocument, KV, has, fmtDate, humanize } from '../print-document';
 import { COMMERCE_CLASS, rs } from '../print-document/commerce';
 
 export const comparisonFileName = (data) => {
   const q0 = data?.quotations?.[0] || {};
-  return `Quotation-Comparison_${String(q0.project_name || 'project').replace(/[^\w-]+/g, '-')}${q0.work_category ? `_${String(q0.work_category).replace(/[^\w-]+/g, '-')}` : ''}.pdf`;
+  return projectDownloadName({
+    project: q0.project_name || q0.project?.name,
+    document: ['Quotation Comparison', q0.work_category].filter(Boolean).join(' '),
+    version: data?.version,
+  });
 };
 
 const n = (v) => Number(v || 0);

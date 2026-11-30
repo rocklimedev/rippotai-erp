@@ -2,7 +2,10 @@ import { AsyncExport } from '../exports/async-export.decorator';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 // src/modules/project-planner/controllers/project-planner.controller.ts
 
-import { downloadDisposition, downloadName } from '@/common/download-name';
+import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
 import {
   Body,
   Controller,
@@ -56,11 +59,11 @@ export class ProjectPlannerController {
     response.setHeader(
       'Content-Disposition',
       downloadDisposition(
-        downloadName(
-          [projectName, 'Project Planner'],
-          'export.xlsx',
-          'Project Planner',
-        ),
+        projectDownloadName({
+          project: projectName,
+          document: 'Project Planner',
+          source: 'export.xlsx',
+        }),
       ),
     );
     response.send(Buffer.from(buffer));

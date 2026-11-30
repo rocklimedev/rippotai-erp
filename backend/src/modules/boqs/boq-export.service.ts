@@ -3,7 +3,7 @@ import { BoqService, BoqJSON, BoqItemJSON } from './boq.service';
 import * as puppeteer from 'puppeteer';
 import ExcelJS from 'exceljs';
 import { TermsTemplate } from '../metas/models/terms-templates.model';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import {
   COMPANY_NAME,
   brandLogo,
@@ -184,11 +184,13 @@ export class BoqExportService {
     const buffer = await workbook.xlsx.writeBuffer();
     return {
       buffer: Buffer.from(buffer),
-      filename: downloadName(
-        [project?.name, 'BOQ', this.formatValue(boq.boq_number)],
-        'export.xlsx',
-        'BOQ',
-      ),
+      filename: projectDownloadName({
+        project: project?.name,
+        document: 'BOQ',
+        date: boq.date || boq.created_at,
+        version: boq.version,
+        source: 'export.xlsx',
+      }),
     };
   }
 
@@ -213,16 +215,12 @@ export class BoqExportService {
       });
       return {
         buffer: Buffer.from(pdf),
-        filename: downloadName(
-          [
-            (boq.project as BoqProjectJSON | undefined)?.name,
-            'BOQ',
-            this.formatValue(boq.boq_number),
-            variant,
-          ],
-          'export.pdf',
-          'BOQ',
-        ),
+        filename: projectDownloadName({
+          project: (boq.project as BoqProjectJSON | undefined)?.name,
+          document: `BOQ ${variant}`,
+          date: boq.date || boq.created_at,
+          version: boq.version,
+        }),
       };
     } finally {
       await browser.close();

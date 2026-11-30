@@ -1,4 +1,5 @@
 import { baseApi } from '../../store/baseApi';
+import { projectDownloadName, responseDownloadName } from '@/lib/download-name';
 export const siteOpsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // ============================================================
@@ -14,7 +15,10 @@ export const siteOpsApi = baseApi.injectEndpoints({
           const url = URL.createObjectURL(await response.blob());
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'architect-visit-schedule.xlsx';
+          link.download = responseDownloadName(
+            response.headers.get('Content-Disposition'),
+            projectDownloadName({ document: 'Architect Visit Schedule', source: 'export.xlsx' }),
+          );
           document.body.appendChild(link);
           link.click();
           link.remove();

@@ -6,7 +6,7 @@ import { fmtINR, relativeTime, StatusChip } from '@/lib/format';
 // Excel export (blob download) isn't covered by the RTK Query slice below,
 // so that call still goes through the plain axios client.
 import api, { API } from '@/lib/api';
-import { downloadName } from '@/lib/download-name';
+import { projectDownloadName } from '@/lib/download-name';
 import QuotationDocument, {
   quotationFileName,
 } from '../../components/commerce-documents/QuotationDocument';
@@ -176,11 +176,10 @@ export default function QuotationDetail() {
       const url = URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a');
       a.href = url;
-      a.download = downloadName(
-        [project.name, 'Quotation', q.quotationNumber],
-        'export.xlsx',
-        'Quotation',
-      );
+      a.download = projectDownloadName({
+        project: project.name, document: ['Quotation', q.quotationNumber].filter(Boolean).join(' '),
+        date: q.quotationDate || q.createdAt, version: q.version, source: 'export.xlsx',
+      });
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {

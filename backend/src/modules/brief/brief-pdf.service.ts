@@ -8,7 +8,7 @@ import {
   DocumentPdfRenderError,
   inlineDocumentImage,
 } from '@/common/document-pdf/render-document-pdf';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
 import { assertDocumentTypeAccess } from '@/common/security/document-type-access';
@@ -84,11 +84,12 @@ export class BriefPdfService {
       const bytes = await renderBriefPdf(brief, people);
       return {
         bytes,
-        filename: downloadName(
-          ['Client Brief', brief.project?.name, `v${brief.version || 1}`],
-          'brief.pdf',
-          'Client Brief',
-        ),
+        filename: projectDownloadName({
+          project: brief.project?.name,
+          document: 'Client Brief',
+          date: brief.briefDate || brief.createdAt,
+          version: brief.version,
+        }),
       };
     } catch (error) {
       this.logger.error(

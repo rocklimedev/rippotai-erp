@@ -85,6 +85,9 @@ export class Drawing extends Model<Drawing> {
   })
   declare discipline: string | null;
 
+  @Column(DataType.STRING(255))
+  declare roomName: string | null;
+
   @Column({
     type: DataType.STRING(100),
     allowNull: true,

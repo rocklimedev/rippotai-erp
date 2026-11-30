@@ -2,7 +2,7 @@
 // Palette, Tender / Working Drawings) in the shared DocumentListPage format.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileStack, FileText } from 'lucide-react';
+import { Download, FileStack, FileText } from 'lucide-react';
 import { Button } from '@/components/inos';
 import DocumentListPage from '@/components/doc-list/DocumentListPage';
 import { useDeleteDocumentMutation } from '@/api/documents/document.api';
@@ -11,6 +11,7 @@ import { UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
 import { useUploadRows, viewPathFor } from './uploadDocs';
 import UploadDocModal from './UploadDocModal';
 import DocketModal from './DocketModal';
+import ContractTemplateModal from './ContractTemplateModal';
 import './simple-drawing-upload.css';
 
 const versionNumber = (row) => {
@@ -24,6 +25,7 @@ export default function UploadDocListPage({ docKey, actions }) {
   const nav = useNavigate();
   const [upload, setUpload] = useState(null);
   const [docket, setDocket] = useState(false);
+  const [templates, setTemplates] = useState(false);
   const { rows, types, isLoading } = useUploadRows(cfg);
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteDrawing] = useDeleteDrawingMutation();
@@ -39,7 +41,14 @@ export default function UploadDocListPage({ docKey, actions }) {
         loading={isLoading}
         getRow={(r) => ({
           id: r.id,
-          name: isDrawing ? [r.typeName, r.record?.title].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' — ') || r.title : types.length > 1 ? r.typeName : cfg.name,
+          name: isDrawing
+            ? [r.typeName, r.record?.title, r.record?.roomName]
+                .filter(Boolean)
+                .filter((v, i, a) => a.indexOf(v) === i)
+                .join(' — ') || r.title
+            : types.length > 1
+              ? r.typeName
+              : cfg.name,
           code:
             (isDrawing
               ? (r.record?.drawingNumber ?? r.record?.drawing_number)
@@ -49,7 +58,7 @@ export default function UploadDocListPage({ docKey, actions }) {
           version: versionNumber(r),
           status: r.status,
           updatedAt: r.updatedAt,
-          search: [r.typeName, r.title].filter(Boolean).join(' '),
+          search: [r.typeName, r.title, r.record?.roomName].filter(Boolean).join(' '),
           group: isDrawing ? r.typeName || r.record?.title || null : null,
         })}
         onView={(row) => nav(viewPathFor(row.raw, cfg.listPath))}
@@ -67,8 +76,18 @@ export default function UploadDocListPage({ docKey, actions }) {
         groupFilter={isDrawing ? 'All drawings' : undefined}
         headerActions={
           <>
+            {cfg.hasTemplates && (
+              <Button variant="secondary" icon={Download} onClick={() => setTemplates(true)}>
+                Download template
+              </Button>
+            )}
             {isDrawing && cfg.phaseCode && (
-              <Button variant="secondary" icon={FileStack} onClick={() => setDocket(true)} data-testid="docket-open">
+              <Button
+                variant="secondary"
+                icon={FileStack}
+                onClick={() => setDocket(true)}
+                data-testid="docket-open"
+              >
                 Single PDF
               </Button>
             )}
@@ -77,6 +96,7 @@ export default function UploadDocListPage({ docKey, actions }) {
         }
       />
       {docket && <DocketModal cfg={cfg} rows={rows} onClose={() => setDocket(false)} />}
+      {templates && <ContractTemplateModal cfg={cfg} onClose={() => setTemplates(false)} />}
       {upload && (
         <UploadDocModal
           cfg={cfg}

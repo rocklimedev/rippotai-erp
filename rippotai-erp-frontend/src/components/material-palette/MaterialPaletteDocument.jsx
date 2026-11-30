@@ -2,22 +2,23 @@
 // 960 × 540 pt pages — cover, INDEX, one page per material sample board (LOCATION + MATERIAL IMAGE
 // panels, name, BRAND / CODE / SQ.FT AREA / QUANTITY / PRICE …), SIGN-OFF. Coordinates are the
 // template PDF's points. Built from a project's material requirements and their sample boards.
-import { forwardRef, useMemo } from "react";
-import "@fontsource/lato/300.css";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/700.css";
-import "../template-documents/sheet.css";
-import "../business-proposal/proposal-deck/deck.css";
-import PrivateImage from "@/components/PrivateImage";
-import logo from "@/assets/templates/palette-logo.png";
-import { paletteModel, PALETTE_TERMS } from "./paletteModel";
+import { forwardRef, useMemo } from 'react';
+import '@fontsource/lato/300.css';
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
+import '../template-documents/sheet.css';
+import '../business-proposal/proposal-deck/deck.css';
+import PrivateImage from '@/components/PrivateImage';
+import { useSavedSignature } from '@/components/print-document/SavedSignature';
+import logo from '@/assets/templates/palette-logo.png';
+import { paletteModel, PALETTE_TERMS } from './paletteModel';
 
-const G = "#0d3d2f";
-const SAGE = "#3f5c52";
-const GREY = "#6b6e69";
-const RULE = "#c4ccc9";
-const GOLD = "#d9b061";
-const INK = "#242724";
+const G = '#0d3d2f';
+const SAGE = '#3f5c52';
+const GREY = '#6b6e69';
+const RULE = '#c4ccc9';
+const GOLD = '#d9b061';
+const INK = '#242724';
 const pt = (n) => `${n}pt`;
 
 function T({ x, y, s, c = INK, w, wt = 300, align, ls, lh, style, children }) {
@@ -30,7 +31,7 @@ function T({ x, y, s, c = INK, w, wt = 300, align, ls, lh, style, children }) {
         fontSize: pt(s),
         color: c,
         fontWeight: wt,
-        ...(w ? { width: pt(w), whiteSpace: "normal" } : {}),
+        ...(w ? { width: pt(w), whiteSpace: 'normal' } : {}),
         ...(lh ? { lineHeight: pt(lh) } : {}),
         ...(align ? { textAlign: align } : {}),
         ...(ls ? { letterSpacing: pt(ls) } : {}),
@@ -42,7 +43,10 @@ function T({ x, y, s, c = INK, w, wt = 300, align, ls, lh, style, children }) {
   );
 }
 const Line = ({ x1, x2, y, c = RULE, sw = 0.75 }) => (
-  <div className="bp-box" style={{ left: pt(x1), top: pt(y - sw / 2), width: pt(x2 - x1), height: pt(sw), background: c }} />
+  <div
+    className="bp-box"
+    style={{ left: pt(x1), top: pt(y - sw / 2), width: pt(x2 - x1), height: pt(sw), background: c }}
+  />
 );
 const Footer = () => (
   <T x={45.8} y={505.1} s={8} c={GREY} ls={0.6}>
@@ -50,22 +54,27 @@ const Footer = () => (
   </T>
 );
 const Page = ({ children }) => (
-  <div className="pd-page bp-page" style={{ width: "960pt", height: "540pt", background: "#fff" }}>
+  <div className="pd-page bp-page" style={{ width: '960pt', height: '540pt', background: '#fff' }}>
     {children}
   </div>
 );
 
 function Cover({ m }) {
   const rows = [
-    ["PROJECT NAME", m.projectName],
-    ["DATE", m.date],
-    ["LEAD ARCHITECT", m.leadArchitect],
-    ["MADE BY", m.madeBy],
+    ['PROJECT NAME', m.projectName],
+    ['DATE', m.date],
+    ['LEAD ARCHITECT', m.leadArchitect],
+    ['MADE BY', m.madeBy],
   ];
   const ys = [414.7, 439.2, 462.2, 486.6];
   return (
     <Page>
-      <img className="bp-img" src={logo} alt="Rippotai" style={{ left: pt(400), top: pt(57), width: pt(160), height: pt(194) }} />
+      <img
+        className="bp-img"
+        src={logo}
+        alt="Rippotai"
+        style={{ left: pt(400), top: pt(57), width: pt(160), height: pt(194) }}
+      />
       <Line x1={408} x2={552} y={246.4} c={GOLD} sw={1.5} />
       <T x={0} y={265.7} s={18} c={GOLD} w={960} align="center" ls={2.2}>
         MATERIAL PALLETE
@@ -103,7 +112,17 @@ function Index({ m }) {
     sec.entries.forEach((e, ei) => {
       blocks.push(
         <div key={`e${si}-${ei}`}>
-          <T x={50.4} y={ey} s={14} c={G} style={{ textDecoration: "underline", textDecorationThickness: "1pt", textUnderlineOffset: "2pt" }}>
+          <T
+            x={50.4}
+            y={ey}
+            s={14}
+            c={G}
+            style={{
+              textDecoration: 'underline',
+              textDecorationThickness: '1pt',
+              textUnderlineOffset: '2pt',
+            }}
+          >
             {e.title}
           </T>
           <T x={820} y={ey + 1.1} s={11} c={GREY} w={70.5} align="right">
@@ -136,9 +155,25 @@ function Panel({ x, label, src }) {
       <T x={x + 0.6} y={77.6} s={9} c={GREY} ls={0.9}>
         {label}
       </T>
-      <div className="bp-box" style={{ left: pt(x), top: pt(90.4), width: pt(288.7), height: pt(364.4), border: `0.75pt dashed ${RULE}`, background: "#f4f7f6", overflow: "hidden" }}>
+      <div
+        className="bp-box"
+        style={{
+          left: pt(x),
+          top: pt(90.4),
+          width: pt(288.7),
+          height: pt(364.4),
+          border: `0.75pt dashed ${RULE}`,
+          background: '#f4f7f6',
+          overflow: 'hidden',
+        }}
+      >
         {src ? (
-          <PrivateImage src={src} crossOrigin="anonymous" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          <PrivateImage
+            src={src}
+            crossOrigin="anonymous"
+            alt=""
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
         ) : null}
       </div>
     </>
@@ -157,15 +192,65 @@ function MaterialPage({ p }) {
           <Line x1={43.2} x2={916.8} y={49.9} c={GREY} sw={1.25} />
         </>
       )}
-      <div className="bp-box" style={{ left: pt(43.2), top: pt(60), width: pt(873.6), height: pt(420), background: "#f4f7f6", borderRadius: pt(10) }} />
+      <div
+        className="bp-box"
+        style={{
+          left: pt(43.2),
+          top: pt(60),
+          width: pt(873.6),
+          height: pt(420),
+          background: '#f4f7f6',
+          borderRadius: pt(10),
+        }}
+      />
       <Panel x={70.5} label="LOCATION" src={p.location} />
       <Panel x={387.1} label="MATERIAL IMAGE" src={p.image} />
-      <T x={703.8} y={p.sub ? 160 : 190.2} s={9} c="#000" w={190} style={{ fontFamily: "Calibri, Carlito, Lato, sans-serif" }}>
+      <T
+        x={703.8}
+        y={p.sub ? 160 : 190.2}
+        s={9}
+        c="#000"
+        w={190}
+        style={{ fontFamily: 'Calibri, Carlito, Lato, sans-serif' }}
+      >
         {p.place}
       </T>
-      <div className="bp-box" style={{ left: pt(703.8), top: pt(150), width: pt(181.4), height: pt(80), display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-        <div style={{ fontSize: pt(15), fontWeight: 700, color: G, lineHeight: pt(17), fontFamily: "Lato, sans-serif" }}>{p.name}</div>
-        {p.sub ? <div style={{ fontSize: pt(8), color: GREY, lineHeight: pt(10), marginTop: pt(2), fontFamily: "Lato, sans-serif" }}>{p.sub}</div> : null}
+      <div
+        className="bp-box"
+        style={{
+          left: pt(703.8),
+          top: pt(150),
+          width: pt(181.4),
+          height: pt(80),
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <div
+          style={{
+            fontSize: pt(15),
+            fontWeight: 700,
+            color: G,
+            lineHeight: pt(17),
+            fontFamily: 'Lato, sans-serif',
+          }}
+        >
+          {p.name}
+        </div>
+        {p.sub ? (
+          <div
+            style={{
+              fontSize: pt(8),
+              color: GREY,
+              lineHeight: pt(10),
+              marginTop: pt(2),
+              fontFamily: 'Lato, sans-serif',
+            }}
+          >
+            {p.sub}
+          </div>
+        ) : null}
       </div>
       <Line x1={703.8} x2={885.2} y={236.4} />
       {rows.map(([label, value], i) => {
@@ -175,10 +260,17 @@ function MaterialPage({ p }) {
             <T x={703.8} y={y} s={9} c={SAGE} wt={700} ls={0.5}>
               {label}
             </T>
-            <T x={799.1} y={y - 0.9} s={label === "NOTES" || String(value).length > 16 ? 9 : 11} c={INK} w={95} lh={label === "NOTES" ? 11 : undefined}>
+            <T
+              x={799.1}
+              y={y - 0.9}
+              s={label === 'NOTES' || String(value).length > 16 ? 9 : 11}
+              c={INK}
+              w={95}
+              lh={label === 'NOTES' ? 11 : undefined}
+            >
               {value}
             </T>
-            {label !== "NOTES" && <Line x1={703.8} x2={885.2} y={269.5 + 20.2 * i} sw={0.5} />}
+            {label !== 'NOTES' && <Line x1={703.8} x2={885.2} y={269.5 + 20.2 * i} sw={0.5} />}
           </div>
         );
       })}
@@ -188,6 +280,7 @@ function MaterialPage({ p }) {
 }
 
 function SignOff({ m }) {
+  const signature = useSavedSignature();
   return (
     <Page>
       <T x={50.4} y={49.5} s={29.4} c={G}>
@@ -195,9 +288,22 @@ function SignOff({ m }) {
       </T>
       <Line x1={43.2} x2={916.8} y={82.7} sw={1.25} />
       <T x={50.4} y={104.5} s={13} c={INK} w={860} lh={18.9}>
-        This material palette is presented for client approval. Signing below confirms the materials, brands, codes and quantities shown are approved as the final selection for execution.
+        This material palette is presented for client approval. Signing below confirms the
+        materials, brands, codes and quantities shown are approved as the final selection for
+        execution.
       </T>
-      <div className="bp-box" style={{ left: pt(43.2), top: pt(165.4), width: pt(873.6), height: pt(192.9), background: "#f4f7f6", border: `0.75pt solid ${RULE}`, borderRadius: pt(6) }} />
+      <div
+        className="bp-box"
+        style={{
+          left: pt(43.2),
+          top: pt(165.4),
+          width: pt(873.6),
+          height: pt(192.9),
+          background: '#f4f7f6',
+          border: `0.75pt solid ${RULE}`,
+          borderRadius: pt(6),
+        }}
+      />
       <T x={70.9} y={183.8} s={11} c={SAGE} wt={700} ls={1.1}>
         TERMS &amp; CONDITIONS
       </T>
@@ -218,6 +324,21 @@ function SignOff({ m }) {
         CLIENT APPROVAL
       </T>
       <Line x1={43.2} x2={464.3} y={429.1} c={INK} sw={1.25} />
+      {signature.url && (
+        <PrivateImage
+          src={signature.url}
+          alt="Signature"
+          style={{
+            position: 'absolute',
+            left: '50.4pt',
+            top: '391pt',
+            width: '100pt',
+            height: '30pt',
+            objectFit: 'contain',
+            objectPosition: 'left center',
+          }}
+        />
+      )}
       <Line x1={495.7} x2={916.8} y={429.1} c={INK} sw={1.25} />
       <T x={50.4} y={439.5} s={10} c={SAGE}>
         Authorised Signatory
@@ -226,15 +347,16 @@ function SignOff({ m }) {
         Client Signature
       </T>
       {[
-        ["Name", m.signoff.name, ""],
-        ["Date", m.signoff.date, ""],
+        ['Name', (signature.url && signature.name) || m.signoff.name, ''],
+        ['Date', m.signoff.date, ''],
       ].map(([label, a, b], i) => (
         <div key={label}>
           <T x={50.4} y={461.7 + 21.2 * i} s={11} c={GREY}>
-            {label}&nbsp;&nbsp;·&nbsp;&nbsp;{a ? <span style={{ color: INK }}>{a}</span> : "____________________"}
+            {label}&nbsp;&nbsp;·&nbsp;&nbsp;
+            {a ? <span style={{ color: INK }}>{a}</span> : '____________________'}
           </T>
           <T x={502.9} y={461.7 + 21.2 * i} s={11} c={GREY}>
-            {label}&nbsp;&nbsp;·&nbsp;&nbsp;{b || "____________________"}
+            {label}&nbsp;&nbsp;·&nbsp;&nbsp;{b || '____________________'}
           </T>
         </div>
       ))}

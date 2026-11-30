@@ -112,6 +112,7 @@ const QuotationDocument = forwardRef(function QuotationDocument({ model }, ref) 
             key="s"
             left={{
               name: model.approvedBy?.name || ' ',
+              signatureUserId: model.approvedBy?.id ?? null,
               role: ['Approved by', model.approvedBy?.date ? fmtDate(model.approvedBy.date) : '']
                 .filter(has)
                 .join(' · '),

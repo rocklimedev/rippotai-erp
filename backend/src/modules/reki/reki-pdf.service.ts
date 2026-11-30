@@ -8,7 +8,7 @@ import {
   DocumentPdfRenderError,
   inlineDocumentImage,
 } from '@/common/document-pdf/render-document-pdf';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
 import { assertDocumentTypeAccess } from '@/common/security/document-type-access';
@@ -75,15 +75,12 @@ export class SiteReccePdfService {
       );
       return {
         bytes,
-        filename: downloadName(
-          [
-            'Site Recce',
-            recce.project?.name || recce.project_name,
-            `v${recce.version || 1}`,
-          ],
-          'recce.pdf',
-          'Site Recce',
-        ),
+        filename: projectDownloadName({
+          project: recce.project?.name || recce.project_name,
+          document: 'Site Recce',
+          date: recce.recce_date,
+          version: recce.version,
+        }),
       };
     } catch (error) {
       this.logger.error(

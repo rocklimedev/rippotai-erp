@@ -11,6 +11,7 @@ import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState }
 import { Printer } from 'lucide-react';
 import { Button, SelectInput } from '@/components/inos';
 import { toast } from 'sonner';
+import { projectDownloadName } from '@/lib/download-name';
 import monogram from '../../assets/brand/rippotai-monogram.png';
 import { downloadWhenReady, OFFSCREEN_STYLE } from '@/components/print-document/commerce';
 import { useGetQualityChecklistTemplateQuery } from '@/api/site-ops/site-ops.api';
@@ -33,11 +34,6 @@ const esc = (v) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-const fileSafe = (s) =>
-  String(s || 'Checklist')
-    .replace(/[^\w-]+/g, '-')
-    .replace(/-+/g, '-');
-
 const CSS = `
 .ck-doc{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;color:#000;text-align:left;}
 .ck-doc *{box-sizing:border-box;font-family:inherit;letter-spacing:normal;}
@@ -306,7 +302,7 @@ export function PrintChecklistButton({
       {busy && (
         <OffscreenPrint
           docProps={props}
-          fileName={`Checklist_${fileSafe(props.name)}${projectName ? `_${fileSafe(projectName)}` : ''}.pdf`}
+          fileName={projectDownloadName({ project: projectName, document: props.name, version: checklist.version })}
           onDone={() => setBusy(false)}
         />
       )}
@@ -327,7 +323,7 @@ function TemplateLoader({ workHead, onDone }) {
   return (
     <OffscreenPrint
       docProps={props}
-      fileName={`Checklist-template_${fileSafe(currentData.label || workHead)}.pdf`}
+      fileName={projectDownloadName({ document: `Checklist Template ${currentData.label || workHead}` })}
       onDone={onDone}
     />
   );

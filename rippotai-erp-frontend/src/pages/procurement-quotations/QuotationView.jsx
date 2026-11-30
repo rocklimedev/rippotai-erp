@@ -19,6 +19,7 @@ import {
 import { Button, Card, EmptyState, Page, PageHeader, Pill } from '@/components/inos';
 import { useDocumentDownload } from '@/hooks/use-document-download';
 import QuotationPreview from '@/components/quotation-documents/QuotationPreview';
+import { useSavedSignature } from '@/components/print-document/SavedSignature';
 import {
   quotationFileName,
   quotationSheetModel,
@@ -69,6 +70,7 @@ export default function QuotationView() {
 
   const shown = older ? versionRow?.snapshot : q;
   const model = useMemo(() => (shown ? quotationSheetModel(shown) : null), [shown]);
+  const signature = useSavedSignature(model?.approvedBy?.id ?? null);
   const { download, downloading } = useDocumentDownload();
   const pdfVersion = shownVersion ?? q?.version;
   const [excelBusy, setExcelBusy] = useState(false);
@@ -134,7 +136,7 @@ export default function QuotationView() {
         import('@/components/quotation-documents/quotationExcel'),
         import('@/assets/xlsx-templates/quotation.xlsx?url'),
       ]);
-      downloadXlsx(await buildQuotationWorkbook(template, model), quotationFileName(shown, 'xlsx'));
+      downloadXlsx(await buildQuotationWorkbook(template, model, signature.url), quotationFileName(shown, 'xlsx'));
       toast.success('Quotation Excel downloaded');
     } catch (e) {
       console.error(e);
@@ -184,7 +186,7 @@ export default function QuotationView() {
             <Button
               variant="secondary"
               icon={FileSpreadsheet}
-              disabled={!shown}
+              disabled={!shown || signature.loading}
               loading={excelBusy}
               onClick={downloadExcel}
               data-testid="quotation-excel"

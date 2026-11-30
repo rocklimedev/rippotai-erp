@@ -33,7 +33,7 @@ export default function BusinessProposalView() {
     try {
       await downloadDeckPdf(
         ref.current,
-        pdfFileName("Business-Proposal", record.title, 1),
+        pdfFileName("Business-Proposal", snapshot.proposal?.projectDetail?.projectName || record.project?.name || record.title, record.version, record.createdAt || record.created_at),
         { title: record.title },
       );
     } catch {

@@ -122,6 +122,6 @@ import { RolePermissionsCacheModule } from '../rbac/role-permissions-cache';
   // EXPORTS
   // ============================================================
 
-  exports: [UsersService, TeamService],
+  exports: [UsersService, TeamService, UserSignaturesService],
 })
 export class UsersModule {}

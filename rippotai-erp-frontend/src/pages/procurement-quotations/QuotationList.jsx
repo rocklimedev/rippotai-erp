@@ -1,5 +1,5 @@
 // Build › Procurement › Quotation — the shared document list. New quotations start from a
-// Vendor Comparison Sheet (finalise a vendor → Create Quotation).
+// Vendor Comparison Sheet creates a draft when a vendor is finalised.
 import { FileText } from 'lucide-react';
 import { DocumentListPage } from '@/components/doc-list';
 import { usePermission } from '@/hooks/use-permission';

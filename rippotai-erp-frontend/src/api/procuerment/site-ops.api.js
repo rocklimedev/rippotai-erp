@@ -1,4 +1,5 @@
 import { baseApi } from "../../store/baseApi";
+import { projectDownloadName, responseDownloadName } from '@/lib/download-name';
 
 export const siteOperationsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -548,7 +549,7 @@ export const siteOperationsApi = baseApi.injectEndpoints({
           const url = URL.createObjectURL(await response.blob());
           const link = document.createElement("a");
           link.href = url;
-          link.download = "execution-checklist.xlsx";
+          link.download = responseDownloadName(response.headers.get('Content-Disposition'), projectDownloadName({ document: 'Execution Checklist', source: 'export.xlsx' }));
           document.body.appendChild(link);
           link.click();
           link.remove();

@@ -55,7 +55,7 @@ function PreviewModal({ template, values, project, onClose }) {
       open
       onClose={onClose}
       title={template.name}
-      description="Generated from this project's details. Signatures and signing dates stay blank."
+      description="Generated from this project's details."
       width={920}
       footer={
         <>

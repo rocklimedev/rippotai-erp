@@ -1,10 +1,16 @@
 // Delivery Challan — goods received at site against a PO, in the shared Rippotai print format.
 import React, { forwardRef, useMemo } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import { PrintDocument, KV, SignOff, has, fmtDate } from '../print-document';
 import { COMMERCE_CLASS, fmtPhone, qty } from '../print-document/commerce';
 
-export const deliveryChallanFileName = (dc) =>
-  `Delivery-Challan_${String(dc?.challan_number || 'draft').replace(/[^\w-]+/g, '-')}.pdf`;
+export const deliveryChallanFileName = (dc, project = dc?.project) =>
+  projectDownloadName({
+    project: project?.name || dc?.project_name,
+    document: ['Delivery Challan', dc?.challan_number].filter(Boolean).join(' '),
+    date: dc?.challan_date || dc?.created_at,
+    version: dc?.version,
+  });
 
 const n = (v) => Number(v || 0);
 // Blank numbered lines fill the rest of the one A4 sheet so goods can be written in by hand.
@@ -108,6 +114,7 @@ const DeliveryChallanDocument = forwardRef(function DeliveryChallanDocument(
             }
             left={{
               name: person(dc.dispatched_by) || ven.company_name || ven.name || 'Supplier',
+              signatureUserId: null,
               role: [
                 'Dispatched by',
                 dc.dispatched_at ? fmtDate(dc.dispatched_at, { short: true }) : '',
@@ -117,6 +124,7 @@ const DeliveryChallanDocument = forwardRef(function DeliveryChallanDocument(
             }}
             right={{
               name: person(dc.received_by) || ' ',
+              signatureUserId: dc.received_by || null,
               role: [
                 'Received at site',
                 dc.received_at ? fmtDate(dc.received_at, { short: true }) : '',

@@ -111,7 +111,7 @@ export default function DrawingsRegister() {
       .filter(
         (d) =>
           !s ||
-          [d.drawingNumber, d.title, d.discipline, projectName(d.projectId)]
+          [d.drawingNumber, d.title, d.discipline, d.roomName, projectName(d.projectId)]
             .filter(Boolean)
             .some((t) => String(t).toLowerCase().includes(s)),
       )
@@ -294,7 +294,9 @@ export default function DrawingsRegister() {
                 />
                 <div className="ds-dcard__body">
                   <span className="ds-dcard__num">{d.drawingNumber}</span>
-                  <span className="ds-dcard__title">{d.title}</span>
+                  <span className="ds-dcard__title">
+                    {[d.title, d.roomName].filter(Boolean).join(' · ')}
+                  </span>
                   <span className="ds-dcard__sub">
                     {projectId ? phaseLabel(d.phaseCode) : projectName(d.projectId)} ·{' '}
                     {d.discipline || '—'}
@@ -354,7 +356,9 @@ export default function DrawingsRegister() {
                       <td className="ds-mono" style={{ fontWeight: 650, fontSize: 13 }}>
                         {d.drawingNumber}
                       </td>
-                      <td style={{ fontWeight: 600 }}>{d.title}</td>
+                      <td style={{ fontWeight: 600 }}>
+                        {[d.title, d.roomName].filter(Boolean).join(' · ')}
+                      </td>
                       <td className="muted">{projectName(d.projectId)}</td>
                       <td>{d.discipline || '—'}</td>
                       <td>

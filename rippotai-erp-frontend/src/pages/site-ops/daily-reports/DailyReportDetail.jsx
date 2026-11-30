@@ -128,7 +128,7 @@ export default function DailyReportDetail() {
     while (!docRef.current && Date.now() - t0 < 3000)
       await new Promise((res) => setTimeout(res, 60));
     await waitForPages(docRef.current);
-    download(pdfFileName('Daily-Site-Report', `${project.name || 'project'}-${r.reportDate}`, 1), {
+    download(pdfFileName('Daily-Site-Report', project.name, 1, r.reportDate), {
       title: `Daily Site Report — ${project.name || ''} — ${fmtDate(r.reportDate)}`,
       label: 'daily site report',
     });
@@ -141,7 +141,7 @@ export default function DailyReportDetail() {
       const { downloadDailyReportWorkbook } = await import('./dailyReportExcel');
       await downloadDailyReportWorkbook(
         r,
-        `Daily-Site-Report_${project.name || 'project'}_${r.reportDate}`,
+        pdfFileName('Daily-Site-Report', project.name, 1, r.reportDate).replace(/\.pdf$/, ''),
       );
     } catch {
       toast.error('Could not create the Excel file');

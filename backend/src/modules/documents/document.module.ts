@@ -10,6 +10,9 @@ import { DocumentVersion } from './models/document-version.model';
 import { DocumentType } from './models/document-type.model';
 import { DocumentRequirement } from './models/document-requirement.model';
 import { Drawing } from './models/drawing.model';
+import { ContractTemplate } from './models/contract-template.model';
+import { ContractTemplatesController } from './contract-templates.controller';
+import { UsersModule } from '../users/users.module';
 
 // Project Phases
 import { ProjectPhase } from '../projects/models/project-phase.model';
@@ -55,6 +58,7 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
 
 @Module({
   imports: [
+    UsersModule,
     ApprovalPolicyModule,
     SequelizeModule.forFeature([
       // ============================================
@@ -66,6 +70,7 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
       DocumentType,
       DocumentRequirement,
       Drawing,
+      ContractTemplate,
 
       // ============================================
       // PROJECT PHASES
@@ -111,6 +116,7 @@ import { CdnModule } from '@/modules/cdn/cdn.module';
   // ============================================
   controllers: [
     DocumentsController,
+    ContractTemplatesController,
     DocumentRegisterController,
     DocumentRequirementsController,
     DocumentTypesController,

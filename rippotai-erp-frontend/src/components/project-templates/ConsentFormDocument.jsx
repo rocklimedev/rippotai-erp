@@ -65,6 +65,7 @@ export default forwardRef(function ConsentFormDocument({ values }, ref) {
               />
               <WSign
                 label="For Rippotai"
+                useProfileSignature
                 lines={["Authorised Signatory", { label: "Name -", value: "" }, { label: "Date -", value: "" }]}
               />
             </div>

@@ -3,7 +3,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import { DocumentPdfRenderError } from '@/common/document-pdf/render-document-pdf';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
@@ -14,6 +14,7 @@ import {
 import { ProjectsService } from '../projects/projects.service';
 import { renderPaymentPdf } from './document/render-payment-pdf';
 import { PaymentSchedulesService } from './payment-schedule.service';
+import { UserSignaturesService } from '../users/user-signature.service';
 
 @Injectable()
 export class PaymentSchedulePdfService {
@@ -23,6 +24,7 @@ export class PaymentSchedulePdfService {
   constructor(
     private readonly schedules: PaymentSchedulesService,
     private readonly projects: ProjectsService,
+    private readonly signatures?: UserSignaturesService,
   ) {}
 
   async export(id: string, actor: CurrentUserPayload) {
@@ -46,12 +48,16 @@ export class PaymentSchedulePdfService {
           ? await this.projects.getDocumentPeople(schedule.projectId)
           : {};
       return {
-        bytes: await renderPaymentPdf(schedule, people),
-        filename: downloadName(
-          ['Payment Schedule', schedule.project?.name],
-          'payment-schedule.pdf',
-          'Payment Schedule',
-        ),
+        bytes: await renderPaymentPdf(schedule, {
+          ...people,
+          signature: await this.signatures?.documentImage(actor.id),
+          signerName: actor.name,
+        }),
+        filename: projectDownloadName({
+          project: schedule.project?.name,
+          document: 'Payment Schedule',
+          date: schedule.createdAt,
+        }),
       };
     } catch (error) {
       this.logger.error(

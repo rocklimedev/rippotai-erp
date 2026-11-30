@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DocumentPdfRenderError } from '@/common/document-pdf/render-document-pdf';
+import { projectDownloadName } from '@/common/download-name';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
 import {
@@ -11,6 +12,7 @@ import {
   PROJECT_FINANCIAL_VALUES_PERMISSION,
 } from '@/common/security/project-financial-values';
 import { SettingsService } from '../settings/settings.service';
+import { UserSignaturesService } from '../users/user-signature.service';
 import {
   quotationCompanyDefaults,
   type QuotationCompany,
@@ -30,6 +32,7 @@ export class ProcurementQuotationPdfService {
   constructor(
     private readonly quotations: ProcurementQuotationsService,
     private readonly settings: SettingsService,
+    private readonly signatures?: UserSignaturesService,
   ) {}
 
   async export(
@@ -96,13 +99,21 @@ export class ProcurementQuotationPdfService {
         ? await this.loadCompany()
         : quotationCompanyDefaults;
       const revision = version ?? record.version ?? 1;
-      const reference = String(record.quotation_number || 'draft').replace(
-        /[^\w-]+/g,
-        '-',
-      );
+      if (record.approved_at && record.approved_by === actor.id) {
+        record.approvalSignature = await this.signatures?.documentImage(
+          actor.id,
+        );
+      }
       return {
         result: await render(record, company, showPrices),
-        filename: `Quotation_${reference}${revision > 1 ? '_v' + revision : ''}.pdf`,
+        filename: projectDownloadName({
+          project: record.project_name || record.project?.name,
+          document: record.quotation_number
+            ? `Quotation ${record.quotation_number}`
+            : 'Quotation',
+          date: record.quotation_date || record.created_at,
+          version: revision,
+        }),
       };
     } catch (error) {
       this.logger.error(

@@ -1,4 +1,5 @@
 // Formatting helpers shared by every printable document.
+import { projectDownloadName } from '@/lib/download-name';
 
 /** true when a value is worth printing (non-empty string/number/array). */
 export const has = (v) =>
@@ -87,9 +88,8 @@ export const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '') || 'document';
 
-/** Standard file name: Site-Recce_<project-slug>_v<n>.pdf */
-export const pdfFileName = (docType, projectName, version = 1) =>
-  `${String(docType).trim().replace(/\s+/g, '-')}_${slugify(projectName)}_v${version || 1}.pdf`;
+export const pdfFileName = (docType, projectName, version = 1, date) =>
+  projectDownloadName({ project: projectName, document: docType, date, version });
 
 /** "SITE PREPARATION" / "site_preparation" → "Site Preparation" */
 export const titleCase = (v) =>

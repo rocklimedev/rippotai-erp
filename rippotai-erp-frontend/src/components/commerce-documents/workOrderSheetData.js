@@ -124,6 +124,7 @@ export function workOrderSheetData(wo, company) {
         title: 'FOR RIPPOTAI',
         caption: 'Authorised Signatory',
         name: wo.rippotai_signatory_name,
+        signatureUrl: wo.rippotai_signature_url,
         date: wo.rippotai_signed_at ? sheetDate(wo.rippotai_signed_at) : '',
       },
       right: {

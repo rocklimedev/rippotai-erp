@@ -1,6 +1,8 @@
 // Procurement Quotation → the rows of the original QUOTATION TEMPLATE (QUOTATION TEMPLATE.pdf /
 // .xlsx). The template is the ESTIMATE sheet with the title QUOTATION, so the PDF reuses the
 // estimate sheet renderer (EstimateSheetDocument) and the Excel fills QUOTATION TEMPLATE.xlsx.
+import { projectDownloadName } from '../../lib/download-name.js';
+
 const has = (v) => v !== null && v !== undefined && String(v).trim() !== "";
 const num = (v) => Number(v || 0);
 const pct = (v) => `${num(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`;
@@ -82,10 +84,13 @@ export function quotationSheetModel(q) {
     grandTotal: t.total,
     payment: (q.payment_terms || []).filter((p) => has(p?.stage)).map((p) => ({ stage: p.stage, date: p.date, amount: p.amount, remarks: p.remarks })),
     terms: terms.length ? terms : QUOTATION_DEFAULT_TERMS,
-    approvedBy: q.approved_at ? { name: q.approver?.name || "", date: q.approved_at } : null,
+    approvedBy: q.approved_at ? { id: q.approved_by || q.approver?.id, name: q.approver?.name || "", date: q.approved_at } : null,
     contractor: { name: "", company: "" },
   };
 }
 
-export const quotationFileName = (q, ext) =>
-  `Quotation_${String(q?.quotation_number || "draft").replace(/[^\w-]+/g, "-")}${q?.version > 1 ? `_v${q.version}` : ""}.${ext}`;
+export const quotationFileName = (q, ext = 'pdf') => projectDownloadName({
+  project: q?.project_name || q?.project?.name,
+  document: q?.quotation_number ? `Quotation ${q.quotation_number}` : 'Quotation',
+  date: q?.quotation_date || q?.created_at, version: q?.version, source: `export.${ext}`,
+});

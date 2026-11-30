@@ -4,6 +4,7 @@
 // Terms & Conditions, APPROVED BY / CONTRACTOR'S SIGNATURE. Every style, merge, width, height and
 // the print setup come from the template; Amount = Rate × Quantity and the totals stay formulas.
 import { copyRowStyle, fillTable, insertRows, loadXlsxTemplate, wrappedHeight, writeXlsx } from "../../lib/xlsxTemplate.js";
+import { acquirePrivateImage } from "../../lib/private-image.js";
 
 const SHEET = "QUOTATION TEMPLATE";
 const FIRST_ITEM = 15;
@@ -23,7 +24,7 @@ const phone = (p) => String(p || "").replace(/^\+91\s*/, "").replace(/\s/g, "") 
  * @param template URL (browser) or ArrayBuffer (tests) of QUOTATION TEMPLATE.xlsx
  * @param model    quotationSheetModel(quotation)
  */
-export async function buildQuotationWorkbook(template, model) {
+export async function buildQuotationWorkbook(template, model, signatureUrl) {
   const wb = await loadXlsxTemplate(template);
   wb.creator = "Rippotai Architecture";
   wb.title = `Quotation ${model.number || ""}`.trim();
@@ -160,6 +161,20 @@ export async function buildQuotationWorkbook(template, model) {
     const a = ws.getCell(`A${sign}`);
     a.value = [model.approvedBy.name, model.approvedBy.date ? new Date(model.approvedBy.date).toLocaleDateString("en-GB") : ""].filter(Boolean).join(" · ");
     a.alignment = { vertical: "bottom" };
+    if (signatureUrl) {
+      const lease = acquirePrivateImage(signatureUrl);
+      try {
+        const image = await (await fetch(await lease.promise)).blob();
+        const extension = image.type === "image/png" ? "png" : "jpeg";
+        const id = wb.addImage({ buffer: await image.arrayBuffer(), extension });
+        ws.addImage(id, {
+          tl: { col: 0.08, row: sign - 0.8 },
+          ext: { width: 105, height: 29 },
+        });
+      } finally {
+        lease.release();
+      }
+    }
   }
   return writeXlsx(wb);
 }

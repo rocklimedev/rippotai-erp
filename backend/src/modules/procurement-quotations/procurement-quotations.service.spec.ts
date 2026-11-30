@@ -1,5 +1,6 @@
 import {
   linesFromComparison,
+  ProcurementQuotationsService,
   quotationTotals,
 } from './procurement-quotations.service';
 
@@ -72,6 +73,40 @@ describe('procurement quotation lines', () => {
       { amount: 900, tax: 0 },
     ]);
     expect(t).toMatchObject({ subtotal: 2150, tax: 225, total: 2375 });
+  });
+});
+
+describe('automatic quotation creation', () => {
+  it('creates a linked draft once and leaves an existing quotation alone on retry', async () => {
+    const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+    const findByPk = jest.fn().mockResolvedValue({ id: 'sheet', project_id: 'project', snapshot });
+    const findOne = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'quotation' });
+    const createDraft = jest.fn().mockResolvedValue('quotation');
+    const update = jest.fn();
+    const service: ProcurementQuotationsService = Object.assign(
+      Object.create(ProcurementQuotationsService.prototype),
+      {
+        sequelize: { transaction: (run: (tx: typeof transaction) => unknown) => run(transaction) },
+        comparisons: { findByPk },
+        quotations: { findOne },
+        get: jest.fn().mockResolvedValue({ id: 'quotation' }),
+        createDraft,
+        update,
+      },
+    );
+    const request = { comparison_id: 'sheet', vendor_id: 'v1', mode: 'create-only' as const };
+
+    await expect(service.fromComparison(request, 'staff')).resolves.toMatchObject({ created: true });
+    await expect(service.fromComparison(request, 'staff')).resolves.toMatchObject({ created: false });
+    expect(findByPk).toHaveBeenCalledWith('sheet', { transaction, lock: 'UPDATE' });
+    expect(createDraft).toHaveBeenCalledTimes(1);
+    expect(createDraft).toHaveBeenCalledWith(
+      { project_id: 'project', vendor_id: 'v1', items: linesFromComparison(snapshot, 'v1') },
+      'staff',
+      transaction,
+      'sheet',
+    );
+    expect(update).not.toHaveBeenCalled();
   });
 });
 

@@ -45,6 +45,7 @@ export const UPLOAD_DOCUMENTS = {
   contract: {
     key: 'contract',
     name: 'Contract',
+    hasTemplates: true,
     target: 'DOCUMENT',
     typeCodes: ['PLAN_SIGNED_CONTRACT'],
     listPath: '/design/contract',
@@ -52,6 +53,7 @@ export const UPLOAD_DOCUMENTS = {
   agreement: {
     key: 'agreement',
     name: 'Agreement',
+    hasTemplates: true,
     target: 'DOCUMENT',
     typeCodes: ['PLAN_SIGNED_AGREEMENT'],
     listPath: '/build/agreement',

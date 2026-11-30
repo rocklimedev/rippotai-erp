@@ -85,7 +85,7 @@ export class VisitStageService {
       });
       for (const v of visits) byStage.set(v.stage_id, v.toJSON());
     }
-    return buildArchitectVisitScheduleWorkbook({
+    const buffer = await buildArchitectVisitScheduleWorkbook({
       projectName,
       rows: stages.map((s: any) => {
         const v = byStage.get(s.id);
@@ -111,5 +111,6 @@ export class VisitStageService {
         };
       }),
     });
+    return { buffer, projectName };
   }
 }

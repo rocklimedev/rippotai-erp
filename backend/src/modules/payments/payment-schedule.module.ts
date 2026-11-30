@@ -1,4 +1,5 @@
 import { ProjectsModule } from '../projects/projects.module';
+import { UsersModule } from '../users/users.module';
 import { PaymentSchedulePdfService } from './payment-schedule-pdf.service';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -13,6 +14,7 @@ import { TermsTemplateVersion } from '../metas/models/terms-template-version.mod
 
 @Module({
   imports: [
+    UsersModule,
     ProjectsModule,
     SequelizeModule.forFeature([
       PaymentSchedule,

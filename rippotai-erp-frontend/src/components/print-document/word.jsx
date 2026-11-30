@@ -6,6 +6,7 @@
 //   section rule black 1 pt, sub-heading rule gold 0.75 pt.
 // Use with <PrintDocument variant="word" wordCover={…} sections={…} />.
 import React from 'react';
+import SavedSignature from './SavedSignature';
 import './word.css';
 import coverLogo from '../../assets/brand/word/rippotai-cover-logo.png';
 import coverCube from '../../assets/brand/word/rippotai-cover-cube.png';
@@ -338,10 +339,11 @@ export function WLabelTable({
 }
 
 /** Signature column: spaced caps label, signature rule, then "Name - …" / "Date - …" lines. */
-export function WSign({ label, lines, ruleTone = 'dark', style }) {
+export function WSign({ label, lines, ruleTone = 'dark', style, useProfileSignature = false }) {
   return (
     <div className="wd-sign" style={style}>
       {label && <div className="wd-sign__label">{label}</div>}
+      {useProfileSignature && <SavedSignature />}
       <div className={cx('wd-sign__rule', `wd-sign__rule--${ruleTone}`)} />
       {(lines || []).map((l, i) => (
         <div key={i} className="wd-sign__line">

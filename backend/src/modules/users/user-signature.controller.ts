@@ -1,4 +1,6 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { CurrentUser } from '@/common/decorator/current-user.decorator';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import {
   Controller,
   Post,
@@ -10,6 +12,7 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UserSignaturesService } from './user-signature.service';
@@ -43,9 +46,16 @@ export class UserSignatureController {
 
   @RequirePermission('user-signatures:read')
   @Get(':userId')
-  @UseGuards(CdnGuard)
-  async getSignature(@Param('userId') userId: string) {
-    return this.signatureService.findByUserId(userId);
+  async getSignature(
+    @Param('userId') userId: string,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    if (userId !== user.id) {
+      throw new ForbiddenException(
+        'You can only read your own saved signature',
+      );
+    }
+    return this.signatureService.findByUserId(user.id);
   }
 
   @RequirePermission('user-signatures:delete')

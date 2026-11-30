@@ -4,7 +4,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import { DocumentPdfRenderError } from '@/common/document-pdf/render-document-pdf';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
@@ -57,11 +57,12 @@ export class PlanOfActionPdfService {
       ]);
       return {
         bytes: await renderPoaPdf(plan, { ...people, client }),
-        filename: downloadName(
-          ['Plan of Action', plan.project?.name, `v${plan.version || 1}`],
-          'plan-of-action.pdf',
-          'Plan of Action',
-        ),
+        filename: projectDownloadName({
+          project: plan.project?.name,
+          document: 'Plan of Action',
+          date: plan.published_at || plan.createdAt,
+          version: plan.version,
+        }),
       };
     } catch (error) {
       this.logger.error(

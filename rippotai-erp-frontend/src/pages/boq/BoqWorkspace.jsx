@@ -493,7 +493,7 @@ export default function BoqWorkspace() {
     try {
       await exportExcel({
         boqId: id,
-        filename: `${boq?.boq_number || `BOQ-V${boq?.version || 1}`}.xlsx`,
+        filename: boqFileName(boq).replace(/\.pdf$/, '.xlsx'),
       }).unwrap();
       toast.success('Excel downloaded');
     } catch {

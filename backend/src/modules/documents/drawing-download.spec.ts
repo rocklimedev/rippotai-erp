@@ -10,12 +10,14 @@ describe('drawing download responses', () => {
           {
             id: 'revision',
             revision: 'V2',
+            issueDate: '2026-11-30',
             storageFilename: 'private-file.pdf',
             filename: 'plan.pdf',
             mime: 'application/pdf',
           },
         ],
       }),
+      projectName: jest.fn().mockResolvedValue('North Square'),
       streamFile: jest.fn().mockResolvedValue(undefined),
     };
     const response: any = {
@@ -40,7 +42,7 @@ describe('drawing download responses', () => {
     await controller.downloadRevision('drawing', 'revision', response);
     expect(response.setHeader).toHaveBeenCalledWith(
       'Content-Disposition',
-      expect.stringContaining('filename="Ground Floor Plan - A-01 - V2.pdf"'),
+      expect.stringContaining('filename="North-Square_Ground-Floor-Plan_2026-11-30_V2.pdf"'),
     );
   });
 
@@ -63,7 +65,7 @@ describe('drawing download responses', () => {
 
       expect(response.setHeader).toHaveBeenCalledWith(
         'Content-Disposition',
-        expect.stringContaining('filename="Ground Floor Plan - V2.pdf"'),
+        expect.stringContaining('filename="North-Square_Ground-Floor-Plan_2026-11-30_V2.pdf"'),
       );
     },
   );

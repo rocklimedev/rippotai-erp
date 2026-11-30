@@ -33,16 +33,9 @@ import VersionHistory from '@/components/record-context/VersionHistory';
 import DeleteRateComparison from '@/components/materials/DeleteRateComparison';
 import { usePermission } from '@/hooks/use-permission';
 import { useCreateQuotationFromComparisonMutation } from '@/api/procuerment/procurement-quotation.api';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import QuotationPreview from '@/components/quotation-documents/QuotationPreview';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
+import { projectDownloadName } from '@/lib/download-name';
 import { downloadXlsx } from '@/lib/xlsxTemplate';
 import { buildVendorComparisonWorkbook } from './vendorComparisonExcel';
 import { buildVendorEstimateWorkbook } from './vendorEstimateExcel';
@@ -74,7 +67,6 @@ const list = (response) => {
 
 export default function VendorRateComparison() {
   const { id } = useParams();
-  const [savedQuotation, setSavedQuotation] = useState(null);
   const catalogueQuery = useGetVendorTradesQuery();
   const query = useGetRateComparisonQuery(id, {
     skip: !id,
@@ -113,39 +105,17 @@ export default function VendorRateComparison() {
       </Page>
     );
   return (
-    <>
-      <Workspace
-        key={id || 'new'}
-        initialSheet={id ? query.currentData : null}
-        catalogue={list(catalogueQuery.data)}
-        catalogueError={catalogueQuery.isError}
-        retryCatalogue={catalogueQuery.refetch}
-        onQuotationSaved={setSavedQuotation}
-      />
-      <Sheet
-        open={Boolean(savedQuotation)}
-        onOpenChange={(open) => !open && setSavedQuotation(null)}
-      >
-        <SheetContent className="h-full w-full overflow-y-auto sm:max-w-[900px]">
-          {savedQuotation && (
-            <>
-              <SheetHeader>
-                <SheetTitle>Quotation {savedQuotation.quotation_number}</SheetTitle>
-                <SheetDescription>
-                  {savedQuotation.refilled ? 'Updated' : 'Created'} for{' '}
-                  {savedQuotation.vendor_name || savedQuotation.vendor?.name}.
-                </SheetDescription>
-              </SheetHeader>
-              <QuotationPreview id={savedQuotation.id} version={savedQuotation.version} />
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
-    </>
+    <Workspace
+      key={id || 'new'}
+      initialSheet={id ? query.currentData : null}
+      catalogue={list(catalogueQuery.data)}
+      catalogueError={catalogueQuery.isError}
+      retryCatalogue={catalogueQuery.refetch}
+    />
   );
 }
 
-function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, onQuotationSaved }) {
+function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [title, setTitle] = useState(initialSheet?.title || '');
@@ -235,6 +205,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
   const [createTrade, creatingTrade] = useCreateVendorTradeMutation();
   const [createQuotation] = useCreateQuotationFromComparisonMutation();
   const [quotationPending, setQuotationPending] = useState(false);
+  const saveInProgress = useRef(false);
   const state = JSON.stringify({ title, projectId, notes, trades });
   const dirty = state !== saved;
   useEffect(() => {
@@ -325,7 +296,8 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
     }
     return null;
   };
-  const save = async ({ nextTrades = trades, forQuotation = false } = {}) => {
+  const save = async ({ nextTrades = trades, finalisedVendor } = {}) => {
+    if (saveInProgress.current) return;
     const error = validate(nextTrades);
     if (error) {
       toast.error(error);
@@ -337,18 +309,63 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
       notes,
       snapshot: { schema_version: 2, trades: nextTrades },
     };
+    saveInProgress.current = true;
+    setQuotationPending(true);
     try {
       const result = await (
         initialSheet ? update({ id: initialSheet.id, revision, ...body }) : create(body)
       ).unwrap();
       setRevision(result.revision);
       setSaved(JSON.stringify({ title, projectId, notes, trades: nextTrades }));
-      toast.success('Vendor comparison saved');
-      if (!initialSheet && !forQuotation)
-        navigate(`${basePath}/${result.id}/edit`, { replace: true });
+      let created = false;
+      let failed = false;
+      if (canCreateQuotation) {
+        const finalisedVendors = new Map();
+        for (const trade of nextTrades) {
+          const vendor = trade.vendors.find((entry) => entry.id === trade.finalised_vendor_id);
+          if (!vendor || vendor.custom) continue;
+          finalisedVendors.set(vendor.id, (finalisedVendors.get(vendor.id) ?? true) && completeQuote(vendor));
+        }
+        for (const [vendorId, complete] of finalisedVendors) {
+          if (!complete) continue;
+          try {
+            const quotation = await createQuotation({
+              comparison_id: result.id,
+              vendor_id: vendorId,
+              mode: 'create-only',
+            }).unwrap();
+            if (quotation.created) {
+              created = true;
+              toast.success(`Quotation ${quotation.quotation_number} created`);
+            }
+          } catch (error) {
+            failed = true;
+            toast.error([error?.data?.message || 'Could not create quotation'].flat().join('. '));
+          }
+        }
+      }
+      if (!created && !failed) {
+        if (canCreateQuotation && finalisedVendor?.custom) {
+          toast.info('Vendor finalised. To create a quotation, select and finalise a vendor from the directory.');
+        } else if (canCreateQuotation && finalisedVendor && nextTrades.some((trade) =>
+          trade.finalised_vendor_id === finalisedVendor.id &&
+          !completeQuote(trade.vendors.find((vendor) => vendor.id === finalisedVendor.id)),
+        )) {
+          toast.info('Vendor finalised. A quotation will be created when all their finalised rates are saved.');
+        } else {
+          toast.success('Vendor comparison saved');
+        }
+      }
+      if (!initialSheet) {
+        const query = new URLSearchParams({
+          tab: workspaceTab,
+          ...(workspaceTab === 'comparison' && activeId && { trade: activeId }),
+        });
+        navigate(`${basePath}/${result.id}/edit?${query}`, { replace: true });
+      }
       return result;
     } catch (error) {
-      if (!forQuotation && !initialSheet && error?.status === 409 && error?.data?.comparison_id) {
+      if (!initialSheet && error?.status === 409 && error?.data?.comparison_id) {
         toast.info('This project already has a vendor comparison. Opening its saved data.');
         navigate(`${basePath}/${error.data.comparison_id}/edit`, {
           replace: true,
@@ -356,67 +373,18 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
         return;
       }
       toast.error([error?.data?.message || 'Could not save comparison'].flat().join('. '));
-    }
-  };
-  const makeQuotation = async (vendor, { nextTrades = trades, confirm = false } = {}) => {
-    if (saving || quotationPending) return;
-    if (vendor.custom) {
-      toast.info('Select a vendor from the vendor directory to create a quotation.');
-      return;
-    }
-    const incompleteTrade = nextTrades.find(
-      (trade) =>
-        trade.finalised_vendor_id === vendor.id &&
-        !completeQuote(trade.vendors.find((entry) => entry.id === vendor.id)),
-    );
-    if (incompleteTrade) {
-      toast.info(
-        `Complete the vendor’s quote for ${incompleteTrade.name} to create the quotation.`,
-      );
-      return;
-    }
-    setQuotationPending(true);
-    let sheet;
-    try {
-      if (
-        confirm &&
-        !(await appConfirm(
-          `Create or update the quotation for ${vendor.name} using their finalised trades?`,
-        ))
-      )
-        return;
-      sheet =
-        dirty || !initialSheet || nextTrades !== trades
-          ? await save({ nextTrades, forQuotation: true })
-          : initialSheet;
-      if (!sheet) return;
-      const quotation = await createQuotation({
-        comparison_id: sheet.id,
-        vendor_id: vendor.id,
-      }).unwrap();
-      onQuotationSaved(quotation);
-    } catch (error) {
-      toast.error([error?.data?.message || 'Could not create quotation'].flat().join('. '));
     } finally {
+      saveInProgress.current = false;
       setQuotationPending(false);
-      if (!initialSheet && sheet) {
-        const query = new URLSearchParams({
-          tab: workspaceTab,
-          ...(workspaceTab === 'comparison' && activeId && { trade: activeId }),
-        });
-        navigate(`${basePath}/${sheet.id}/edit?${query}`, { replace: true });
-      }
     }
   };
   const finaliseVendor = (vendor) => {
-    const picked = active.finalised_vendor_id === vendor.id;
+    if (saveInProgress.current) return;
     const nextTrades = trades.map((trade) =>
-      trade.id === active.id ? { ...trade, finalised_vendor_id: picked ? '' : vendor.id } : trade,
+      trade.id === active.id ? { ...trade, finalised_vendor_id: vendor.id } : trade,
     );
     setTrades(nextTrades);
-    if (!picked && canCreateQuotation) {
-      void makeQuotation(vendor, { nextTrades, confirm: true });
-    }
+    void save({ nextTrades, finalisedVendor: vendor });
   };
   const exportExcel = async () => {
     const error = validate();
@@ -431,7 +399,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
           notes,
           trades,
         }),
-        `${title.replace(/[^a-z0-9_-]/gi, '_')}.xlsx`,
+        projectDownloadName({ project: project?.name, document: title, version: revision, source: 'export.xlsx' }),
       );
     } catch {
       toast.error('Could not export comparison');
@@ -451,7 +419,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
       });
       downloadXlsx(
         await wb.xlsx.writeBuffer(),
-        `Estimate - ${vendor.name || 'Vendor'} - ${project?.name || title}.xlsx`,
+        projectDownloadName({ project: project?.name, document: `Estimate ${vendor.name || 'Vendor'}`, version: revision, source: 'export.xlsx' }),
       );
     } catch {
       toast.error('Could not export the estimate');
@@ -580,18 +548,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
     (trade) => !trade.finalised_vendor_id && trade.vendors.length,
   ).length;
   const notStartedCount = pendingCount - inProgressCount;
-  const quotationVendors = [
-    ...new Map(
-      finalisedTrades.flatMap((trade) =>
-        trade.vendors
-          .filter(
-            (vendor) =>
-              vendor.id === trade.finalised_vendor_id && !vendor.custom && completeQuote(vendor),
-          )
-          .map((vendor) => [vendor.id, vendor]),
-      ),
-    ).values(),
-  ];
   const activeIndex = trades.findIndex((trade) => trade.id === activeId);
   const nextTrade = trades[activeIndex + 1];
   const previousTrade = trades[activeIndex - 1];
@@ -771,26 +727,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
                       onClick={(e) => {
                         e.currentTarget.closest('details')?.removeAttribute('open');
                         exportEstimate(vendor);
-                      }}
-                    >
-                      {vendor.name}
-                    </Button>
-                  ))}
-                </div>
-              </details>
-            )}
-            {canCreateQuotation && quotationVendors.length > 0 && (
-              <details className="vc-menu">
-                <summary>Create quotation</summary>
-                <div className="vc-menu-content">
-                  {quotationVendors.map((vendor) => (
-                    <Button
-                      key={vendor.id}
-                      variant="ghost"
-                      disabled={saving || quotationPending}
-                      onClick={(event) => {
-                        event.currentTarget.closest('details')?.removeAttribute('open');
-                        void makeQuotation(vendor);
                       }}
                     >
                       {vendor.name}
@@ -1240,16 +1176,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, on
                                       }
                                     >
                                       Clear finalisation
-                                    </Button>
-                                  )}
-                                  {picked && canCreateQuotation && (
-                                    <Button
-                                      size="sm"
-                                      disabled={saving || quotationPending}
-                                      onClick={() => makeQuotation(vendor, { confirm: true })}
-                                      data-testid="vendor-create-quotation"
-                                    >
-                                      Create quotation
                                     </Button>
                                   )}
                                   <Button

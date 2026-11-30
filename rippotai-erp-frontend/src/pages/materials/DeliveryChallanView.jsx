@@ -351,7 +351,7 @@ export default function DeliveryChallanView() {
    */
 
   const downloadPdf = () =>
-    downloadDoc(deliveryChallanFileName(challan), {
+    downloadDoc(deliveryChallanFileName(challan, unwrap(projectRes)), {
       title: `Delivery Challan ${challan?.challan_number || ''}`,
       label: 'delivery challan',
     });

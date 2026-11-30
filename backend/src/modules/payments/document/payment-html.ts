@@ -8,6 +8,8 @@ import type { DocumentTerm } from '@/common/document-pdf/document-terms';
 export interface PaymentCoverPeople {
   architect?: string;
   lead?: string;
+  signature?: string | null;
+  signerName?: string;
 }
 
 const footer = html`<footer class="wd-foot">PAYMENT SCHEDULE</footer>`;
@@ -39,6 +41,6 @@ export function paymentScheduleHtml(
         lead: people.lead,
       },
     }),
-    sections: buildScheduleSections(schedule, terms),
+    sections: buildScheduleSections(schedule, terms, people),
   });
 }

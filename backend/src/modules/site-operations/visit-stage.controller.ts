@@ -1,5 +1,9 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
+import {
   Body,
   Controller,
   Delete,
@@ -38,14 +42,22 @@ export class VisitStageController {
     @Query('projectId') projectId: string | undefined,
     @Res() res: Response,
   ) {
-    const buffer = await this.service.exportSchedule(projectId || undefined);
+    const { buffer, projectName } = await this.service.exportSchedule(
+      projectId || undefined,
+    );
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
     res.setHeader(
       'Content-Disposition',
-      'attachment; filename="architect-visit-schedule.xlsx"',
+      downloadDisposition(
+        projectDownloadName({
+          project: projectName,
+          document: 'Architect Visit Schedule',
+          source: 'export.xlsx',
+        }),
+      ),
     );
     res.send(buffer);
   }

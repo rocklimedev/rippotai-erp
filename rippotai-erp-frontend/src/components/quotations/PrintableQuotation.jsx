@@ -1,4 +1,5 @@
 import React from 'react';
+import SavedSignature from '@/components/print-document/SavedSignature';
 
 import { formatCurrency, formatDate } from '../../lib/helpers';
 
@@ -717,28 +718,9 @@ export default function PrintableQuotation({
             textAlign: 'center',
           }}
         >
-          {adminSignature && (
-            <img
-              src={adminSignature}
-              alt="Authorized Signature"
-              crossOrigin="anonymous"
-              style={{
-                display: 'block',
-                width: '48mm',
-                height: '20mm',
-                objectFit: 'contain',
-                margin: '0 auto 3mm',
-              }}
-            />
-          )}
-
-          {!adminSignature && (
-            <div
-              style={{
-                height: '20mm',
-              }}
-            />
-          )}
+          <div style={{ height: '23mm' }}>
+            <SavedSignature src={adminSignature} style={{ width: '48mm', height: '20mm', margin: '0 auto', objectPosition: 'center' }} />
+          </div>
 
           <div
             style={{

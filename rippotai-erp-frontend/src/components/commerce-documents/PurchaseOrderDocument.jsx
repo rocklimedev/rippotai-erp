@@ -1,5 +1,6 @@
 // Purchase Order — Rippotai → vendor, in the shared Rippotai print format.
 import React, { forwardRef, useMemo } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import {
   PrintDocument,
   KV,
@@ -32,8 +33,13 @@ export const PO_STANDARD_TERMS = [
   'Any variation in rate, quantity or specification requires written approval before dispatch.',
 ];
 
-export const purchaseOrderFileName = (po) =>
-  `Purchase-Order_${String(po?.po_number || 'draft').replace(/[^\w-]+/g, '-')}.pdf`;
+export const purchaseOrderFileName = (po, project = po?.project) =>
+  projectDownloadName({
+    project: project?.name || po?.project_name,
+    document: ['Purchase Order', po?.po_number].filter(Boolean).join(' '),
+    date: po?.po_date || po?.created_at,
+    version: po?.version,
+  });
 
 const COLS = ['No.', 'Description of material', 'HSN', '#Qty', 'Unit', '#Rate', '#Amount'];
 const TEMPLATE = '8mm 1fr 13mm 17mm 11mm 21mm 25mm';

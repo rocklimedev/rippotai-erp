@@ -1,6 +1,9 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { ApprovalPolicyService } from '../doc-flow/approval-policy.service';
-import { downloadDisposition, downloadName } from '@/common/download-name';
+import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
 import {
   Body,
   Controller,
@@ -25,14 +28,12 @@ import { CreateDrawingDto } from './dto/create-drawing.dto';
 import { UpdateDrawingDto } from './dto/update-drawing.dto';
 import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 
-const PRE_DESIGN_LAYOUT_TYPES = new Set([
-  'PRE_EXISTING_LAYOUT',
-  'PRE_PROPOSED_LAYOUT',
-]);
-
 @Controller('drawings')
 export class DrawingsController {
-  constructor(private readonly drawingsService: DrawingsService, private readonly approvalPolicy: ApprovalPolicyService) {}
+  constructor(
+    private readonly drawingsService: DrawingsService,
+    private readonly approvalPolicy: ApprovalPolicyService,
+  ) {}
 
   @RequirePermission('drawings:create')
   @Post()
@@ -116,7 +117,10 @@ export class DrawingsController {
     @UploadedFile() file: Express.Multer.File,
     @Req() req: any,
   ) {
-    if (String(dto.status).toLowerCase() === 'approved' || String(dto.status).toLowerCase() === 'rejected')
+    if (
+      String(dto.status).toLowerCase() === 'approved' ||
+      String(dto.status).toLowerCase() === 'rejected'
+    )
       await this.approvalPolicy.assertDecision(req.user, 'drawing', id);
     return this.drawingsService.addRevision(id, dto, file);
   }
@@ -142,21 +146,18 @@ export class DrawingsController {
     }
 
     if (res.destroyed || res.writableEnded) return;
-    const isPreDesign =
-      drawing.phaseCode === '03_PRE_DESIGN' ||
-      PRE_DESIGN_LAYOUT_TYPES.has(drawing.documentType?.code ?? '');
+    const project = await this.drawingsService.projectName(drawing.projectId);
+    if (res.destroyed || res.writableEnded) return;
     res.setHeader(
       'Content-Disposition',
       downloadDisposition(
-        downloadName(
-          [
-            drawing.title || revision.filename,
-            isPreDesign ? null : drawing.drawingNumber,
-            revision.revision,
-          ],
-          revision.storageFilename,
-          'Drawing',
-        ),
+        projectDownloadName({
+          project,
+          document: drawing.title || revision.filename || drawing.drawingNumber,
+          date: revision.issueDate || revision.createdAt,
+          version: revision.revision,
+          source: revision.filename || revision.storageFilename,
+        }),
       ),
     );
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
