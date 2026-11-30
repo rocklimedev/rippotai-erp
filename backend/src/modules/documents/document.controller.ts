@@ -1,4 +1,5 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { ApprovalPolicyService, type ApprovalActor } from '../doc-flow/approval-policy.service';
 import { CurrentUser } from '@/common/decorator/current-user.decorator';
 import { assertDocumentTypeAccess, hiddenDocumentTypes } from '@/common/security/document-type-access';
 import type { DocumentTypeActor } from '@/common/security/document-type-access';
@@ -37,6 +38,7 @@ export class DocumentsController {
   constructor(
     private readonly documentsService: DocumentsService,
     private readonly documentsDashboardService: DocumentsDashboardService,
+    private readonly approvalPolicy: ApprovalPolicyService,
   ) {}
 
   // ============================================================
@@ -90,12 +92,14 @@ export class DocumentsController {
   @Post()
   @UseGuards(UploadRateGuard)
   @UseInterceptors(DiskUploadInterceptor)
-  create(
+  async create(
     @Body() dto: CreateDocumentDto,
     @UploadedFile() file?: Express.Multer.File,
-    @CurrentUser() user?: DocumentTypeActor,
+    @CurrentUser() user?: DocumentTypeActor & ApprovalActor,
   ) {
     assertDocumentTypeAccess(user, dto.documentTypeId, 'create');
+    if (dto.status === 'approved' || dto.status === 'rejected')
+      await this.approvalPolicy.assertDecision(user ?? { id: '' }, 'document');
     return this.documentsService.create(dto, file);
   }
 
@@ -258,11 +262,14 @@ export class DocumentsController {
   @Post(':id/versions')
   @UseGuards(UploadRateGuard)
   @UseInterceptors(DiskUploadInterceptor)
-  addVersion(
+  async addVersion(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CreateDocumentVersionDto,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: ApprovalActor,
   ) {
+    if (dto.status === 'approved' || dto.status === 'rejected')
+      await this.approvalPolicy.assertDecision(user, 'document', id);
     return this.documentsService.addVersion(id, dto, file);
   }
 

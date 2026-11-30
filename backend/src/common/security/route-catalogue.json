@@ -1751,6 +1751,26 @@
   },
   {
     "module": "doc-flow",
+    "controller": "ApprovalQueueController",
+    "handler": "queue",
+    "method": "GET",
+    "path": "/approval-queue",
+    "permission": "role-permissions:assign",
+    "public": false,
+    "file": "src/modules/doc-flow/approvals.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "ApprovalQueueController",
+    "handler": "set",
+    "method": "PUT",
+    "path": "/approval-queue/rules/:type",
+    "permission": "role-permissions:assign",
+    "public": false,
+    "file": "src/modules/doc-flow/approvals.controller.ts"
+  },
+  {
+    "module": "doc-flow",
     "controller": "DocumentApprovalsController",
     "handler": "count",
     "method": "GET",
@@ -1855,6 +1875,16 @@
     "handler": "rows",
     "method": "GET",
     "path": "/document-reviews/rows",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/doc-flow/doc-flow.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "DocumentReviewsController",
+    "handler": "submit",
+    "method": "POST",
+    "path": "/document-reviews/submit/:type/:id",
     "permission": "documents:read",
     "public": false,
     "file": "src/modules/doc-flow/doc-flow.controller.ts"
@@ -4072,6 +4102,16 @@
   {
     "module": "payments",
     "controller": "PaymentSchedulesController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/payment-schedules/:id/download",
+    "permission": "payment-schedules:read",
+    "public": false,
+    "file": "src/modules/payments/payment-schedule.controller.ts"
+  },
+  {
+    "module": "payments",
+    "controller": "PaymentSchedulesController",
     "handler": "findAll",
     "method": "GET",
     "path": "/payment-schedules",
@@ -4166,6 +4206,16 @@
     "method": "POST",
     "path": "/plan-of-actions",
     "permission": "plan-of-actions:create",
+    "public": false,
+    "file": "src/modules/plan-of-action/plan-of-actions.controller.ts"
+  },
+  {
+    "module": "plan-of-action",
+    "controller": "PlanOfActionsController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/plan-of-actions/:id/download",
+    "permission": "plan-of-actions:read",
     "public": false,
     "file": "src/modules/plan-of-action/plan-of-actions.controller.ts"
   },
@@ -4492,6 +4542,16 @@
   {
     "module": "procurement-quotations",
     "controller": "ProcurementQuotationsController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/procurement-quotations/:id/download",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
+  },
+  {
+    "module": "procurement-quotations",
+    "controller": "ProcurementQuotationsController",
     "handler": "fromComparison",
     "method": "POST",
     "path": "/procurement-quotations/from-comparison",
@@ -4515,6 +4575,16 @@
     "handler": "list",
     "method": "GET",
     "path": "/procurement-quotations",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
+  },
+  {
+    "module": "procurement-quotations",
+    "controller": "ProcurementQuotationsController",
+    "handler": "preview",
+    "method": "GET",
+    "path": "/procurement-quotations/:id/preview",
     "permission": "procurement-quotations:read",
     "public": false,
     "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
@@ -4585,7 +4655,7 @@
     "handler": "download",
     "method": "GET",
     "path": "/project-templates/:projectId/files/:fileId/download",
-    "permission": "projects:read",
+    "permission": "templates:open",
     "public": false,
     "file": "src/modules/project-templates/project-templates.controller.ts"
   },
@@ -4595,7 +4665,7 @@
     "handler": "listFiles",
     "method": "GET",
     "path": "/project-templates/:projectId/files",
-    "permission": "projects:read",
+    "permission": "templates:open",
     "public": false,
     "file": "src/modules/project-templates/project-templates.controller.ts"
   },
@@ -4605,7 +4675,7 @@
     "handler": "listProjects",
     "method": "GET",
     "path": "/project-templates",
-    "permission": "projects:read",
+    "permission": "templates:open",
     "public": false,
     "file": "src/modules/project-templates/project-templates.controller.ts"
   },

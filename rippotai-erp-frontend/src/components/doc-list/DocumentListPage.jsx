@@ -298,6 +298,7 @@ export default function DocumentListPage({
                         id={r.id}
                         name={r.name}
                         canReview={canReview}
+                        canSubmit={!!caps?.canSubmit}
                         count={r.meta?.reviews || 0}
                         onOpenHistory={() => setHistory({ row: r, tab: 'reviews' })}
                       />

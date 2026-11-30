@@ -7,7 +7,6 @@ import { InjectModel } from '@nestjs/sequelize';
 import {
   DocumentPdfRenderError,
   inlineDocumentImage,
-  renderDocumentPdf,
 } from '@/common/document-pdf/render-document-pdf';
 import { downloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
@@ -21,6 +20,7 @@ import { CdnService } from '../cdn/cdn.service';
 import { DocumentType } from '../documents/models/document-type.model';
 import { ProjectsService } from '../projects/projects.service';
 import { ProjectBriefsService } from './brief.service';
+import { renderBriefPdf } from './document/render-brief-pdf';
 
 @Injectable()
 export class BriefPdfService {
@@ -81,7 +81,7 @@ export class BriefPdfService {
         }
       }
 
-      const bytes = await renderDocumentPdf('clientBrief', brief, people);
+      const bytes = await renderBriefPdf(brief, people);
       return {
         bytes,
         filename: downloadName(

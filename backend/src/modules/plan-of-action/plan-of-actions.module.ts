@@ -11,6 +11,9 @@ import { TermsTemplateVersion } from '../metas/models/terms-template-version.mod
 import { PlanOfActionsService } from './plan-of-actions.service';
 import { PlanOfActionsController } from './plan-of-actions.controller';
 
+import { ClientsModule } from '../clients/clients.module';
+import { ProjectsModule } from '../projects/projects.module';
+import { PlanOfActionPdfService } from './plan-of-action-pdf.service';
 import { TeamModule } from '../users/team.module';
 
 @Module({
@@ -24,11 +27,13 @@ import { TeamModule } from '../users/team.module';
     ]),
 
     TeamModule,
+    ClientsModule,
+    ProjectsModule,
   ],
 
   controllers: [PlanOfActionsController],
 
-  providers: [PlanOfActionsService],
+  providers: [PlanOfActionsService, PlanOfActionPdfService],
 
   exports: [PlanOfActionsService],
 })

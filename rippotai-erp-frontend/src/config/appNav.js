@@ -185,6 +185,7 @@ export const APP_MENUS = {
         I('Client', 'clients'),
         I('Users', 'users'),
         I('Roles & Permissions', 'roles-permissions'),
+        I('Approval Queue', 'approval-queue'),
         I('Project Phases', 'project-phases'),
         I('Document Types', 'document-types'),
         I('Project Structure', 'project-structure'),

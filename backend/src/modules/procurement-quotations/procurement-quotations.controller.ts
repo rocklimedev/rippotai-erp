@@ -1,8 +1,14 @@
+import { downloadDisposition } from '@/common/download-name';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
+import { ProcurementQuotationPdfService } from './procurement-quotation-pdf.service';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  Header,
+  StreamableFile,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -27,7 +33,10 @@ import {
 @Controller('procurement-quotations')
 @UseGuards(JwtAuthGuard)
 export class ProcurementQuotationsController {
-  constructor(private readonly service: ProcurementQuotationsService) {}
+  constructor(
+    private readonly service: ProcurementQuotationsService,
+    private readonly pdf: ProcurementQuotationPdfService,
+  ) {}
 
   @RequirePermission('procurement-quotations:read')
   @Get()
@@ -45,6 +54,45 @@ export class ProcurementQuotationsController {
   @Get(':id')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.get(id);
+  }
+
+  @RequirePermission('procurement-quotations:read')
+  @Get(':id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('version', new ParseIntPipe({ optional: true }))
+    version: number | undefined,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    this.validateExportVersion(version);
+    const { bytes, filename } = await this.pdf.export(id, version, user);
+    return new StreamableFile(bytes, {
+      type: 'application/pdf',
+      disposition: downloadDisposition(filename),
+    });
+  }
+
+  @RequirePermission('procurement-quotations:read')
+  @Get(':id/preview')
+  @Header('Cache-Control', 'private, no-store')
+  preview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('version', new ParseIntPipe({ optional: true }))
+    version: number | undefined,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    this.validateExportVersion(version);
+    return this.pdf.preview(id, version, user);
+  }
+
+  private validateExportVersion(version?: number) {
+    if (
+      version !== undefined &&
+      (!Number.isSafeInteger(version) || version < 1)
+    ) {
+      throw new BadRequestException('Version must be a positive integer');
+    }
   }
 
   @RequirePermission('procurement-quotations:read')

@@ -41,9 +41,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { DocumentPreview } from '@/components/print-document';
-import QuotationDocument from '@/components/commerce-documents/QuotationDocument';
-import { quotationSheetModel } from '@/components/quotation-documents/quotationModel';
+import QuotationPreview from '@/components/quotation-documents/QuotationPreview';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import { downloadXlsx } from '@/lib/xlsxTemplate';
 import { buildVendorComparisonWorkbook } from './vendorComparisonExcel';
@@ -138,9 +136,7 @@ export default function VendorRateComparison() {
                   {savedQuotation.vendor_name || savedQuotation.vendor?.name}.
                 </SheetDescription>
               </SheetHeader>
-              <DocumentPreview>
-                <QuotationDocument model={quotationSheetModel(savedQuotation)} />
-              </DocumentPreview>
+              <QuotationPreview id={savedQuotation.id} version={savedQuotation.version} />
             </>
           )}
         </SheetContent>

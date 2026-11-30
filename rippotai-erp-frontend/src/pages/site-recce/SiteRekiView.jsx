@@ -2,22 +2,23 @@ import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
-import PrivateImage from '@/components/PrivateImage';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
-import { DocumentPreview } from '@/components/print-document';
-import { useDocumentDownload } from '@/hooks/use-document-download';
-import SiteRecceLayout from './SiteRecceLayout';
-import { useGetSiteRecceQuery, useDeleteSiteRecceMutation } from '../../api/documents/site-recce.api';
+import { useDocumentPdf } from '@/hooks/use-document-pdf';
+import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import {
+  useGetSiteRecceQuery,
+  useDeleteSiteRecceMutation,
+} from '../../api/documents/site-recce.api';
 
 export function SiteRekiView() {
   const { id } = useParams();
   const recordInfo = useRecordInfo('site-recce', id);
   const nav = useNavigate();
-  const { download, downloading } = useDocumentDownload();
   const { data: recce, isFetching, isError } = useGetSiteRecceQuery(id, { skip: !id });
+  const pdf = useDocumentPdf('/site-recces', id, recce, 'Site Recce');
   const [deleteSiteRecce, { isLoading: deleting }] = useDeleteSiteRecceMutation();
 
   const crumbs = [
@@ -74,21 +75,14 @@ export function SiteRekiView() {
             <Button variant="secondary" icon={Edit3} onClick={() => nav(`/crm/recce/${id}/edit`)}>
               Edit
             </Button>
-            <Button
-              variant="primary"
-              icon={Download}
-              loading={downloading}
-              onClick={() => download('/site-recces', id, 'Site Recce.pdf')}
-            >
+            <Button variant="primary" icon={Download} disabled={!pdf.url} onClick={pdf.download}>
               Download PDF
             </Button>
           </>
         }
       />
       <RecordContext type="site-recce" id={id} />
-      <DocumentPreview>
-        <SiteRecceLayout recce={recce} Image={PrivateImage} />
-      </DocumentPreview>
+      <ServerPdfPreview pdf={pdf} title="Site Recce" />
       <VersionHistory type="site-recce" id={id} />
     </Page>
   );

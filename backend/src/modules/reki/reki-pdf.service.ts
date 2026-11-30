@@ -7,7 +7,6 @@ import { InjectModel } from '@nestjs/sequelize';
 import {
   DocumentPdfRenderError,
   inlineDocumentImage,
-  renderDocumentPdf,
 } from '@/common/document-pdf/render-document-pdf';
 import { downloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
@@ -15,15 +14,17 @@ import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
 import { assertDocumentTypeAccess } from '@/common/security/document-type-access';
 import { CdnService } from '../cdn/cdn.service';
 import { DocumentType } from '../documents/models/document-type.model';
-import { SiteRecce } from './models/site-recce.model';
+import { renderReccePdf } from './document/render-recce-pdf';
+import type { LayoutReference, ReccePdfRecord } from './document/types';
 import { SiteRecceService } from './reki.service';
 
-type LayoutReference = string | { url?: string; file_url?: string } | null;
-type ReccePdfRecord = Omit<SiteRecce, 'existing_site_layouts'> & {
-  floor_layouts?: LayoutReference[];
-  existing_site_layouts: LayoutReference[] | null;
-  version?: number;
-};
+// Remote storage may open one connection per download.
+const IMAGE_DOWNLOAD_CONCURRENCY = 4;
+const PHOTO_IMAGE_FIELDS = [
+  'layout_image_url',
+  'photo_url',
+  'marking_image_url',
+] as const;
 
 @Injectable()
 export class SiteReccePdfService {
@@ -57,44 +58,23 @@ export class SiteReccePdfService {
     }
     this.rendering = true;
     try {
-      const images = new Map<string, string>();
-      const resolveImage = async (url: string | null | undefined) => {
-        if (!url) return null;
-        const cached = images.get(url);
-        if (cached) return cached;
-        const image =
-          (await inlineDocumentImage(this.cdn, 'recce', url)) ?? 'unavailable';
-        images.set(url, image);
-        return image;
-      };
-
-      for (const key of ['floor_layouts', 'existing_site_layouts'] as const) {
-        const layouts: LayoutReference[] = [];
-        for (const layout of recce[key] ?? []) {
-          layouts.push(
-            await resolveImage(
-              typeof layout === 'string'
-                ? layout
-                : layout?.url || layout?.file_url,
-            ),
-          );
-        }
-        recce[key] = layouts;
-      }
-      for (const room of recce.rooms ?? []) {
-        for (const photo of room.photos ?? []) {
-          for (const field of [
-            'layout_image_url',
-            'photo_url',
-            'marking_image_url',
-          ] as const) {
-            photo[field] = await resolveImage(photo[field]);
-          }
-        }
-      }
-
+      const start = performance.now();
+      const imageCount = await this.inlineImages(recce);
+      const printStart = performance.now();
+      const bytes = await renderReccePdf(recce);
+      this.logger.log(
+        'Site Recce PDF generated: ' +
+          imageCount +
+          ' unique image references in ' +
+          Math.round(printStart - start) +
+          ' ms, PDF rendering in ' +
+          Math.round(performance.now() - printStart) +
+          ' ms, ' +
+          bytes.length +
+          ' bytes',
+      );
       return {
-        bytes: await renderDocumentPdf('siteRecce', recce),
+        bytes,
         filename: downloadName(
           [
             'Site Recce',
@@ -115,5 +95,52 @@ export class SiteReccePdfService {
     } finally {
       this.rendering = false;
     }
+  }
+
+  private async inlineImages(recce: ReccePdfRecord) {
+    const layoutFields = ['floor_layouts', 'existing_site_layouts'] as const;
+    const layoutUrl = (layout: LayoutReference) =>
+      typeof layout === 'string' ? layout : layout?.url || layout?.file_url;
+    const photos = (recce.rooms ?? []).flatMap((room) => room.photos ?? []);
+    const urls = [
+      ...new Set(
+        [
+          ...layoutFields.flatMap((field) =>
+            (recce[field] ?? []).map(layoutUrl),
+          ),
+          ...photos.flatMap((photo) =>
+            PHOTO_IMAGE_FIELDS.map((field) => photo[field]),
+          ),
+        ].filter((url): url is string => Boolean(url)),
+      ),
+    ];
+
+    const images = new Map<string, string>();
+    let next = 0;
+    await Promise.all(
+      Array.from(
+        { length: Math.min(urls.length, IMAGE_DOWNLOAD_CONCURRENCY) },
+        async () => {
+          while (next < urls.length) {
+            const url = urls[next++];
+            const image = await inlineDocumentImage(this.cdn, 'recce', url);
+            images.set(url, image ?? 'unavailable');
+          }
+        },
+      ),
+    );
+
+    const resolved = (url: string | null | undefined) =>
+      url ? (images.get(url) ?? 'unavailable') : null;
+    for (const field of layoutFields) {
+      recce[field] = (recce[field] ?? []).map((layout) =>
+        resolved(layoutUrl(layout)),
+      );
+    }
+    for (const photo of photos) {
+      for (const field of PHOTO_IMAGE_FIELDS)
+        photo[field] = resolved(photo[field]);
+    }
+    return urls.length;
   }
 }

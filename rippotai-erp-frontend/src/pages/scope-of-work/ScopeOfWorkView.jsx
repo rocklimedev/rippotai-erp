@@ -6,24 +6,20 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
-import { DocumentPreview, useProjectPeople } from '@/components/print-document';
-import { useDocumentDownload } from '@/hooks/use-document-download';
-import ScopeOfWorkLayout from './ScopeOfWorkLayout';
-import { useGetLatestProjectBriefQuery } from '../../api/documents/brief.api';
-import { useGetScopeOfWorkByIdQuery, useDeleteScopeOfWorkMutation } from '../../api/documents/scope-of-work.api';
+import { useDocumentPdf } from '@/hooks/use-document-pdf';
+import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import {
+  useGetScopeOfWorkByIdQuery,
+  useDeleteScopeOfWorkMutation,
+} from '../../api/documents/scope-of-work.api';
 
 export function ScopeOfWorkView() {
   const { id } = useParams();
   const recordInfo = useRecordInfo('scope-of-work', id);
   const nav = useNavigate();
-  const { download, downloading } = useDocumentDownload();
   const { data: sow, isFetching, isError } = useGetScopeOfWorkByIdQuery(id, { skip: !id });
-  const people = useProjectPeople(sow?.projectId || sow?.project?.id);
+  const pdf = useDocumentPdf('/scope-of-work/by-id', id, sow, 'Scope of Work');
   const [deleteScopeOfWork, { isLoading: deleting }] = useDeleteScopeOfWorkMutation();
-  const { currentData: briefRes } = useGetLatestProjectBriefQuery(sow?.projectId, {
-    skip: !sow?.projectId,
-  });
-  const brief = briefRes?.data ?? briefRes ?? null;
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
@@ -82,21 +78,14 @@ export function ScopeOfWorkView() {
             >
               Edit
             </Button>
-            <Button
-              variant="primary"
-              icon={Download}
-              loading={downloading}
-              onClick={() => download('/scope-of-work/by-id', id, 'Scope of Work.pdf')}
-            >
+            <Button variant="primary" icon={Download} disabled={!pdf.url} onClick={pdf.download}>
               Download PDF
             </Button>
           </>
         }
       />
       <RecordContext type="scope-of-work" id={id} />
-      <DocumentPreview>
-        <ScopeOfWorkLayout sow={sow} brief={brief} people={people} />
-      </DocumentPreview>
+      <ServerPdfPreview pdf={pdf} title="Scope of Work" />
       <VersionHistory type="scope-of-work" id={id} />
     </Page>
   );

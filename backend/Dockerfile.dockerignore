@@ -7,8 +7,3 @@
 !backend/src/**
 !backend/scripts/
 !backend/scripts/**
-!rippotai-erp-frontend/
-!rippotai-erp-frontend/package*.json
-!rippotai-erp-frontend/vite.document-pdf.config.js
-!rippotai-erp-frontend/src/
-!rippotai-erp-frontend/src/**

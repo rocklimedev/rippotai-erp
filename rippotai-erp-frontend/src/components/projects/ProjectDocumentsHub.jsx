@@ -8,7 +8,7 @@ import { Button, Card, Pill, StatusPill } from '@/components/inos';
 import { useGetDocumentHubQuery } from '@/api/projects/document-hub.api';
 import { useAccess } from '@/hooks/use-permission';
 import { PRE_DESIGN_SLOTS, PROJECT_DOCUMENTS, UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
-import { routeRequirement } from '@/lib/permissions';
+import { canUseDocumentRoute } from '@/lib/permissions';
 import { formatDay, openRow, useFlowTypes } from './upload-docs/uploadDocs';
 import UploadDocModal from './upload-docs/UploadDocModal';
 import RevisionsModal from './upload-docs/RevisionsModal';
@@ -56,29 +56,40 @@ export default function ProjectDocumentsHub({ project }) {
   const { data: hub = {}, isLoading } = useGetDocumentHubQuery(project.id);
   const [upload, setUpload] = useState(null);
   const [revisions, setRevisions] = useState(null);
-  const can = (path, action = 'read') => {
-    const req = routeRequirement(path.split('?')[0]);
-    if (!req) return true;
-    return access.can(req.resource, action);
-  };
+  const can = (path) => canUseDocumentRoute(access.user, path);
+  const listPath = (doc) =>
+    doc.projectListPath?.(project.id) ??
+    `${doc.listPath}?projectId=${project.id}&project_id=${project.id}`;
 
   const rows = PROJECT_DOCUMENTS.map((doc) => {
     if (doc.kind === 'stage') {
-      const done = PRE_DESIGN_SLOTS.filter((s) => hub[s.key]?.count).length;
-      const last = PRE_DESIGN_SLOTS.map((s) => hub[s.key]?.latest?.updated_at)
+      const openPath = doc.stagePath(project.id);
+      const slots = PRE_DESIGN_SLOTS.filter((slot) => hub[slot.key]);
+      if (!can(openPath) || !slots.length) return null;
+      const done = slots.filter((s) => hub[s.key]?.count).length;
+      const last = slots
+        .map((s) => hub[s.key]?.latest?.updated_at)
         .filter(Boolean)
         .sort()
         .pop();
       return {
         doc,
+        openPath,
         exists: done > 0,
-        version: `${done}/${PRE_DESIGN_SLOTS.length}`,
-        status: done === PRE_DESIGN_SLOTS.length ? 'completed' : done ? 'in_progress' : null,
+        version: `${done}/${slots.length}`,
+        status: done === slots.length ? 'completed' : done ? 'in_progress' : null,
         updated: last,
       };
     }
-    const entry = hub[doc.key] || { count: 0, latest: null };
+    const entry = hub[doc.key];
+    if (!entry) return null;
     const latest = entry.latest;
+    const single = doc.kind === 'upload' && doc.typeCodes && doc.target !== 'DRAWING';
+    const detail =
+      latest && (single ? `/projects/documents/${latest.id}` : doc.viewPath?.(latest.id));
+    const list = listPath(doc);
+    const openPath = (doc.kind === 'register' ? [list, detail] : [detail, list]).find(can);
+    if (!openPath) return null;
     const version =
       doc.kind === 'register' || ['design', 'tender-drawings', 'working-drawings'].includes(doc.key)
         ? entry.count
@@ -93,6 +104,7 @@ export default function ProjectDocumentsHub({ project }) {
             : '—';
     return {
       doc,
+      openPath,
       entry,
       latest,
       exists: entry.count > 0,
@@ -100,22 +112,7 @@ export default function ProjectDocumentsHub({ project }) {
       status: latest?.status,
       updated: latest?.updated_at,
     };
-  });
-
-  const open = (r) => {
-    const { doc, latest } = r;
-    if (doc.kind === 'stage') return nav(doc.stagePath(project.id));
-    if (doc.kind === 'register') return nav(doc.projectListPath(project.id));
-    if (doc.kind === 'upload') {
-      const single = doc.typeCodes && doc.target !== 'DRAWING';
-      return nav(
-        single && latest
-          ? `/projects/documents/${latest.id}`
-          : `${doc.listPath}?projectId=${project.id}`,
-      );
-    }
-    return nav(latest ? doc.viewPath(latest.id) : doc.createPath(project.id));
-  };
+  }).filter(Boolean);
 
   return (
     <Card
@@ -141,13 +138,24 @@ export default function ProjectDocumentsHub({ project }) {
           <tbody>
             {rows.map((r) => {
               const { doc, latest, entry } = r;
-              const createAllowed = doc.createPath && can(doc.createPath(project.id), 'create');
+              const createPath = doc.createPath?.(project.id);
+              const createAllowed =
+                can(createPath) &&
+                (!createPath.endsWith('/workspace') ||
+                  access.can(
+                    doc.key === 'checklist' ? 'quality-checklists' : 'site-ops-snag-lists',
+                    'create',
+                  ));
               const uploadAllowed =
                 doc.kind === 'upload' &&
+                can(listPath(doc)) &&
                 (access.can(doc.target === 'DRAWING' ? 'drawings' : 'documents', 'create') ||
                   access.can(doc.target === 'DRAWING' ? 'drawings' : 'documents', 'update'));
               const single = doc.kind === 'upload' && doc.typeCodes && doc.target !== 'DRAWING';
-              const row = single && latest ? hubRow(doc, entry, project) : null;
+              const row =
+                single && latest && can(`/projects/documents/${latest.id}`)
+                  ? hubRow(doc, entry, project)
+                  : null;
               return (
                 <tr key={doc.key} data-testid={`hub-row-${doc.key}`}>
                   <td>
@@ -178,12 +186,13 @@ export default function ProjectDocumentsHub({ project }) {
                       {r.exists ||
                       doc.kind === 'stage' ||
                       doc.kind === 'register' ||
+                      (doc.kind === 'form' && !createAllowed) ||
                       (doc.kind === 'upload' && !uploadAllowed) ? (
                         <Button
                           variant={r.exists ? 'secondary' : 'ghost'}
                           size="sm"
                           icon={Eye}
-                          onClick={() => open(r)}
+                          onClick={() => nav(r.openPath)}
                           data-testid={`hub-open-${doc.key}`}
                         >
                           Open
@@ -245,15 +254,20 @@ export default function ProjectDocumentsHub({ project }) {
                           Open
                         </Button>
                       )}
-                      {doc.kind === 'form' && r.exists && entry?.count > 1 && (
-                        <IconBtn
-                          icon={List}
-                          label="All versions"
-                          onClick={() =>
-                            nav(`${doc.listPath}?projectId=${project.id}&project_id=${project.id}`)
-                          }
-                        />
-                      )}
+                      {doc.kind === 'form' &&
+                        r.exists &&
+                        entry?.count > 1 &&
+                        can(listPath(doc)) && (
+                          <IconBtn
+                            icon={List}
+                            label="All versions"
+                            onClick={() =>
+                              nav(
+                                `${doc.listPath}?projectId=${project.id}&project_id=${project.id}`,
+                              )
+                            }
+                          />
+                        )}
                     </div>
                   </td>
                 </tr>

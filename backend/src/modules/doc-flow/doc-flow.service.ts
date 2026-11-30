@@ -9,6 +9,15 @@ import { randomUUID } from 'crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { NotificationType } from '@/common/enums';
+import {
+  assertDocumentTypeAccess,
+  type DocumentTypeLimits,
+} from '@/common/security/document-type-access';
+import { ApprovalPolicyService } from './approval-policy.service';
+import { approvalText } from './approval-sql';
+import { BoqService } from '../boqs/boq.service';
+import { DocumentsService } from '../documents/document.service';
+import { DrawingsService } from '../documents/drawing.service';
 import { NotificationsService } from '../engagement/notifications.service';
 import {
   computePartLevel,
@@ -28,7 +37,9 @@ export type Actor = {
   id: string;
   name?: string;
   roleName?: string | null;
+  roleId?: string | null;
   permissions?: string[];
+  document_type_access?: DocumentTypeLimits;
 };
 
 const ADMIN_ROLES = new Set(['ADMIN', 'SUPERADMIN']);
@@ -57,6 +68,10 @@ export class DocFlowService {
   constructor(
     private readonly sequelize: Sequelize,
     private readonly notifications: NotificationsService,
+    private readonly approvalPolicy: ApprovalPolicyService,
+    private readonly boq: BoqService,
+    private readonly documents: DocumentsService,
+    private readonly drawings: DrawingsService,
   ) {}
 
   type(key: string): DocType {
@@ -95,8 +110,42 @@ export class DocFlowService {
     return computePartLevel(owned, new Set(actor.permissions ?? [])).level;
   }
 
-  async canReview(actor: Actor, d: DocType) {
-    return (await this.levelOf(actor, d)) === 'full';
+  async canReview(actor: Actor, d: DocType, id?: string) {
+    return (
+      LEVEL_RANK[await this.levelOf(actor, d)] >= LEVEL_RANK.view &&
+      (await this.approvalPolicy.mayDecide(actor, d.key, id))
+    );
+  }
+
+  async submitForReview(actor: Actor, type: string, id: string) {
+    const d = this.type(type);
+    if (type === 'boq')
+      throw new BadRequestException('Submit BOQs from the BOQ workspace.');
+    if (LEVEL_RANK[await this.levelOf(actor, d)] < LEVEL_RANK.edit)
+      throw new ForbiddenException(
+        `Edit access to ${d.label} is required to submit it.`,
+      );
+    const row = await this.row(d, id);
+    if (!row || row[d.deletedCol ?? 'deleted_at'])
+      throw new NotFoundException(`${d.label} not found.`);
+    assertDocumentTypeAccess(actor, row.document_type_id, 'update');
+    await this.sequelize.query(
+      `INSERT INTO document_approval_requests (entity_type, entity_id, requested_by, source_status)
+       VALUES (:type, :id, :userId, :status)
+       ON DUPLICATE KEY UPDATE
+         requested_at = IF(source_status <=> VALUES(source_status), requested_at, CURRENT_TIMESTAMP(6)),
+         requested_by = IF(source_status <=> VALUES(source_status), requested_by, VALUES(requested_by)),
+         source_status = VALUES(source_status)`,
+      {
+        replacements: {
+          type,
+          id,
+          userId: actor.id,
+          status: d.statusCol ? (row[d.statusCol] ?? null) : null,
+        },
+      },
+    );
+    return { submitted: true };
   }
 
   private async assertRead(actor: Actor, d: DocType) {
@@ -162,14 +211,14 @@ export class DocFlowService {
     const reviews = await this.sequelize.query(
       `SELECT r.id, r.action, r.comment, r.version, r.created_at,
               r.user_id, u.name AS user_name
-         FROM document_reviews r LEFT JOIN users u ON u.id = r.user_id
+         FROM document_reviews r LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('r.user_id')}
         WHERE r.entity_type = :type AND r.entity_id = :entityId
         ORDER BY r.created_at DESC`,
       { replacements: { type, entityId }, type: QueryTypes.SELECT },
     );
     const revisions = await this.sequelize.query(
       `SELECT s.id, s.version, s.created_at, s.user_id, u.name AS user_name
-         FROM document_snapshots s LEFT JOIN users u ON u.id = s.user_id
+         FROM document_snapshots s LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('s.user_id')}
         WHERE s.entity_type = :type AND s.entity_id = :entityId
         ORDER BY s.version DESC, s.created_at DESC`,
       { replacements: { type, entityId }, type: QueryTypes.SELECT },
@@ -179,7 +228,7 @@ export class DocFlowService {
       reviews,
       revisions,
       state: meta ?? null,
-      canReview: await this.canReview(actor, d),
+      canReview: await this.canReview(actor, d, entityId),
     };
   }
 
@@ -263,17 +312,57 @@ export class DocFlowService {
       throw new BadRequestException('A comment is required.');
     if (comment.length > 4000)
       throw new BadRequestException('Comment is too long.');
-    if (!(await this.canReview(actor, d)))
-      throw new ForbiddenException(
-        `Only reviewers of ${d.label} (Full access) can review it.`,
-      );
     const entityId = String(body.entity_id ?? '');
-    const row = entityId ? await this.row(d, entityId) : undefined;
-    if (!row) throw new NotFoundException(`${d.label} not found.`);
-    const version = (await this.versionOf(d, row)) ?? null;
-    const projectId = d.projectCol ? (row[d.projectCol] ?? null) : null;
-
-    await this.sequelize.transaction(async (transaction) => {
+    if (!(await this.canReview(actor, d, entityId)))
+      throw new ForbiddenException(
+        `Only the assigned approver of ${d.label} can review it.`,
+      );
+    const nativeApproval =
+      action === 'approve' && ['boq', 'document', 'drawing'].includes(d.key);
+    if (nativeApproval) {
+      const row = await this.row(d, entityId);
+      if (!row || row[d.deletedCol ?? 'deleted_at'])
+        throw new NotFoundException(`${d.label} not found.`);
+      assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+      if (d.key === 'boq')
+        await this.boq.approve(
+          entityId,
+          { remarks: comment || undefined },
+          actor.id,
+        );
+      else if (d.key === 'document')
+        await this.documents.approveUploaded(entityId);
+      else await this.drawings.approveUploaded(entityId, actor.id);
+    }
+    const owner = await this.sequelize.transaction(async (transaction) => {
+      const [row] = await this.sequelize.query<any>(
+        `SELECT * FROM ${q(d.table)} WHERE id = :entityId FOR UPDATE`,
+        { replacements: { entityId }, transaction, type: QueryTypes.SELECT },
+      );
+      if (!row || row[d.deletedCol ?? 'deleted_at'])
+        throw new NotFoundException(`${d.label} not found.`);
+      assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+      if (action === 'approve' && d.key === 'client-brief') {
+        const [latest] = await this.sequelize.query<{ id: string }>(
+          `SELECT id FROM project_briefs WHERE project_id = :projectId AND deleted_at IS NULL
+           ORDER BY version DESC, id DESC LIMIT 1`,
+          {
+            replacements: { projectId: row.project_id },
+            transaction,
+            type: QueryTypes.SELECT,
+          },
+        );
+        if (latest?.id !== entityId)
+          throw new BadRequestException(
+            'Only the latest brief version can progress.',
+          );
+      }
+      const version = (await this.versionOf(d, row)) ?? null;
+      const projectId = d.projectCol ? (row[d.projectCol] ?? null) : null;
+      await this.sequelize.query(
+        'DELETE FROM document_approval_requests WHERE entity_type = :type AND entity_id = :entityId',
+        { replacements: { type: d.key, entityId }, transaction },
+      );
       await this.sequelize.query(
         `INSERT INTO document_reviews
            (id, entity_type, entity_id, project_id, action, comment, version, user_id, created_at)
@@ -292,14 +381,18 @@ export class DocFlowService {
           transaction,
         },
       );
-      const map = d.statusMap?.[action];
+      const map = nativeApproval ? undefined : d.statusMap?.[action];
       if (d.statusCol && map) {
         const { to, from, set } =
           typeof map === 'string'
             ? { to: map, from: undefined, set: undefined }
             : map;
         const current = row[d.statusCol];
-        if (!from || from.includes(current)) {
+        if (from && !from.includes(current))
+          throw new BadRequestException(
+            `${d.label} cannot be ${ACTION_LABEL[action]} from its current status.`,
+          );
+        {
           const extra = Object.entries(set ?? {})
             .map(
               ([col, v]) =>
@@ -312,9 +405,8 @@ export class DocFlowService {
           );
         }
       }
+      return d.ownerCol ? row[d.ownerCol] : null;
     });
-
-    const owner = d.ownerCol ? row[d.ownerCol] : null;
     if (owner && owner !== actor.id)
       this.notifications
         .create({
@@ -364,7 +456,7 @@ export class DocFlowService {
                  FROM document_reviews WHERE entity_type = :type ${filter}
                 GROUP BY entity_id) c
            ON c.entity_id = r.entity_id AND c.at = r.created_at
-         LEFT JOIN users u ON u.id = r.user_id
+         LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('r.user_id')}
         WHERE r.entity_type = :type`,
       { replacements: { type, ids }, type: QueryTypes.SELECT },
     );
@@ -400,13 +492,25 @@ export class DocFlowService {
       )
         e.state = 'revised';
     }
+    const pending = await this.sequelize.query<{ entity_id: string }>(
+      `SELECT a.entity_id FROM document_approval_requests a
+       JOIN ${q(d.table)} t ON ${approvalText('t.id')} = ${approvalText('a.entity_id')}
+       WHERE a.entity_type = :type ${ids?.length ? 'AND a.entity_id IN (:ids)' : ''}
+         AND (${approvalText('a.source_status')} <=> ${approvalText(d.statusCol ? `t.${q(d.statusCol)}` : 'NULL')})`,
+      { replacements: { type, ids }, type: QueryTypes.SELECT },
+    );
+    for (const request of pending) entry(request.entity_id).state = 'pending';
     return out;
   }
 
-  async capabilities(actor: Actor, type: string) {
+  async capabilities(actor: Actor, type: string, id?: string) {
     const d = this.type(type);
     const level = await this.levelOf(actor, d);
-    return { level, canReview: level === 'full' };
+    return {
+      level,
+      canReview: await this.canReview(actor, d, id),
+      canSubmit: type !== 'boq' && LEVEL_RANK[level] >= LEVEL_RANK.edit,
+    };
   }
 
   /** Minimal rows for document types without a flat list API. */

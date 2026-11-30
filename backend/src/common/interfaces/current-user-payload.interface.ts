@@ -7,5 +7,6 @@ export interface CurrentUserPayload {
   roleId: string | null;
   roleName: string | null;
   permissions: string[];
+  frontend_route_restrictions?: string[];
   document_type_access?: DocumentTypeLimits;
 }

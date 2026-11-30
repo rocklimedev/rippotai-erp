@@ -5,10 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import {
-  DocumentPdfRenderError,
-  renderDocumentPdf,
-} from '@/common/document-pdf/render-document-pdf';
+import { DocumentPdfRenderError } from '@/common/document-pdf/render-document-pdf';
 import { downloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
@@ -24,6 +21,8 @@ import { ProjectBriefsService } from '../brief/brief.service';
 import { DocumentType } from '../documents/models/document-type.model';
 import { ProjectsService } from '../projects/projects.service';
 import { ScopeOfWorkService } from './scope-of-work.service';
+import { renderScopePdf } from './document/render-scope-pdf';
+import type { ScopeBrief } from './document/types';
 
 @Injectable()
 export class ScopeOfWorkPdfService {
@@ -73,7 +72,7 @@ export class ScopeOfWorkPdfService {
           ])
         : [null, {}];
       return {
-        bytes: await renderDocumentPdf('scopeOfWork', scope, { brief, people }),
+        bytes: await renderScopePdf(scope, brief, people),
         filename: downloadName(
           ['Scope of Work', scope.project?.name, `v${scope.version || 1}`],
           'scope.pdf',
@@ -92,7 +91,10 @@ export class ScopeOfWorkPdfService {
     }
   }
 
-  private async briefFields(projectId: string, actor: CurrentUserPayload) {
+  private async briefFields(
+    projectId: string,
+    actor: CurrentUserPayload,
+  ): Promise<ScopeBrief | null> {
     if (!actor.permissions.includes('project-briefs:read')) return null;
     const type = await this.documentTypes.findOne({
       attributes: ['id'],

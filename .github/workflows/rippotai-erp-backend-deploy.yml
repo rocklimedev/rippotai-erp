@@ -6,14 +6,6 @@ on:
       - main
     paths:
       - 'backend/**'
-      - 'rippotai-erp-frontend/src/components/brief-document/**'
-      - 'rippotai-erp-frontend/src/components/print-document/**'
-      - 'rippotai-erp-frontend/src/assets/brand/**'
-      - 'rippotai-erp-frontend/src/pages/site-recce/**'
-      - 'rippotai-erp-frontend/src/pages/scope-of-work/**'
-      - 'rippotai-erp-frontend/src/hooks/site-recce-form-helpers.js'
-      - 'rippotai-erp-frontend/vite.document-pdf.config.js'
-      - 'rippotai-erp-frontend/package*.json'
       - '.github/workflows/rippotai-erp-backend-deploy.yml'
       - 'docker-compose.yml'
       - '.github/workflows/**'

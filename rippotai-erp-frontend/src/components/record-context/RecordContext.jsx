@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { History, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/inos';
 import { appConfirm } from '@/lib/app-dialog';
-import { HistoryDrawer } from '@/components/doc-list/review';
+import { HistoryDrawer, ReviewMenu } from '@/components/doc-list/review';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useDeletePaymentScheduleMutation } from '@/api/documents/payment-schedules.api';
 import { useDeletePlannerMutation } from '@/api/documents/project-planner.api';
@@ -65,7 +65,7 @@ const RANK = { none: 0, view: 1, edit: 2, create: 3, full: 4 };
 export default function RecordContext({ type, id, listTo, actions, deleteArg, onDeleted }) {
   const nav = useNavigate();
   const { ctx, reviews } = useRecordContext(type, id);
-  const { data: caps } = useGetDocCapabilitiesQuery(type, { skip: !type });
+  const { data: caps } = useGetDocCapabilitiesQuery({ type, id }, { skip: !type || !id });
   const cfg = DOC_ACTIONS[type] || {};
   const useDel = cfg.del || useNone;
   const [del, { isLoading: deleting }] = useDel();
@@ -104,6 +104,15 @@ export default function RecordContext({ type, id, listTo, actions, deleteArg, on
       </button>
       <span className="rc-bar__spacer" />
       {actions}
+      <ReviewMenu
+        type={type}
+        id={id}
+        name={name}
+        canReview={!!caps?.canReview}
+        canSubmit={!!caps?.canSubmit}
+        onOpenHistory={() => setHistory(true)}
+        compact
+      />
       {canEdit && (
         <Button
           variant="secondary"

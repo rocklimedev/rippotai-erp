@@ -1,3 +1,5 @@
+import { ProjectsModule } from '../projects/projects.module';
+import { PaymentSchedulePdfService } from './payment-schedule-pdf.service';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { PaymentSchedule } from './models/payment-schedule.model';
@@ -11,6 +13,7 @@ import { TermsTemplateVersion } from '../metas/models/terms-template-version.mod
 
 @Module({
   imports: [
+    ProjectsModule,
     SequelizeModule.forFeature([
       PaymentSchedule,
       PaymentScheduleMilestone,
@@ -19,7 +22,11 @@ import { TermsTemplateVersion } from '../metas/models/terms-template-version.mod
     ]),
   ],
   controllers: [PaymentSchedulesController, ClientCollectionsController],
-  providers: [PaymentSchedulesService, ClientCollectionsService],
+  providers: [
+    PaymentSchedulesService,
+    PaymentSchedulePdfService,
+    ClientCollectionsService,
+  ],
   exports: [PaymentSchedulesService, SequelizeModule],
 })
 export class PaymentSchedulesModule {}

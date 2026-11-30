@@ -12,8 +12,12 @@ import { Op } from 'sequelize';
 import type { Response } from 'express';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { downloadDisposition, downloadName } from '@/common/download-name';
-import { TeamMemberOwnerType } from '@/common/enums/team.enums';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
+import {
+  canOpenProjectDocumentRoute,
+  canReadProjectDocument,
+  uploadedDocumentRoute,
+} from '@/common/security/project-document-access';
 import { hiddenDocumentTypes } from '@/common/security/document-type-access';
 import { BriefPdfService } from '../brief/brief-pdf.service';
 import { ProjectBrief } from '../brief/models/project-brief.model';
@@ -27,7 +31,7 @@ import { SiteRecce } from '../reki/models/site-recce.model';
 import { SiteReccePdfService } from '../reki/reki-pdf.service';
 import { ScopeOfWork } from '../scope-of-work/models/scope-of-work.model';
 import { ScopeOfWorkPdfService } from '../scope-of-work/scope-of-work-pdf.service';
-import { TeamMember } from '../users/models/team-member.model';
+import { BuildTemplatesService } from './build-templates.service';
 
 type FileEntry = {
   id: string;
@@ -36,7 +40,7 @@ type FileEntry = {
   mime?: string | null;
   size?: number | null;
   storage?: string;
-  generate?: () => Promise<{ bytes: Buffer }>;
+  generate?: () => Promise<{ bytes: Buffer; filename?: string }>;
 };
 
 function area(
@@ -45,9 +49,10 @@ function area(
 ): FileEntry['folder'] {
   const code = type?.code ?? '';
   if (
-    /AGREEMENT|PURCHASE_ORDER|WORK_ORDER|CHALLAN|PROCUREMENT|INVENTORY/.test(
+    /^(MAT|EXEC|HANDOVER)_|AGREEMENT|PURCHASE_ORDER|WORK_ORDER|CHALLAN|PROCUREMENT|INVENTORY/.test(
       code,
-    )
+    ) &&
+    code !== 'MATERIAL_PALETTE'
   )
     return 'Build';
   return /^(08|09)_/.test(type?.phaseCode || phaseCode || '')
@@ -62,39 +67,28 @@ export class ProjectTemplatesController {
     private readonly briefPdf: BriefPdfService,
     private readonly reccePdf: SiteReccePdfService,
     private readonly scopePdf: ScopeOfWorkPdfService,
+    private readonly build: BuildTemplatesService,
   ) {}
 
   private async projects(actor: CurrentUserPayload, id?: string) {
-    const isAdmin = ['ADMIN', 'SUPERADMIN'].includes(actor.roleName ?? '');
-    const membership = isAdmin
-      ? []
-      : await TeamMember.findAll({
-          attributes: ['owner_id'],
-          where: {
-            owner_type: TeamMemberOwnerType.PROJECT,
-            user_id: actor.id,
-            ...(id ? { owner_id: id } : {}),
-          },
-        });
+    if (
+      actor.roleName?.trim().toUpperCase() === 'CLIENT' ||
+      !canOpenProjectDocumentRoute(actor, '/projects/file-manager') ||
+      !canOpenProjectDocumentRoute(actor, '/command-center/file-manager')
+    ) {
+      throw new NotFoundException('Project not available');
+    }
     return Project.findAll({
       attributes: ['id', 'name'],
       where: {
         archived_at: null,
         ...(id ? { id } : {}),
-        ...(isAdmin
-          ? {}
-          : {
-              [Op.or]: [
-                { created_by: actor.id },
-                { id: { [Op.in]: membership.map((row) => row.owner_id) } },
-              ],
-            }),
       },
       order: [['name', 'ASC']],
     });
   }
 
-  @RequirePermission('projects:read')
+  @RequirePermission('templates:open')
   @Get()
   @Header('Cache-Control', 'private, no-store')
   listProjects(@Req() req: { user: CurrentUserPayload }) {
@@ -138,17 +132,35 @@ export class ProjectTemplatesController {
       DocumentType.findAll({
         attributes: ['id', 'code'],
         where: {
-          code: [
-            'BRIEF_CLIENT_BRIEF',
-            'RECCE_SITE_RECCE',
-            'BRIEF_SCOPE_OF_WORK',
+          [Op.or]: [
+            {
+              code: [
+                'BRIEF_CLIENT_BRIEF',
+                'RECCE_SITE_RECCE',
+                'BRIEF_SCOPE_OF_WORK',
+              ],
+            },
+            ...(hidden.size ? [{ id: [...hidden] }] : []),
           ],
         },
       }),
     ]);
     const files: FileEntry[] = [];
     for (const row of documents) {
-      if (!row.storageFilename || !visible(row.documentTypeId)) continue;
+      const source = uploadedDocumentRoute(
+        row.documentType?.code,
+        row.documentType?.phaseCode,
+        false,
+      );
+      const detail = `/projects/documents/${row.id}`;
+      const paths = source ? [source, detail] : [detail];
+      if (source === '/design/pre-design') paths.push(`${source}/${id}`);
+      if (
+        !row.storageFilename ||
+        !visible(row.documentTypeId) ||
+        !canReadProjectDocument(actor, 'documents', ...paths)
+      )
+        continue;
       files.push({
         id: row.id,
         folder: area(row.documentType),
@@ -164,7 +176,18 @@ export class ProjectTemplatesController {
     }
     for (const drawing of drawings) {
       const revision = drawing.revisions[0];
-      if (!revision?.storageFilename || !visible(drawing.documentTypeId))
+      const source = uploadedDocumentRoute(
+        drawing.documentType?.code,
+        drawing.phaseCode || drawing.documentType?.phaseCode,
+        true,
+      );
+      const paths = source ? [source] : [`/design-studio/${drawing.id}`];
+      if (source === '/design/pre-design') paths.push(`${source}/${id}`);
+      if (
+        !revision?.storageFilename ||
+        !visible(drawing.documentTypeId) ||
+        !canReadProjectDocument(actor, 'drawings', ...paths)
+      )
         continue;
       files.push({
         id: revision.id,
@@ -220,24 +243,56 @@ export class ProjectTemplatesController {
           })
         : null,
     ]);
-    if (brief)
+    if (
+      brief &&
+      canReadProjectDocument(
+        actor,
+        'project-briefs',
+        '/crm/brief/all',
+        `/crm/brief/${brief.id}`,
+      )
+    )
       files.push(
         this.pdf(brief.id, 'Client Brief', project.name, brief.version, () =>
           this.briefPdf.export(brief.id, actor),
         ),
       );
-    if (recce)
+    if (
+      recce &&
+      canReadProjectDocument(
+        actor,
+        'site-recces',
+        '/crm/recce/all',
+        `/crm/recce/${recce.id}`,
+      )
+    )
       files.push(
         this.pdf(recce.id, 'Site Recce', project.name, 1, () =>
           this.reccePdf.export(recce.id, actor),
         ),
       );
-    if (scope)
+    if (
+      scope &&
+      canReadProjectDocument(
+        actor,
+        'scope-of-work',
+        '/crm/scope-of-work/all',
+        `/crm/scope-of-work/${scope.id}`,
+      )
+    )
       files.push(
         this.pdf(scope.id, 'Scope of Work', project.name, scope.version, () =>
           this.scopePdf.export(scope.id, actor),
         ),
       );
+    const hiddenCodes = new Set(
+      types.filter((type) => !visible(type.id)).map((type) => type.code),
+    );
+    files.push(
+      ...(await this.build.entries(project, actor, (codes) =>
+        codes.every((code) => !hiddenCodes.has(code)),
+      )),
+    );
     return files.sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -267,7 +322,7 @@ export class ProjectTemplatesController {
     return this.entries(project, actor);
   }
 
-  @RequirePermission('projects:read')
+  @RequirePermission('templates:open')
   @Get(':projectId/files')
   @Header('Cache-Control', 'private, no-store')
   async listFiles(
@@ -284,11 +339,11 @@ export class ProjectTemplatesController {
     }));
   }
 
-  @RequirePermission('projects:read')
+  @RequirePermission('templates:open')
   @Get(':projectId/files/:fileId/download')
   async download(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Param('fileId', ParseUUIDPipe) fileId: string,
+    @Param('fileId') fileId: string,
     @Req() req: { user: CurrentUserPayload },
     @Res() res: Response,
   ) {
@@ -298,7 +353,10 @@ export class ProjectTemplatesController {
     if (!file) throw new NotFoundException('File not available');
     const result = file.generate ? await file.generate() : null;
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('Content-Disposition', downloadDisposition(file.name));
+    res.setHeader(
+      'Content-Disposition',
+      downloadDisposition(result?.filename || file.name),
+    );
     res.setHeader('Content-Type', file.mime || 'application/octet-stream');
     if (result) return res.end(result.bytes);
     try {

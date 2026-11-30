@@ -1,6 +1,7 @@
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 // Build › Procurement › Quotation — one quotation: the QUOTATION TEMPLATE sheet (PDF / Excel),
 // status, versions, and the one-click Raise PO (material vendor) / Raise WO (labour vendor).
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -16,8 +17,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button, Card, EmptyState, Page, PageHeader, Pill } from '@/components/inos';
-import { DocumentPreview, usePdfDownload } from '@/components/print-document';
-import QuotationDocument from '@/components/commerce-documents/QuotationDocument';
+import { useDocumentDownload } from '@/hooks/use-document-download';
+import QuotationPreview from '@/components/quotation-documents/QuotationPreview';
 import {
   quotationFileName,
   quotationSheetModel,
@@ -41,6 +42,7 @@ const err = (e, fallback) => e?.data?.message || fallback;
 
 export default function QuotationView() {
   const { id } = useParams();
+  const { data: approval } = useGetDocCapabilitiesQuery({ type: 'quotation', id }, { skip: !id });
   const recordInfo = useRecordInfo('quotation', id);
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -51,7 +53,7 @@ export default function QuotationView() {
     isError,
   } = useGetProcurementQuotationQuery(id, { refetchOnMountOrArgChange: true });
   const older = shownVersion && q && shownVersion !== q.version;
-  const { data: versionRow } = useGetProcurementQuotationVersionQuery(
+  const { currentData: versionRow } = useGetProcurementQuotationVersionQuery(
     { id, version: shownVersion },
     { skip: !older },
   );
@@ -67,8 +69,8 @@ export default function QuotationView() {
 
   const shown = older ? versionRow?.snapshot : q;
   const model = useMemo(() => (shown ? quotationSheetModel(shown) : null), [shown]);
-  const docRef = useRef(null);
-  const { download, downloading } = usePdfDownload(docRef);
+  const { download, downloading } = useDocumentDownload();
+  const pdfVersion = shownVersion ?? q?.version;
   const [excelBusy, setExcelBusy] = useState(false);
 
   if (isLoading)
@@ -182,6 +184,7 @@ export default function QuotationView() {
             <Button
               variant="secondary"
               icon={FileSpreadsheet}
+              disabled={!shown}
               loading={excelBusy}
               onClick={downloadExcel}
               data-testid="quotation-excel"
@@ -191,12 +194,10 @@ export default function QuotationView() {
             <Button
               variant="secondary"
               icon={Download}
+              disabled={!shown}
               loading={downloading}
               onClick={() =>
-                download(quotationFileName(shown, 'pdf'), {
-                  title: `Quotation ${q.quotation_number}`,
-                  label: 'quotation',
-                })
+                download('/procurement-quotations', id, quotationFileName(shown, 'pdf'), pdfVersion)
               }
               data-testid="quotation-pdf"
             >
@@ -294,7 +295,7 @@ export default function QuotationView() {
                   Submit
                 </Button>
               )}
-              {['DRAFT', 'SUBMITTED'].includes(q.status) && (
+              {approval?.canReview && ['DRAFT', 'SUBMITTED'].includes(q.status) && (
                 <>
                   <Button
                     size="sm"
@@ -321,13 +322,7 @@ export default function QuotationView() {
         </div>
       </Card>
 
-      {model ? (
-        <DocumentPreview>
-          <QuotationDocument ref={docRef} model={model} />
-        </DocumentPreview>
-      ) : (
-        <Card>Loading version…</Card>
-      )}
+      <QuotationPreview id={id} version={pdfVersion} />
       <VersionHistory
         type="quotation"
         id={id}

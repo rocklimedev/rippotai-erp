@@ -1,3 +1,4 @@
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
@@ -177,6 +178,7 @@ export default function WorkOrderView() {
 
   const status = workOrder?.status || 'DRAFT';
 
+  const { data: approval } = useGetDocCapabilitiesQuery({ type: 'work-order', id }, { skip: !id });
   const statusAction = STATUS_ACTIONS[status];
 
   const canCancel = CANCELLABLE_STATUSES.includes(status);
@@ -344,7 +346,7 @@ export default function WorkOrderView() {
               >
                 Edit
               </InosButton>
-              {statusAction && (
+              {statusAction && (statusAction.nextStatus !== 'APPROVED' || approval?.canReview) && (
                 <InosButton
                   variant="soft"
                   icon={statusAction.icon}

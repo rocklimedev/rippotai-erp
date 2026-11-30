@@ -1,5 +1,4 @@
-import { readFile } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { extname } from 'node:path';
 import * as puppeteer from 'puppeteer';
 import { CdnService } from '@/modules/cdn/cdn.service';
 import {
@@ -34,22 +33,13 @@ export async function inlineDocumentImage(
   }
 }
 
-export async function renderDocumentPdf(
-  layout: 'clientBrief' | 'siteRecce' | 'scopeOfWork',
-  record: unknown,
-  options?: unknown,
-): Promise<Buffer> {
-  const bundle = resolve(__dirname, '../../../../generated/document-pdf');
+export async function withDocumentPage<T>(
+  render: (page: puppeteer.Page, setStep: (step: string) => void) => Promise<T>,
+): Promise<T> {
   let step =
-    'loading the renderer bundle (run npm run build:document-pdf in backend)';
+    'launching Chromium (check PUPPETEER_EXECUTABLE_PATH or the Puppeteer browser cache)';
   let browser: puppeteer.Browser | undefined;
   try {
-    const [script, css] = await Promise.all([
-      readFile(resolve(bundle, 'renderer.js'), 'utf8'),
-      readFile(resolve(bundle, 'renderer.css'), 'utf8'),
-    ]);
-    step =
-      'launching Chromium (check PUPPETEER_EXECUTABLE_PATH or the Puppeteer browser cache)';
     browser = await puppeteer.launch({
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
       args: ['--no-sandbox', '--disable-setuid-sandbox'],
@@ -64,27 +54,10 @@ export async function renderDocumentPdf(
         ? request.continue()
         : request.abort());
     });
-    await page.setContent(
-      '<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><main id="document"></main></body></html>',
-    );
-    await page.addStyleTag({ content: css });
-    await page.addStyleTag({
-      content:
-        'body { margin: 0; } *, ::before, ::after { box-sizing: border-box; }',
-    });
-    await page.addScriptTag({ content: script });
     step = 'rendering the document layout';
-    await page.evaluate(
-      (name, data, renderOptions) =>
-        (globalThis as any).DocumentPdf[name](data, renderOptions),
-      layout,
-      record,
-      options,
-    );
-    step = 'printing the PDF';
-    return Buffer.from(
-      await page.pdf({ preferCSSPageSize: true, printBackground: true }),
-    );
+    return await render(page, (nextStep) => {
+      step = nextStep;
+    });
   } catch (cause) {
     const code = (cause as NodeJS.ErrnoException)?.code;
     throw new DocumentPdfRenderError(

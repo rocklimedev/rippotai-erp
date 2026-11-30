@@ -28,7 +28,11 @@ export interface DocType {
   statusMap?: Partial<
     Record<
       ReviewAction,
-      | { to: string; from?: string[]; set?: Record<string, 'user' | 'now'> }
+      | {
+          to: string;
+          from?: string[];
+          set?: Record<string, 'user' | 'now'>;
+        }
       | string
     >
   >;
@@ -71,7 +75,10 @@ export const DOC_TYPES: DocType[] = [
     projectCol: 'project_id',
     statusCol: 'status',
     statusMap: {
-      approve: 'SIGNED_OFF',
+      approve: lower('SIGNED_OFF', ['READY_FOR_DESIGN'], {
+        confirmed_by_user_id: 'user',
+        confirmed_date: 'now',
+      }),
       revise: 'DRAFT',
       reject: 'DRAFT',
       archive: 'ARCHIVED',
@@ -210,6 +217,17 @@ export const DOC_TYPES: DocType[] = [
     ],
   },
   {
+    key: 'budget-estimate',
+    label: 'Budget Estimate',
+    table: 'budget_estimates',
+    part: 'design.budget-estimate',
+    projectCol: 'project_id',
+    statusCol: 'status',
+    statusMap: { approve: 'approved', reject: 'rejected', revise: 'revised' },
+    ownerCol: 'created_by',
+    versionCol: 'version',
+  },
+  {
     key: 'budget-guide',
     label: 'Budget Guide',
     table: 'budget_guides',
@@ -278,7 +296,6 @@ export const DOC_TYPES: DocType[] = [
     projectCol: 'project_id',
     statusCol: 'status',
     statusMap: {
-      approve: 'approved',
       revise: 'returned',
       reject: 'returned',
       archive: 'archived',
@@ -450,7 +467,42 @@ export const DOC_TYPES: DocType[] = [
     table: 'drawings',
     part: 'design.drawings',
     projectCol: 'project_id',
+    statusCol: 'status',
   },
+  ...(
+    [
+      [
+        'material-estimate',
+        'Material Estimate',
+        'material_estimates',
+        'build.procurement-estimate',
+      ],
+      [
+        'material-rate-sheet',
+        'Material Rate Sheet',
+        'material_rate_sheets',
+        'build.rate-sheet',
+      ],
+      ['sample-board', 'Sample Board', 'sample_boards', 'build.sample-board'],
+    ] as const
+  ).map(
+    ([key, label, table, part]): DocType => ({
+      key,
+      label,
+      table,
+      part,
+      projectCol: null,
+      statusCol: 'approval_status',
+      statusMap: {
+        approve: lower('approved', ['pending', 'revision_requested'], {
+          approved_by: 'user',
+          approved_at: 'now',
+        }),
+        reject: lower('rejected', ['pending', 'revision_requested']),
+        revise: lower('revision_requested', ['pending']),
+      },
+    }),
+  ),
 ];
 
 const BY_KEY = new Map(DOC_TYPES.map((d) => [d.key, d]));

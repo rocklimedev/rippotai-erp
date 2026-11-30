@@ -13,8 +13,7 @@ import { DocFlowService } from './doc-flow.service';
 import { RecordContextService } from './record-context.service';
 
 // Every staff role holds documents:read; the service additionally enforces
-// the document type's own access part (any level to read the history, Full
-// access or ADMIN/SUPERADMIN to review).
+// the document type's own access part and configured approver assignment.
 @Controller('document-reviews')
 export class DocumentReviewsController {
   constructor(
@@ -57,8 +56,12 @@ export class DocumentReviewsController {
 
   @RequirePermission('documents:read')
   @Get('capabilities')
-  capabilities(@Req() req: any, @Query('entity_type') type: string) {
-    return this.flow.capabilities(req.user, type);
+  capabilities(
+    @Req() req: any,
+    @Query('entity_type') type: string,
+    @Query('entity_id') id?: string,
+  ) {
+    return this.flow.capabilities(req.user, type, id);
   }
 
   @RequirePermission('documents:read')
@@ -90,6 +93,16 @@ export class DocumentReviewsController {
     @Query('entity_type') type: string,
   ) {
     return this.flow.restore(req.user, type, id);
+  }
+
+  @RequirePermission('documents:read')
+  @Post('submit/:type/:id')
+  submit(
+    @Req() req: any,
+    @Param('type') type: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.flow.submitForReview(req.user, type, id);
   }
 
   @RequirePermission('documents:read')

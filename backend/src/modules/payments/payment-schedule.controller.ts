@@ -1,3 +1,6 @@
+import { downloadDisposition } from '@/common/download-name';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
+import { PaymentSchedulePdfService } from './payment-schedule-pdf.service';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import {
   Controller,
@@ -11,6 +14,9 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  Header,
+  Req,
+  StreamableFile,
 } from '@nestjs/common';
 import { PaymentSchedulesService } from './payment-schedule.service';
 import { CreatePaymentScheduleDto } from './dto/create-payment-schedule.dto';
@@ -20,7 +26,10 @@ import { UpdateMilestoneDto } from './dto/update-milestone.dto';
 
 @Controller('payment-schedules')
 export class PaymentSchedulesController {
-  constructor(private readonly service: PaymentSchedulesService) {}
+  constructor(
+    private readonly service: PaymentSchedulesService,
+    private readonly pdf: PaymentSchedulePdfService,
+  ) {}
 
   @RequirePermission('payment-schedules:create')
   @Post()
@@ -38,6 +47,20 @@ export class PaymentSchedulesController {
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findOne(id);
+  }
+
+  @RequirePermission('payment-schedules:read')
+  @Get(':id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: CurrentUserPayload },
+  ) {
+    const { bytes, filename } = await this.pdf.export(id, req.user);
+    return new StreamableFile(bytes, {
+      type: 'application/pdf',
+      disposition: downloadDisposition(filename),
+    });
   }
 
   @RequirePermission('payment-schedules:update')

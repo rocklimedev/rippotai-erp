@@ -1,6 +1,8 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { CurrentUser } from '@/common/decorator/current-user.decorator';
 import { hiddenDocumentTypes } from '@/common/security/document-type-access';
+import { canReadProjectDocument } from '@/common/security/project-document-access';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import type { DocumentTypeActor } from '@/common/security/document-type-access';
 import {
   Controller,
@@ -102,6 +104,85 @@ export const HUB_SOURCES: HubSource[] = [
   { key: 'snag-list', table: 'snag_lists' },
 ];
 
+const HUB_RESOURCES: Record<string, string> = {
+  project_briefs: 'project-briefs',
+  site_recces: 'site-recces',
+  scope_of_work: 'scope-of-work',
+  drawings: 'drawings',
+  documents: 'documents',
+  payment_schedules: 'payment-schedules',
+  plan_of_actions: 'plan-of-actions',
+  project_planners: 'project-planners',
+  material_procurements: 'material-procurement',
+  vendor_rate_comparisons: 'vendor-rate-comparisons',
+  procurement_quotations: 'procurement-quotations',
+  boqs: 'boq',
+  purchase_orders: 'purchase-orders',
+  work_orders: 'work-orders',
+  inventory_transactions: 'inventory',
+  delivery_challans: 'delivery-challans',
+  quality_checklists: 'quality-checklists',
+  architect_site_visits: 'site-ops-visits',
+  snag_lists: 'site-ops-snag-lists',
+};
+
+const NATIVE_TYPE_CODES: Record<string, string> = {
+  'client-brief': 'BRIEF_CLIENT_BRIEF',
+  'site-recce': 'RECCE_SITE_RECCE',
+  'scope-of-work': 'BRIEF_SCOPE_OF_WORK',
+  'payment-schedule': 'PLAN_PAYMENT_SCHEDULE',
+  'plan-of-action': 'PLAN_EXECUTION_PLAN',
+  'procurement-sheet': 'MAT_MATERIAL_REQUIREMENT',
+  'vendor-comparison': 'MAT_MATERIAL_RATES_SHEET',
+  'purchase-order': 'MAT_PURCHASE_ORDERS',
+  'delivery-challan': 'MAT_DELIVERY_CHALLANS',
+  'site-inventory': 'MAT_SITE_INVENTORY_REGISTER',
+};
+
+const HUB_ROUTES: Record<string, string[]> = {
+  'client-brief': ['/crm/brief/all', '/crm/brief/:id'],
+  'site-recce': ['/crm/recce/all', '/crm/recce/:id'],
+  'scope-of-work': ['/crm/scope-of-work/all', '/crm/scope-of-work/:id'],
+  contract: ['/design/contract', '/projects/documents/:id'],
+  agreement: ['/build/agreement', '/projects/documents/:id'],
+  'payment-schedule': [
+    '/ledger/payment-schedule/all',
+    '/ledger/payment-schedule/:id',
+  ],
+  'plan-of-action': ['/crm/plan-of-action/all', '/crm/plan-of-action/:id'],
+  'project-planner': ['/projects/planner/list', '/projects/planner/:id'],
+  design: ['/design/design'],
+  'material-palette': ['/design/material-palette', '/projects/documents/:id'],
+  'tender-drawings': ['/design/tender-drawings'],
+  'working-drawings': ['/design/working-drawings'],
+  'procurement-sheet': [
+    '/procurement/material-procurement/list',
+    '/procurement/material-procurement/:id',
+  ],
+  'vendor-comparison': [
+    '/procurement/vendors/rate-comparison',
+    '/procurement/vendors/rate-comparison/:id',
+  ],
+  quotation: ['/procurement/quotations', '/procurement/quotations/:id'],
+  boq: ['/ledger/boq/all', '/ledger/boq/:id'],
+  'purchase-order': [
+    '/procurement/purchase-orders',
+    '/procurement/purchase-orders/:id',
+  ],
+  'work-order': ['/procurement/work-order/all', '/procurement/work-order/:id'],
+  'site-inventory': ['/inventory/site-inventory/all'],
+  'delivery-challan': [
+    '/procurement/delivery-challans',
+    '/procurement/delivery-challans/:id',
+  ],
+  checklist: ['/site-operations/checklists'],
+  'architect-site-visit-schedule': ['/site-operations/visit-assignments'],
+  'snag-list': [
+    '/site-operations/snag-lists',
+    '/site-operations/snag-lists/:id',
+  ],
+};
+
 /**
  * Read-only rollups the project workspace shows next to the project record.
  * The UI called these (legacy /api/projects/:id/...) but no backend route
@@ -186,7 +267,10 @@ export class ProjectOverviewController {
   /** Delayed tasks and records waiting on an internal approval. */
   @RequirePermission('projects:read')
   @Get(':id/pending-work')
-  async pendingWork(@Param('id', ParseUUIDPipe) projectId: string, @CurrentUser() user?: DocumentTypeActor) {
+  async pendingWork(
+    @Param('id', ParseUUIDPipe) projectId: string,
+    @CurrentUser() user?: DocumentTypeActor,
+  ) {
     const hiddenTypes = hiddenDocumentTypes(user);
     const delayed = await this.q(
       `SELECT id, title, due_date FROM tasks
@@ -229,11 +313,60 @@ export class ProjectOverviewController {
    */
   @RequirePermission('projects:read')
   @Get(':id/document-hub')
-  async documentHub(@Param('id', ParseUUIDPipe) projectId: string, @CurrentUser() user?: DocumentTypeActor) {
+  async documentHub(
+    @Param('id', ParseUUIDPipe) projectId: string,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
     const hiddenTypes = hiddenDocumentTypes(user);
+    const hidden = new Set(hiddenTypes.map((id) => id.toLowerCase()));
+    const types = hidden.size
+      ? await this.sequelize.query<{
+          id: string;
+          code: string;
+          phase_code: string;
+          target_type: string;
+        }>(
+          'SELECT id, code, phase_code, target_type FROM document_types WHERE is_active = 1',
+          {
+            type: QueryTypes.SELECT,
+          },
+        )
+      : [];
     const out: Record<string, HubEntry> = {};
     for (const src of HUB_SOURCES) {
-      out[src.key] = await this.hubEntry(src, projectId, hiddenTypes);
+      const resource = HUB_RESOURCES[src.table];
+      if (!user.permissions.includes(resource + ':read')) continue;
+      const matchingTypes = types.filter(
+        (type) =>
+          src.typeCodes?.includes(type.code) ||
+          NATIVE_TYPE_CODES[src.key] === type.code ||
+          (src.phaseCode === type.phase_code &&
+            !src.excludeCodes?.includes(type.code) &&
+            type.target_type ===
+              (src.table === 'drawings' ? 'DRAWING' : 'DOCUMENT')),
+      );
+      if (
+        matchingTypes.length &&
+        matchingTypes.every(({ id }) => hidden.has(id.toLowerCase()))
+      )
+        continue;
+      const [list, detail] = HUB_ROUTES[src.key] ?? [
+        '/design/pre-design/' + projectId,
+      ];
+      const canList = canReadProjectDocument(user, resource, list);
+      if (!canList && !detail) continue;
+      const entry = await this.hubEntry(src, projectId, hiddenTypes);
+      if (
+        canList ||
+        (detail &&
+          entry.latest &&
+          canReadProjectDocument(
+            user,
+            resource,
+            detail.replace(':id', entry.latest.id),
+          ))
+      )
+        out[src.key] = entry;
     }
     return out;
   }
@@ -260,7 +393,11 @@ export class ProjectOverviewController {
     return this.columnsCache.get(table);
   }
 
-  private async hubEntry(src: HubSource, projectId: string, hiddenTypes: string[]): Promise<HubEntry> {
+  private async hubEntry(
+    src: HubSource,
+    projectId: string,
+    hiddenTypes: string[],
+  ): Promise<HubEntry> {
     const empty: HubEntry = { count: 0, latest: null };
     const cols = await this.columns(src.table);
     if (!cols || !cols.has('project_id')) return empty;
@@ -270,8 +407,10 @@ export class ProjectOverviewController {
     const title = pick('title', 'name', 'doc_no');
     const list = (codes: string[]) => codes.map((c) => `'${c}'`).join(',');
     const where = ['t.project_id = :projectId'];
-    if (src.table === 'documents' && cols.has('document_type_id') && hiddenTypes.length) {
-      where.push('(t.document_type_id IS NULL OR t.document_type_id NOT IN (:hiddenTypes))');
+    if (cols.has('document_type_id') && hiddenTypes.length) {
+      where.push(
+        '(t.document_type_id IS NULL OR t.document_type_id NOT IN (:hiddenTypes))',
+      );
     }
     if (cols.has('deleted_at')) where.push('t.deleted_at IS NULL');
     let join = '';

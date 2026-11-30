@@ -1,4 +1,5 @@
 import UsersSettings from '@/pages/settings/UserSettings';
+import ApprovalQueue from '@/pages/approvals/ApprovalQueue';
 import RolesPermissions from '@/pages/settings/RolesPermissions';
 import SuperAdmin from '@/pages/settings/SuperAdmin';
 import TermsSettings from '@/pages/settings/TermsSettings';
@@ -37,6 +38,7 @@ export const adminConsoleRoutes = [
         'users',
         'clients',
         'roles-permissions',
+        'approval-queue',
         'project-phases',
         'document-types',
         'project-structure',
@@ -79,6 +81,7 @@ export const adminConsoleRoutes = [
         path: 'roles-permissions',
         element: <RolesPermissions />,
       },
+      { path: 'approval-queue', element: <ApprovalQueue /> },
 
       {
         path: 'project-phases',

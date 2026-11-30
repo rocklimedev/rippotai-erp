@@ -7,11 +7,11 @@ import { responseDownloadName } from '@/lib/download-name';
 export function useDocumentDownload() {
   const [downloading, setDownloading] = useState(false);
 
-  const download = async (resource, id, fallbackName) => {
+  const download = async (resource, id, fallbackName, version) => {
     setDownloading(true);
     try {
       const response = await authenticatedFetch(
-        `${API_URL}${resource}/${encodeURIComponent(id)}/download`,
+        `${API_URL}${resource}/${encodeURIComponent(id)}/download${version == null ? '' : '?version=' + encodeURIComponent(version)}`,
       );
       if (!response.ok) {
         const error = await response.json().catch(() => null);
