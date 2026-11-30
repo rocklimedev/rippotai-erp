@@ -151,6 +151,7 @@ const monthsBetween = (a?: Date | null, b?: Date | null) => {
 export function buildScheduleSections(
   schedule: PaymentSchedule,
   terms: DocumentTerm[],
+  signer?: { signature?: string | null; signerName?: string },
 ): WordSection[] {
   const milestones = sortMilestones(schedule);
   const totalPct = milestones.reduce(
@@ -368,9 +369,13 @@ export function buildScheduleSections(
       html`<div class="wd-ps-sign">
         ${signature({
           label: 'For Rippotai',
+          image: signer?.signature,
           lines: [
             'Authorised Signatory',
-            { label: 'Name ·', value: architect },
+            {
+              label: 'Name ·',
+              value: signer?.signature ? signer.signerName : architect,
+            },
             { label: 'Date ·', value: '' },
           ],
         })}${signature({

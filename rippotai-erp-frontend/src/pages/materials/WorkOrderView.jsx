@@ -193,7 +193,7 @@ export default function WorkOrderView() {
         id: 'work-order-pdf',
       });
 
-      await downloadWorkOrderPdf(documentRef.current, getWorkOrderNumber(workOrder));
+      await downloadWorkOrderPdf(documentRef.current, workOrder, getWorkOrderNumber(workOrder));
 
       toast.success('PDF downloaded', {
         id: 'work-order-pdf',

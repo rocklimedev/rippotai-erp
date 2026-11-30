@@ -6,6 +6,7 @@
 // approval and the server export (POST /boqs/:id/export/pdf) are the same document.
 // Renders .pd-page A4 sheets, so downloadDocumentPdf / usePdfDownload work unchanged.
 import { forwardRef, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import monogram from '../../assets/brand/rippotai-monogram.png';
 import { useGetTermsTemplateQuery } from '@/api/meta/terms.api';
 import {
@@ -18,12 +19,13 @@ import {
 
 export const BOQ_VARIANTS = BUDGET_VARIANT_LABELS;
 
-export const boqFileName = (boq, variant = 'client', template = false) => {
-  const base = template
-    ? `BOQ-Template_${String(boq?.name || 'template').replace(/[^\w-]+/g, '-')}`
-    : `BOQ_${String(boq?.boq_number || `${boq?.project?.name || 'boq'}-v${boq?.version || 1}`).replace(/[^\w-]+/g, '-')}`;
-  return `${base}${template ? '' : `_${variant.replace(/_/g, '-')}`}.pdf`;
-};
+export const boqFileName = (boq, variant = 'client', template = false) =>
+  projectDownloadName({
+    project: boq?.project?.name,
+    document: template ? `BOQ Template ${boq?.name || ''}` : `BOQ ${variant}`,
+    date: boq?.date || boq?.created_at,
+    version: boq?.version,
+  });
 
 const has = (v) => typeof v === 'string' && v.trim().length > 0;
 

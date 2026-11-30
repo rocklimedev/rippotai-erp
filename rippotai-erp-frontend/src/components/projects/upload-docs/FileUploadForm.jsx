@@ -39,6 +39,7 @@ import {
 } from '@/pages/design-studio/drawingUtils';
 import { asList, useFlowTypes, useProjectsList } from './uploadDocs';
 import UploadTypePicker from './UploadTypePicker';
+import DrawingRoomPicker from './DrawingRoomPicker';
 import './simple-drawing-upload.css';
 
 const MAX_BYTES = 500 * 1024 * 1024;
@@ -80,11 +81,16 @@ export default function FileUploadForm({
   const [typeId, setTypeId] = useState(record?.documentTypeId || presetType || '');
   const [category, setCategory] = useState(null);
   const [nameInput, setName] = useState(editing ? record.title || '' : null);
-  const [issueDate, setIssueDate] = useState(editing ? day(record.documentDate) || today() : today());
+  const [roomName, setRoomName] = useState(record?.roomName || '');
+  const [issueDate, setIssueDate] = useState(
+    editing ? day(record.documentDate) || today() : today(),
+  );
   const [drawnBy, setDrawnBy] = useState(
     editing ? (isDrawing ? record.drawnBy : sections.drawnBy) || '' : user?.id || '',
   );
-  const [checkedBy, setCheckedBy] = useState(editing ? (isDrawing ? record.checkedBy : sections.checkedBy) || '' : '');
+  const [checkedBy, setCheckedBy] = useState(
+    editing ? (isDrawing ? record.checkedBy : sections.checkedBy) || '' : '',
+  );
   const [notes, setNotes] = useState(editing ? record.remarks || '' : '');
   const [file, setFile] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -92,11 +98,15 @@ export default function FileUploadForm({
   const [tried, setTried] = useState(false);
   const busy = progress !== null || creating;
 
-  const effectiveType = types.find((t) => t.id === (typeId || singleType?.id)) || category || singleType || null;
+  const effectiveType =
+    types.find((t) => t.id === (typeId || singleType?.id)) || category || singleType || null;
   const defaultName = isDrawing ? '' : effectiveType?.name || cfg.name;
   const name = nameInput ?? defaultName;
 
-  const { data: projectDrawingsData } = useGetDrawingsQuery({ projectId }, { skip: !projectId || !isDrawing });
+  const { data: projectDrawingsData } = useGetDrawingsQuery(
+    { projectId },
+    { skip: !projectId || !isDrawing },
+  );
   const projectDrawings = useMemo(
     () => asList(projectDrawingsData).filter((d) => d.projectId === projectId),
     [projectDrawingsData, projectId],
@@ -106,8 +116,17 @@ export default function FileUploadForm({
   const existing = useMemo(() => {
     if (editing) return record;
     if (isList || !projectId || !effectiveType) return null;
-    if (isDrawing) return projectDrawings.find((d) => (d.documentTypeId || d.document_type_id) === effectiveType.id) || null;
-    return rows.find((r) => r.kind === 'document' && r.projectId === projectId && r.typeId === effectiveType.id)?.record || null;
+    if (isDrawing)
+      return (
+        projectDrawings.find(
+          (d) => (d.documentTypeId || d.document_type_id) === effectiveType.id,
+        ) || null
+      );
+    return (
+      rows.find(
+        (r) => r.kind === 'document' && r.projectId === projectId && r.typeId === effectiveType.id,
+      )?.record || null
+    );
   }, [editing, record, isList, projectId, effectiveType, isDrawing, projectDrawings, rows]);
 
   const [createDrawing] = useCreateDrawingMutation();
@@ -118,7 +137,8 @@ export default function FileUploadForm({
 
   const pickFile = (f) => {
     if (!f) return;
-    if (isDrawing && !ACCEPT_EXT.includes(extOf(f.name))) return toast.error('Use a PDF, DWG, DXF, JPG or PNG file');
+    if (isDrawing && !ACCEPT_EXT.includes(extOf(f.name)))
+      return toast.error('Use a PDF, DWG, DXF, JPG or PNG file');
     if (f.size > MAX_BYTES) return toast.error('File size cannot exceed 500 MB');
     setFile(f);
   };
@@ -130,11 +150,19 @@ export default function FileUploadForm({
       const seg = n.split('-')[0];
       if (seg && seg.length <= 5) tally[seg] = (tally[seg] || 0) + 1;
     });
-    const code = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] || projectCode(byId[projectId]?.name);
+    const code =
+      Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+      projectCode(byId[projectId]?.name);
     return `${code}-${pad3(maxSequence(numbers, `${code}-`) + 1)}`;
   };
 
-  const versionLabel = isDrawing ? (existing ? nextRevisionLabel(existing) : 'V0') : existing ? docVersionLabel(existing) : 'V1';
+  const versionLabel = isDrawing
+    ? existing
+      ? nextRevisionLabel(existing)
+      : 'V0'
+    : existing
+      ? docVersionLabel(existing)
+      : 'V1';
   const fileRequired = !editing;
 
   const refresh = () =>
@@ -167,6 +195,7 @@ export default function FileUploadForm({
         let drawingId = existing?.id;
         const details = {
           title: name.trim(),
+          roomName: roomName || null,
           ...(effectiveType ? { documentTypeId: effectiveType.id } : {}),
           ...(effectiveType?.name ? { discipline: effectiveType.name.slice(0, 100) } : {}),
           remarks: notes.trim() || null,
@@ -188,7 +217,12 @@ export default function FileUploadForm({
           await uploadRevision({
             drawingId,
             file,
-            data: { issueDate, remarks: notes.trim(), uploadedBy: user?.id, uploadedByName: user?.name },
+            data: {
+              issueDate,
+              remarks: notes.trim(),
+              uploadedBy: user?.id,
+              uploadedByName: user?.name,
+            },
             onProgress: setProgress,
           });
       } else {
@@ -200,15 +234,24 @@ export default function FileUploadForm({
         };
         const sectionData = { ...sections, drawnBy: drawnBy || null, checkedBy: checkedBy || null };
         if (existing) {
-          await updateDocument({ id: existing.id, data: { ...meta, sections: sectionData } }).unwrap();
-          if (file) await addVersion({ documentId: existing.id, data: { remarks: notes.trim() }, file }).unwrap();
+          await updateDocument({
+            id: existing.id,
+            data: { ...meta, sections: sectionData },
+          }).unwrap();
+          if (file)
+            await addVersion({
+              documentId: existing.id,
+              data: { remarks: notes.trim() },
+              file,
+            }).unwrap();
         } else {
           const created = await createDocument({
             data: { projectId, ...meta, visibility: 'internal', docType: 'upload' },
             file,
           }).unwrap();
           const id = (created?.data || created)?.id;
-          if (id && (drawnBy || checkedBy)) await updateDocument({ id, data: { sections: sectionData } }).unwrap();
+          if (id && (drawnBy || checkedBy))
+            await updateDocument({ id, data: { sections: sectionData } }).unwrap();
         }
       }
       refresh();
@@ -251,7 +294,10 @@ export default function FileUploadForm({
           <SelectInput
             value={projectId}
             disabled={!!fixedProject || editing || busy}
-            onChange={(e) => setProjectId(e.target.value)}
+            onChange={(e) => {
+              setProjectId(e.target.value);
+              setRoomName('');
+            }}
             data-testid="sdu-project"
           >
             <option value="">Select project</option>
@@ -288,10 +334,24 @@ export default function FileUploadForm({
             <TextInput value={effectiveType?.name || cfg.name} disabled />
           </Field>
         )}
+        {isDrawing && (
+          <DrawingRoomPicker
+            projectId={projectId}
+            value={roomName}
+            onChange={setRoomName}
+            disabled={busy}
+          />
+        )}
         <Field
           label={isDrawing ? 'Drawing name' : 'Document name'}
           required
-          error={tried && !name.trim() ? 'Enter a name' : tried && isDrawing && isList && !effectiveType ? 'Choose a drawing category' : null}
+          error={
+            tried && !name.trim()
+              ? 'Enter a name'
+              : tried && isDrawing && isList && !effectiveType
+                ? 'Choose a drawing category'
+                : null
+          }
           hint={
             existing && !editing
               ? `${existing.title || cfg.name} is already uploaded — this file becomes ${versionLabel}.`
@@ -310,13 +370,23 @@ export default function FileUploadForm({
           />
         </Field>
         <Field label="Issued date">
-          <TextInput type="date" value={issueDate} disabled={busy} onChange={(e) => setIssueDate(e.target.value)} />
+          <TextInput
+            type="date"
+            value={issueDate}
+            disabled={busy}
+            onChange={(e) => setIssueDate(e.target.value)}
+          />
         </Field>
         {people(drawnBy, setDrawnBy, 'Drawn by')}
         {people(checkedBy, setCheckedBy, 'Checked by')}
       </div>
       <Field label="Notes" optional>
-        <TextArea rows={2} value={notes} disabled={busy} onChange={(e) => setNotes(e.target.value)} />
+        <TextArea
+          rows={2}
+          value={notes}
+          disabled={busy}
+          onChange={(e) => setNotes(e.target.value)}
+        />
       </Field>
       <Field
         label={editing ? `New version (${versionLabel})` : 'File'}
@@ -325,10 +395,16 @@ export default function FileUploadForm({
         hint={editing ? 'Leave empty to only save the details above.' : null}
         error={tried && fileRequired && !file ? 'Choose a file' : null}
       >
-        <label className={`sdu-file ${file ? 'has-file' : ''} ${focusFile && !file ? 'is-focus' : ''}`}>
+        <label
+          className={`sdu-file ${file ? 'has-file' : ''} ${focusFile && !file ? 'is-focus' : ''}`}
+        >
           <FileUp size={18} aria-hidden />
           <span className="sdu-file__name">
-            {file ? `${file.name} · ${formatBytes(file.size)}` : isDrawing ? 'Choose a PDF, DWG, DXF, JPG or PNG' : 'Choose a file'}
+            {file
+              ? `${file.name} · ${formatBytes(file.size)}`
+              : isDrawing
+                ? 'Choose a PDF, DWG, DXF, JPG or PNG'
+                : 'Choose a file'}
           </span>
           <input
             type="file"

@@ -1,21 +1,22 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
-import { Upload } from "lucide-react";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Upload } from 'lucide-react';
+import DrawingRoomPicker from '@/components/projects/upload-docs/DrawingRoomPicker';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -23,17 +24,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 
-import { Shell } from "../../hooks/shared";
+import { Shell } from '../../hooks/shared';
 import {
   useGetDrawingsQuery,
   useCreateDrawingMutation,
   useAddDrawingRevisionMutation,
-} from "../../api/documents/drawing.api";
+} from '../../api/documents/drawing.api';
 
-import { useGetDocumentTypesQuery } from "../../api/documents/document.api";
-import { useGetProjectsQuery } from "../../api/projects/project.api";
+import { useGetDocumentTypesQuery } from '../../api/documents/document.api';
+import { useGetProjectsQuery } from '../../api/projects/project.api';
 
 /* =========================================================
    Drawings
@@ -48,11 +49,9 @@ export function DrawingsAll() {
   return (
     <Shell
       title="All Drawings"
-      subtitle={`${rows.length} drawing${
-        rows.length !== 1 ? "s" : ""
-      } · revisions preserved`}
+      subtitle={`${rows.length} drawing${rows.length !== 1 ? 's' : ''} · revisions preserved`}
       action={
-        <Button onClick={() => nav("/design-studio/new")}>
+        <Button onClick={() => nav('/design-studio/new')}>
           <Upload className="mr-2 h-4 w-4" />
           Upload Drawing
         </Button>
@@ -76,10 +75,7 @@ export function DrawingsAll() {
               <TableBody>
                 {isLoading && (
                   <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="h-24 text-center text-muted-foreground"
-                    >
+                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                       Loading drawings...
                     </TableCell>
                   </TableRow>
@@ -87,10 +83,7 @@ export function DrawingsAll() {
 
                 {isError && !isLoading && (
                   <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="h-24 text-center text-destructive"
-                    >
+                    <TableCell colSpan={6} className="h-24 text-center text-destructive">
                       Failed to load drawings. Please try again.
                     </TableCell>
                   </TableRow>
@@ -105,42 +98,29 @@ export function DrawingsAll() {
                       className="cursor-pointer"
                       data-testid={`drawing-row-${r.id}`}
                     >
-                      <TableCell className="font-mono font-semibold">
-                        {r.drawingNumber}
-                      </TableCell>
+                      <TableCell className="font-mono font-semibold">{r.drawingNumber}</TableCell>
 
                       <TableCell>{r.title}</TableCell>
 
-                      <TableCell>{r.discipline || "—"}</TableCell>
+                      <TableCell>{r.discipline || '—'}</TableCell>
 
-                      <TableCell>{r.revisions?.[0]?.revision || "—"}</TableCell>
+                      <TableCell>{r.revisions?.[0]?.revision || '—'}</TableCell>
 
                       <TableCell>
-                        <Badge
-                          variant={
-                            r.status === "Superseded" ? "secondary" : "outline"
-                          }
-                        >
-                          {r.status || "Draft"}
+                        <Badge variant={r.status === 'Superseded' ? 'secondary' : 'outline'}>
+                          {r.status || 'Draft'}
                         </Badge>
                       </TableCell>
 
                       <TableCell className="text-muted-foreground">
-                        {(
-                          r.revisions?.[0]?.issueDate ||
-                          r.updatedAt ||
-                          ""
-                        ).slice(0, 10)}
+                        {(r.revisions?.[0]?.issueDate || r.updatedAt || '').slice(0, 10)}
                       </TableCell>
                     </TableRow>
                   ))}
 
                 {!isLoading && !isError && !rows.length && (
                   <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="h-24 text-center text-muted-foreground"
-                    >
+                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                       No drawings yet.
                     </TableCell>
                   </TableRow>
@@ -162,32 +142,31 @@ export function DrawingUpload() {
   const nav = useNavigate();
 
   const [form, setForm] = useState({
-    projectId: "",
-    title: "",
-    drawingNumber: "",
-    documentTypeId: "",
-    remarks: "",
+    projectId: '',
+    title: '',
+    drawingNumber: '',
+    roomName: '',
+    documentTypeId: '',
+    remarks: '',
   });
 
   const [revisionForm, setRevisionForm] = useState({
-    revision: "A",
-    issueDate: "",
-    remarks: "",
-    uploadedBy: "",
-    uploadedByName: "",
+    revision: 'A',
+    issueDate: '',
+    remarks: '',
+    uploadedBy: '',
+    uploadedByName: '',
   });
 
   const [file, setFile] = useState(null);
 
   const { data: projects = [] } = useGetProjectsQuery({});
-  const { data: documentTypes = [], isLoading: documentTypesLoading } =
-    useGetDocumentTypesQuery({
-      isActive: true,
-    });
+  const { data: documentTypes = [], isLoading: documentTypesLoading } = useGetDocumentTypesQuery({
+    isActive: true,
+  });
   const [createDrawing, { isLoading: creating }] = useCreateDrawingMutation();
 
-  const [addDrawingRevision, { isLoading: uploading }] =
-    useAddDrawingRevisionMutation();
+  const [addDrawingRevision, { isLoading: uploading }] = useAddDrawingRevisionMutation();
 
   const submitting = creating || uploading;
 
@@ -209,22 +188,22 @@ export function DrawingUpload() {
     e.preventDefault();
 
     if (!form.projectId) {
-      toast.error("Please select a project");
+      toast.error('Please select a project');
       return;
     }
 
     if (!form.title.trim()) {
-      toast.error("Drawing name is required");
+      toast.error('Drawing name is required');
       return;
     }
 
     if (!form.drawingNumber.trim()) {
-      toast.error("Drawing number is required");
+      toast.error('Drawing number is required');
       return;
     }
 
     if (!file) {
-      toast.error("Pick a drawing file");
+      toast.error('Pick a drawing file');
       return;
     }
 
@@ -239,6 +218,7 @@ export function DrawingUpload() {
         projectId: form.projectId,
         documentTypeId: form.documentTypeId || undefined,
         title: form.title,
+        roomName: form.roomName || undefined,
         drawingNumber: form.drawingNumber,
         remarks: form.remarks || undefined,
       }).unwrap();
@@ -261,35 +241,29 @@ export function DrawingUpload() {
         file,
       }).unwrap();
 
-      toast.success("Drawing uploaded successfully");
+      toast.success('Drawing uploaded successfully');
 
       nav(`/documents/drawings/${drawing.id}`);
     } catch (error) {
-      console.error("Drawing upload failed:", error);
+      console.error('Drawing upload failed:', error);
 
-      toast.error(
-        error?.data?.message || error?.message || "Failed to upload drawing",
-      );
+      toast.error(error?.data?.message || error?.message || 'Failed to upload drawing');
     }
   };
 
   return (
-    <Shell
-      title="Upload Drawing"
-      subtitle="Create a drawing and upload its first revision"
-    >
+    <Shell title="Upload Drawing" subtitle="Create a drawing and upload its first revision">
       <Card>
         <CardContent className="pt-6">
-          <form
-            onSubmit={submit}
-            className="grid gap-4 max-w-2xl md:grid-cols-2"
-          >
+          <form onSubmit={submit} className="grid gap-4 max-w-2xl md:grid-cols-2">
             {/* Project */}
             <div className="md:col-span-2 space-y-2">
               <Label>Project</Label>
               <Select
                 value={form.projectId}
-                onValueChange={(value) => updateForm("projectId", value)}
+                onValueChange={(value) =>
+                  setForm((previous) => ({ ...previous, projectId: value, roomName: '' }))
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select project..." />
@@ -304,20 +278,25 @@ export function DrawingUpload() {
               </Select>
             </div>
 
+            <DrawingRoomPicker
+              projectId={form.projectId}
+              value={form.roomName}
+              onChange={(name) => updateForm('roomName', name)}
+              disabled={submitting}
+            />
+
             {/* Document Type */}
             <div className="md:col-span-2 space-y-2">
               <Label>Document Type</Label>
               <Select
                 value={form.documentTypeId}
-                onValueChange={(value) => updateForm("documentTypeId", value)}
+                onValueChange={(value) => updateForm('documentTypeId', value)}
                 disabled={documentTypesLoading}
               >
                 <SelectTrigger>
                   <SelectValue
                     placeholder={
-                      documentTypesLoading
-                        ? "Loading document types..."
-                        : "Select document type..."
+                      documentTypesLoading ? 'Loading document types...' : 'Select document type...'
                     }
                   />
                 </SelectTrigger>
@@ -338,7 +317,7 @@ export function DrawingUpload() {
                 required
                 type="text"
                 value={form.title}
-                onChange={(e) => updateForm("title", e.target.value)}
+                onChange={(e) => updateForm('title', e.target.value)}
               />
             </div>
 
@@ -349,7 +328,7 @@ export function DrawingUpload() {
                 required
                 type="text"
                 value={form.drawingNumber}
-                onChange={(e) => updateForm("drawingNumber", e.target.value)}
+                onChange={(e) => updateForm('drawingNumber', e.target.value)}
               />
             </div>
 
@@ -359,7 +338,7 @@ export function DrawingUpload() {
               <Input
                 type="text"
                 value={revisionForm.revision}
-                onChange={(e) => updateRevisionForm("revision", e.target.value)}
+                onChange={(e) => updateRevisionForm('revision', e.target.value)}
               />
             </div>
 
@@ -369,9 +348,7 @@ export function DrawingUpload() {
               <Input
                 type="date"
                 value={revisionForm.issueDate}
-                onChange={(e) =>
-                  updateRevisionForm("issueDate", e.target.value)
-                }
+                onChange={(e) => updateRevisionForm('issueDate', e.target.value)}
               />
             </div>
 
@@ -380,7 +357,7 @@ export function DrawingUpload() {
               <Label>Remarks</Label>
               <Textarea
                 value={form.remarks}
-                onChange={(e) => updateForm("remarks", e.target.value)}
+                onChange={(e) => updateForm('remarks', e.target.value)}
                 rows={4}
               />
             </div>
@@ -388,16 +365,8 @@ export function DrawingUpload() {
             {/* File */}
             <div className="md:col-span-2 space-y-2">
               <Label>Drawing File</Label>
-              <Input
-                type="file"
-                required
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-              />
-              {file && (
-                <p className="text-xs text-muted-foreground">
-                  Selected: {file.name}
-                </p>
-              )}
+              <Input type="file" required onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              {file && <p className="text-xs text-muted-foreground">Selected: {file.name}</p>}
             </div>
 
             {/* Submit */}
@@ -405,10 +374,10 @@ export function DrawingUpload() {
               <Button type="submit" disabled={submitting}>
                 <Upload className="mr-2 h-4 w-4" />
                 {creating
-                  ? "Creating Drawing..."
+                  ? 'Creating Drawing...'
                   : uploading
-                    ? "Uploading Revision..."
-                    : "Upload Drawing"}
+                    ? 'Uploading Revision...'
+                    : 'Upload Drawing'}
               </Button>
             </div>
           </form>

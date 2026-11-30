@@ -2,6 +2,7 @@
 // (PO+WO+DC TEMPLATES.xlsx → PDF). All geometry is in PO points; the work order is the same
 // sheet printed "fit to page", i.e. scaled by k ≈ 0.9226 with a 32 pt left margin.
 import { SignLine } from './sheet';
+import SavedSignature from '../print-document/SavedSignature';
 import { SHEET_LOGO, padRows, txt, amt, at } from './sheet-utils';
 
 export const PO_GEOMETRY = {
@@ -307,7 +308,7 @@ export function buildOrderSheet(g, d) {
       {[
         [S.left, pad],
         [S.right, g.info.metaX],
-      ].map(([s, left]) => (
+      ].map(([s, left], index) => (
         <div key={s.title} style={{ position: 'absolute', left: `${left}pt`, top: 0, bottom: 0, width: `${W / 2 - 10}pt` }}>
           <div className="ts-abs ts-bold ts-green" style={{ left: 0, top: `${at(sigTop, 8.3 * k)}pt`, fontSize: fs(8.3) }}>
             {s.title}
@@ -317,6 +318,7 @@ export function buildOrderSheet(g, d) {
               {s.signedFor}
             </div>
           ) : null}
+          {index === 0 && <SavedSignature src={s.signatureUrl} signerId={s.name ? null : undefined} style={{ position: 'absolute', left: 0, bottom: `${59.9 * k}pt`, height: '20pt' }} />}
           <div className="ts-abs" style={{ left: 0, top: `${at(lineY + 7.1 * k, 7.4 * k)}pt`, fontSize: fs(7.4), color: 'var(--ts-sage)' }}>
             {s.caption}
           </div>

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Workbook } from 'exceljs';
 import type { Attributes, Model, ModelStatic, WhereOptions } from 'sequelize';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { canReadProjectDocument } from '@/common/security/project-document-access';
 import { PROJECT_FINANCIAL_VALUES_PERMISSION } from '@/common/security/project-financial-values';
@@ -403,11 +403,11 @@ export class BuildTemplatesService {
       generate: File['generate'],
     ): File => ({
       id: [key, record, format].join('-'),
-      name: downloadName(
-        [project.name, title, label == null ? null : String(label)],
-        'export.' + format,
-        title,
-      ),
+      name: projectDownloadName({
+        project: project.name,
+        document: label == null ? title : `${title} ${String(label)}`,
+        source: 'export.' + format,
+      }),
       folder: 'Build',
       mime: format === 'pdf' ? 'application/pdf' : XLSX,
       generate,
@@ -714,7 +714,7 @@ export class BuildTemplatesService {
               null,
               'xlsx',
               async () => ({
-                bytes: Buffer.from(await this.visits.exportSchedule(id)),
+                bytes: (await this.visits.exportSchedule(id)).buffer,
               }),
             ),
           ];
@@ -736,7 +736,7 @@ export class BuildTemplatesService {
               null,
               'xlsx',
               async () => ({
-                bytes: Buffer.from(await this.qc.exportExecutionChecklist(id)),
+                bytes: (await this.qc.exportExecutionChecklist(id)).buffer,
               }),
             ),
           ];

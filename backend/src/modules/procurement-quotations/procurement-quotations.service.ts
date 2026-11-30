@@ -238,18 +238,23 @@ export class ProcurementQuotationsService {
 
   // ------------------------------------------------------------ autofill
   /** Vendor + project/site/client facts for a new quotation. */
-  private async autofill(projectId: string, vendorId: string) {
+  private async autofill(
+    projectId: string,
+    vendorId: string,
+    transaction?: Transaction,
+  ) {
     const [project, vendor] = await Promise.all([
-      this.projects.findByPk(projectId),
+      this.projects.findByPk(projectId, { transaction }),
       this.vendors.findByPk(vendorId, {
         include: ['vendorCategory', 'businessType'],
+        transaction,
       }),
     ]);
     if (!project) throw new BadRequestException('Project not found');
     if (!vendor) throw new BadRequestException('Vendor not found');
     let facts: Record<string, any> = {};
     try {
-      facts = await this.shared.fetch(projectId);
+      facts = await this.shared.fetch(projectId, transaction);
     } catch {
       facts = {};
     }
@@ -362,40 +367,54 @@ export class ProcurementQuotationsService {
       void _v;
       return this.update(live.id, { ...rest, version: undefined }, userId);
     }
-    const facts = await this.autofill(dto.project_id, dto.vendor_id);
-    const id = await this.sequelize.transaction(async (transaction) => {
-      const quotation = await this.quotations.create(
-        {
-          quotation_number: await this.nextNumber(transaction),
-          project_id: dto.project_id,
-          vendor_id: dto.vendor_id,
-          status: ProcurementQuotationStatus.DRAFT,
-          version: 1,
-          quotation_date: today(),
-          terms: QUOTATION_DEFAULT_TERMS,
-          ...facts,
-          ...this.header(dto),
-          created_by: userId,
-          updated_by: userId,
-        },
-        { transaction },
-      );
-      const totals = await this.writeLines(
-        quotation.id,
-        dto.items ?? [],
-        transaction,
-      );
-      await quotation.update(
-        {
-          subtotal: totals.subtotal,
-          tax_amount: totals.tax,
-          total_amount: totals.total,
-        },
-        { transaction },
-      );
-      return quotation.id;
-    });
+    const id = await this.sequelize.transaction((transaction) =>
+      this.createDraft(dto, userId, transaction),
+    );
     return this.get(id);
+  }
+
+  private async createDraft(
+    dto: CreateProcurementQuotationDto,
+    userId: string,
+    transaction: Transaction,
+    comparisonId?: string,
+  ) {
+    const facts = await this.autofill(
+      dto.project_id,
+      dto.vendor_id,
+      transaction,
+    );
+    const quotation = await this.quotations.create(
+      {
+        quotation_number: await this.nextNumber(transaction),
+        project_id: dto.project_id,
+        vendor_id: dto.vendor_id,
+        ...(comparisonId ? { comparison_id: comparisonId } : {}),
+        status: ProcurementQuotationStatus.DRAFT,
+        version: 1,
+        quotation_date: today(),
+        terms: QUOTATION_DEFAULT_TERMS,
+        ...facts,
+        ...this.header(dto),
+        created_by: userId,
+        updated_by: userId,
+      },
+      { transaction },
+    );
+    const totals = await this.writeLines(
+      quotation.id,
+      dto.items ?? [],
+      transaction,
+    );
+    await quotation.update(
+      {
+        subtotal: totals.subtotal,
+        tax_amount: totals.tax,
+        total_amount: totals.total,
+      },
+      { transaction },
+    );
+    return quotation.id;
   }
 
   /** Save an edit: the current state is frozen as a version, then replaced. */
@@ -452,9 +471,10 @@ export class ProcurementQuotationsService {
     return this.get(id);
   }
 
-  async fromComparison(dto: QuotationFromComparisonDto, userId: string) {
-    const sheet = await this.comparisons.findByPk(dto.comparison_id);
-    if (!sheet) throw new NotFoundException('Vendor comparison not found');
+  private comparisonLines(
+    sheet: VendorRateComparison,
+    dto: QuotationFromComparisonDto,
+  ) {
     const snapshot = sheet.snapshot ?? {};
     const finalised =
       snapshot.schema_version === 2
@@ -473,6 +493,49 @@ export class ProcurementQuotationsService {
       throw new BadRequestException(
         'The finalised vendor has no quoted rates in its categories.',
       );
+    return lines;
+  }
+
+  async fromComparison(dto: QuotationFromComparisonDto, userId: string) {
+    if (dto.mode === 'create-only') {
+      const result = await this.sequelize.transaction(async (transaction) => {
+        const sheet = await this.comparisons.findByPk(dto.comparison_id, {
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!sheet) throw new NotFoundException('Vendor comparison not found');
+        const items = this.comparisonLines(sheet, dto);
+        const existing = await this.quotations.findOne({
+          where: {
+            project_id: sheet.project_id,
+            vendor_id: dto.vendor_id,
+            [Op.or]: [
+              { comparison_id: sheet.id },
+              { status: { [Op.notIn]: CLOSED } },
+            ],
+          },
+          order: [['updated_at', 'DESC']],
+          transaction,
+        });
+        if (existing) return { id: existing.id, created: false };
+        const id = await this.createDraft(
+          { project_id: sheet.project_id, vendor_id: dto.vendor_id, items },
+          userId,
+          transaction,
+          sheet.id,
+        );
+        return { id, created: true };
+      });
+      return {
+        ...(await this.get(result.id)),
+        created: result.created,
+        refilled: false,
+      };
+    }
+
+    const sheet = await this.comparisons.findByPk(dto.comparison_id);
+    if (!sheet) throw new NotFoundException('Vendor comparison not found');
+    const lines = this.comparisonLines(sheet, dto);
     const live = await this.liveFor(sheet.project_id, dto.vendor_id);
     const quotation = live
       ? await this.update(live.id, { items: lines }, userId)

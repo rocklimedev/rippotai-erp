@@ -1,6 +1,9 @@
 import { AsyncExport } from '../exports/async-export.decorator';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
-import { downloadDisposition, downloadName } from '@/common/download-name';
+import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
 import {
   BadRequestException,
   Body,
@@ -76,11 +79,13 @@ export class SnagListController {
     res.setHeader(
       'Content-Disposition',
       downloadDisposition(
-        downloadName(
-          [row.project_name, 'Snag List', `R${row.revision}`],
-          'export.xlsx',
-          'Snag List',
-        ),
+        projectDownloadName({
+          project: row.project_name,
+          document: 'Snag List',
+          date: row.createdAt,
+          version: row.revision,
+          source: 'export.xlsx',
+        }),
       ),
     );
     res.send(row.excel_data);

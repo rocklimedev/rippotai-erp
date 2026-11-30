@@ -1,5 +1,9 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
+import {
   Controller,
   Get,
   Post,
@@ -111,14 +115,21 @@ export class QcSignOffController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Res() res: Response,
   ) {
-    const buffer = await this.qcService.exportExecutionChecklist(projectId);
+    const { buffer, projectName } =
+      await this.qcService.exportExecutionChecklist(projectId);
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
     res.setHeader(
       'Content-Disposition',
-      'attachment; filename="execution-checklist.xlsx"',
+      downloadDisposition(
+        projectDownloadName({
+          project: projectName,
+          document: 'Execution Checklist',
+          source: 'export.xlsx',
+        }),
+      ),
     );
     res.send(buffer);
   }

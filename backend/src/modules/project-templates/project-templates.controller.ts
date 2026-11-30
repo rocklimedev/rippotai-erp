@@ -11,7 +11,10 @@ import {
 import { Op } from 'sequelize';
 import type { Response } from 'express';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
-import { downloadDisposition, downloadName } from '@/common/download-name';
+import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import {
   canOpenProjectDocumentRoute,
@@ -166,11 +169,13 @@ export class ProjectTemplatesController {
         folder: area(row.documentType),
         mime: row.mime,
         size: row.size,
-        name: downloadName(
-          [project.name, row.title || row.filename],
-          row.storageFilename,
-          'Document',
-        ),
+        name: projectDownloadName({
+          project: project.name,
+          document: row.title || row.filename,
+          date: row.documentDate || row.createdAt,
+          version: row.version,
+          source: row.storageFilename,
+        }),
         storage: row.storageFilename,
       });
     }
@@ -195,20 +200,13 @@ export class ProjectTemplatesController {
         mime: revision.mime,
         size: revision.size,
         storage: revision.storageFilename,
-        name: downloadName(
-          [
-            drawing.title || revision.filename,
-            drawing.phaseCode === '03_PRE_DESIGN' ||
-            ['PRE_EXISTING_LAYOUT', 'PRE_PROPOSED_LAYOUT'].includes(
-              drawing.documentType?.code ?? '',
-            )
-              ? null
-              : drawing.drawingNumber,
-            revision.revision,
-          ],
-          revision.storageFilename,
-          'Drawing',
-        ),
+        name: projectDownloadName({
+          project: project.name,
+          document: drawing.title || revision.filename || drawing.drawingNumber,
+          date: revision.issueDate || revision.createdAt,
+          version: revision.revision,
+          source: revision.storageFilename,
+        }),
       });
     }
     const nativeAllowed = (code: string, permission: string) =>
@@ -305,11 +303,7 @@ export class ProjectTemplatesController {
   ): FileEntry {
     return {
       id,
-      name: downloadName(
-        [title, project, 'v' + (version || 1)],
-        'export.pdf',
-        title,
-      ),
+      name: projectDownloadName({ project, document: title, version }),
       folder: 'Design',
       mime: 'application/pdf',
       generate,

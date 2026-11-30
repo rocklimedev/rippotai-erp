@@ -1,10 +1,19 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
-import { ApprovalPolicyService, type ApprovalActor } from '../doc-flow/approval-policy.service';
+import {
+  ApprovalPolicyService,
+  type ApprovalActor,
+} from '../doc-flow/approval-policy.service';
 import { CurrentUser } from '@/common/decorator/current-user.decorator';
-import { assertDocumentTypeAccess, hiddenDocumentTypes } from '@/common/security/document-type-access';
+import {
+  assertDocumentTypeAccess,
+  hiddenDocumentTypes,
+} from '@/common/security/document-type-access';
 import type { DocumentTypeActor } from '@/common/security/document-type-access';
 import { DocumentTypeAccessGuard } from './document-type-access.guard';
-import { downloadDisposition, downloadName } from '@/common/download-name';
+import {
+  downloadDisposition,
+  projectDownloadName,
+} from '@/common/download-name';
 import {
   Body,
   Controller,
@@ -48,12 +57,17 @@ export class DocumentsController {
   @RequirePermission('documents:read')
   @Get('dashboard/stats')
   getDashboardStats(@CurrentUser() user?: DocumentTypeActor) {
-    return this.documentsDashboardService.getDashboardStats(hiddenDocumentTypes(user));
+    return this.documentsDashboardService.getDashboardStats(
+      hiddenDocumentTypes(user),
+    );
   }
 
   @RequirePermission('documents:read')
   @Get('dashboard/recent')
-  getRecentDocuments(@Query('limit') limit?: string, @CurrentUser() user?: DocumentTypeActor) {
+  getRecentDocuments(
+    @Query('limit') limit?: string,
+    @CurrentUser() user?: DocumentTypeActor,
+  ) {
     const parsedLimit = limit ? Number(limit) : 6;
 
     return this.documentsDashboardService.getRecentDocuments(
@@ -65,12 +79,17 @@ export class DocumentsController {
   @RequirePermission('documents:read')
   @Get('dashboard/pending')
   getPendingDocuments(@CurrentUser() user?: DocumentTypeActor) {
-    return this.documentsDashboardService.getPendingDocuments(hiddenDocumentTypes(user));
+    return this.documentsDashboardService.getPendingDocuments(
+      hiddenDocumentTypes(user),
+    );
   }
 
   @RequirePermission('documents:read')
   @Get('dashboard/project-wise')
-  getProjectWiseDocuments(@Query('limit') limit?: string, @CurrentUser() user?: DocumentTypeActor) {
+  getProjectWiseDocuments(
+    @Query('limit') limit?: string,
+    @CurrentUser() user?: DocumentTypeActor,
+  ) {
     const parsedLimit = limit ? Number(limit) : 5;
 
     return this.documentsDashboardService.getProjectWiseDocuments(
@@ -199,11 +218,13 @@ export class DocumentsController {
     res.setHeader(
       'Content-Disposition',
       downloadDisposition(
-        downloadName(
-          [document.project?.name, document.title || document.filename],
-          document.storageFilename,
-          'Document',
-        ),
+        projectDownloadName({
+          project: document.project?.name,
+          document: document.title || document.filename,
+          date: document.documentDate || document.createdAt,
+          version: document.version,
+          source: document.filename || document.storageFilename,
+        }),
       ),
     );
     res.setHeader('Content-Type', document.mime ?? 'application/octet-stream');
@@ -296,15 +317,13 @@ export class DocumentsController {
     res.setHeader(
       'Content-Disposition',
       downloadDisposition(
-        downloadName(
-          [
-            document.project?.name,
-            document.title || version.filename,
-            version.version,
-          ],
-          version.storageFilename,
-          'Document',
-        ),
+        projectDownloadName({
+          project: document.project?.name,
+          document: document.title || version.filename,
+          date: document.documentDate || version.createdAt,
+          version: version.version,
+          source: version.filename || version.storageFilename,
+        }),
       ),
     );
     res.setHeader('Content-Type', version.mime ?? 'application/octet-stream');

@@ -1,4 +1,5 @@
 import { AsyncExport } from '../exports/async-export.decorator';
+import { downloadDisposition } from '@/common/download-name';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { AdminDprDocumentService } from './admin-dpr-document.service';
 import type { Response } from 'express';
@@ -68,10 +69,7 @@ export class AdminDailyReportController {
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${row.filename}"`,
-    );
+    res.setHeader('Content-Disposition', downloadDisposition(row.filename));
     res.send(row.excel_data);
   }
 

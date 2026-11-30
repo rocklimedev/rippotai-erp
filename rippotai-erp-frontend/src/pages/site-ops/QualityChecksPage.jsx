@@ -180,7 +180,7 @@ function QualityProject({ projectId, projectName, initialId }) {
               try {
                 const data = await exportJson(projectId, false).unwrap();
                 const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
-                await downloadQualityWorkbook(data, `Quality checks - ${projectName}`);
+                await downloadQualityWorkbook(data, { project: projectName, document: 'Quality Checks' });
               } catch (error) {
                 toast.error(message(error));
               }
@@ -681,7 +681,10 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
               try {
                 const data = await exportJson(id, false).unwrap();
                 const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
-                await downloadQualityWorkbook(data, checklist.checklist_name);
+                await downloadQualityWorkbook(data, {
+                  project: projectName, document: checklist.checklist_name,
+                  date: checklist.created_at, version: checklist.version,
+                });
               } catch (error) {
                 toast.error(message(error));
               }

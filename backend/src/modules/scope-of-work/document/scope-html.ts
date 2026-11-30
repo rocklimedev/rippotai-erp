@@ -11,6 +11,7 @@ export function scopeHtml(
   brief: ScopeBrief | null,
   people: ScopeCoverPeople,
   logo: string,
+  signer?: { image?: string | null; name?: string },
 ) {
   const project = sow.project;
   return wordDocument({
@@ -34,6 +35,6 @@ export function scopeHtml(
       },
       goldLead: true,
     }),
-    sections: buildSowSections(sow, brief),
+    sections: buildSowSections(sow, brief, signer),
   });
 }

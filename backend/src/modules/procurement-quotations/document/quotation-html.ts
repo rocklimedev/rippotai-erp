@@ -35,6 +35,8 @@ export type QuotationRecord = Partial<
   project?: { name?: string; site_location?: string | null };
   vendor?: { company_name?: string | null; name?: string };
   approver?: { name?: string };
+  approved_by?: string | null;
+  approvalSignature?: string | null;
   items?: Partial<
     Pick<
       ProcurementQuotationItem,
@@ -171,8 +173,19 @@ function table(
   }));
 }
 
-function signature(name: string | null | undefined, role: string) {
+function signature(
+  name: string | null | undefined,
+  role: string,
+  image?: string | null,
+) {
   return html`<div>
+    ${image
+      ? html`<img
+          src="${image}"
+          alt="Signature"
+          style="display:block;width:35mm;height:9mm;object-fit:contain;object-position:left"
+        />`
+      : ''}
     <div class="pd-sign__line"></div>
     <div class="pd-sign__who">${name || ' '}</div>
     <div class="pd-sign__role">${role}</div>
@@ -325,6 +338,7 @@ export function quotationHtml(
             ${signature(
               record.approved_at ? record.approver?.name : '',
               approval,
+              record.approvalSignature,
             )}${signature(vendor, "Contractor's signature")}
           </div>
         </div>`,

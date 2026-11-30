@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { UserSignature } from './models/user-signature.model';
 import { CdnService } from '../cdn/cdn.service';
+import { inlineDocumentImage } from '@/common/document-pdf/render-document-pdf';
 
 @Injectable()
 export class UserSignaturesService {
@@ -69,6 +70,22 @@ export class UserSignaturesService {
     }
 
     return signature;
+  }
+
+  async documentImage(userId: string): Promise<string | null> {
+    const signature = await this.findByUserId(userId).catch(
+      (error: unknown) => {
+        if (error instanceof NotFoundException) return null;
+        throw error;
+      },
+    );
+    return signature?.signature_url
+      ? inlineDocumentImage(
+          this.cdnService,
+          'signatures',
+          signature.signature_url,
+        )
+      : null;
   }
 
   async deactivate(userId: string): Promise<void> {

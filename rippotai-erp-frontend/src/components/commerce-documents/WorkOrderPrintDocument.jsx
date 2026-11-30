@@ -1,5 +1,6 @@
 // Work Order — Rippotai → service contractor, in the shared Rippotai print format.
 import React, { forwardRef, useMemo } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import {
   PrintDocument,
   KV,
@@ -37,7 +38,12 @@ const bySort = (rows) =>
 const clean = (v) => (v === '-' ? '' : v);
 
 export const workOrderFileName = (wo) =>
-  `Work-Order_${String(getWorkOrderNumber(wo) || 'draft').replace(/[^\w-]+/g, '-')}.pdf`;
+  projectDownloadName({
+    project: wo?.project?.name || wo?.project_name,
+    document: ['Work Order', getWorkOrderNumber(wo)].filter(Boolean).join(' '),
+    date: wo?.work_order_date || wo?.created_at,
+    version: wo?.version,
+  });
 
 const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ workOrder: wo }, ref) {
   const company = useCompanyProfile();
@@ -200,6 +206,8 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
             key="s"
             left={{
               name: wo.rippotai_signatory_name || company.name,
+              signatureUrl: wo.rippotai_signature_url,
+              signatureUserId: wo.rippotai_signatory_name ? null : undefined,
               role: [
                 'For Rippotai · Authorised signatory',
                 wo.rippotai_signed_at ? fmtDate(wo.rippotai_signed_at, { short: true }) : '',
@@ -208,6 +216,7 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
                 .join(' · '),
             }}
             right={{
+              signatureUrl: wo.contractor_signature_url,
               name:
                 wo.contractor_signatory_name ||
                 wo.contractor_company_name ||

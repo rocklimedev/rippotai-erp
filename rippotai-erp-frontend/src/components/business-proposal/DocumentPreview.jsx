@@ -1,31 +1,32 @@
-import React from "react";
+import React from 'react';
+import { useSavedSignature } from '@/components/print-document/SavedSignature';
+import PrivateImage from '@/components/PrivateImage';
 
-import { BRAND, COVER, CONTENTS, CONTACT } from "../../data/staticContent";
+import { BRAND, COVER, CONTENTS, CONTACT } from '../../data/staticContent';
 
 // ============================================================
 // Helpers
 // ============================================================
 
-const fmt = (n, currency = "₹") =>
-  `${currency} ${Number(n || 0).toLocaleString("en-IN")}`;
+const fmt = (n, currency = '₹') => `${currency} ${Number(n || 0).toLocaleString('en-IN')}`;
 
 const arr = (value) => {
   if (Array.isArray(value)) return value;
-  if (value === null || value === undefined || value === "") return [];
+  if (value === null || value === undefined || value === '') return [];
   return [value];
 };
 
 const first = (...values) =>
-  values.find((value) => value !== undefined && value !== null && value !== "");
+  values.find((value) => value !== undefined && value !== null && value !== '');
 
 const normalizeItems = (items) =>
   arr(items)
     .flatMap((item) => {
       if (Array.isArray(item)) return item;
 
-      if (typeof item === "string") {
+      if (typeof item === 'string') {
         return item
-          .split("\n")
+          .split('\n')
           .map((x) => x.trim())
           .filter(Boolean);
       }
@@ -35,17 +36,10 @@ const normalizeItems = (items) =>
     .filter(Boolean);
 
 const itemLabel = (item) => {
-  if (typeof item === "string") return item;
+  if (typeof item === 'string') return item;
 
   return (
-    first(
-      item?.label,
-      item?.name,
-      item?.title,
-      item?.description,
-      item?.item,
-      item?.scope,
-    ) || ""
+    first(item?.label, item?.name, item?.title, item?.description, item?.item, item?.scope) || ''
   );
 };
 
@@ -60,8 +54,7 @@ const selected = (value, option) => {
 
 const num = (value) => Number(value || 0);
 
-const getProjectField = (pd, ...keys) =>
-  first(...keys.map((key) => pd?.[key])) || "";
+const getProjectField = (pd, ...keys) => first(...keys.map((key) => pd?.[key])) || '';
 
 const getBudgetItemAmount = (item) => {
   if (item?.amount !== undefined && item?.amount !== null) {
@@ -82,9 +75,7 @@ const getBudgetCategories = (budget) => {
 };
 
 const getCategoryItems = (category) =>
-  arr(
-    first(category?.items, category?.estimateItems, category?.lineItems),
-  ).filter(Boolean);
+  arr(first(category?.items, category?.estimateItems, category?.lineItems)).filter(Boolean);
 
 const getBudgetSubtotal = (budget) => {
   const backendSubtotal = first(
@@ -101,10 +92,7 @@ const getBudgetSubtotal = (budget) => {
   return getBudgetCategories(budget).reduce(
     (categoryTotal, category) =>
       categoryTotal +
-      getCategoryItems(category).reduce(
-        (sum, item) => sum + getBudgetItemAmount(item),
-        0,
-      ),
+      getCategoryItems(category).reduce((sum, item) => sum + getBudgetItemAmount(item), 0),
     0,
   );
 };
@@ -124,12 +112,7 @@ const getBudgetGST = (budget, subtotal) => {
   }
 
   const gstRate = num(
-    first(
-      budget?.gstRate,
-      budget?.gst_rate,
-      budget?.estimate?.gstRate,
-      budget?.estimate?.gst_rate,
-    ),
+    first(budget?.gstRate, budget?.gst_rate, budget?.estimate?.gstRate, budget?.estimate?.gst_rate),
   );
 
   return Math.round((subtotal * gstRate) / 100);
@@ -155,12 +138,7 @@ const getBudgetTotal = (budget, subtotal, gstAmount) => {
 };
 
 const getBudgetCurrency = (budget) =>
-  first(
-    budget?.currency,
-    budget?.estimate?.currency,
-    budget?.totals?.currency,
-    "₹",
-  );
+  first(budget?.currency, budget?.estimate?.currency, budget?.totals?.currency, '₹');
 
 const normalizePhase = (phase, index) => ({
   code:
@@ -168,12 +146,11 @@ const normalizePhase = (phase, index) => ({
       phase?.code,
       phase?.phaseCode,
       phase?.phase_code,
-      phase?.sequence ? String(phase.sequence).padStart(2, "0") : undefined,
-    ) || String(index + 1).padStart(2, "0"),
+      phase?.sequence ? String(phase.sequence).padStart(2, '0') : undefined,
+    ) || String(index + 1).padStart(2, '0'),
 
   name:
-    first(phase?.name, phase?.title, phase?.phaseName, phase?.phase_name) ||
-    `Phase ${index + 1}`,
+    first(phase?.name, phase?.title, phase?.phaseName, phase?.phase_name) || `Phase ${index + 1}`,
 
   detail:
     first(
@@ -183,7 +160,7 @@ const normalizePhase = (phase, index) => ({
       phase?.execution_description,
       phase?.scope,
       phase?.notes,
-    ) || "",
+    ) || '',
 
   duration:
     first(
@@ -192,32 +169,20 @@ const normalizePhase = (phase, index) => ({
       phase?.duration_label,
       phase?.estimatedDuration,
       phase?.estimated_duration,
-    ) || "",
+    ) || '',
 
-  parallel:
-    first(phase?.parallel, phase?.parallelWith, phase?.parallel_with) || "",
+  parallel: first(phase?.parallel, phase?.parallelWith, phase?.parallel_with) || '',
 });
 
 const getPOAPhases = (poa) =>
-  arr(
-    first(
-      poa?.phases,
-      poa?.executionPhases,
-      poa?.execution_phases,
-      poa?.stages,
-    ),
-  )
+  arr(first(poa?.phases, poa?.executionPhases, poa?.execution_phases, poa?.stages))
     .filter(Boolean)
     .map(normalizePhase);
 
 const normalizeDiscipline = (discipline, index) => ({
   name:
-    first(
-      discipline?.name,
-      discipline?.title,
-      discipline?.discipline,
-      discipline?.label,
-    ) || `Discipline ${index + 1}`,
+    first(discipline?.name, discipline?.title, discipline?.discipline, discipline?.label) ||
+    `Discipline ${index + 1}`,
 
   items: normalizeItems(
     first(
@@ -246,7 +211,7 @@ const getDisciplines = (sow) => {
     return source.map(normalizeDiscipline);
   }
 
-  if (typeof source === "object") {
+  if (typeof source === 'object') {
     return Object.entries(source).map(([name, items], index) =>
       normalizeDiscipline(
         {
@@ -263,68 +228,60 @@ const getDisciplines = (sow) => {
 
 const DEFAULT_DISCIPLINES = [
   {
-    name: "Civil & demolition",
+    name: 'Civil & demolition',
     items: [
-      "Removal, cutting and debris disposal",
-      "Masonry, plaster and levelling",
-      "Door and window openings",
+      'Removal, cutting and debris disposal',
+      'Masonry, plaster and levelling',
+      'Door and window openings',
     ],
   },
   {
-    name: "Mill work & joinery",
+    name: 'Mill work & joinery',
     items: [
-      "Modular kitchen and wardrobes",
-      "Vanities and storage units",
-      "Site-fabricated joinery",
+      'Modular kitchen and wardrobes',
+      'Vanities and storage units',
+      'Site-fabricated joinery',
     ],
   },
   {
-    name: "MEP & waterproofing",
+    name: 'MEP & waterproofing',
     items: [
-      "Concealed wiring and conduits",
-      "AC piping, drainage and plumbing",
-      "Wet area and terrace treatment",
+      'Concealed wiring and conduits',
+      'AC piping, drainage and plumbing',
+      'Wet area and terrace treatment',
     ],
   },
   {
-    name: "Paint & polish",
+    name: 'Paint & polish',
     items: [
-      "Primer, putty and two coats",
-      "Wood polish and veneer finish",
-      "Touch-ups at snagging",
+      'Primer, putty and two coats',
+      'Wood polish and veneer finish',
+      'Touch-ups at snagging',
     ],
   },
   {
-    name: "Flooring & tiling",
+    name: 'Flooring & tiling',
+    items: ['Floor and wall tiling', 'Counters, skirting and dado', 'Grouting and edge finishing'],
+  },
+  {
+    name: 'Fixtures & fittings',
     items: [
-      "Floor and wall tiling",
-      "Counters, skirting and dado",
-      "Grouting and edge finishing",
+      'Light fixtures and switches',
+      'CP fittings and sanitaryware',
+      'Hardware and accessories',
     ],
   },
   {
-    name: "Fixtures & fittings",
+    name: 'Ceiling & POP',
     items: [
-      "Light fixtures and switches",
-      "CP fittings and sanitaryware",
-      "Hardware and accessories",
+      'Framework and boarding',
+      'Cove and profile detailing',
+      'Punning and surface preparation',
     ],
   },
   {
-    name: "Ceiling & POP",
-    items: [
-      "Framework and boarding",
-      "Cove and profile detailing",
-      "Punning and surface preparation",
-    ],
-  },
-  {
-    name: "Loose furniture",
-    items: [
-      "Sourcing and coordination",
-      "Delivery and placement",
-      "Optional — if selected",
-    ],
+    name: 'Loose furniture',
+    items: ['Sourcing and coordination', 'Delivery and placement', 'Optional — if selected'],
   },
 ];
 
@@ -332,23 +289,21 @@ const DEFAULT_DISCIPLINES = [
 // Global PDF Page
 // ============================================================
 
-function Page({ children, dark = false, footer = true, className = "" }) {
+function Page({ children, dark = false, footer = true, className = '' }) {
   return (
     <div
       className={[
-        "pdf-page relative mx-auto mb-6 flex w-full max-w-[794px] flex-col overflow-hidden",
-        dark
-          ? "bg-[var(--ink-green)] text-white"
-          : "bg-white text-[var(--ink-green)]",
+        'pdf-page relative mx-auto mb-6 flex w-full max-w-[794px] flex-col overflow-hidden',
+        dark ? 'bg-[var(--ink-green)] text-white' : 'bg-white text-[var(--ink-green)]',
         className,
-      ].join(" ")}
+      ].join(' ')}
       style={{
-        width: "794px",
-        minHeight: "1123px",
-        height: "1123px",
-        padding: "56px 56px 40px",
-        breakAfter: "page",
-        pageBreakAfter: "always",
+        width: '794px',
+        minHeight: '1123px',
+        height: '1123px',
+        padding: '56px 56px 40px',
+        breakAfter: 'page',
+        pageBreakAfter: 'always',
       }}
     >
       <div className="min-h-0 flex-1">{children}</div>
@@ -362,15 +317,13 @@ function Page({ children, dark = false, footer = true, className = "" }) {
 // Footer
 // ============================================================
 
-function Footer({ dark = false, siteAddress = "" }) {
+function Footer({ dark = false, siteAddress = '' }) {
   return (
     <div
       className={[
-        "mt-auto flex items-center justify-between border-t pt-3 text-[8px] uppercase tracking-widest",
-        dark
-          ? "border-white/15 text-white/40"
-          : "border-[var(--stroke)] text-[var(--muted)]",
-      ].join(" ")}
+        'mt-auto flex items-center justify-between border-t pt-3 text-[8px] uppercase tracking-widest',
+        dark ? 'border-white/15 text-white/40' : 'border-[var(--stroke)] text-[var(--muted)]',
+      ].join(' ')}
     >
       <span>BUSINESS PROPOSAL</span>
       <span>{siteAddress}</span>
@@ -391,7 +344,7 @@ function SectionDivider({ number, title }) {
 
       <div className="relative mt-8 flex items-center gap-3">
         <span className="text-[92px] font-light leading-none text-white/10">
-          {String(number).padStart(2, "0")}
+          {String(number).padStart(2, '0')}
         </span>
 
         <h1 className="text-[42px] font-light tracking-tight">{title}</h1>
@@ -448,7 +401,7 @@ function SectionHeading({ number, title }) {
     <>
       <div className="flex items-baseline gap-3">
         <p className="text-xs font-medium text-[var(--gold,#b8860b)]">
-          {String(number).padStart(2, "0")}
+          {String(number).padStart(2, '0')}
         </p>
 
         <h2 className="text-[25px] font-medium tracking-tight">{title}</h2>
@@ -480,7 +433,7 @@ function Field({ label, value }) {
     <div className="border-b border-[var(--stroke)] pb-3">
       <p className="text-[8px] text-[var(--muted)]">{label}</p>
 
-      <p className="mt-1 min-h-[16px] text-[11px] font-medium">{value || ""}</p>
+      <p className="mt-1 min-h-[16px] text-[11px] font-medium">{value || ''}</p>
     </div>
   );
 }
@@ -494,11 +447,9 @@ function Checkbox({ label, checked = false }) {
     <div className="flex items-center gap-2 text-[9px]">
       <span
         className={[
-          "inline-flex h-[7px] w-[7px] shrink-0 items-center justify-center border",
-          checked
-            ? "border-[var(--ink-green)] bg-[var(--ink-green)]"
-            : "border-[var(--stroke)]",
-        ].join(" ")}
+          'inline-flex h-[7px] w-[7px] shrink-0 items-center justify-center border',
+          checked ? 'border-[var(--ink-green)] bg-[var(--ink-green)]' : 'border-[var(--stroke)]',
+        ].join(' ')}
       >
         {checked && <span className="h-[3px] w-[3px] bg-white" />}
       </span>
@@ -512,16 +463,13 @@ function Checkbox({ label, checked = false }) {
 // Bullet List
 // ============================================================
 
-function BulletList({ items = [], className = "" }) {
+function BulletList({ items = [], className = '' }) {
   const normalized = normalizeItems(items);
 
   return (
     <div className={`space-y-2 ${className}`}>
       {normalized.map((item, index) => (
-        <div
-          key={`${itemLabel(item)}-${index}`}
-          className="flex gap-2 text-[9px] leading-relaxed"
-        >
+        <div key={`${itemLabel(item)}-${index}`} className="flex gap-2 text-[9px] leading-relaxed">
           <span className="mt-[5px] h-[3px] w-[3px] shrink-0 rounded-full bg-[var(--ink-green)]" />
 
           <span>{itemLabel(item)}</span>
@@ -538,9 +486,7 @@ function BulletList({ items = [], className = "" }) {
 function InfoBlock({ title, items = [] }) {
   return (
     <div className="border-b border-[var(--stroke)] pb-4">
-      <p className="mb-2 text-[13px] font-medium text-[var(--ink-green)]">
-        {title}
-      </p>
+      <p className="mb-2 text-[13px] font-medium text-[var(--ink-green)]">{title}</p>
 
       <BulletList items={items} />
     </div>
@@ -573,25 +519,15 @@ function BudgetCategory({ category, currency }) {
   const items = getCategoryItems(category);
 
   const categoryName =
-    first(
-      category?.name,
-      category?.title,
-      category?.categoryName,
-      category?.category_name,
-    ) || "Category";
+    first(category?.name, category?.title, category?.categoryName, category?.category_name) ||
+    'Category';
 
-  const categoryTotal = items.reduce(
-    (sum, item) => sum + getBudgetItemAmount(item),
-    0,
-  );
+  const categoryTotal = items.reduce((sum, item) => sum + getBudgetItemAmount(item), 0);
 
   return (
     <React.Fragment>
       <tr className="border-b border-[var(--stroke)]">
-        <td
-          colSpan={4}
-          className="bg-[var(--mist-soft)] py-2 text-[9px] font-semibold"
-        >
+        <td colSpan={4} className="bg-[var(--mist-soft)] py-2 text-[9px] font-semibold">
           {categoryName}
         </td>
       </tr>
@@ -600,44 +536,28 @@ function BudgetCategory({ category, currency }) {
         const amount = getBudgetItemAmount(item);
 
         return (
-          <tr
-            key={`${categoryName}-${index}`}
-            className="border-b border-[var(--stroke)]"
-          >
+          <tr key={`${categoryName}-${index}`} className="border-b border-[var(--stroke)]">
             <td className="py-2.5 pr-2">
-              {first(
-                item?.name,
-                item?.title,
-                item?.description,
-                item?.item,
-                item?.label,
-              ) || ""}
+              {first(item?.name, item?.title, item?.description, item?.item, item?.label) || ''}
             </td>
 
-            <td className="py-2.5 text-right">{item?.quantity ?? ""}</td>
+            <td className="py-2.5 text-right">{item?.quantity ?? ''}</td>
 
             <td className="py-2.5 text-right">
-              {item?.rate !== undefined ? fmt(item.rate, currency) : ""}
+              {item?.rate !== undefined ? fmt(item.rate, currency) : ''}
             </td>
 
-            <td className="py-2.5 text-right font-medium">
-              {fmt(amount, currency)}
-            </td>
+            <td className="py-2.5 text-right font-medium">{fmt(amount, currency)}</td>
           </tr>
         );
       })}
 
       <tr className="border-b border-[var(--stroke)]">
-        <td
-          colSpan={3}
-          className="py-2 text-right text-[8px] text-[var(--muted)]"
-        >
+        <td colSpan={3} className="py-2 text-right text-[8px] text-[var(--muted)]">
           {categoryName} subtotal
         </td>
 
-        <td className="py-2 text-right text-[9px] font-medium">
-          {fmt(categoryTotal, currency)}
-        </td>
+        <td className="py-2 text-right text-[9px] font-medium">{fmt(categoryTotal, currency)}</td>
       </tr>
     </React.Fragment>
   );
@@ -648,6 +568,7 @@ function BudgetCategory({ category, currency }) {
 // ============================================================
 
 export default function DocumentPreview({ proposal }) {
+  const signature = useSavedSignature();
   const {
     projectDetail: pd,
     scopeOfWork: sow,
@@ -664,38 +585,26 @@ export default function DocumentPreview({ proposal }) {
   }
 
   const siteAddress =
-    getProjectField(pd, "siteAddress", "site_address", "address") ||
-    "49 PINK APPARTMENT, PASCHIM VIHAR";
+    getProjectField(pd, 'siteAddress', 'site_address', 'address') ||
+    '49 PINK APPARTMENT, PASCHIM VIHAR';
 
   // ==========================================================
   // Project
   // ==========================================================
 
-  const projectName = getProjectField(
-    pd,
-    "projectName",
-    "project_name",
-    "name",
-  );
+  const projectName = getProjectField(pd, 'projectName', 'project_name', 'name');
 
-  const clientName = getProjectField(pd, "clientName", "client_name");
+  const clientName = getProjectField(pd, 'clientName', 'client_name');
 
-  const projectType = getProjectField(
-    pd,
-    "projectType",
-    "project_type",
-    "type",
-  );
+  const projectType = getProjectField(pd, 'projectType', 'project_type', 'type');
 
-  const workType = getProjectField(pd, "workType", "work_type");
+  const workType = getProjectField(pd, 'workType', 'work_type');
 
   // ==========================================================
   // Scope
   // ==========================================================
 
-  const included = normalizeItems(
-    first(sow?.included, sow?.includedItems, sow?.included_items),
-  );
+  const included = normalizeItems(first(sow?.included, sow?.includedItems, sow?.included_items));
 
   const notIncluded = normalizeItems(
     first(
@@ -707,9 +616,7 @@ export default function DocumentPreview({ proposal }) {
     ),
   );
 
-  const optional = normalizeItems(
-    first(sow?.optional, sow?.optionalItems, sow?.optional_items),
-  );
+  const optional = normalizeItems(first(sow?.optional, sow?.optionalItems, sow?.optional_items));
 
   const scopeDisciplines =
     getDisciplines(sow).length > 0 ? getDisciplines(sow) : DEFAULT_DISCIPLINES;
@@ -728,7 +635,7 @@ export default function DocumentPreview({ proposal }) {
       poa?.duration,
       poa?.overallDuration,
       poa?.overall_duration,
-    ) || "4–5 months";
+    ) || '4–5 months';
 
   // ==========================================================
   // Budget
@@ -743,46 +650,28 @@ export default function DocumentPreview({ proposal }) {
   const gstAmount = getBudgetGST(be, subtotal);
 
   const gstRate = num(
-    first(
-      be?.gstRate,
-      be?.gst_rate,
-      be?.estimate?.gstRate,
-      be?.estimate?.gst_rate,
-    ),
+    first(be?.gstRate, be?.gst_rate, be?.estimate?.gstRate, be?.estimate?.gst_rate),
   );
 
   const grandTotal = getBudgetTotal(be, subtotal, gstAmount);
 
   const assumptions = normalizeItems(
-    first(
-      be?.assumes,
-      be?.assumptions,
-      be?.estimate?.assumes,
-      be?.estimate?.assumptions,
-    ),
+    first(be?.assumes, be?.assumptions, be?.estimate?.assumes, be?.estimate?.assumptions),
   );
 
   const exclusions = normalizeItems(
-    first(
-      be?.excludes,
-      be?.exclusions,
-      be?.estimate?.excludes,
-      be?.estimate?.exclusions,
-    ),
+    first(be?.excludes, be?.exclusions, be?.estimate?.excludes, be?.estimate?.exclusions),
   );
 
   // ==========================================================
   // Payments
   // ==========================================================
 
-  const milestones = arr(
-    first(ps?.milestones, ps?.paymentMilestones, ps?.payment_milestones),
-  );
+  const milestones = arr(first(ps?.milestones, ps?.paymentMilestones, ps?.payment_milestones));
 
   const paymentTotal = milestones.reduce(
     (sum, milestone) =>
-      sum +
-      num(first(milestone?.share, milestone?.percentage, milestone?.percent)),
+      sum + num(first(milestone?.share, milestone?.percentage, milestone?.percent)),
     0,
   );
 
@@ -790,9 +679,7 @@ export default function DocumentPreview({ proposal }) {
   // Next Steps
   // ==========================================================
 
-  const nextStepItems = normalizeItems(
-    first(ns?.items, ns?.steps, ns?.nextSteps, ns?.next_steps),
-  );
+  const nextStepItems = normalizeItems(first(ns?.items, ns?.steps, ns?.nextSteps, ns?.next_steps));
 
   return (
     <div id="proposal-document" className="bg-[var(--mist-soft)] py-8">
@@ -813,26 +700,24 @@ export default function DocumentPreview({ proposal }) {
               <div className="absolute left-[35px] top-[10px] h-[8px] w-[16px] rounded-full bg-[var(--gold,#d9af61)]" />
             </div>
 
-            <p className="text-[21px] font-light tracking-wide">
-              {BRAND?.name || "RIPPŌTAI"}
-            </p>
+            <p className="text-[21px] font-light tracking-wide">{BRAND?.name || 'RIPPŌTAI'}</p>
 
             <div className="mx-auto my-7 h-px w-[110px] bg-[var(--gold,#d9af61)]" />
 
             <p className="text-[15px] font-medium text-[var(--gold,#d9af61)]">
-              {COVER?.title || "BUSINESS PROPOSAL"}
+              {COVER?.title || 'BUSINESS PROPOSAL'}
             </p>
 
             <p className="mt-4 text-[7px] uppercase tracking-widest text-white/50">
-              {COVER?.subtitle || "INTERIOR DESIGN & TURNKEY EXECUTION"}
+              {COVER?.subtitle || 'INTERIOR DESIGN & TURNKEY EXECUTION'}
             </p>
 
             <p className="mt-1 text-[7px] uppercase tracking-widest text-white/50">
-              {projectName || "PROJECT"} · {siteAddress}
+              {projectName || 'PROJECT'} · {siteAddress}
             </p>
 
             <p className="mt-12 text-[7px] uppercase tracking-widest text-white/40">
-              PREPARED FOR · {clientName || "______________________"}
+              PREPARED FOR · {clientName || '______________________'}
             </p>
           </div>
 
@@ -855,24 +740,18 @@ export default function DocumentPreview({ proposal }) {
               key={item.no}
               className="flex items-baseline gap-5 border-b border-[var(--stroke)] pb-3"
             >
-              <span className="w-5 text-[9px] font-semibold text-[var(--sage)]">
-                {item.no}
-              </span>
+              <span className="w-5 text-[9px] font-semibold text-[var(--sage)]">{item.no}</span>
 
-              <span className="w-[145px] shrink-0 text-[10px] font-medium">
-                {item.title}
-              </span>
+              <span className="w-[145px] shrink-0 text-[10px] font-medium">{item.title}</span>
 
-              <span className="text-[9px] leading-relaxed text-[var(--muted)]">
-                {item.desc}
-              </span>
+              <span className="text-[9px] leading-relaxed text-[var(--muted)]">{item.desc}</span>
             </div>
           ))}
         </div>
 
         <p className="mt-12 max-w-[620px] text-[9px] leading-relaxed text-[var(--muted)]">
-          This proposal is valid for thirty days from the date of issue. Figures
-          are indicative until the BOQ is frozen and the Agreement is signed.
+          This proposal is valid for thirty days from the date of issue. Figures are indicative
+          until the BOQ is frozen and the Agreement is signed.
         </p>
       </Page>
 
@@ -891,28 +770,25 @@ export default function DocumentPreview({ proposal }) {
 
         <div className="mt-10 space-y-5 text-[9px] leading-[1.65]">
           <p>
-            Thank you for inviting {BRAND?.name || "Rippotai"} to work on your
-            home at {siteAddress}.
+            Thank you for inviting {BRAND?.name || 'Rippotai'} to work on your home at {siteAddress}
+            .
           </p>
 
           <p>
-            This proposal sets out everything you need to make a decision — what
-            we will build, how we will run the site, how long it takes, what it
-            costs, and when each payment falls due.
+            This proposal sets out everything you need to make a decision — what we will build, how
+            we will run the site, how long it takes, what it costs, and when each payment falls due.
           </p>
 
           <p>
-            We work as a single accountable team. One Project Lead owns your
-            project end to end, one BOQ prices every item line by line, and one
-            schedule ties payment to visible stages of work rather than calendar
-            dates.
+            We work as a single accountable team. One Project Lead owns your project end to end, one
+            BOQ prices every item line by line, and one schedule ties payment to visible stages of
+            work rather than calendar dates.
           </p>
 
           <p>
-            Rippotai is the architecture and turnkey arm of SP Syndicate,
-            working across Delhi NCR on residential and commercial interiors. We
-            design it, cost it and coordinate its execution through a single
-            accountable process.
+            Rippotai is the architecture and turnkey arm of SP Syndicate, working across Delhi NCR
+            on residential and commercial interiors. We design it, cost it and coordinate its
+            execution through a single accountable process.
           </p>
         </div>
 
@@ -923,10 +799,10 @@ export default function DocumentPreview({ proposal }) {
 
               <BulletList
                 items={[
-                  "Project detail and engagement type",
-                  "Scope of work, discipline by discipline",
-                  "Our process and where you sign off",
-                  "Phase plan and timeline",
+                  'Project detail and engagement type',
+                  'Scope of work, discipline by discipline',
+                  'Our process and where you sign off',
+                  'Phase plan and timeline',
                 ]}
               />
             </div>
@@ -934,10 +810,10 @@ export default function DocumentPreview({ proposal }) {
             <div className="pt-5">
               <BulletList
                 items={[
-                  "Indicative budget estimate",
-                  "Payment milestones and terms",
-                  "What happens next, and when",
-                  "Who to speak to at every stage",
+                  'Indicative budget estimate',
+                  'Payment milestones and terms',
+                  'What happens next, and when',
+                  'Who to speak to at every stage',
                 ]}
               />
             </div>
@@ -945,12 +821,10 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-14 border-t border-[var(--stroke)] pt-7">
-          <p className="text-[11px] font-medium">
-            {CONTACT?.principal?.name || "Sagar Chhabra"}
-          </p>
+          <p className="text-[11px] font-medium">{CONTACT?.principal?.name || 'Sagar Chhabra'}</p>
 
           <p className="mt-1 text-[8px] text-[var(--muted)]">
-            {CONTACT?.principal?.role || "Principal Architect · Rippotai"}
+            {CONTACT?.principal?.role || 'Principal Architect · Rippotai'}
           </p>
         </div>
       </Page>
@@ -971,34 +845,28 @@ export default function DocumentPreview({ proposal }) {
         <div className="mt-9 grid grid-cols-2 gap-x-10 gap-y-5">
           <Field
             label="Project name"
-            value={getProjectField(pd, "projectName", "project_name", "name")}
+            value={getProjectField(pd, 'projectName', 'project_name', 'name')}
           />
 
-          <Field
-            label="Client name"
-            value={getProjectField(pd, "clientName", "client_name")}
-          />
+          <Field label="Client name" value={getProjectField(pd, 'clientName', 'client_name')} />
 
           <Field label="Site address" value={siteAddress} />
 
           <Field
             label="Total area (sq ft)"
-            value={getProjectField(pd, "totalArea", "total_area")}
+            value={getProjectField(pd, 'totalArea', 'total_area')}
           />
 
-          <Field
-            label="Unit type"
-            value={getProjectField(pd, "unitType", "unit_type")}
-          />
+          <Field label="Unit type" value={getProjectField(pd, 'unitType', 'unit_type')} />
 
           <Field
             label="Built-up area (sq ft)"
-            value={getProjectField(pd, "builtUpArea", "built_up_area")}
+            value={getProjectField(pd, 'builtUpArea', 'built_up_area')}
           />
 
           <Field
             label="Carpet area (sq ft)"
-            value={getProjectField(pd, "carpetArea", "carpet_area")}
+            value={getProjectField(pd, 'carpetArea', 'carpet_area')}
           />
 
           <Field label="Bathrooms" value={pd.bathrooms} />
@@ -1007,7 +875,7 @@ export default function DocumentPreview({ proposal }) {
 
           <Field
             label="Date of issue"
-            value={getProjectField(pd, "dateOfIssue", "date_of_issue")}
+            value={getProjectField(pd, 'dateOfIssue', 'date_of_issue')}
           />
 
           <Field label="Prepared by" value={pd.preparedBy || pd.prepared_by} />
@@ -1020,19 +888,11 @@ export default function DocumentPreview({ proposal }) {
 
           <div className="border-t border-[var(--gold,#d9af61)] pt-6">
             <div className="grid grid-cols-2 gap-x-12 gap-y-4">
-              {[
-                "Residential",
-                "Hospitality",
-                "Commercial",
-                "Institutional",
-                "Industrial",
-              ].map((type) => (
-                <Checkbox
-                  key={type}
-                  label={type}
-                  checked={selected(projectType, type)}
-                />
-              ))}
+              {['Residential', 'Hospitality', 'Commercial', 'Institutional', 'Industrial'].map(
+                (type) => (
+                  <Checkbox key={type} label={type} checked={selected(projectType, type)} />
+                ),
+              )}
             </div>
           </div>
         </div>
@@ -1049,39 +909,31 @@ export default function DocumentPreview({ proposal }) {
 
         <div className="grid grid-cols-2 gap-12">
           <div>
-            <Checkbox
-              label="Consultancy"
-              checked={selected(workType, "Consultancy")}
-            />
+            <Checkbox label="Consultancy" checked={selected(workType, 'Consultancy')} />
 
             <div className="mt-6 border-t border-[var(--stroke)] pt-5">
               <BulletList
                 items={[
-                  "Design, drawings and specifications",
-                  "Vendor tendering and rate comparison",
-                  "Periodic site visits and quality checks",
-                  "Execution contracted by the Client",
+                  'Design, drawings and specifications',
+                  'Vendor tendering and rate comparison',
+                  'Periodic site visits and quality checks',
+                  'Execution contracted by the Client',
                 ]}
               />
             </div>
           </div>
 
           <div>
-            <Checkbox
-              label="Turnkey execution"
-              checked={selected(workType, "Turnkey")}
-            />
+            <Checkbox label="Turnkey execution" checked={selected(workType, 'Turnkey')} />
 
             <div className="mt-6 border-t border-[var(--stroke)] pt-5">
-              <p className="mb-3 text-[9px]">
-                Everything under consultancy, plus
-              </p>
+              <p className="mb-3 text-[9px]">Everything under consultancy, plus</p>
 
               <BulletList
                 items={[
-                  "Procurement, labour and site management",
-                  "Single-point delivery against a signed BOQ",
-                  "Handover with warranties and as-built drawings",
+                  'Procurement, labour and site management',
+                  'Single-point delivery against a signed BOQ',
+                  'Handover with warranties and as-built drawings',
                 ]}
               />
             </div>
@@ -1092,7 +944,7 @@ export default function DocumentPreview({ proposal }) {
           <Eyebrow>The brief in one paragraph</Eyebrow>
 
           <div className="border-b border-[var(--stroke)] pb-5 text-[9px] leading-relaxed">
-            {getProjectField(pd, "brief", "projectBrief", "project_brief")}
+            {getProjectField(pd, 'brief', 'projectBrief', 'project_brief')}
           </div>
         </div>
 
@@ -1100,12 +952,7 @@ export default function DocumentPreview({ proposal }) {
           <Eyebrow>Constraints and site conditions noted</Eyebrow>
 
           <div className="border-b border-[var(--stroke)] pb-5 text-[9px] leading-relaxed">
-            {getProjectField(
-              pd,
-              "constraints",
-              "siteConstraints",
-              "site_constraints",
-            )}
+            {getProjectField(pd, 'constraints', 'siteConstraints', 'site_constraints')}
           </div>
         </div>
       </Page>
@@ -1130,12 +977,12 @@ export default function DocumentPreview({ proposal }) {
               included.length
                 ? included
                 : [
-                    "Site supervision and skilled labour",
-                    "Material procurement and delivery",
-                    "All drawings up to GFC stage",
-                    "Vendor selection and coordination",
-                    "Debris removal and deep cleaning",
-                    "Twelve-month workmanship cover",
+                    'Site supervision and skilled labour',
+                    'Material procurement and delivery',
+                    'All drawings up to GFC stage',
+                    'Vendor selection and coordination',
+                    'Debris removal and deep cleaning',
+                    'Twelve-month workmanship cover',
                   ]
             }
           />
@@ -1146,12 +993,12 @@ export default function DocumentPreview({ proposal }) {
               notIncluded.length
                 ? notIncluded
                 : [
-                    "Society and authority approvals",
-                    "Structural changes to the building",
-                    "Electrical load enhancement",
-                    "Appliances not listed in the BOQ",
-                    "Curtains, art and styling accessories",
-                    "GST and statutory levies",
+                    'Society and authority approvals',
+                    'Structural changes to the building',
+                    'Electrical load enhancement',
+                    'Appliances not listed in the BOQ',
+                    'Curtains, art and styling accessories',
+                    'GST and statutory levies',
                   ]
             }
           />
@@ -1162,14 +1009,14 @@ export default function DocumentPreview({ proposal }) {
               optional.length
                 ? optional
                 : [
-                    "Loose furniture sourcing",
-                    "Curtains, blinds and sheers",
-                    "Home automation and smart controls",
-                    "Profile and cove lighting",
-                    "Wardrobe internals upgrade",
-                    "Balcony decking and planters",
-                    "Appliance supply and installation",
-                    "Art, decor and styling",
+                    'Loose furniture sourcing',
+                    'Curtains, blinds and sheers',
+                    'Home automation and smart controls',
+                    'Profile and cove lighting',
+                    'Wardrobe internals upgrade',
+                    'Balcony decking and planters',
+                    'Appliance supply and installation',
+                    'Art, decor and styling',
                   ]
             }
           />
@@ -1186,17 +1033,14 @@ export default function DocumentPreview({ proposal }) {
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-10 gap-y-7">
             {scopeDisciplines.map((discipline, index) => (
-              <DisciplineBlock
-                key={`${discipline.name}-${index}`}
-                {...discipline}
-              />
+              <DisciplineBlock key={`${discipline.name}-${index}`} {...discipline} />
             ))}
           </div>
         </div>
 
         <p className="mt-8 border-t border-[var(--gold,#d9af61)] pt-5 text-[8px] leading-relaxed text-[var(--muted)]">
-          The area-wise scope matrix — every discipline against every space — is
-          issued as a separate annexure and forms part of the Agreement.
+          The area-wise scope matrix — every discipline against every space — is issued as a
+          separate annexure and forms part of the Agreement.
         </p>
       </Page>
 
@@ -1217,33 +1061,24 @@ export default function DocumentPreview({ proposal }) {
           <InfoBlock
             title="One point of contact"
             items={[
-              "You speak to the Project Lead, start to finish",
-              "Decisions confirmed in writing, on one channel",
+              'You speak to the Project Lead, start to finish',
+              'Decisions confirmed in writing, on one channel',
             ]}
           />
 
           <InfoBlock
             title="Nothing hidden in the BOQ"
-            items={[
-              "Every item priced line by line",
-              "No lump sums, no unexplained allowances",
-            ]}
+            items={['Every item priced line by line', 'No lump sums, no unexplained allowances']}
           />
 
           <InfoBlock
             title="Sign-off before spend"
-            items={[
-              "Nothing ordered before you approve it",
-              "Changes quoted in writing, first",
-            ]}
+            items={['Nothing ordered before you approve it', 'Changes quoted in writing, first']}
           />
 
           <InfoBlock
             title="Payment follows progress"
-            items={[
-              "Milestones release against stages of work",
-              "Never against calendar dates",
-            ]}
+            items={['Milestones release against stages of work', 'Never against calendar dates']}
           />
         </div>
 
@@ -1254,9 +1089,7 @@ export default function DocumentPreview({ proposal }) {
             <div>
               <p className="text-[11px] font-medium">Principal Architect</p>
 
-              <p className="mt-1 text-[10px]">
-                {CONTACT?.principal?.name || "Sagar Chhabra"}
-              </p>
+              <p className="mt-1 text-[10px]">{CONTACT?.principal?.name || 'Sagar Chhabra'}</p>
 
               <p className="mt-1 text-[8px] text-[var(--muted)]">
                 Design direction and final approvals
@@ -1266,9 +1099,7 @@ export default function DocumentPreview({ proposal }) {
             <div>
               <p className="text-[11px] font-medium">Site Supervisor</p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">
-                On site every working day
-              </p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">On site every working day</p>
 
               <p className="mt-1 text-[8px] text-[var(--muted)]">
                 Labour control and quality checks
@@ -1278,13 +1109,9 @@ export default function DocumentPreview({ proposal }) {
             <div>
               <p className="text-[11px] font-medium">Project Lead</p>
 
-              <p className="mt-1 text-[10px]">
-                {CONTACT?.projectLead?.name || "Sarthi Jangra"}
-              </p>
+              <p className="mt-1 text-[10px]">{CONTACT?.projectLead?.name || 'Sarthi Jangra'}</p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">
-                Your single point of contact
-              </p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">Your single point of contact</p>
             </div>
 
             <div>
@@ -1312,20 +1139,18 @@ export default function DocumentPreview({ proposal }) {
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-12 gap-y-7">
             {[
-              ["G1", "Concept", "Layout, look and material direction"],
-              ["G2", "BOQ", "Cost, scope and quantities frozen"],
-              ["G3", "GFC", "Working drawings and material samples"],
-              ["G4", "Stage", "Each execution phase"],
-              ["G5", "Handover", "Snag list closed and signed"],
+              ['G1', 'Concept', 'Layout, look and material direction'],
+              ['G2', 'BOQ', 'Cost, scope and quantities frozen'],
+              ['G3', 'GFC', 'Working drawings and material samples'],
+              ['G4', 'Stage', 'Each execution phase'],
+              ['G5', 'Handover', 'Snag list closed and signed'],
             ].map(([code, title, desc]) => (
               <div key={code} className="border-b border-[var(--stroke)] pb-5">
                 <p className="text-[10px] font-medium">
                   {code} {title}
                 </p>
 
-                <p className="mt-1 text-[8px] leading-relaxed text-[var(--muted)]">
-                  {desc}
-                </p>
+                <p className="mt-1 text-[8px] leading-relaxed text-[var(--muted)]">{desc}</p>
               </div>
             ))}
           </div>
@@ -1338,9 +1163,7 @@ export default function DocumentPreview({ proposal }) {
             <div className="space-y-6">
               <div>
                 <p className="text-[10px] font-medium">Daily</p>
-                <p className="mt-1 text-[8px] text-[var(--muted)]">
-                  Site photo report
-                </p>
+                <p className="mt-1 text-[8px] text-[var(--muted)]">Site photo report</p>
               </div>
 
               <div>
@@ -1382,12 +1205,8 @@ export default function DocumentPreview({ proposal }) {
         <SectionHeading number="05" title="Plan of action" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
-          {first(
-            poa?.executionDescription,
-            poa?.execution_description,
-            poa?.description,
-          ) ||
-            "The execution programme below is based on the approved project scope and the current site sequence."}
+          {first(poa?.executionDescription, poa?.execution_description, poa?.description) ||
+            'The execution programme below is based on the approved project scope and the current site sequence.'}
         </p>
 
         <div className="mt-8">
@@ -1404,9 +1223,7 @@ export default function DocumentPreview({ proposal }) {
                   key={`${phase.code}-${index}`}
                   className="grid grid-cols-[38px_1fr_75px] gap-4 border-b border-[var(--stroke)] py-4"
                 >
-                  <span className="text-[9px] font-semibold text-[var(--sage)]">
-                    {phase.code}
-                  </span>
+                  <span className="text-[9px] font-semibold text-[var(--sage)]">{phase.code}</span>
 
                   <div>
                     <p className="text-[10px] font-medium">{phase.name}</p>
@@ -1422,9 +1239,7 @@ export default function DocumentPreview({ proposal }) {
                     )}
                   </div>
 
-                  <span className="text-right text-[9px] font-medium">
-                    {phase.duration}
-                  </span>
+                  <span className="text-right text-[9px] font-medium">{phase.duration}</span>
                 </div>
               ))
             ) : (
@@ -1435,13 +1250,11 @@ export default function DocumentPreview({ proposal }) {
           </div>
         </div>
 
-        <p className="mt-7 text-[10px] font-medium">
-          Overall programme: {overallProgramme}
-        </p>
+        <p className="mt-7 text-[10px] font-medium">Overall programme: {overallProgramme}</p>
 
         <p className="mt-2 text-[8px] leading-relaxed text-[var(--muted)]">
           {first(poa?.note, poa?.notes) ||
-            "Durations assume timely decisions, approvals, payments, material availability and uninterrupted site access. Statutory restrictions and material lead times may extend the programme proportionately."}
+            'Durations assume timely decisions, approvals, payments, material availability and uninterrupted site access. Statutory restrictions and material lead times may extend the programme proportionately.'}
         </p>
       </Page>
 
@@ -1459,12 +1272,8 @@ export default function DocumentPreview({ proposal }) {
         <SectionHeading number="06" title="Budget estimate" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
-          {first(
-            be?.description,
-            be?.estimateDescription,
-            be?.estimate_description,
-          ) ||
-            "The estimate below is based on the current project scope. The detailed BOQ remains the source of truth once quantities, specifications and rates are frozen."}
+          {first(be?.description, be?.estimateDescription, be?.estimate_description) ||
+            'The estimate below is based on the current project scope. The detailed BOQ remains the source of truth once quantities, specifications and rates are frozen.'}
         </p>
 
         {categories.length > 0 ? (
@@ -1491,30 +1300,20 @@ export default function DocumentPreview({ proposal }) {
               ))}
 
               <tr className="border-b border-[var(--stroke)]">
-                <td
-                  colSpan={3}
-                  className="py-3 text-right text-[9px] text-[var(--muted)]"
-                >
+                <td colSpan={3} className="py-3 text-right text-[9px] text-[var(--muted)]">
                   Subtotal
                 </td>
 
-                <td className="py-3 text-right font-medium">
-                  {fmt(subtotal, currency)}
-                </td>
+                <td className="py-3 text-right font-medium">{fmt(subtotal, currency)}</td>
               </tr>
 
               {gstRate > 0 && (
                 <tr className="border-b border-[var(--stroke)]">
-                  <td
-                    colSpan={3}
-                    className="py-3 text-right text-[9px] text-[var(--muted)]"
-                  >
+                  <td colSpan={3} className="py-3 text-right text-[9px] text-[var(--muted)]">
                     GST {gstRate}%
                   </td>
 
-                  <td className="py-3 text-right font-medium">
-                    {fmt(gstAmount, currency)}
-                  </td>
+                  <td className="py-3 text-right font-medium">{fmt(gstAmount, currency)}</td>
                 </tr>
               )}
 
@@ -1537,7 +1336,7 @@ export default function DocumentPreview({ proposal }) {
 
         <p className="mt-6 text-[8px] leading-relaxed text-[var(--muted)]">
           {first(be?.totalLabel, be?.estimateTotalLabel) ||
-            "Budget remains subject to the final BOQ, approved specifications and applicable taxes."}
+            'Budget remains subject to the final BOQ, approved specifications and applicable taxes.'}
         </p>
       </Page>
 
@@ -1556,11 +1355,11 @@ export default function DocumentPreview({ proposal }) {
                   assumptions.length
                     ? assumptions
                     : [
-                        "Finish level as discussed at the site visit",
-                        "Standard ceiling height, no structural change",
-                        "Material lead times within four weeks",
-                        "Uninterrupted site access and services",
-                        "Decisions returned within forty-eight hours",
+                        'Finish level as discussed at the site visit',
+                        'Standard ceiling height, no structural change',
+                        'Material lead times within four weeks',
+                        'Uninterrupted site access and services',
+                        'Decisions returned within forty-eight hours',
                       ]
                 }
               />
@@ -1576,11 +1375,11 @@ export default function DocumentPreview({ proposal }) {
                   exclusions.length
                     ? exclusions
                     : [
-                        "GST and statutory levies",
-                        "Society charges, permissions and deposits",
-                        "Appliances and loose furniture unless selected",
-                        "Client-supplied material and its handling",
-                        "Variations raised after the BOQ is frozen",
+                        'GST and statutory levies',
+                        'Society charges, permissions and deposits',
+                        'Appliances and loose furniture unless selected',
+                        'Client-supplied material and its handling',
+                        'Variations raised after the BOQ is frozen',
                       ]
                 }
               />
@@ -1594,36 +1393,17 @@ export default function DocumentPreview({ proposal }) {
           <div className="border-t border-[var(--gold,#d9af61)] pt-6">
             <div className="grid grid-cols-2 gap-x-12 gap-y-8">
               {[
-                ["01", "Estimate", "This document — proposal-stage estimate"],
-                [
-                  "02",
-                  "Detailed BOQ",
-                  "Every item priced, brand and quantity named",
-                ],
-                [
-                  "03",
-                  "Freeze at Gate 02",
-                  "Scope and cost signed, Agreement issued",
-                ],
-                [
-                  "04",
-                  "Variations only",
-                  "Any change quoted in writing before it is built",
-                ],
+                ['01', 'Estimate', 'This document — proposal-stage estimate'],
+                ['02', 'Detailed BOQ', 'Every item priced, brand and quantity named'],
+                ['03', 'Freeze at Gate 02', 'Scope and cost signed, Agreement issued'],
+                ['04', 'Variations only', 'Any change quoted in writing before it is built'],
               ].map(([code, title, desc]) => (
-                <div
-                  key={code}
-                  className="border-b border-[var(--stroke)] pb-6"
-                >
-                  <p className="text-[9px] font-semibold text-[var(--sage)]">
-                    {code}
-                  </p>
+                <div key={code} className="border-b border-[var(--stroke)] pb-6">
+                  <p className="text-[9px] font-semibold text-[var(--sage)]">{code}</p>
 
                   <p className="mt-1 text-[11px] font-medium">{title}</p>
 
-                  <p className="mt-1 text-[8px] leading-relaxed text-[var(--muted)]">
-                    {desc}
-                  </p>
+                  <p className="mt-1 text-[8px] leading-relaxed text-[var(--muted)]">{desc}</p>
                 </div>
               ))}
             </div>
@@ -1645,9 +1425,8 @@ export default function DocumentPreview({ proposal }) {
         <SectionHeading number="07" title="Payment schedule" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
-          Each milestone falls due before the corresponding phase is mobilised,
-          so material can be ordered and labour deployed without a break between
-          phases.
+          Each milestone falls due before the corresponding phase is mobilised, so material can be
+          ordered and labour deployed without a break between phases.
         </p>
 
         <table className="mt-8 w-full border-collapse text-[9px]">
@@ -1670,16 +1449,10 @@ export default function DocumentPreview({ proposal }) {
                 <td className="py-3 font-medium">
                   {first(
                     milestone?.code,
-                    milestone?.sequence
-                      ? String(milestone.sequence).padStart(2, "0")
-                      : "",
+                    milestone?.sequence ? String(milestone.sequence).padStart(2, '0') : '',
                   )}
-                  {" — "}
-                  {first(
-                    milestone?.name,
-                    milestone?.title,
-                    milestone?.milestone,
-                  )}
+                  {' — '}
+                  {first(milestone?.name, milestone?.title, milestone?.milestone)}
                 </td>
 
                 <td className="py-3 text-[var(--muted)]">
@@ -1692,13 +1465,7 @@ export default function DocumentPreview({ proposal }) {
                 </td>
 
                 <td className="py-3 text-right font-medium">
-                  {first(
-                    milestone?.share,
-                    milestone?.percentage,
-                    milestone?.percent,
-                    0,
-                  )}
-                  %
+                  {first(milestone?.share, milestone?.percentage, milestone?.percent, 0)}%
                 </td>
               </tr>
             ))}
@@ -1708,9 +1475,7 @@ export default function DocumentPreview({ proposal }) {
                 Total contract value
               </td>
 
-              <td className="py-4 text-right text-[10px] font-medium">
-                {paymentTotal}%
-              </td>
+              <td className="py-4 text-right text-[10px] font-medium">{paymentTotal}%</td>
             </tr>
           </tbody>
         </table>
@@ -1726,38 +1491,24 @@ export default function DocumentPreview({ proposal }) {
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-12 gap-y-7">
             {[
+              ['Invoicing and due date', 'Payment due within three working days of invoice'],
+              ['Mode of payment', 'NEFT, RTGS or cheque to the Rippotai account only'],
+              ['Taxes', 'All figures exclusive of GST'],
               [
-                "Invoicing and due date",
-                "Payment due within three working days of invoice",
+                'Delay in release',
+                'Beyond seven days, work may pause. Timeline extends day for day',
               ],
-              [
-                "Mode of payment",
-                "NEFT, RTGS or cheque to the Rippotai account only",
-              ],
-              ["Taxes", "All figures exclusive of GST"],
-              [
-                "Delay in release",
-                "Beyond seven days, work may pause. Timeline extends day for day",
-              ],
-              ["Variations", "Quoted in writing before execution"],
-              ["Retention", "Final 5% held until the snag list is signed"],
-              [
-                "Title of materials",
-                "Passes to the Client on full milestone payment",
-              ],
-              [
-                "Jurisdiction",
-                "Settled amicably, failing which courts at Delhi",
-              ],
+              ['Variations', 'Quoted in writing before execution'],
+              ['Retention', 'Final 5% held until the snag list is signed'],
+              ['Title of materials', 'Passes to the Client on full milestone payment'],
+              ['Jurisdiction', 'Settled amicably, failing which courts at Delhi'],
             ].map(([label, value]) => (
               <div key={label} className="border-b border-[var(--stroke)] pb-5">
                 <p className="text-[10px] font-medium">{label}</p>
 
-                <p className="mt-2 text-[8px] leading-relaxed text-[var(--muted)]">
-                  {value}
-                </p>
+                <p className="mt-2 text-[8px] leading-relaxed text-[var(--muted)]">{value}</p>
 
-                {label === "Mode of payment" && (
+                {label === 'Mode of payment' && (
                   <p className="mt-2 text-[8px] text-[var(--muted)]">
                     No cash, and no payment to anyone at site
                   </p>
@@ -1768,8 +1519,8 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <p className="mt-10 text-[8px] leading-relaxed text-[var(--muted)]">
-          The full Payment Schedule is issued as a separate document and forms
-          part of the Agreement.
+          The full Payment Schedule is issued as a separate document and forms part of the
+          Agreement.
         </p>
       </Page>
 
@@ -1787,8 +1538,8 @@ export default function DocumentPreview({ proposal }) {
         <SectionHeading number="08" title="Next steps" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
-          Five things stand between this proposal and a live site. Most clients
-          clear them inside a fortnight.
+          Five things stand between this proposal and a live site. Most clients clear them inside a
+          fortnight.
         </p>
 
         <div className="mt-8 space-y-6">
@@ -1796,71 +1547,62 @@ export default function DocumentPreview({ proposal }) {
             ? nextStepItems
             : [
                 {
-                  code: "01",
-                  title: "Review this proposal",
-                  line1: "Take a week. Mark anything unclear",
-                  line2: "We will walk it through with you",
+                  code: '01',
+                  title: 'Review this proposal',
+                  line1: 'Take a week. Mark anything unclear',
+                  line2: 'We will walk it through with you',
                 },
                 {
-                  code: "02",
-                  title: "Confirm the scope",
-                  line1: "Confirm engagement and optional items",
-                  line2: "We revise the BOQ against your decisions",
+                  code: '02',
+                  title: 'Confirm the scope',
+                  line1: 'Confirm engagement and optional items',
+                  line2: 'We revise the BOQ against your decisions',
                 },
                 {
-                  code: "03",
-                  title: "Freeze cost at Gate 02",
-                  line1: "BOQ priced line by line and signed",
-                  line2: "The estimate becomes a firm number",
+                  code: '03',
+                  title: 'Freeze cost at Gate 02',
+                  line1: 'BOQ priced line by line and signed',
+                  line2: 'The estimate becomes a firm number',
                 },
                 {
-                  code: "04",
-                  title: "Sign the Agreement",
-                  line1: "Scope, Payment Schedule and Plan of Action",
-                  line2: "Issued together for signature",
+                  code: '04',
+                  title: 'Sign the Agreement',
+                  line1: 'Scope, Payment Schedule and Plan of Action',
+                  line2: 'Issued together for signature',
                 },
                 {
-                  code: "05",
-                  title: "Release M1 and mobilise",
-                  line1: "Booking and mobilisation payment",
-                  line2: "Site team mobilises after formal clearance",
+                  code: '05',
+                  title: 'Release M1 and mobilise',
+                  line1: 'Booking and mobilisation payment',
+                  line2: 'Site team mobilises after formal clearance',
                 },
               ]
           ).map((step, index) => {
             const code =
               first(
                 step?.code,
-                step?.sequence
-                  ? String(step.sequence).padStart(2, "0")
-                  : undefined,
-              ) || String(index + 1).padStart(2, "0");
+                step?.sequence ? String(step.sequence).padStart(2, '0') : undefined,
+              ) || String(index + 1).padStart(2, '0');
 
-            const title = first(step?.title, step?.name) || "";
+            const title = first(step?.title, step?.name) || '';
 
-            const line1 =
-              first(step?.line1, step?.description, step?.detail) || "";
+            const line1 = first(step?.line1, step?.description, step?.detail) || '';
 
-            const line2 = first(step?.line2, step?.action, step?.note) || "";
+            const line2 = first(step?.line2, step?.action, step?.note) || '';
 
             return (
               <div
                 key={`${code}-${index}`}
                 className="grid grid-cols-[35px_1fr] gap-4 border-b border-[var(--stroke)] pb-5"
               >
-                <span className="text-[10px] font-semibold text-[var(--sage)]">
-                  {code}
-                </span>
+                <span className="text-[10px] font-semibold text-[var(--sage)]">{code}</span>
 
                 <div>
                   <p className="text-[11px] font-medium">{title}</p>
 
                   <p className="mt-1 text-[8px] text-[var(--muted)]">{line1}</p>
 
-                  {line2 && (
-                    <p className="mt-1 text-[8px] text-[var(--muted)]">
-                      {line2}
-                    </p>
-                  )}
+                  {line2 && <p className="mt-1 text-[8px] text-[var(--muted)]">{line2}</p>}
                 </div>
               </div>
             );
@@ -1872,12 +1614,12 @@ export default function DocumentPreview({ proposal }) {
 
           <div className="grid grid-cols-2 gap-x-10 gap-y-3 border-t border-[var(--gold,#d9af61)] pt-6">
             {[
-              "Signed Scope of Work and Agreement",
-              "Booking and mobilisation payment",
-              "Society permission for work and material lift",
-              "Access, keys and a point of contact at site",
-              "Water and power connection at the unit",
-              "Any client-supplied material schedule",
+              'Signed Scope of Work and Agreement',
+              'Booking and mobilisation payment',
+              'Society permission for work and material lift',
+              'Access, keys and a point of contact at site',
+              'Water and power connection at the unit',
+              'Any client-supplied material schedule',
             ].map((item) => (
               <div key={item} className="flex gap-2 text-[9px]">
                 <span>☐</span>
@@ -1899,37 +1641,27 @@ export default function DocumentPreview({ proposal }) {
           <div className="grid grid-cols-2 gap-12">
             <div>
               <p className="text-[11px] font-medium">
-                {CONTACT?.principal?.name || "Sagar Chhabra"}
+                {CONTACT?.principal?.name || 'Sagar Chhabra'}
               </p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">
-                Principal Architect
-              </p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">Principal Architect</p>
 
-              <p className="mt-3 text-[8px] text-[var(--muted)]">
-                Design direction and approvals
-              </p>
+              <p className="mt-3 text-[8px] text-[var(--muted)]">Design direction and approvals</p>
             </div>
 
             <div>
               <p className="text-[11px] font-medium">
-                {CONTACT?.projectLead?.name || "Sarthi Jangra"}
+                {CONTACT?.projectLead?.name || 'Sarthi Jangra'}
               </p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">
-                Project Lead
-              </p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">Project Lead</p>
 
-              <p className="mt-3 text-[8px] text-[var(--muted)]">
-                Your single point of contact
-              </p>
+              <p className="mt-3 text-[8px] text-[var(--muted)]">Your single point of contact</p>
             </div>
           </div>
 
           <div className="mt-10 border-t border-[var(--stroke)] pt-7">
-            <p className="text-[11px] font-medium">
-              {BRAND?.name || "Rippotai"}
-            </p>
+            <p className="text-[11px] font-medium">{BRAND?.name || 'Rippotai'}</p>
 
             <p className="mt-1 text-[8px] text-[var(--muted)]">
               Architecture · Interiors · Turnkey
@@ -1943,20 +1675,18 @@ export default function DocumentPreview({ proposal }) {
           <Eyebrow>Proposal validity</Eyebrow>
 
           <p className="text-[9px]">
-            {getProjectField(pd, "validity", "proposalValidity") ||
-              "Thirty days from date of issue"}
+            {getProjectField(pd, 'validity', 'proposalValidity') ||
+              'Thirty days from date of issue'}
           </p>
 
-          <p className="mt-1 text-[8px] text-[var(--muted)]">
-            Rates held for the stated period
-          </p>
+          <p className="mt-1 text-[8px] text-[var(--muted)]">Rates held for the stated period</p>
         </div>
 
         <div className="mt-10 border-t border-[var(--gold,#d9af61)] pt-7">
           <p className="text-[8px] leading-relaxed text-[var(--muted)]">
-            The Client confirms having read this proposal and accepts the scope,
-            programme, indicative budget and payment milestones set out in it,
-            subject to the BOQ being frozen and the Agreement signed.
+            The Client confirms having read this proposal and accepts the scope, programme,
+            indicative budget and payment milestones set out in it, subject to the BOQ being frozen
+            and the Agreement signed.
           </p>
         </div>
 
@@ -1965,14 +1695,25 @@ export default function DocumentPreview({ proposal }) {
             <Eyebrow>For Rippotai</Eyebrow>
 
             <p className="text-[10px] font-medium">Authorised Signatory</p>
+            {signature.url && (
+              <PrivateImage
+                src={signature.url}
+                alt="Signature"
+                style={{
+                  width: '35mm',
+                  height: '9mm',
+                  objectFit: 'contain',
+                  objectPosition: 'left center',
+                }}
+              />
+            )}
 
             <p className="mt-2 text-[8px]">
-              Name · {CONTACT?.principal?.name || "Sagar Chhabra"}
+              Name ·{' '}
+              {(signature.url && signature.name) || CONTACT?.principal?.name || 'Sagar Chhabra'}
             </p>
 
-            <p className="mt-8 text-[8px] text-[var(--muted)]">
-              Date · __________________
-            </p>
+            <p className="mt-8 text-[8px] text-[var(--muted)]">Date · __________________</p>
           </div>
 
           <div>
@@ -1982,9 +1723,7 @@ export default function DocumentPreview({ proposal }) {
 
             <p className="mt-2 text-[8px]">Name · __________________</p>
 
-            <p className="mt-8 text-[8px] text-[var(--muted)]">
-              Date · __________________
-            </p>
+            <p className="mt-8 text-[8px] text-[var(--muted)]">Date · __________________</p>
           </div>
         </div>
       </Page>

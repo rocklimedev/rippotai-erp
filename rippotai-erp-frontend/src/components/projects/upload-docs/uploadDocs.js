@@ -124,9 +124,9 @@ export function useUploadRows(cfg, projectId) {
   };
 }
 
-export async function saveBlob(path, fallbackName) {
+export async function saveBlob(path, fallbackName, options) {
   const url = /^https?:\/\//i.test(path) ? path : `${API_URL}${path}`;
-  const res = await authenticatedFetch(url);
+  const res = await authenticatedFetch(url, options);
   if (!res.ok) {
     let msg = 'Could not download the file.';
     try {

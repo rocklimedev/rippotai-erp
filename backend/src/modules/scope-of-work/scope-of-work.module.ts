@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { UsersModule } from '../users/users.module';
 import { SequelizeModule } from '@nestjs/sequelize';
 
 import { ScopeCategory } from './models/scope-category.model';
@@ -15,6 +16,7 @@ import { ProjectsModule } from '../projects/projects.module';
 
 @Module({
   imports: [
+    UsersModule,
     ProjectBriefsModule,
     ProjectsModule,
     SequelizeModule.forFeature([

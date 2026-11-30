@@ -39,6 +39,11 @@ export class CreateDrawingDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(255)
+  roomName?: string | null;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(100)
   sheetNumber?: string;
 

@@ -214,7 +214,7 @@ export class QcSignOffService {
           order: [['id', 'ASC']],
         })
       : [];
-    return buildExecutionChecklistWorkbook({
+    const buffer = await buildExecutionChecklistWorkbook({
       projectName: project.name,
       // Plain rows: these models declare public class fields that shadow getters.
       checklists: templates.map((row) => {
@@ -253,5 +253,6 @@ export class QcSignOffService {
         };
       }),
     });
+    return { buffer, projectName: project.name };
   }
 }

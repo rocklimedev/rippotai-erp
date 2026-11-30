@@ -114,6 +114,7 @@ const sortSpace = (a?: Space, b?: Space) =>
 export function buildSowSections(
   sow: ScopeRecord,
   brief: ScopeBrief | null,
+  signer?: { image?: string | null; name?: string },
 ): WordSection[] {
   const project = sow.project;
   const client = project?.client;
@@ -400,11 +401,14 @@ export function buildSowSections(
         <div class="wd-sow-acc__sign">
           ${signature({
             label: 'For Rippotai',
+            image: signer?.image,
             lines: [
               'Authorised Signatory',
               {
                 label: 'Name -',
-                value: sow.reviewedByUser?.name || sow.preparedByUser?.name,
+                value: signer?.image
+                  ? signer.name
+                  : sow.reviewedByUser?.name || sow.preparedByUser?.name,
               },
               { label: 'Date -', value: '' },
             ],

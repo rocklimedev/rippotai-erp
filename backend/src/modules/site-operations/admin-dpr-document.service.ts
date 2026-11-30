@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { projectDownloadName } from '@/common/download-name';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, literal } from 'sequelize';
 import { AdminDprDocument } from './models/admin-dpr-document.model';
@@ -62,7 +63,10 @@ export class AdminDprDocumentService {
       logs,
       report_count: reports.length,
       log_count: logs.length,
-      filename: `admin-dpr-${from_date || 'all-dates'}-${Date.now()}.xlsx`,
+      filename: projectDownloadName({
+        project: project_names.length === 1 ? project_names[0] : undefined,
+        document: 'Admin DPR', date: from_date, source: 'export.xlsx',
+      }),
       excel_data,
       created_by: user?.id || null,
       created_by_name: user?.name || null,

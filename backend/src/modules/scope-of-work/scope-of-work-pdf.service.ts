@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { DocumentPdfRenderError } from '@/common/document-pdf/render-document-pdf';
-import { downloadName } from '@/common/download-name';
+import { projectDownloadName } from '@/common/download-name';
 import { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { stripSecrets } from '@/common/interceptors/strip-secrets.interceptor';
 import {
@@ -20,6 +20,7 @@ import {
 import { ProjectBriefsService } from '../brief/brief.service';
 import { DocumentType } from '../documents/models/document-type.model';
 import { ProjectsService } from '../projects/projects.service';
+import { UserSignaturesService } from '../users/user-signature.service';
 import { ScopeOfWorkService } from './scope-of-work.service';
 import { renderScopePdf } from './document/render-scope-pdf';
 import type { ScopeBrief } from './document/types';
@@ -35,6 +36,7 @@ export class ScopeOfWorkPdfService {
     private readonly projects: ProjectsService,
     @InjectModel(DocumentType)
     private readonly documentTypes: typeof DocumentType,
+    private readonly signatures?: UserSignaturesService,
   ) {}
 
   async export(id: string, actor: CurrentUserPayload) {
@@ -72,12 +74,16 @@ export class ScopeOfWorkPdfService {
           ])
         : [null, {}];
       return {
-        bytes: await renderScopePdf(scope, brief, people),
-        filename: downloadName(
-          ['Scope of Work', scope.project?.name, `v${scope.version || 1}`],
-          'scope.pdf',
-          'Scope of Work',
-        ),
+        bytes: await renderScopePdf(scope, brief, people, {
+          image: await this.signatures?.documentImage(actor.id),
+          name: actor.name,
+        }),
+        filename: projectDownloadName({
+          project: scope.project?.name,
+          document: 'Scope of Work',
+          date: scope.createdAt,
+          version: scope.version,
+        }),
       };
     } catch (error) {
       this.logger.error(

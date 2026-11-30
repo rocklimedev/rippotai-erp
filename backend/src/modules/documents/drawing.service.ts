@@ -15,6 +15,7 @@ import { UpdateDrawingDto } from './dto/update-drawing.dto';
 import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 import { CdnService } from '../cdn/cdn.service';
 import { GateEngineService } from '../gates/gate-engine.service';
+import { projectDownloadName } from '@/common/download-name';
 
 import { buildDocketPdf, docketEntries } from './drawing-docket';
 
@@ -290,6 +291,14 @@ export class DrawingsService {
    * Drawing versions: the first upload is V0, then V1, V2…
    * Older drawings that used letters (A, B…) keep counting in letters.
    */
+  async projectName(projectId: string): Promise<string | undefined> {
+    const [rows] = await this.drawingModel.sequelize!.query(
+      'SELECT name FROM projects WHERE id = :id',
+      { replacements: { id: projectId } },
+    );
+    return (rows as { name: string }[])[0]?.name;
+  }
+
   /** One PDF with the latest version of every drawing of a project's trade (drawing category). */
   async buildDocket(projectId: string, documentTypeId: string) {
     const drawings = await this.drawingModel.findAll({
@@ -302,21 +311,17 @@ export class DrawingsService {
     if (!entries.length)
       throw new NotFoundException('No uploaded drawings in this category yet');
     const type = await this.documentTypeModel.findByPk(documentTypeId);
-    const [rows] = await this.drawingModel.sequelize!.query(
-      'SELECT name FROM projects WHERE id = :id',
-      {
-        replacements: { id: projectId },
-      },
-    );
-    const project = String((rows as any[])[0]?.name || 'Project');
+    const project = await this.projectName(projectId);
     const trade = String(type?.name || 'Drawings');
-    const bytes = await buildDocketPdf(entries, { project, trade }, (f) =>
-      this.cdnService.downloadFile(f),
+    const bytes = await buildDocketPdf(
+      entries,
+      { project: project || 'Project', trade },
+      (f) => this.cdnService.downloadFile(f),
     );
-    const filename =
-      `${trade}-docket-${project}`
-        .replace(/[^\w-]+/g, '-')
-        .replace(/-+/g, '-') + '.pdf';
+    const filename = projectDownloadName({
+      project,
+      document: `${trade} Drawing Docket`,
+    });
     return { buffer: Buffer.from(bytes), filename, count: entries.length };
   }
 

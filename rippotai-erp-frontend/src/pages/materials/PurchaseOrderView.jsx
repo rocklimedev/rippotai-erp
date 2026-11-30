@@ -264,7 +264,7 @@ export default function PurchaseOrderView() {
               icon={Download}
               loading={downloading}
               onClick={() =>
-                download(purchaseOrderFileName(po), {
+                download(purchaseOrderFileName(po, project), {
                   title: `Purchase Order ${po.po_number || ''}`,
                   label: 'purchase order',
                 })

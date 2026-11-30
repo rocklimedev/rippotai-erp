@@ -267,10 +267,11 @@ export async function buildQualityWorkbook(template, data) {
   return writeXlsx(workbook);
 }
 
-export async function downloadQualityWorkbook(data, filename) {
-  const [{ default: templateUrl }, { downloadXlsx }] = await Promise.all([
+export async function downloadQualityWorkbook(data, naming) {
+  const [{ default: templateUrl }, { downloadXlsx }, { projectDownloadName }] = await Promise.all([
     import('@/assets/xlsx-templates/quality-checklist.xlsx?url'),
     import('@/lib/xlsxTemplate'),
+    import('@/lib/download-name'),
   ]);
-  downloadXlsx(await buildQualityWorkbook(templateUrl, data), `${filename}.xlsx`);
+  downloadXlsx(await buildQualityWorkbook(templateUrl, data), projectDownloadName({ ...naming, source: 'export.xlsx' }));
 }

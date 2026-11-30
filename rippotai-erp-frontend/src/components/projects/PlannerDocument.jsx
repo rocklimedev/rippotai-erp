@@ -1,4 +1,5 @@
 import React, { forwardRef, useMemo } from 'react';
+import { projectDownloadName } from '@/lib/download-name';
 import {
   PrintDocument,
   WFields,
@@ -62,11 +63,7 @@ function pruneColumns(table) {
 const clean = (v) => (has(v) && String(v).trim().toLowerCase() !== 'null' ? v : '');
 
 export const plannerFileName = (projectName, view) =>
-  `Project-Planner_${String(projectName || 'project').replace(/[^\w-]+/g, '-')}_${String(
-    view || 'overview',
-  )
-    .toLowerCase()
-    .replace(/[^\w]+/g, '-')}.pdf`;
+  projectDownloadName({ project: projectName, document: `Project Planner ${view || 'overview'}` });
 
 const fmtDay = (d) => (d ? fmtDate(d, { short: true }) : '');
 

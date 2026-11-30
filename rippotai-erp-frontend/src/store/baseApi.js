@@ -74,6 +74,7 @@ export const baseApi = createApi({
     "Activity",
     // settings
     "Settings",
+    "ContractTemplates",
     "Automation",
     "ProjectBriefs",
     // reports

@@ -19,6 +19,8 @@ it('exports the requested immutable snapshot and rejects a missing revision', as
     .mockResolvedValueOnce({
       snapshot: {
         quotation_number: 'Q-1',
+        project_name: 'North Square',
+        quotation_date: '2026-11-30',
         terms: 'Saved terms',
         items: [{ rate: 100 }],
       },
@@ -43,7 +45,7 @@ it('exports the requested immutable snapshot and rejects a missing revision', as
 
   await expect(service.export('quotation-id', 2, actor)).resolves.toEqual({
     bytes,
-    filename: 'Quotation_Q-1_v2.pdf',
+    filename: 'North-Square_Quotation-Q-1_2026-11-30_V2.pdf',
   });
   expect(snapshots).toHaveBeenCalledWith('quotation-id', 2);
   expect(renderQuotationPdf).toHaveBeenCalledWith(

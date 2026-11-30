@@ -4,6 +4,7 @@ import {
   IsArray,
   IsDateString,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -84,6 +85,7 @@ export class QuotationFromComparisonDto {
   @IsUUID() comparison_id: string;
   @IsUUID() vendor_id: string;
   @IsOptional() @IsNumber() @Min(0) @Max(100) tax_percent?: number;
+  @IsOptional() @IsIn(['create-only']) mode?: 'create-only';
 }
 
 export class QuotationStatusDto {
