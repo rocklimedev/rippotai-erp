@@ -174,7 +174,10 @@ export class SnagListService {
         lock: transaction.LOCK.UPDATE,
       });
       if (!row) throw new NotFoundException('Snag list not found');
-      await this.revisions.destroy({ where: { snag_list_id: id }, transaction });
+      await this.revisions.destroy({
+        where: { snag_list_id: id },
+        transaction,
+      });
       await row.destroy({ transaction });
     });
     return { id, deleted: true };

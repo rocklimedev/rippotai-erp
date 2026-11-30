@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 986 routes, 950 staff routes and 381 assignable staff capabilities.
+There are 989 routes, 953 staff routes and 381 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -30,7 +30,7 @@ There are 986 routes, 950 staff routes and 381 assignable staff capabilities.
 | clients | `clients:create`, `clients:delete`, `clients:read`, `clients:restore`, `clients:update` |
 | dashboard | `dashboards:read`, `dashboards:reset`, `dashboards:update` |
 | doc-flow | `documents:read`, `projects:read`, `role-permissions:assign` |
-| documents | `document-requirements:create`, `document-requirements:delete`, `document-requirements:read`, `document-requirements:update`, `document-types:create`, `document-types:delete`, `document-types:read`, `document-types:update`, `documents:approve`, `documents:create`, `documents:delete`, `documents:deliver`, `documents:read`, `documents:update`, `drawings:create`, `drawings:delete`, `drawings:read`, `drawings:update`, `projects:read` |
+| documents | `document-requirements:create`, `document-requirements:delete`, `document-requirements:read`, `document-requirements:update`, `document-types:create`, `document-types:delete`, `document-types:read`, `document-types:update`, `documents:approve`, `documents:create`, `documents:delete`, `documents:deliver`, `documents:read`, `documents:update`, `drawings:create`, `drawings:delete`, `drawings:read`, `drawings:update`, `projects:read`, `settings:update` |
 | engagement | `activity-logs:create`, `activity-logs:read`, `notifications:delete`, `notifications:read`, `notifications:update` |
 | gates | `gates:clear`, `gates:read`, `gates:reopen`, `phase-definitions:read` |
 | google | `google-calendar:create`, `google-calendar:delete`, `google-calendar:read`, `google-calendar:update`, `google-tasks:complete`, `google-tasks:create`, `google-tasks:delete`, `google-tasks:read`, `google-tasks:update` |
@@ -253,6 +253,9 @@ There are 986 routes, 950 staff routes and 381 assignable staff capabilities.
 | doc-flow | `GET /document-reviews/rows` | DocumentReviewsController.rows | `documents:read` | staff |
 | doc-flow | `POST /document-reviews/submit/:type/:id` | DocumentReviewsController.submit | `documents:read` | staff |
 | doc-flow | `GET /projects/:id/recent-activity` | ProjectRecentActivityController.recentActivity | `projects:read` | staff |
+| documents | `POST /contract-templates/:kind/:id/download` | ContractTemplatesController.download | `documents:read` | staff |
+| documents | `GET /contract-templates/:kind` | ContractTemplatesController.list | `documents:read` | staff |
+| documents | `POST /contract-templates/:kind` | ContractTemplatesController.save | `settings:update` | staff |
 | documents | `GET /documents/:projectId/document-register` | DocumentRegisterController.getRegister | `documents:read` | staff |
 | documents | `POST /documents/deliverable-records` | DocumentRegisterController.recordDeliverable | `documents:deliver` | staff |
 | documents | `POST /document-requirements` | DocumentRequirementsController.create | `document-requirements:create` | staff |

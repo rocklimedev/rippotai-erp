@@ -1921,6 +1921,36 @@
   },
   {
     "module": "documents",
+    "controller": "ContractTemplatesController",
+    "handler": "download",
+    "method": "POST",
+    "path": "/contract-templates/:kind/:id/download",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/documents/contract-templates.controller.ts"
+  },
+  {
+    "module": "documents",
+    "controller": "ContractTemplatesController",
+    "handler": "list",
+    "method": "GET",
+    "path": "/contract-templates/:kind",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/documents/contract-templates.controller.ts"
+  },
+  {
+    "module": "documents",
+    "controller": "ContractTemplatesController",
+    "handler": "save",
+    "method": "POST",
+    "path": "/contract-templates/:kind",
+    "permission": "settings:update",
+    "public": false,
+    "file": "src/modules/documents/contract-templates.controller.ts"
+  },
+  {
+    "module": "documents",
     "controller": "DocumentRegisterController",
     "handler": "getRegister",
     "method": "GET",
