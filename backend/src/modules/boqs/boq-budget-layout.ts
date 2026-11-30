@@ -228,7 +228,12 @@ export function buildBudgetModel(
         };
       });
       const subtotal = items.reduce((s: number, i: any) => s + amountOf(i), 0);
-      return { name: str(c.name) || 'Items', rows, subtotal: rupees(subtotal), _v: subtotal } as any;
+      return {
+        name: str(c.name) || 'Items',
+        rows,
+        subtotal: rupees(subtotal),
+        _v: subtotal,
+      } as any;
     })
     .filter((g: any) => g.rows.length);
 
@@ -248,7 +253,10 @@ export function buildBudgetModel(
       ['Execution Amount', boq?.execution_amount],
       ['Supervision Amount', boq?.supervisor_amount],
       ['Additional Amount', boq?.additional_total],
-      ['Discount', boq?.discount_amount ? -Math.abs(n(boq.discount_amount)) : 0],
+      [
+        'Discount',
+        boq?.discount_amount ? -Math.abs(n(boq.discount_amount)) : 0,
+      ],
     ];
     const extraVals = extras.filter(([, v]) => n(v) !== 0);
     extraVals.forEach(([l, v]) => summary.push([l, rupees(v)]));
@@ -270,7 +278,9 @@ export function buildBudgetModel(
     );
     const miscTotal = misc.reduce((s: number, m: any) => s + n(m.value), 0);
     const gstPct = n(boq?.gst_pct ?? boq?.gst_percent);
-    const gst = n(boq?.gst_amount) || (gstPct ? ((projectTotal + miscTotal) * gstPct) / 100 : 0);
+    const gst =
+      n(boq?.gst_amount) ||
+      (gstPct ? ((projectTotal + miscTotal) * gstPct) / 100 : 0);
     if (gst) summary.push([gstPct ? `GST @ ${gstPct}%` : 'GST', rupees(gst)]);
     finalTotal =
       num(boq?.final_total) === null
@@ -281,21 +291,35 @@ export function buildBudgetModel(
   const title = template ? str(boq?.name) : str(boq?.title);
   const date = template
     ? ''
-    : budgetDate(boq?.date || boq?.updated_at || boq?.created_at || opts.today || new Date());
+    : budgetDate(
+        boq?.date ||
+          boq?.updated_at ||
+          boq?.created_at ||
+          opts.today ||
+          new Date(),
+      );
   const variantLabel =
-    !template && variant !== 'client' ? BUDGET_VARIANT_LABELS[variant] || '' : '';
+    !template && variant !== 'client'
+      ? BUDGET_VARIANT_LABELS[variant] || ''
+      : '';
   return {
     title: 'Budget Breakdown',
     subtitle: [title, variantLabel, date].filter(Boolean).join(' · '),
-    projectName: template
-      ? str(boq?.name)
-      : str(boq?.project?.name) || title,
+    projectName: template ? str(boq?.name) : str(boq?.project?.name) || title,
     address: template
       ? plainText(boq?.description).replace(/\n+/g, ' ')
       : str(boq?.location) || str(boq?.project?.site_location),
     estimateTotal: hidePrice ? '' : inr(finalTotal),
-    priceCols: hidePrice ? (variant === 'vendor_enquiry' ? 'blank' : 'none') : 'all',
-    groups: groups.map(({ name, rows, subtotal }: any) => ({ name, rows, subtotal })),
+    priceCols: hidePrice
+      ? variant === 'vendor_enquiry'
+        ? 'blank'
+        : 'none'
+      : 'all',
+    groups: groups.map(({ name, rows, subtotal }: any) => ({
+      name,
+      rows,
+      subtotal,
+    })),
     summary: hidePrice ? [] : summary,
     finalTotal: hidePrice ? '' : rupees(finalTotal),
     terms: template ? [] : termsItems(opts.terms),
@@ -462,7 +486,9 @@ export function paginateBudget(root: any): number {
   const top = flow.querySelector('.bb-top');
   const table = flow.querySelector('.bb-table');
   const thead = table && table.querySelector('thead');
-  const rows: any[] = table ? Array.from(table.querySelectorAll('tbody > tr')) : [];
+  const rows: any[] = table
+    ? Array.from(table.querySelectorAll('tbody > tr'))
+    : [];
   const summary = flow.querySelector('.bb-sum');
   const termsBox = flow.querySelector('.bb-terms');
   const termsH = termsBox && termsBox.querySelector('.bb-terms-h');
@@ -473,12 +499,28 @@ export function paginateBudget(root: any): number {
   const sumH = outer(summary);
   const termsHH = outer(termsH);
   const liH = lis.map((li) => li.getBoundingClientRect().height);
-  const olTop = termsOl ? parseFloat(doc.defaultView.getComputedStyle(termsOl).marginTop || '0') : 0;
+  const olTop = termsOl
+    ? parseFloat(doc.defaultView.getComputedStyle(termsOl).marginTop || '0')
+    : 0;
 
-  type Page = { top: boolean; rows: number[]; summary: boolean; termsHead: boolean; lis: number[]; used: number };
+  type Page = {
+    top: boolean;
+    rows: number[];
+    summary: boolean;
+    termsHead: boolean;
+    lis: number[];
+    used: number;
+  };
   const pages: Page[] = [];
   const newPage = (): Page => {
-    const p = { top: false, rows: [], summary: false, termsHead: false, lis: [], used: 0 };
+    const p = {
+      top: false,
+      rows: [],
+      summary: false,
+      termsHead: false,
+      lis: [],
+      used: 0,
+    };
     pages.push(p);
     return p;
   };
@@ -490,9 +532,11 @@ export function paginateBudget(root: any): number {
   let i = 0;
   while (i < rows.length) {
     const grp = [i];
-    if (rows[i].classList.contains('bb-cat') && i + 1 < rows.length) grp.push(i + 1);
+    if (rows[i].classList.contains('bb-cat') && i + 1 < rows.length)
+      grp.push(i + 1);
     let j = grp[grp.length - 1] + 1;
-    while (j < rows.length && rows[j].classList.contains('bb-sub')) grp.push(j++);
+    while (j < rows.length && rows[j].classList.contains('bb-sub'))
+      grp.push(j++);
     const h = grp.reduce((s, k) => s + rowH[k], 0);
     const need = h + (cur.rows.length ? 0 : theadH);
     const pageEmpty = !cur.rows.length && !cur.top;
