@@ -20,6 +20,7 @@ const APPROVED_PUBLIC_ROUTES = [
   'GET public/client/:token',
   'GET public/client/:token/boq/:boqId',
   'POST public/client/:token/boq/:boqId/approve',
+  'GET public/client/:token/document/download',
   'GET public/client/:token/handover',
   'POST public/client/:token/handover/accept',
   'POST public/client/:token/handover/snag',
