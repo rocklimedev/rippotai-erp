@@ -32,7 +32,7 @@ function Row({ cells, h, minH, top = false, className = "" }) {
           className={`ts-cell ${c.v === "top" ? "ts-cell--top" : c.v === "mid" ? "ts-cell--mid" : ""} ${i < cells.length - 1 ? "ts-r" : ""}`}
           style={{
             width: `${X(c.span[0], c.span[1])}pt`,
-            fontSize: `${c.size || 8.3}pt`,
+            fontSize: `${(c.size || 8.3) + 1.5}pt`,
             fontWeight: c.bold ? 700 : 400,
             justifyContent: c.align === "center" ? "center" : c.align === "right" ? "flex-end" : "flex-start",
             textAlign: c.align || "left",
@@ -64,18 +64,18 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
       <div style={{ position: "relative", height: "68.9pt" }} className="ts-b ts-arial">
         <img src={estimateLogo} alt="Rippotai" style={{ position: "absolute", left: "16.7pt", top: "4.9pt", width: "41pt", height: "51pt" }} />
         <div className="ts-l ts-b" style={{ position: "absolute", left: `${X(0, 3)}pt`, top: 0, width: `${X(4, 5)}pt`, height: "35.7pt" }}>
-          <div className="ts-b ts-bold" style={{ height: "17.8pt", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "8.8pt" }}>
+          <div className="ts-b ts-bold" style={{ height: "17.8pt", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10.3pt" }}>
             Date
           </div>
-          <div className="ts-bold" style={{ height: "17.9pt", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "8.8pt" }}>
+          <div className="ts-bold" style={{ height: "17.9pt", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10.3pt" }}>
             {sheetDate(m.date, "dmy")}
           </div>
         </div>
-        <div className="ts-abs ts-bold" style={{ left: 0, right: 0, textAlign: "center", top: `${at(41.2, 15.5)}pt`, fontSize: "15.5pt", color: INK }}>
+        <div className="ts-abs ts-bold" style={{ left: 0, right: 0, textAlign: "center", top: `${at(41.2, 15.5)}pt`, fontSize: "17pt", color: INK }}>
           {m.title || "ESTIMATE"}
         </div>
         {(txt(m.number) || m.version > 1) && (
-          <div className="ts-abs" style={{ left: 0, right: 0, textAlign: "center", top: `${at(58.5, 7)}pt`, fontSize: "7pt", color: INK }}>
+          <div className="ts-abs" style={{ left: 0, right: 0, textAlign: "center", top: `${at(58.5, 7)}pt`, fontSize: "8.5pt", color: INK }}>
             {[m.number, m.version ? `Version ${m.version}` : ""].filter(Boolean).join(" · ")}
           </div>
         )}
@@ -85,23 +85,23 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
     // ---- vendor | project (106.0 → 182.5)
     const vRow = (label, value) => (
       <div className="ts-row ts-b" style={{ minHeight: "19.1pt" }}>
-        <div className="ts-cell ts-cell--mid ts-r" style={{ width: `${COLS[0]}pt`, justifyContent: "center", fontSize: "10pt", color: INK }}>
+        <div className="ts-cell ts-cell--mid ts-r" style={{ width: `${COLS[0]}pt`, justifyContent: "center", fontSize: "11.5pt", color: INK }}>
           {label}
         </div>
-        <div className="ts-cell ts-cell--mid" style={{ width: `${COLS[1]}pt`, fontSize: "9.4pt", color: INK, padding: "1pt 3pt", lineHeight: 1.15 }}>
+        <div className="ts-cell ts-cell--mid" style={{ width: `${COLS[1]}pt`, fontSize: "10.9pt", color: INK, padding: "1pt 3pt", lineHeight: 1.15 }}>
           <span className="ts-in">{value}</span>
         </div>
       </div>
     );
     const pRow = (label, value, sub) => (
       <div className="ts-row ts-b" style={{ minHeight: "38.25pt", flex: 1 }}>
-        <div className="ts-cell ts-cell--mid ts-r" style={{ width: `${X(2, 3)}pt`, justifyContent: "center", fontSize: "11.1pt", color: INK }}>
+        <div className="ts-cell ts-cell--mid ts-r" style={{ width: `${X(2, 3)}pt`, justifyContent: "center", fontSize: "12.6pt", color: INK }}>
           {label}
         </div>
-        <div className="ts-cell ts-cell--mid" style={{ width: `${X(4, 5)}pt`, justifyContent: "center", textAlign: "center", fontSize: "11.1pt", color: INK, padding: "2pt 3pt", lineHeight: 1.15 }}>
+        <div className="ts-cell ts-cell--mid" style={{ width: `${X(4, 5)}pt`, justifyContent: "center", textAlign: "center", fontSize: "12.6pt", color: INK, padding: "2pt 3pt", lineHeight: 1.15 }}>
           <span className="ts-in">
             {value}
-            {txt(sub) ? <span className="ts-sub" style={{ fontSize: "7.5pt" }}>{sub}</span> : null}
+            {txt(sub) ? <span className="ts-sub" style={{ fontSize: "9pt" }}>{sub}</span> : null}
           </span>
         </div>
       </div>
@@ -207,7 +207,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
     const terms = (
       <div className="ts-arial">
         <Row h={10.7} cells={[{ span: [0, 5], text: "Terms & Conditions:", bold: true, size: 8.8, pad: "0 1.5pt 0.6pt" }]} />
-        <div className="ts-b" style={{ minHeight: "26.8pt", fontSize: "5.5pt", padding: "1pt 1.5pt", lineHeight: 1.3 }}>
+        <div className="ts-b" style={{ minHeight: "26.8pt", fontSize: "7pt", padding: "1pt 1.5pt", lineHeight: 1.3 }}>
           {m.terms.map((t, i) => (
             <div key={i}>
               {i + 1}. {t}
@@ -221,14 +221,14 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
         <div className="ts-row ts-b" style={{ height: "62.5pt" }}>
           <div className="ts-r" style={{ width: `${X(0, 1)}pt`, position: "relative" }}>
             {m.approvedBy && (
-              <div style={{ position: "absolute", left: "4pt", bottom: "4pt", fontSize: "8pt", color: INK }}>
+              <div style={{ position: "absolute", left: "4pt", bottom: "4pt", fontSize: "9.5pt", color: INK }}>
                 {[m.approvedBy.name, sheetDate(m.approvedBy.date)].filter(Boolean).join(" · ")}
               </div>
             )}
           </div>
           <div style={{ width: `${X(2, 5)}pt`, position: "relative" }}>
             {(txt(m.contractor.name) || txt(m.contractor.company)) && (
-              <div style={{ position: "absolute", left: "4pt", bottom: "4pt", fontSize: "8pt", color: INK }}>
+              <div style={{ position: "absolute", left: "4pt", bottom: "4pt", fontSize: "9.5pt", color: INK }}>
                 {[m.contractor.name, m.contractor.company].filter(Boolean).join(" · ")}
               </div>
             )}

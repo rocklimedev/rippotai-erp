@@ -68,7 +68,7 @@ describe('Admin DPR Excel export', () => {
       'Tools',
       'Access pending',
     ]);
-    expect(report.getCell('B6').font).toMatchObject({ name: 'Lato', size: 10 });
+    expect(report.getCell('B6').font).toMatchObject({ name: 'Lato', size: 12 });
     expect(log.getCell('A6').value).toBe('PO');
     expect(log.getCell('A6').font.italic).toBeFalsy();
     expect(log.getCell('C6').value).toBe('Purchase order approved');

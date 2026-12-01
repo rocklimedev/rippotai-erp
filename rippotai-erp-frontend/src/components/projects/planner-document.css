@@ -1,20 +1,20 @@
 /* Project planner in the Word template family (no reference PDF; follows CLIENT BRIEF / SCOPE OF WORK). */
 .pd-doc.wd-pl .wd-cover__title {
-  font-size: 17pt;
+  font-size: 19.25pt;
   letter-spacing: 2pt;
 }
 .pd-doc.wd-pl .wd-cover__subtitle {
-  font-size: 7pt;
+  font-size: 8.5pt;
   letter-spacing: 1.6pt;
 }
 .pd-doc .wd-pl-phase {
-  font-size: 11pt;
+  font-size: 12.5pt;
   color: var(--wd-green);
   line-height: 1.25;
   margin: 2mm 0 2.6mm;
 }
 .pd-doc .wd-pl-t.wd-thead {
-  font-size: 6.5pt;
+  font-size: 8pt;
   letter-spacing: 1.4pt;
   color: var(--wd-sage);
   border-bottom-width: 1pt;
@@ -24,7 +24,7 @@
 }
 .pd-doc .wd-pl-t.wd-row {
   min-height: 7.9mm;
-  font-size: 8pt;
+  font-size: 9.5pt;
 }
 .wd-pl-t.wd-row > span {
   padding: 1.8mm 1.6mm 1.6mm 0;

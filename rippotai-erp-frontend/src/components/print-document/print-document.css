@@ -103,7 +103,7 @@
 }
 .pd-cover__doc {
   margin: 0;
-  font-size: 26pt;
+  font-size: 28.25pt;
   line-height: 1.15;
   font-weight: 700;
   color: var(--pd-green);
@@ -111,14 +111,14 @@
 }
 .pd-cover__project {
   margin-top: 4mm;
-  font-size: 14pt;
+  font-size: 16.25pt;
   font-weight: 700;
   color: var(--pd-ink);
   line-height: 1.3;
 }
 .pd-cover__subtitle {
   margin: 2.5mm 0 0;
-  font-size: 10pt;
+  font-size: 11.5pt;
   color: var(--pd-muted);
   line-height: 1.45;
 }
@@ -135,7 +135,7 @@
   min-width: 0;
 }
 .pd-cover__meta dt {
-  font-size: 8.5pt;
+  font-size: 10pt;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--pd-muted);
@@ -143,7 +143,7 @@
 }
 .pd-cover__meta dd {
   margin: 0;
-  font-size: 10pt;
+  font-size: 11.5pt;
   color: var(--pd-ink);
   font-weight: 700;
   line-height: 1.35;
@@ -153,7 +153,7 @@
   display: block;
   font-weight: 400;
   color: var(--pd-muted);
-  font-size: 8.5pt;
+  font-size: 10pt;
   margin-top: 0.5mm;
 }
 .pd-cover__foot {
@@ -161,7 +161,7 @@
   margin: 8mm 0 12mm;
   padding-top: 3mm;
   border-top: 0.8pt solid var(--pd-gold);
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
   line-height: 1.4;
   text-align: center;
@@ -207,18 +207,18 @@
 }
 /* No overflow:hidden on header/footer text: html2canvas clips such text in the PDF. */
 .pd-head__doc {
-  font-size: 10pt;
+  font-size: 11.5pt;
   font-weight: 700;
   color: var(--pd-green);
   white-space: nowrap;
 }
 .pd-head__project {
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-ink);
   white-space: nowrap;
 }
 .pd-head__meta {
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
   white-space: nowrap;
   text-align: right;
@@ -237,7 +237,7 @@
   align-items: flex-start;
   justify-content: space-between;
   padding-top: 3mm;
-  font-size: 8.5pt;
+  font-size: 10pt;
   line-height: 1.4;
   color: var(--pd-muted);
   gap: 6mm;
@@ -279,26 +279,26 @@
   border-bottom: 0.75pt solid var(--pd-rule);
 }
 .pd-section-head__no {
-  font-size: 11pt;
+  font-size: 12.5pt;
   font-weight: 700;
   color: var(--pd-green);
   font-variant-numeric: tabular-nums;
 }
 .pd-section-head__title {
   margin: 0;
-  font-size: 14pt;
+  font-size: 16.25pt;
   font-weight: 700;
   color: var(--pd-green);
   line-height: 1.25;
 }
 .pd-section-intro {
   margin: -1mm 0 4.5mm;
-  font-size: 9.5pt;
+  font-size: 11pt;
   line-height: 1.45;
   color: var(--pd-muted);
 }
 .pd-subhead {
-  font-size: 11.5pt;
+  font-size: 13pt;
   font-weight: 700;
   color: var(--pd-green);
   line-height: 1.3;
@@ -324,13 +324,13 @@
 }
 .pd-label {
   display: block;
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
   margin-bottom: 1mm;
   letter-spacing: 0.01em;
 }
 .pd-value {
-  font-size: 10pt;
+  font-size: 11.5pt;
   line-height: 1.4;
   color: var(--pd-ink);
   white-space: pre-line;
@@ -341,21 +341,21 @@
 }
 .pd-value__sub {
   display: block;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-muted);
   font-weight: 400;
 }
 
 /* Selected values: plain comma-separated text (no pills) */
 .pd-list {
-  font-size: 10pt;
+  font-size: 11.5pt;
   line-height: 1.4;
   color: var(--pd-ink);
   overflow-wrap: anywhere;
 }
 
 .pd-text {
-  font-size: 10pt;
+  font-size: 11.5pt;
   line-height: 1.5;
   color: var(--pd-ink);
   white-space: pre-line;
@@ -370,7 +370,7 @@
   padding: 2mm 0;
   background: var(--pd-green);
   color: #ffffff;
-  font-size: 9pt;
+  font-size: 10.5pt;
   font-weight: 700;
   line-height: 1.3;
   border: 0.75pt solid var(--pd-green);
@@ -397,7 +397,7 @@
   border-left: 0.75pt solid var(--pd-rule);
   border-right: 0.75pt solid var(--pd-rule);
   border-bottom: 0.75pt solid var(--pd-line);
-  font-size: 9.5pt;
+  font-size: 11pt;
   line-height: 1.4;
   color: var(--pd-ink);
 }
@@ -415,7 +415,7 @@
 }
 .pd-row__sub {
   display: block;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-muted);
   font-weight: 400;
   margin-top: 0.4mm;
@@ -454,13 +454,13 @@
   flex-wrap: wrap;
 }
 .pd-figure__value {
-  font-size: 22pt;
+  font-size: 24.25pt;
   font-weight: 700;
   color: var(--pd-green);
   font-variant-numeric: tabular-nums;
 }
 .pd-figure__exact {
-  font-size: 10pt;
+  font-size: 11.5pt;
   color: var(--pd-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -476,7 +476,7 @@
   justify-content: space-between;
   gap: 6mm;
   padding: 1.8mm 2.5mm;
-  font-size: 10pt;
+  font-size: 11.5pt;
   line-height: 1.35;
   color: var(--pd-ink);
   border-bottom: 0.75pt solid var(--pd-line);
@@ -497,7 +497,7 @@
   border-top: 1pt solid var(--pd-green);
   padding-top: 2.4mm;
   padding-bottom: 2.4mm;
-  font-size: 11pt;
+  font-size: 12.5pt;
   font-weight: 700;
   color: var(--pd-green);
 }
@@ -505,7 +505,7 @@
   color: var(--pd-green);
 }
 .pd-totals__words {
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-muted);
   text-align: right;
   padding: 1.8mm 2.5mm;
@@ -514,7 +514,7 @@
 }
 
 .pd-note {
-  font-size: 9pt;
+  font-size: 10.5pt;
   line-height: 1.5;
   color: var(--pd-muted);
   margin: 0;
@@ -526,7 +526,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 9.5pt;
+  font-size: 11pt;
   line-height: 1.5;
   color: var(--pd-ink);
 }
@@ -540,7 +540,7 @@
 }
 .pd-terms__n {
   color: var(--pd-muted);
-  font-size: 9.5pt;
+  font-size: 11pt;
   font-variant-numeric: tabular-nums;
 }
 
@@ -562,7 +562,7 @@
   box-sizing: border-box;
 }
 .pd-photos figcaption {
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
   margin-top: 1mm;
   line-height: 1.4;
@@ -581,12 +581,12 @@
 }
 .pd-sign__who {
   margin-top: 2.5mm;
-  font-size: 10pt;
+  font-size: 11.5pt;
   font-weight: 700;
   color: var(--pd-ink);
 }
 .pd-sign__role {
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-muted);
   margin-top: 0.5mm;
   line-height: 1.6;
@@ -628,13 +628,13 @@
   box-sizing: border-box;
 }
 .pd-shot figcaption {
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
   margin-top: 1.2mm;
 }
 .pd-shot__cap {
   margin-top: 2mm;
-  font-size: 9.5pt;
+  font-size: 11pt;
   line-height: 1.45;
   color: var(--pd-ink);
 }
@@ -654,14 +654,14 @@
   gap: 4mm;
 }
 .pd-gantt__label {
-  font-size: 9pt;
+  font-size: 10.5pt;
   line-height: 1.4;
   color: var(--pd-ink);
   font-weight: 700;
   white-space: nowrap;
 }
 .pd-gantt__label small {
-  font-size: 9pt;
+  font-size: 10.5pt;
   font-weight: 400;
   color: var(--pd-muted);
   margin-right: 1.5mm;
@@ -688,14 +688,14 @@
   gap: 8mm;
 }
 .pd-stat__value {
-  font-size: 20pt;
+  font-size: 22.25pt;
   font-weight: 700;
   color: var(--pd-green);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .pd-stat__label {
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-muted);
   margin-top: 1.2mm;
   line-height: 1.4;
@@ -720,7 +720,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 8.5pt;
+  font-size: 10pt;
   font-weight: 700;
   color: #ffffff;
   background: var(--pd-green);
@@ -731,7 +731,7 @@
 
 /* Signature block with blank name / date lines (consent form) */
 .pd-sign__blank {
-  font-size: 9.5pt;
+  font-size: 11pt;
   color: var(--pd-ink);
   margin-top: 2.5mm;
 }

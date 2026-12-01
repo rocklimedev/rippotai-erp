@@ -7,11 +7,11 @@
   gap: 3mm;
 }
 .pd-doc--commerce .pd-row {
-  font-size: 9pt;
+  font-size: 10.5pt;
   line-height: 1.4;
 }
 .pd-doc--commerce .pd-row__sub {
-  font-size: 8.5pt;
+  font-size: 10pt;
   color: var(--pd-muted);
 }
 .pd-doc--commerce .pd-row__num {
@@ -32,7 +32,7 @@
 }
 .pd-party__title {
   display: block;
-  font-size: 9pt;
+  font-size: 10.5pt;
   font-weight: 700;
   color: var(--pd-green);
   margin-bottom: 2mm;
@@ -40,13 +40,13 @@
   border-bottom: 0.75pt solid var(--pd-rule);
 }
 .pd-party__name {
-  font-size: 10.5pt;
+  font-size: 12pt;
   font-weight: 700;
   color: var(--pd-ink);
   line-height: 1.35;
 }
 .pd-party__line {
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--pd-ink);
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -60,7 +60,7 @@
   display: grid;
   grid-template-columns: 14mm 1fr;
   gap: 2mm;
-  font-size: 9pt;
+  font-size: 10.5pt;
   line-height: 1.4;
 }
 .pd-party__kv dt {
@@ -74,10 +74,10 @@
 
 /* ---------- compact one-sheet documents (Delivery Challan, Quotation): no cover, tight headings ---------- */
 .pd-doc--compact .pd-section-head { margin-bottom: 2.5mm; padding-bottom: 1.2mm; }
-.pd-doc--compact .pd-section-head__title { font-size: 11pt; }
+.pd-doc--compact .pd-section-head__title { font-size: 12.5pt; }
 .pd-doc--compact .pd-block:not(.pd-block--tight) { padding-bottom: 3.5mm; }
-.pd-doc--compact .pd-row { padding: 1.5mm 0; font-size: 9pt; line-height: 1.35; }
+.pd-doc--compact .pd-row { padding: 1.5mm 0; font-size: 10.5pt; line-height: 1.35; }
 .pd-doc--compact .pd-sign { margin-top: 2mm; }
 .pd-doc--compact .pd-sign__line { height: 11mm; }
 .pd-doc--compact .pd-kv,
-.pd-doc--compact .pd-value { font-size: 9.5pt; }
+.pd-doc--compact .pd-value { font-size: 11pt; }

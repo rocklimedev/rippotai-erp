@@ -11,7 +11,6 @@ import {
   fields,
   answer,
   checkedAnswers,
-  ruledLines,
 } from '@/common/document-pdf/word-html';
 import type { WordSection } from '@/common/document-pdf/word-types';
 import type { ScopeItem } from '../models/scope-item.model';
@@ -106,6 +105,29 @@ const PROC_INT: ProcurementOption[] = [
 
 const sortSpace = (a?: Space, b?: Space) =>
   (a?.sortOrder ?? 0) - (b?.sortOrder ?? 0);
+
+function ruledTextBlocks(
+  value: string | null,
+  heading: ReturnType<typeof subheading>,
+  lineHeight: number,
+) {
+  const lines = (value ?? '').split(/\r\n?|\n/).flatMap(
+    (line) =>
+      // Bound each block even when a user pastes a long paragraph without newlines.
+      line.match(/.{1,400}(?:\s|$)|.{1,400}/gu) ?? [''],
+  );
+  while (lines.length < 3) lines.push('');
+  return lines.map(
+    (line, index) =>
+      html`${index === 0 && heading}
+        <div
+          class="wd-sow-ruled"
+          ${styleAttr({ '--wd-line': lineHeight + 'mm' })}
+        >
+          <div class="wd-lines__text">${line || '\u00a0'}</div>
+        </div>`,
+  );
+}
 
 /**
  * sow: the scope of work. brief: the project's latest Client Brief (project type, site, services
@@ -327,8 +349,17 @@ export function buildSowSections(
           items: summaryRows,
         },
       },
-      has(sow.specificExclusions) &&
-        html`<div${styleAttr({ marginTop: '20mm' })}>${subheading({ className: 'wd-sow-sub--grey', style: { fontSize: '8pt' }, children: html`Specific exclusions agreed` })}${ruledLines({ value: sow.specificExclusions, count: 3, lineHeight: 14.6, charsPerLine: 100, style: { marginTop: '-6mm' } })}</div>`,
+      ...(has(sow.specificExclusions)
+        ? ruledTextBlocks(
+            sow.specificExclusions,
+            subheading({
+              className: 'wd-sow-sub--grey',
+              style: { marginTop: '20mm', marginBottom: 0, fontSize: '9.5pt' },
+              children: html`Specific exclusions agreed`,
+            }),
+            14.6,
+          )
+        : []),
     ],
   });
 
@@ -384,49 +415,43 @@ export function buildSowSections(
     no: '04',
     headClass: 'wd-sec--plain',
     blocks: [
-      html`<div class="wd-sow-acc">
-        <div>
-          ${subheading({
-            rule: 'none',
-            className: 'wd-sow-notes',
-            children: html`Notes`,
-          })}${ruledLines({
-            value: sow.notes,
-            count: 3,
-            lineHeight: 13,
-            charsPerLine: 100,
-            style: { marginTop: '-2mm' },
-          })}
-        </div>
-        <div class="wd-sow-acc__sign">
-          ${signature({
-            label: 'For Rippotai',
-            image: signer?.image,
-            lines: [
-              'Authorised Signatory',
-              {
-                label: 'Name -',
-                value: signer?.image
-                  ? signer.name
-                  : sow.reviewedByUser?.name || sow.preparedByUser?.name,
-              },
-              { label: 'Date -', value: '' },
-            ],
-          })}${signature({
-            label: 'Accepted by the client',
-            lines: [
-              'Client Signature',
-              {
-                label: 'Name -',
-                value: sow.clientSignatureName || sow.acceptedByUser?.name,
-              },
-              {
-                label: 'Date -',
-                value: fmtDate(sow.clientSignatureDate || sow.acceptedAt),
-              },
-            ],
-          })}
-        </div>
+      ...ruledTextBlocks(
+        sow.notes,
+        subheading({
+          rule: 'none',
+          className: 'wd-sow-notes',
+          children: html`Notes`,
+        }),
+        13,
+      ),
+      html`<div class="wd-sow-acc__sign">
+        ${signature({
+          label: 'For Rippotai',
+          image: signer?.image,
+          lines: [
+            'Authorised Signatory',
+            {
+              label: 'Name -',
+              value: signer?.image
+                ? signer.name
+                : sow.reviewedByUser?.name || sow.preparedByUser?.name,
+            },
+            { label: 'Date -', value: '' },
+          ],
+        })}${signature({
+          label: 'Accepted by the client',
+          lines: [
+            'Client Signature',
+            {
+              label: 'Name -',
+              value: sow.clientSignatureName || sow.acceptedByUser?.name,
+            },
+            {
+              label: 'Date -',
+              value: fmtDate(sow.clientSignatureDate || sow.acceptedAt),
+            },
+          ],
+        })}
       </div>`,
     ],
   });

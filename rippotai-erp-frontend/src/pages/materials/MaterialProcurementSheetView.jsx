@@ -54,41 +54,6 @@ import { PageHeader } from '@/components/site-ops/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const statusLabel = (status) => {
-  if (!status) return '—';
-
-  return status
-    .toLowerCase()
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-};
-
-const statusClass = (status) => {
-  switch (status) {
-    case 'DRAFT':
-      return 'bg-muted text-muted-foreground';
-
-    case 'SUBMITTED':
-      return 'bg-[#E7EEEB] text-[#0D3D2F]';
-
-    case 'IN_PROGRESS':
-      return 'bg-amber-50 text-amber-700';
-
-    case 'PARTIALLY_PROCURED':
-      return 'bg-orange-50 text-orange-700';
-
-    case 'PROCURED':
-      return 'bg-green-50 text-green-700';
-
-    case 'CANCELLED':
-      return 'bg-red-50 text-red-700';
-
-    default:
-      return 'bg-muted text-muted-foreground';
-  }
-};
-
 const numberValue = (value) => Number(value || 0);
 
 const formatNumber = (value, maximumFractionDigits = 2) =>
@@ -529,87 +494,12 @@ export default function MaterialProcurementSheetView() {
         </div>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Procurement No.</p>
-            <p className="mt-1 text-lg font-semibold">{procurement.procurementNo || '—'}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Project</p>
-            <p className="mt-1 truncate text-lg font-semibold">{projectName}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Status</p>
-            <div className="mt-2">
-              <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusClass(
-                  procurement.status,
-                )}`}
-              >
-                {statusLabel(procurement.status)}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Created</p>
-            <p className="mt-1 text-lg font-semibold">
-              {procurement.createdAt
-                ? new Date(procurement.createdAt).toLocaleDateString('en-IN')
-                : '—'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Procurement info */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Procurement Information</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-6 md:grid-cols-3">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Project</p>
-              <p className="mt-1 font-medium">{projectName}</p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Created By</p>
-              <p className="mt-1 font-medium">
-                {procurement.createdBy?.name ||
-                  procurement.createdBy?.fullName ||
-                  procurement.createdBy?.email ||
-                  '—'}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Last Updated</p>
-              <p className="mt-1 font-medium">
-                {procurement.updatedAt
-                  ? new Date(procurement.updatedAt).toLocaleString('en-IN')
-                  : '—'}
-              </p>
-            </div>
-          </div>
-
-          {procurement.remarks && (
-            <div className="mt-6 border-t pt-6">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Remarks</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm">{procurement.remarks}</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {procurement.remarks && (
+        <div>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">Remarks</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm">{procurement.remarks}</p>
+        </div>
+      )}
 
       {/* ========== Excel-like sheet view ========== */}
       <Card className="mps-sheet overflow-hidden">

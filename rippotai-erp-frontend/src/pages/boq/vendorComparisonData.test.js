@@ -101,18 +101,20 @@ test("export has independent quote lines, linked totals and no BOQ block", async
       ),
     ),
   );
-  assert.deepEqual(
-    sheet.getCell("C7").style,
-    original.worksheets[1].getCell("I7").style,
-  );
+  const originalPriceStyle = original.worksheets[1].getCell("I7").style;
+  assert.deepEqual(sheet.getCell("C7").style, {
+    ...originalPriceStyle,
+    font: { ...originalPriceStyle.font, size: originalPriceStyle.font.size + 2 },
+  });
   assert.equal(
     sheet.getColumn(3).width,
     original.worksheets[1].getColumn(9).width,
   );
-  assert.deepEqual(
-    wb.worksheets[0].getCell("B1").style,
-    original.worksheets[0].getCell("B1").style,
-  );
+  const originalTitleStyle = original.worksheets[0].getCell("B1").style;
+  assert.deepEqual(wb.worksheets[0].getCell("B1").style, {
+    ...originalTitleStyle,
+    font: { ...originalTitleStyle.font, size: originalTitleStyle.font.size + 2 },
+  });
   wb.eachSheet((s) =>
     s.eachRow((r) =>
       r.eachCell((c) => assert.doesNotMatch(String(c.value), /BOQ/)),

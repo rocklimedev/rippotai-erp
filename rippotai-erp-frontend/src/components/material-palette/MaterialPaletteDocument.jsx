@@ -28,7 +28,7 @@ function T({ x, y, s, c = INK, w, wt = 300, align, ls, lh, style, children }) {
       style={{
         left: pt(x),
         top: pt(y - 0.1 * s - (lh ? (lh - s) / 2 : 0)),
-        fontSize: pt(s),
+        fontSize: pt(s + 1.5),
         color: c,
         fontWeight: wt,
         ...(w ? { width: pt(w), whiteSpace: 'normal' } : {}),
@@ -229,7 +229,7 @@ function MaterialPage({ p }) {
       >
         <div
           style={{
-            fontSize: pt(15),
+            fontSize: pt(16.5),
             fontWeight: 700,
             color: G,
             lineHeight: pt(17),
@@ -241,7 +241,7 @@ function MaterialPage({ p }) {
         {p.sub ? (
           <div
             style={{
-              fontSize: pt(8),
+              fontSize: pt(9.5),
               color: GREY,
               lineHeight: pt(10),
               marginTop: pt(2),

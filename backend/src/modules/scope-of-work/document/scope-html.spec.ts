@@ -2,6 +2,44 @@ import { scopeHtml } from './scope-html';
 import type { ScopeRecord } from './types';
 
 describe('Scope of Work HTML', () => {
+  it('paginates long exclusions and notes before the corresponding next sections', () => {
+    const exclusions = Array.from(
+      { length: 23 },
+      (_, i) => `Exclusion ${i + 1}.`,
+    );
+    const notes = Array.from(
+      { length: 23 },
+      (_, i) => `Acceptance note ${i + 1}.`,
+    );
+    const document = scopeHtml(
+      {
+        specificExclusions: exclusions.join('\n'),
+        notes: notes.join('\n'),
+      } as ScopeRecord,
+      null,
+      {},
+      '',
+    );
+    const blocks = document.measurementHtml.match(/class="pd-block"/g) ?? [];
+    const pages = document
+      .printHtml(blocks.map(() => 60))
+      .split('class="pd-page wd-inner"');
+
+    for (const lines of [exclusions, notes]) {
+      const placements = lines.map((line) =>
+        pages.findIndex((page) => page.includes(line)),
+      );
+      expect(placements[0]).toBeGreaterThan(0);
+      expect(placements.at(-1)).toBeGreaterThan(placements[0]);
+      expect(placements).toEqual([...placements].sort((a, b) => a - b));
+    }
+    expect(
+      pages.findIndex((page) => page.includes('Accepted by the client')),
+    ).toBeGreaterThanOrEqual(
+      pages.findIndex((page) => page.includes(notes.at(-1)!)),
+    );
+  });
+
   it('renders saved scope, brief answers, grouped exclusions, and acceptance', () => {
     const scope = {
       project: { name: 'Project <One>' },

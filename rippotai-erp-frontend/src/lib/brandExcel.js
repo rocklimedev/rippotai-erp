@@ -1,3 +1,4 @@
+import { writeXlsx } from './xlsxTemplate.js';
 // Rippotai brand layer for browser-built ExcelJS workbooks (docs/BRAND-DOCUMENTS.md → Excel).
 // Mirrors backend/src/common/brand/excel-brand.ts: monogram + title / project / date block,
 // green header row with white bold text, frozen header, autofilter, ₹ formats,
@@ -183,7 +184,7 @@ export function setWidths(sheet, widths) {
 
 /** Save a workbook from the browser. */
 export async function saveWorkbook(workbook, fileName) {
-  const buffer = await workbook.xlsx.writeBuffer();
+  const buffer = await writeXlsx(workbook);
   const url = URL.createObjectURL(
     new Blob([buffer], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

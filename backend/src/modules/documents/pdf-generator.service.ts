@@ -28,10 +28,10 @@ export class PdfGeneratorService {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      doc.fontSize(20).text(docTitle, { align: 'center' });
+      doc.fontSize(22.25).text(docTitle, { align: 'center' });
       doc.moveDown(0.3);
       doc
-        .fontSize(10)
+        .fontSize(11.5)
         .fillColor('#4D4D4D')
         .text(`${docNo} · ${projectName}`, { align: 'center' });
       doc.moveDown(1.2);
@@ -39,11 +39,11 @@ export class PdfGeneratorService {
 
       for (const [sectionTitle, fields] of Object.entries(sections || {})) {
         doc
-          .fontSize(13)
+          .fontSize(14.5)
           .fillColor('#0D3D2F')
           .text(sectionTitle, { underline: true });
         doc.moveDown(0.3);
-        doc.fontSize(10).fillColor('#1A1A1A');
+        doc.fontSize(11.5).fillColor('#1A1A1A');
         for (const [key, value] of Object.entries(fields || {})) {
           if (!value) continue;
           doc.font('Helvetica-Bold').text(`${key}: `, { continued: true });
@@ -54,11 +54,11 @@ export class PdfGeneratorService {
 
       if (attachmentsSummary?.length) {
         doc
-          .fontSize(13)
+          .fontSize(14.5)
           .fillColor('#0D3D2F')
           .text('Attachments', { underline: true });
         doc.moveDown(0.3);
-        doc.fontSize(10).fillColor('#1A1A1A');
+        doc.fontSize(11.5).fillColor('#1A1A1A');
         for (const a of attachmentsSummary) {
           doc.text(`• ${a.filename}${a.remark ? ` — ${a.remark}` : ''}`);
         }

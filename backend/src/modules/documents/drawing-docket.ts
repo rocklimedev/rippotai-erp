@@ -117,15 +117,15 @@ function indexPages(
       page.drawText('RIPPOTAI', {
         x: 60,
         y,
-        size: 14,
+        size: 16.25,
         font: bold,
         color: GREEN,
       });
       y -= 40;
-      page.drawText(fit(bold, `${meta.trade} - Drawing docket`, 26, W - 120), {
+      page.drawText(fit(bold, `${meta.trade} - Drawing docket`, 28.25, W - 120), {
         x: 60,
         y,
-        size: 26,
+        size: 28.25,
         font: bold,
         color: GREEN,
       });
@@ -140,7 +140,7 @@ function indexPages(
         {
           x: 60,
           y,
-          size: 12,
+          size: 13.5,
           font,
           color: GREY,
         },
@@ -148,7 +148,7 @@ function indexPages(
       y -= 40;
     }
     heads.forEach((h, i) =>
-      page!.drawText(h, { x: xs[i], y, size: 10, font: bold, color: GREEN }),
+      page!.drawText(h, { x: xs[i], y, size: 11.5, font: bold, color: GREEN }),
     );
     y -= 8;
     page.drawLine({
@@ -164,10 +164,10 @@ function indexPages(
     if (y < 60) newPage(false);
     r.forEach((c, i) => {
       if (!c) return;
-      page!.drawText(fit(font, c, 11, cols[i] - 10), {
+      page!.drawText(fit(font, c, 12.5, cols[i] - 10), {
         x: xs[i],
         y,
-        size: 11,
+        size: 12.5,
         font,
         color: rgb(0.1, 0.1, 0.1),
       });
@@ -237,20 +237,20 @@ export async function buildDocketPdf(
           width: img.width * scale,
           height: img.height * scale,
         });
-        page.drawText(fit(font, label, 10, W - 60), {
+        page.drawText(fit(font, label, 11.5, W - 60), {
           x: 30,
           y: H - 30,
-          size: 10,
+          size: 11.5,
           font,
           color: GREY,
         });
       }
     } catch {
       const page = doc.addPage(A3L);
-      page.drawText(fit(bold, label, 18, A3L[0] - 120), {
+      page.drawText(fit(bold, label, 20.25, A3L[0] - 120), {
         x: 60,
         y: A3L[1] - 120,
-        size: 18,
+        size: 20.25,
         font: bold,
         color: GREEN,
       });
@@ -261,7 +261,7 @@ export async function buildDocketPdf(
           12,
           A3L[0] - 120,
         ),
-        { x: 60, y: A3L[1] - 150, size: 12, font, color: GREY },
+        { x: 60, y: A3L[1] - 150, size: 13.5, font, color: GREY },
       );
     }
   }
