@@ -36,7 +36,7 @@ import { useCreateQuotationFromComparisonMutation } from '@/api/procuerment/proc
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import { projectDownloadName } from '@/lib/download-name';
-import { downloadXlsx } from '@/lib/xlsxTemplate';
+import { downloadXlsx, writeXlsx } from '@/lib/xlsxTemplate';
 import { buildVendorComparisonWorkbook } from './vendorComparisonExcel';
 import { buildVendorEstimateWorkbook } from './vendorEstimateExcel';
 import {
@@ -418,7 +418,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
         trades,
       });
       downloadXlsx(
-        await wb.xlsx.writeBuffer(),
+        await writeXlsx(wb),
         projectDownloadName({ project: project?.name, document: `Estimate ${vendor.name || 'Vendor'}`, version: revision, source: 'export.xlsx' }),
       );
     } catch {

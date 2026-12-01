@@ -19,7 +19,7 @@ function T({ x, y, s = 10.8, c = INK, w, align, children, style }) {
   return (
     <div
       className="bp-t"
-      style={{ left: pt(x), top: pt(y - 0.1 * s), fontSize: pt(s), color: c, fontFamily: FONT, ...(w ? { width: pt(w), whiteSpace: "normal" } : {}), ...(align ? { textAlign: align } : {}), ...style }}
+      style={{ left: pt(x), top: pt(y - 0.1 * s), fontSize: pt(s + 1.5), color: c, fontFamily: FONT, ...(w ? { width: pt(w), whiteSpace: "normal" } : {}), ...(align ? { textAlign: align } : {}), ...style }}
     >
       {children}
     </div>

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BoqService, BoqJSON, BoqItemJSON } from './boq.service';
 import * as puppeteer from 'puppeteer';
 import ExcelJS from 'exceljs';
+import { writeXlsx } from '@/common/xlsx-template/xlsx-template';
 import { TermsTemplate } from '../metas/models/terms-templates.model';
 import { projectDownloadName } from '@/common/download-name';
 import {
@@ -181,9 +182,9 @@ export class BoqExportService {
       lastRow: r,
     });
 
-    const buffer = await workbook.xlsx.writeBuffer();
+    const buffer = await writeXlsx(workbook);
     return {
-      buffer: Buffer.from(buffer),
+      buffer,
       filename: projectDownloadName({
         project: project?.name,
         document: 'BOQ',

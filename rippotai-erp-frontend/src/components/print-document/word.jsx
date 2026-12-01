@@ -91,7 +91,7 @@ export function WSub({ children, size, tail, rule = 'gold', style, className }) 
   return (
     <div
       className={cx('wd-sub', rule === 'none' && 'wd-sub--plain', className)}
-      style={{ ...(size ? { fontSize: `${size}pt` } : null), ...style }}
+      style={{ ...(size ? { fontSize: `${size + 1.5}pt` } : null), ...style }}
     >
       {children}
       {tail && <span className="wd-sub__tail">{tail}</span>}
@@ -123,7 +123,7 @@ export function WField({ label, value, labelSize, className, style }) {
     <div className={cx('wd-field', className)} style={style}>
       <span
         className="wd-field__label"
-        style={labelSize ? { fontSize: `${labelSize}pt` } : undefined}
+        style={labelSize ? { fontSize: `${labelSize + 1.5}pt` } : undefined}
       >
         {label}
       </span>

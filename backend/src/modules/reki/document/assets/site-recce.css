@@ -1,7 +1,7 @@
 /* SITE RECCE FORMAT (.docx) — Lato with real bold; values from the template's document.xml. */
 
 .wd-sr .wd-cover__title {
-  font-size: 17pt;
+  font-size: 19.25pt;
   font-weight: 700;
   letter-spacing: 2pt;
   margin-top: 4.4mm;
@@ -13,7 +13,7 @@
   top: 236mm;
 }
 .pd-doc .wd-sr-cover__lead {
-  font-size: 8.5pt;
+  font-size: 10pt;
   font-weight: 700;
   letter-spacing: 0.8pt;
   text-transform: uppercase;
@@ -32,14 +32,14 @@
 }
 .pd-doc .wd-sr-cover__part {
   display: block;
-  font-size: 6pt;
+  font-size: 7.5pt;
   font-weight: 700;
   letter-spacing: 1.2pt;
   line-height: 1.9;
 }
 .pd-doc .wd-sr-cover__what {
   display: block;
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
   letter-spacing: 0.3pt;
 }
@@ -52,16 +52,16 @@
 }
 .pd-doc.wd-sr .wd-sec__no {
   color: var(--wd-ink);
-  font-size: 12pt;
+  font-size: 13.5pt;
   font-weight: 700;
   margin-right: 5.2mm;
 }
 .pd-doc.wd-sr .wd-sec__title {
-  font-size: 17pt;
+  font-size: 19.25pt;
   font-weight: 700;
 }
 .pd-doc.wd-sr .wd-field__label {
-  font-size: 6pt;
+  font-size: 7.5pt;
   font-weight: 700;
   letter-spacing: 1pt;
   text-transform: uppercase;
@@ -82,7 +82,7 @@
   padding-right: 4.6mm;
 }
 .pd-doc.wd-sr .wd-sub {
-  font-size: 8pt;
+  font-size: 9.5pt;
   font-weight: 700;
   letter-spacing: 2pt;
   padding-bottom: 3.2mm;
@@ -90,24 +90,24 @@
   margin-bottom: 9mm;
 }
 .pd-doc.wd-sr .wd-sub--lg {
-  font-size: 11pt;
+  font-size: 12.5pt;
   border-bottom-width: 1pt;
 }
 .pd-doc.wd-sr .wd-foot {
-  font-size: 6pt;
+  font-size: 7.5pt;
   letter-spacing: 2pt;
   color: #a3b5af;
 }
 .pd-doc.wd-sr .wd-check {
-  font-size: 7pt;
+  font-size: 8.5pt;
   font-weight: 700;
 }
 .pd-doc.wd-sr .wd-checkcol__head {
-  font-size: 9pt;
+  font-size: 10.5pt;
   font-weight: 700;
 }
 .pd-doc.wd-sr .wd-intro {
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
   color: var(--wd-ink);
 }
@@ -117,7 +117,7 @@
 
 /* room table */
 .pd-doc .wd-sr-table.wd-thead {
-  font-size: 6pt;
+  font-size: 7.5pt;
   font-weight: 700;
   letter-spacing: 0.7pt;
   border-bottom-width: 1.5pt;
@@ -128,12 +128,12 @@
 .pd-doc .wd-sr-table.wd-row {
   min-height: 9.7mm;
   border-bottom: 1pt solid #c4ccc9;
-  font-size: 8pt;
+  font-size: 9.5pt;
 }
 
 /* how-to pages */
 .pd-doc .wd-sr-lead {
-  font-size: 8pt;
+  font-size: 9.5pt;
   font-weight: 700;
   line-height: 1.5;
   margin: 0 0 6mm;
@@ -149,7 +149,7 @@
   height: auto;
 }
 .pd-doc .wd-sr-mark {
-  font-size: 7pt;
+  font-size: 8.5pt;
   font-weight: 700;
   margin: -4mm 0 6mm;
 }
@@ -158,7 +158,7 @@
   padding: 4.4mm 4mm 4mm;
 }
 .pd-doc .wd-sr-steps__head {
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
   letter-spacing: 2pt;
   margin-bottom: 4.4mm;
@@ -169,7 +169,7 @@
   list-style: none;
 }
 .pd-doc .wd-sr-steps li {
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
   line-height: 1.5;
   margin-bottom: 2.2mm;
@@ -179,7 +179,7 @@
   width: 4mm;
 }
 .pd-doc .wd-sr-capture.wd-thead {
-  font-size: 6pt;
+  font-size: 7.5pt;
   font-weight: 700;
   letter-spacing: 0.8pt;
   border-bottom-width: 1.5pt;
@@ -189,7 +189,7 @@
 }
 .pd-doc .wd-sr-capture.wd-row {
   min-height: 7.3mm;
-  font-size: 7pt;
+  font-size: 8.5pt;
   font-weight: 700;
   border-bottom: 1pt solid #c4ccc9;
 }
@@ -197,12 +197,12 @@
   padding: 2mm 0;
 }
 .pd-doc .wd-sr-capture.wd-row > span:first-child {
-  font-size: 7.5pt;
+  font-size: 9pt;
 }
 
 /* layout & photo sheets */
 .pd-doc .wd-sr-label {
-  font-size: 8pt;
+  font-size: 9.5pt;
   font-weight: 700;
   margin-bottom: 8.6mm;
 }
@@ -217,7 +217,7 @@
   align-items: center;
 }
 .pd-doc .wd-sr-paste__head {
-  font-size: 5pt;
+  font-size: 6.5pt;
   font-weight: 700;
   letter-spacing: 1pt;
   text-transform: uppercase;
@@ -225,7 +225,7 @@
   margin-bottom: 1.4mm;
 }
 .pd-doc .wd-sr-paste__hint {
-  font-size: 4.5pt;
+  font-size: 6pt;
   font-weight: 700;
   text-align: center;
 }
@@ -237,12 +237,12 @@
   margin-top: 2mm;
 }
 .pd-doc .wd-sr-room {
-  font-size: 10pt;
+  font-size: 11.5pt;
   font-weight: 700;
   margin: 0 0 4mm;
 }
 .pd-doc .wd-sr-room__note {
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
   margin: 0 0 1.8mm;
 }
@@ -267,7 +267,7 @@
   border-right: 0.75pt dashed #5d7f73;
 }
 .pd-doc .wd-sr-shot__photo-head {
-  font-size: 5pt;
+  font-size: 6.5pt;
   font-weight: 700;
   text-align: center;
   letter-spacing: 0.4pt;
@@ -312,7 +312,7 @@
 .pd-doc .wd-sr-shot__meta {
   margin-top: auto;
   align-self: stretch;
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
@@ -320,7 +320,7 @@
 .pd-doc .wd-sr-shot__meta b {
   font-weight: 700;
   letter-spacing: 0.5pt;
-  font-size: 5pt;
+  font-size: 6.5pt;
   text-transform: uppercase;
   margin-right: 1.2mm;
 }

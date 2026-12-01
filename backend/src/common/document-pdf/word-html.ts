@@ -20,7 +20,7 @@ export function subheading({
       .map((name) => ' ' + name)
       .join('')}"
     ${styleAttr({
-      ...(size ? { fontSize: size + 'pt' } : {}),
+      ...(size ? { fontSize: (size + 1.5) + 'pt' } : {}),
       ...style,
     })}
   >
@@ -71,7 +71,7 @@ export function fields({
         html`<div class="wd-field">
           <span
             class="wd-field__label"
-            ${styleAttr(labelSize ? { fontSize: labelSize + 'pt' } : undefined)}
+            ${styleAttr(labelSize ? { fontSize: (labelSize + 1.5) + 'pt' } : undefined)}
             >${label}</span
           >
           <div class="wd-field__value">${value}</div>

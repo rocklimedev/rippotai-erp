@@ -54,7 +54,7 @@ function T({ x, y, s, c = C.ink, w, lh, wt = 300, align, ls, style, children }) 
       style={{
         left: pt(x),
         top: pt(y - 0.1 * s - (lh ? (lh - s) / 2 : 0)),
-        fontSize: pt(s),
+        fontSize: pt(s + 1.5),
         color: c,
         fontWeight: wt,
         ...(w ? { width: pt(w), whiteSpace: "normal" } : {}),
@@ -360,7 +360,7 @@ function Timeline({ m }) {
             </T>
             <T x={108} y={y + 56.6} s={11} c={on ? "#dde8e3" : C.sage}>
               {t.duration}
-              {t.note ? <span style={{ fontSize: "12pt", color: C.muted }}>&nbsp;&nbsp;{t.note}</span> : null}
+              {t.note ? <span style={{ fontSize: "13.5pt", color: C.muted }}>&nbsp;&nbsp;{t.note}</span> : null}
             </T>
             <T x={108} y={y + 83} s={11} c={on ? "#ebf2ed" : C.muted} w={380} lh={13}>
               {t.detail || (t.duration ? "" : "Not part of this plan of action")}
@@ -473,7 +473,7 @@ function Fees({ m }) {
       </T>
       <T x={57.6} y={300.8} s={35} c="#fff">
         {pct}
-        <span style={{ fontSize: "19pt" }}>% of the final project cost</span>
+        <span style={{ fontSize: "20.5pt" }}>% of the final project cost</span>
       </T>
       <HLine x1={57.6} x2={475} y={345.5} c="rgba(255,255,255,0.35)" sw={0.5} />
       <T x={57.6} y={355.3} s={6} c="#9cb0ab" ls={1.2}>

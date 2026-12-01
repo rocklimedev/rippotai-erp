@@ -5,21 +5,21 @@
   padding-top: 21.2mm;
 }
 .pd-doc.wd-cf .wd-foot {
-  font-size: 6pt;
+  font-size: 7.5pt;
   letter-spacing: 1.6pt;
   bottom: 9.6mm;
   color: #6e8c83;
 }
 .pd-doc .wd-cf-brand__name {
   margin-top: 2.6mm;
-  font-size: 15pt;
+  font-size: 17.25pt;
   letter-spacing: 3pt;
   color: var(--wd-green);
   line-height: 1.2;
 }
 .pd-doc .wd-cf-brand__line {
   margin-top: 1mm;
-  font-size: 5.5pt;
+  font-size: 7pt;
   letter-spacing: 1.2pt;
   color: #3f5c52;
   padding-bottom: 7.4mm;
@@ -28,13 +28,13 @@
 }
 .pd-doc.wd-cf .wd-cf-cover .wd-cover__title {
   margin-top: 7.6mm;
-  font-size: 16pt;
+  font-size: 18.25pt;
   font-weight: 400;
   letter-spacing: 1pt;
 }
 .pd-doc.wd-cf .wd-cf-cover .wd-cover__subtitle {
   margin-top: 1.6mm;
-  font-size: 6pt;
+  font-size: 7.5pt;
   letter-spacing: 0.8pt;
   color: #3f5c52;
 }
@@ -47,7 +47,7 @@
 .pd-doc .wd-cf-intro {
   background: #f3f5f4;
   padding: 4mm 3.4mm;
-  font-size: 7pt;
+  font-size: 8.5pt;
   line-height: 1.5;
   color: #333;
   margin-bottom: 9mm;
@@ -55,7 +55,7 @@
   print-color-adjust: exact;
 }
 .pd-doc .wd-cf-details {
-  font-size: 6.5pt;
+  font-size: 8pt;
   letter-spacing: 0.8pt;
   color: #3f5c52;
   padding-bottom: 3.6mm;
@@ -70,7 +70,7 @@
   padding-right: 4mm;
 }
 .pd-doc .wd-cf-cover__foot .wd-field__label {
-  font-size: 6pt;
+  font-size: 7.5pt;
   letter-spacing: 1pt;
   color: #3f5c52;
   text-transform: uppercase;
@@ -78,7 +78,7 @@
 .pd-doc .wd-cf-cover__foot .wd-field__value {
   min-height: 7.6mm;
   padding-top: 1.8mm;
-  font-size: 8.5pt;
+  font-size: 10pt;
   border-bottom: 0.75pt solid #c0c0c0;
 }
 
@@ -90,11 +90,11 @@
   margin-bottom: 6.4mm;
 }
 .pd-doc.wd-cf .wd-cf-head .wd-sec__no {
-  font-size: 11pt;
+  font-size: 12.5pt;
   margin-right: 2.6mm;
 }
 .pd-doc.wd-cf .wd-cf-head .wd-sec__title {
-  font-size: 13pt;
+  font-size: 14.5pt;
   letter-spacing: 0.5pt;
   color: var(--wd-green);
 }
@@ -104,12 +104,12 @@
 }
 .pd-doc .wd-cf-lead {
   margin: 0 0 5.4mm;
-  font-size: 7.5pt;
+  font-size: 9pt;
   color: var(--wd-green);
 }
 .pd-doc .wd-cf-clause {
   margin: 0 0 4mm;
-  font-size: 7.5pt;
+  font-size: 9pt;
   line-height: 1.5;
   color: #3a3a3a;
 }
@@ -127,14 +127,14 @@
   print-color-adjust: exact;
 }
 .pd-doc .wd-cf-decl__k {
-  font-size: 5.5pt;
+  font-size: 7pt;
   letter-spacing: 1.6pt;
   color: var(--wd-gold);
   margin-bottom: 2.4mm;
 }
 .pd-doc .wd-cf-decl p {
   margin: 0;
-  font-size: 7.5pt;
+  font-size: 9pt;
   line-height: 1.5;
   color: #e9eeec;
 }
@@ -147,13 +147,13 @@
   column-gap: 6mm;
 }
 .pd-doc.wd-cf .wd-sign__label {
-  font-size: 6pt;
+  font-size: 7.5pt;
   letter-spacing: 1.6pt;
   color: #3f5c52;
   margin-bottom: 13mm;
 }
 .pd-doc.wd-cf .wd-sign__line {
-  font-size: 6pt;
+  font-size: 7.5pt;
   color: #6b6b6b;
   line-height: 2.2;
 }
@@ -161,7 +161,7 @@
   margin: 18mm 0 0;
   padding-top: 5mm;
   border-top: 0.75pt solid #c0c0c0;
-  font-size: 6pt;
+  font-size: 7.5pt;
   font-style: italic;
   font-weight: 700;
   line-height: 1.5;

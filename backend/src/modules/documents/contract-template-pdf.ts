@@ -30,14 +30,14 @@ export async function appendContractSignature(
     );
   }
   const page = pdf.addPage([595, 842]);
-  page.drawText('Electronic signature', { x: 48, y: 784, size: 20, font });
+  page.drawText('Electronic signature', { x: 48, y: 784, size: 22.25, font });
   page.drawText(name, {
     x: 48,
     y: 742,
-    size: 14,
+    size: 16.25,
     font,
     maxWidth: 499,
-    lineHeight: 18,
+    lineHeight: 20,
   });
   if (signatureImage) {
     const image = signatureImage.startsWith('data:image/png;')
@@ -47,7 +47,7 @@ export async function appendContractSignature(
   }
   page.drawText(
     `Signed on ${signedAt.toISOString()} (UTC)\nERP account ID: ${accountId}`,
-    { x: 48, y: 650, size: 11, font, lineHeight: 18 },
+    { x: 48, y: 650, size: 12.5, font, lineHeight: 20 },
   );
   return Buffer.from(await pdf.save());
 }
@@ -67,8 +67,8 @@ export async function prependContractNotes(bytes: Buffer, notes: string) {
   }
 
   const margin = 48;
-  const size = 11;
-  const lineHeight = 16;
+  const size = 12.5;
+  const lineHeight = 18;
   let index = 0;
   let page: PDFPage;
   let y = 0;
@@ -78,7 +78,7 @@ export async function prependContractNotes(bytes: Buffer, notes: string) {
       page.drawText(index === 1 ? 'Notes' : 'Notes (continued)', {
         x: margin,
         y: 842 - margin,
-        size: 20,
+        size: 22.25,
         font: bold,
       });
       y = 842 - margin - 34;

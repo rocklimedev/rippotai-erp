@@ -315,13 +315,13 @@ export class CrucialWorkExportService {
       doc.x = M;
       doc
         .font('LatoBold')
-        .fontSize(20)
+        .fontSize(22.25)
         .fillColor(green)
         .text('CRUCIAL WORKS LIST', M, doc.y, { width, align: 'center' });
       doc
         .moveDown(0.3)
         .font('Lato')
-        .fontSize(9)
+        .fontSize(10.5)
         .fillColor(grey)
         .text('THE ITEMS THAT CANNOT BE MISSED — TRACKED UNTIL CLOSED', {
           width,
@@ -329,7 +329,7 @@ export class CrucialWorkExportService {
         });
       doc
         .moveDown(1.2)
-        .fontSize(10)
+        .fontSize(11.5)
         .fillColor(ink)
         .text(metadata, M, doc.y, { width });
       doc.moveDown(1);
@@ -339,7 +339,7 @@ export class CrucialWorkExportService {
       doc.image(mono, M, 28, { height: 22 });
       doc
         .font('Lato')
-        .fontSize(9)
+        .fontSize(10.5)
         .fillColor(grey)
         .text(`Crucial Works List · ${scope}`, M + 40, 38, {
           width: width - 40,
@@ -362,13 +362,13 @@ export class CrucialWorkExportService {
     const section = (no: string, title: string, note: string) => {
       doc
         .font('LatoBold')
-        .fontSize(14)
+        .fontSize(16.25)
         .fillColor(green)
         .text(`${no}   ${title}`, M, doc.y, { width });
       doc
         .moveDown(0.3)
         .font('Lato')
-        .fontSize(9)
+        .fontSize(10.5)
         .fillColor(grey)
         .text(note, { width });
       doc.moveDown(0.8);
@@ -380,7 +380,7 @@ export class CrucialWorkExportService {
     ) => {
       const widths = proportions.map((p) => p * width);
       const bottom = doc.page.height - BOTTOM;
-      const lineHeight = 12;
+      const lineHeight = 14;
       const lines = (text: string, cellWidth: number) => {
         const output: string[] = [];
         for (const paragraph of String(text).split('\n')) {
@@ -428,12 +428,12 @@ export class CrucialWorkExportService {
         doc.y = y + height;
       };
       const heading = () => {
-        doc.font('LatoBold').fontSize(9);
+        doc.font('LatoBold').fontSize(10.5);
         draw(
           headers.map((h, i) => lines(h, widths[i])),
           true,
         );
-        doc.font('Lato').fontSize(9.5);
+        doc.font('Lato').fontSize(11);
       };
       heading();
       for (const row of data.length
@@ -478,7 +478,7 @@ export class CrucialWorkExportService {
     if (doc.y + 30 > doc.page.height - BOTTOM) newPage();
     doc
       .font('Lato')
-      .fontSize(8.5)
+      .fontSize(10)
       .fillColor(grey)
       .text(
         'STATUS KEY   Open — not yet actioned   In Progress — being worked on   Closed — verified complete',
@@ -516,7 +516,7 @@ export class CrucialWorkExportService {
         .stroke(rule);
       doc
         .font('Lato')
-        .fontSize(8.5)
+        .fontSize(10)
         .fillColor(grey)
         .text('Rippotai Architecture', M, y, { lineBreak: false });
       doc.text(`Page ${i + 1} of ${range.count}`, M, y, {

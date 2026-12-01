@@ -312,7 +312,22 @@ export function compactValidations(ws) {
 }
 
 export async function writeXlsx(wb) {
-  wb.eachSheet((ws) => compactValidations(ws));
+  wb.eachSheet((ws) => {
+    compactValidations(ws);
+    ws.eachRow((row) => {
+      let lineHeightRatio = 1;
+      row.eachCell((cell) => {
+        if (cell.isMerged && cell.master !== cell) return;
+        const size = cell.font?.size ?? 11;
+        const exportSize = size + 2;
+        cell.style = { ...cell.style, font: { ...cell.font, size: exportSize } };
+        lineHeightRatio = Math.max(lineHeightRatio, (exportSize) / size);
+      });
+      if (lineHeightRatio > 1) {
+        row.height = (row.height ?? ws.properties.defaultRowHeight) * lineHeightRatio;
+      }
+    });
+  });
   return wb.xlsx.writeBuffer();
 }
 

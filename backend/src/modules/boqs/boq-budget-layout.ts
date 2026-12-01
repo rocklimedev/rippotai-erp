@@ -338,30 +338,30 @@ export const BUDGET_CSS = `
 .bb-mono{width:82px;display:flex;justify-content:center;}
 .bb-mono img{height:24px;width:auto;display:block;}
 .bb-titles{text-align:right;}
-.bb-title{margin:0;font-size:24px;line-height:29px;font-weight:700;color:#2b2b2b;letter-spacing:0;}
-.bb-sub{margin-top:2px;font-size:10px;line-height:14px;color:#7a8285;}
+.bb-title{margin:0;font-size:27px;line-height:31px;font-weight:700;color:#2b2b2b;letter-spacing:0;}
+.bb-sub{margin-top:2px;font-size:12px;line-height:16px;color:#7a8285;}
 .bb-dash{border-top:1px dashed #c8cdcf;margin:13px 0 14px;height:0;}
 .bb-meta{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
-.bb-project{font-size:12px;line-height:18px;color:#333;}
+.bb-project{font-size:14px;line-height:20px;color:#333;}
 .bb-est{width:217px;border-left:1px solid #c8cdcf;padding-left:16px;}
-.bb-est-label{font-size:10px;line-height:14px;color:#8a9194;text-transform:uppercase;}
-.bb-est-value{font-size:17px;line-height:22px;font-weight:700;color:#333;}
+.bb-est-label{font-size:12px;line-height:16px;color:#8a9194;text-transform:uppercase;}
+.bb-est-value{font-size:19px;line-height:24px;font-weight:700;color:#333;}
 .bb-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-.bb-table th{height:28px;background:#e5e9ea;color:#6d7578;font-size:8.5px;font-weight:700;text-transform:uppercase;text-align:left;padding:0 6px;vertical-align:middle;}
-.bb-table td{font-size:10.5px;line-height:12px;color:#333;padding:8px 6px;vertical-align:top;border-bottom:1px solid #dfe3e4;overflow-wrap:anywhere;}
+.bb-table th{height:28px;background:#e5e9ea;color:#6d7578;font-size:10.5px;font-weight:700;text-transform:uppercase;text-align:left;padding:0 6px;vertical-align:middle;}
+.bb-table td{font-size:12.5px;line-height:14px;color:#333;padding:8px 6px;vertical-align:top;border-bottom:1px solid #dfe3e4;overflow-wrap:anywhere;}
 .bb-table .r{text-align:right;white-space:nowrap;}
 .bb-table td.c{text-align:center;}
-.bb-table tr.bb-cat td{background:#f3f5f5;font-size:11.5px;line-height:14px;font-weight:700;padding:9px 6px;border-bottom:0;}
+.bb-table tr.bb-cat td{background:#f3f5f5;font-size:13.5px;line-height:16px;font-weight:700;padding:9px 6px;border-bottom:0;}
 .bb-table tr.bb-sub td{border-bottom:0;padding:12px 6px;color:#1f4d3a;font-weight:700;}
-.bb-rem{display:block;margin-top:2px;font-size:9px;line-height:11px;color:#8a9194;}
+.bb-rem{display:block;margin-top:2px;font-size:11px;line-height:13px;color:#8a9194;}
 .bb-sum{margin-top:18px;border:1px solid #d3d8da;border-radius:6px;padding:14px 18px 16px;}
-.bb-sum-h{font-size:11px;line-height:14px;font-weight:700;color:#6d7578;text-transform:uppercase;margin-bottom:8px;}
-.bb-sum-line{display:flex;justify-content:space-between;gap:16px;font-size:11.5px;line-height:17px;padding:2px 0;color:#333;}
+.bb-sum-h{font-size:13px;line-height:16px;font-weight:700;color:#6d7578;text-transform:uppercase;margin-bottom:8px;}
+.bb-sum-line{display:flex;justify-content:space-between;gap:16px;font-size:13.5px;line-height:19px;padding:2px 0;color:#333;}
 .bb-sum-line span:last-child{white-space:nowrap;}
-.bb-sum-final{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #333;margin-top:10px;padding-top:8px;font-size:17px;line-height:22px;font-weight:700;color:#333;}
-.bb-terms-h{margin:0;font-size:14px;line-height:17px;font-weight:700;color:#333;padding-bottom:6px;border-bottom:2px solid #333;}
-.bb-terms-h.cont{border-bottom:0;padding-bottom:0;font-size:11px;color:#6d7578;}
-.bb-terms ol{list-style:decimal outside;margin:12px 0 0;padding-left:18px;font-size:11.5px;line-height:18px;color:#666;}
+.bb-sum-final{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #333;margin-top:10px;padding-top:8px;font-size:19px;line-height:24px;font-weight:700;color:#333;}
+.bb-terms-h{margin:0;font-size:16px;line-height:19px;font-weight:700;color:#333;padding-bottom:6px;border-bottom:2px solid #333;}
+.bb-terms-h.cont{border-bottom:0;padding-bottom:0;font-size:13px;color:#6d7578;}
+.bb-terms ol{list-style:decimal outside;margin:12px 0 0;padding-left:18px;font-size:13.5px;line-height:20px;color:#666;}
 .bb-terms ol.cont{margin-top:4px;}
 .bb-terms li{display:list-item;}
 .bb-terms li b{color:#555;font-weight:700;}

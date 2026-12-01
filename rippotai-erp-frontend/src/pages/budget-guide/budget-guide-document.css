@@ -32,7 +32,7 @@
 }
 .pd-doc.wd-sbg .wd-sbg-cover .wd-cover__title {
   margin-top: 4.4mm;
-  font-size: 18pt;
+  font-size: 20.25pt;
   font-weight: 300;
   letter-spacing: 0;
   color: var(--sbg-green);
@@ -43,7 +43,7 @@
 }
 
 .pd-doc .wd-sbg-eyebrow {
-  font-size: 7.5pt;
+  font-size: 9pt;
   letter-spacing: 2pt;
   color: var(--sbg-gold);
   font-weight: 400;
@@ -55,7 +55,7 @@
 }
 .pd-doc .wd-sbg-head__title {
   margin: 1.4mm 0 0;
-  font-size: 18pt;
+  font-size: 20.25pt;
   font-weight: 400;
   line-height: 1.2;
   color: var(--sbg-green);
@@ -64,7 +64,7 @@
   margin: 0;
   position: relative;
   top: 7.4mm;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: #1a1a1a;
 }
 .wd-sbg-head:has(.wd-sbg-head__sub) {
@@ -72,18 +72,18 @@
 }
 .pd-doc .wd-sbg-title {
   margin: 0 0 4mm;
-  font-size: 22pt;
+  font-size: 24.25pt;
   font-weight: 300;
   color: var(--sbg-green);
 }
 .pd-doc .wd-sbg-guide {
   margin: 0 0 11mm;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: var(--sbg-green);
 }
 .pd-doc .wd-sbg-p {
   margin: 0 0 3.6mm;
-  font-size: 9pt;
+  font-size: 10.5pt;
   line-height: 1.55;
   color: #2b2b2b;
   white-space: pre-line;
@@ -93,7 +93,7 @@
   color: var(--sbg-green);
 }
 .pd-doc .wd-sbg-small {
-  font-size: 7pt;
+  font-size: 8.5pt;
   line-height: 1.45;
   color: #2b2b2b;
 }
@@ -101,7 +101,7 @@
   margin-top: 10mm;
 }
 .pd-doc .wd-sbg-facts > div {
-  font-size: 8.5pt;
+  font-size: 10pt;
   line-height: 1.9;
   color: #2b2b2b;
 }
@@ -122,17 +122,17 @@
   print-color-adjust: exact;
 }
 .pd-doc .wd-sbg-target__k {
-  font-size: 6.5pt;
+  font-size: 8pt;
   letter-spacing: 1.5pt;
   color: var(--sbg-gold);
   font-weight: 400;
 }
 .pd-doc .wd-sbg-target__v {
-  font-size: 10pt;
+  font-size: 11.5pt;
   color: #1a1a1a;
 }
 .pd-doc .wd-sbg-target__n {
-  font-size: 5.5pt;
+  font-size: 7pt;
   color: #1a1a1a;
 }
 
@@ -140,7 +140,7 @@
 .pd-doc .wd-sbg-t.wd-thead {
   background: var(--sbg-fill);
   border-bottom: 0.75pt solid var(--sbg-rule);
-  font-size: 7pt;
+  font-size: 8.5pt;
   letter-spacing: 1.5pt;
   text-transform: none;
   color: var(--sbg-gold);
@@ -154,7 +154,7 @@
 .pd-doc .wd-sbg-t.wd-row {
   min-height: 0;
   border-bottom: 0.75pt solid var(--sbg-rule);
-  font-size: 8.5pt;
+  font-size: 10pt;
   font-weight: 300;
   color: #1a1a1a;
   line-height: 1.45;
@@ -185,7 +185,7 @@
   color: var(--sbg-green);
 }
 .pd-doc .wd-sbg-step {
-  font-size: 8.5pt;
+  font-size: 10pt;
 }
 .pd-doc .wd-sbg-stepno {
   display: inline-block;
@@ -196,7 +196,7 @@
 .pd-doc .wd-sbg-closing {
   margin: 30mm 0 0;
   text-align: center;
-  font-size: 8.5pt;
+  font-size: 10pt;
   font-weight: 400;
   line-height: 1.5;
   color: var(--sbg-green);
