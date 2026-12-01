@@ -4704,7 +4704,7 @@
     "controller": "ProjectTemplatesController",
     "handler": "download",
     "method": "GET",
-    "path": "/project-templates/:projectId/files/:fileId/download",
+    "path": "/project-templates/files/:fileId/download",
     "permission": "templates:open",
     "public": false,
     "file": "src/modules/project-templates/project-templates.controller.ts"
@@ -4712,19 +4712,19 @@
   {
     "module": "project-templates",
     "controller": "ProjectTemplatesController",
-    "handler": "listFiles",
-    "method": "GET",
-    "path": "/project-templates/:projectId/files",
-    "permission": "templates:open",
-    "public": false,
-    "file": "src/modules/project-templates/project-templates.controller.ts"
-  },
-  {
-    "module": "project-templates",
-    "controller": "ProjectTemplatesController",
-    "handler": "listProjects",
+    "handler": "list",
     "method": "GET",
     "path": "/project-templates",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-templates.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectTemplatesController",
+    "handler": "upload",
+    "method": "POST",
+    "path": "/project-templates/types/:typeId/files",
     "permission": "templates:open",
     "public": false,
     "file": "src/modules/project-templates/project-templates.controller.ts"

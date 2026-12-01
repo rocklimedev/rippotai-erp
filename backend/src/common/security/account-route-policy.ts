@@ -13,9 +13,9 @@ export const ACCOUNT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
   'UsersController.updateProfile': 'profile:update-own',
   'UsersController.uploadAvatar': 'profile:update-own',
   'ClientPortalController.home': 'client-home:read-own',
-  // The catalog authorizes each source file separately.
-  'ProjectTemplatesController.listProjects': 'templates:open',
-  'ProjectTemplatesController.listFiles': 'templates:open',
+  // The shared library also enforces route and document type access.
+  'ProjectTemplatesController.list': 'templates:open',
+  'ProjectTemplatesController.upload': 'templates:open',
   'ProjectTemplatesController.download': 'templates:open',
   // The job service additionally enforces ownership and the original grant.
   'ExportJobsController.status': 'exports:read-own',

@@ -1,50 +1,49 @@
-import AppLayout from "@/layouts/AppLayout";
-import AppDashboard from "@/components/dashboard/AppDashboard";
-import PurchaseOrderList from "@/pages/materials/PurchaseOrderList";
-import DeliveryChallanList from "@/pages/materials/DeliveryChallanList";
+import AppLayout from '@/layouts/AppLayout';
+import AppDashboard from '@/components/dashboard/AppDashboard';
+import PurchaseOrderList from '@/pages/materials/PurchaseOrderList';
+import DeliveryChallanList from '@/pages/materials/DeliveryChallanList';
 
-import VendorsDashboard from "@/pages/vendors/VendorsDashboard";
-import VendorNew from "@/pages/vendors/VendorNew";
-import VendorProfile from "@/pages/vendors/VendorProfile";
+import VendorsDashboard from '@/pages/vendors/VendorsDashboard';
+import VendorNew from '@/pages/vendors/VendorNew';
+import VendorProfile from '@/pages/vendors/VendorProfile';
 
+import CreatePurchaseOrderPage from '../../pages/materials/CreatePurchaseOrderPage';
+import PurchaseOrderView from '../../pages/materials/PurchaseOrderView';
 
-import CreatePurchaseOrderPage from "../../pages/materials/CreatePurchaseOrderPage";
-import PurchaseOrderView from "../../pages/materials/PurchaseOrderView";
+import CreateDeliveryChallanPage from '../../pages/materials/CreateDeliveryChallanPage';
+import DeliveryChallanView from '../../pages/materials/DeliveryChallanView';
 
-import CreateDeliveryChallanPage from "../../pages/materials/CreateDeliveryChallanPage";
-import DeliveryChallanView from "../../pages/materials/DeliveryChallanView";
-
-import BoqVendorRateComparison from "../../pages/boq/BoqVendorRateComparison";
-import VendorRateComparisonList from "../../pages/boq/VendorRateComparisonList";
-import WorkOrderList from "../../pages/materials/WorkOrderList";
-import CreateWorkOrder from "../../pages/materials/CreateWorkOrder";
-import WorkOrderView from "../../pages/materials/WorkOrderView";
-import MaterialProcurementSheetList from "../../pages/materials/MaterialProcurementSheetList";
-import CreateMaterialProcurementSheet from "../../pages/materials/CreateMaterialProcurementSheet";
-import MaterialProcurementSheetView from "../../pages/materials/MaterialProcurementSheetView";
+import BoqVendorRateComparison from '../../pages/boq/BoqVendorRateComparison';
+import VendorRateComparisonList from '../../pages/boq/VendorRateComparisonList';
+import WorkOrderList from '../../pages/materials/WorkOrderList';
+import CreateWorkOrder from '../../pages/materials/CreateWorkOrder';
+import WorkOrderView from '../../pages/materials/WorkOrderView';
+import MaterialProcurementSheetList from '../../pages/materials/MaterialProcurementSheetList';
+import CreateMaterialProcurementSheet from '../../pages/materials/CreateMaterialProcurementSheet';
+import MaterialProcurementSheetView from '../../pages/materials/MaterialProcurementSheetView';
 export const materialsRoutes = [
   {
-    type: "layout",
-    path: "/procurement",
+    type: 'layout',
+    path: '/procurement',
     layout: AppLayout,
 
     layoutProps: {
-      app: "procurement",
+      app: 'procurement',
     },
 
     dynamicSections: {
-      appKey: "procurement",
+      appKey: 'procurement',
 
       exclude: [
-        "all",
-        "requirements",
-        "requirements/new",
-        "sample-boards",
-        "rate-sheets",
-        "estimates",
-        "purchase-orders",
-        "delivery-challans",
-        "inventory",
+        'all',
+        'requirements',
+        'requirements/new',
+        'sample-boards',
+        'rate-sheets',
+        'estimates',
+        'purchase-orders',
+        'delivery-challans',
+        'inventory',
       ],
     },
 
@@ -61,11 +60,9 @@ export const materialsRoutes = [
       // Material Requirements
       // ------------------------------------------------------------
 
-
       // ------------------------------------------------------------
       // Sample Boards
       // ------------------------------------------------------------
-
 
       // ------------------------------------------------------------
       // Material Rate Sheets
@@ -75,21 +72,20 @@ export const materialsRoutes = [
       // Material Estimates
       // ------------------------------------------------------------
 
-
       {
-        path: "vendors/rate-comparison",
+        path: 'vendors/rate-comparison',
         element: <VendorRateComparisonList />,
       },
       {
-        path: "vendors/rate-comparison/new",
+        path: 'vendors/rate-comparison/new',
         element: <BoqVendorRateComparison />,
       },
       {
-        path: "vendors/rate-comparison/:id/edit",
+        path: 'vendors/rate-comparison/:id/edit',
         element: <BoqVendorRateComparison />,
       },
       {
-        path: "vendors/rate-comparison/:id",
+        path: 'vendors/rate-comparison/:id',
         element: <BoqVendorRateComparison />,
       },
 
@@ -98,20 +94,20 @@ export const materialsRoutes = [
       // ------------------------------------------------------------
 
       {
-        path: "purchase-orders",
+        path: 'purchase-orders',
         element: <PurchaseOrderList />,
       },
 
       {
-        path: "purchase-orders/new",
+        path: 'purchase-orders/new',
         element: <CreatePurchaseOrderPage />,
       },
       {
-        path: "purchase-orders/:id/edit",
+        path: 'purchase-orders/:id/edit',
         element: <CreatePurchaseOrderPage />,
       },
       {
-        path: "purchase-orders/:id",
+        path: 'purchase-orders/:id',
         element: <PurchaseOrderView />,
       },
 
@@ -120,37 +116,37 @@ export const materialsRoutes = [
       // ------------------------------------------------------------
 
       {
-        path: "delivery-challans",
+        path: 'delivery-challans',
         element: <DeliveryChallanList />,
       },
 
       {
-        path: "delivery-challans/new",
+        path: 'delivery-challans/new',
         element: <CreateDeliveryChallanPage />,
       },
 
       {
-        path: "delivery-challans/:id",
+        path: 'delivery-challans/:id',
         element: <DeliveryChallanView />,
       },
       {
-        path: "delivery-challans/:id/edit",
+        path: 'delivery-challans/:id/edit',
         element: <CreateDeliveryChallanPage />,
       },
       {
-        path: "work-order/all",
+        path: 'work-order/all',
         element: <WorkOrderList />,
       },
       {
-        path: "work-order/new",
+        path: 'work-order/new',
         element: <CreateWorkOrder />,
       },
       {
-        path: "work-order/:id/edit",
+        path: 'work-order/:id/edit',
         element: <CreateWorkOrder />,
       },
       {
-        path: "work-order/:id",
+        path: 'work-order/:id',
         element: <WorkOrderView />,
       },
       // ------------------------------------------------------------
@@ -162,38 +158,38 @@ export const materialsRoutes = [
       // ------------------------------------------------------------
 
       {
-        path: "vendors/directory",
+        path: 'vendors/directory',
         element: <VendorsDashboard />,
       },
 
       {
-        path: "vendors/new",
+        path: 'vendors/new',
         element: <VendorNew />,
       },
 
       {
-        path: "vendors/:id/edit",
+        path: 'vendors/:id/edit',
         element: <VendorNew />,
       },
 
       {
-        path: "vendors/:id",
+        path: 'vendors/:id',
         element: <VendorProfile />,
       },
       {
-        path: "material-procurement/list",
+        path: 'material-procurement/list',
         element: <MaterialProcurementSheetList />,
       },
       {
-        path: "material-procurement/:id",
+        path: 'material-procurement/:id',
         element: <MaterialProcurementSheetView />,
       },
       {
-        path: "material-procurement/:id/edit",
+        path: 'material-procurement/:id/edit',
         element: <CreateMaterialProcurementSheet />,
       },
       {
-        path: "material-procurement/new",
+        path: 'material-procurement/new',
         element: <CreateMaterialProcurementSheet />,
       },
     ],

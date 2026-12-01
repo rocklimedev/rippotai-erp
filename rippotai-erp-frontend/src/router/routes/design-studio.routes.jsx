@@ -1,22 +1,22 @@
-import AppLayout from "@/layouts/AppLayout";
-import AppDashboard from "@/components/dashboard/AppDashboard";
-import { DrawingUpload } from "@/pages/documents/DocumentsRoutes";
-import DrawingUploadPage from "@/pages/design-studio/DrawingUploadPage";
-import DrawingsRegister from "@/pages/design-studio/DrawingsRegister";
-import { Navigate } from "react-router-dom";
+import AppLayout from '@/layouts/AppLayout';
+import AppDashboard from '@/components/dashboard/AppDashboard';
+import { DrawingUpload } from '@/pages/documents/DocumentsRoutes';
+import DrawingUploadPage from '@/pages/design-studio/DrawingUploadPage';
+import DrawingsRegister from '@/pages/design-studio/DrawingsRegister';
+import { Navigate } from 'react-router-dom';
 
-import DrawingsView from "@/pages/documents/DrawingsView";
+import DrawingsView from '@/pages/documents/DrawingsView';
 export const designStudioRoutes = [
   {
-    type: "layout",
-    path: "/design-studio",
+    type: 'layout',
+    path: '/design-studio',
     layout: AppLayout,
-    layoutProps: { app: "design_studio" },
-    blockRoles: ["client"],
+    layoutProps: { app: 'design_studio' },
+    blockRoles: ['client'],
 
     dynamicSections: {
-      appKey: "design_studio",
-      exclude: ["all", "new", "upload", "integrations"],
+      appKey: 'design_studio',
+      exclude: ['all', 'new', 'upload', 'integrations'],
     },
 
     children: [
@@ -34,21 +34,21 @@ export const designStudioRoutes = [
       // =========================================================
 
       {
-        path: "all",
+        path: 'all',
         element: <DrawingsRegister />,
       },
 
       {
-        path: "new",
+        path: 'new',
         element: <DrawingUploadPage />,
       },
       {
-        path: "upload",
+        path: 'upload',
         element: <DrawingUploadPage />,
       },
       {
         // Preserve saved links after consolidating integrations into Connectors.
-        path: "integrations",
+        path: 'integrations',
         element: <Navigate to="/settings/connectors" replace />,
       },
       // =========================================================
@@ -56,12 +56,12 @@ export const designStudioRoutes = [
       // =========================================================
 
       {
-        path: ":id",
+        path: ':id',
         element: <DrawingsView />,
       },
 
       {
-        path: ":id/edit",
+        path: ':id/edit',
         element: <DrawingUpload />,
       },
     ],
