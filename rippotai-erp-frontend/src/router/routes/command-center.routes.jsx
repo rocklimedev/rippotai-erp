@@ -1,28 +1,28 @@
-import AppLayout from "@/layouts/AppLayout";
-import CommandCenter from "../../pages/CommandCenter";
+import AppLayout from '@/layouts/AppLayout';
+import CommandCenter from '../../pages/CommandCenter';
 
 export const commandCenterRoutes = [
   {
-    type: "layout",
-    path: "/command-center",
+    type: 'layout',
+    path: '/command-center',
     layout: AppLayout,
     layoutProps: {
-      app: "commandCenter",
+      app: 'commandCenter',
     },
 
     dynamicSections: {
-      appKey: "commandCenter",
+      appKey: 'commandCenter',
 
       exclude: [
-        "pipeline",
-        "leads/new",
-        "leads/sources",
-        "upload",
-        "forms/project-brief",
-        "forms/site-reki",
-        "forms/plan-of-action",
-        "forms/payment-schedule",
-        "forms/scope-of-work",
+        'pipeline',
+        'leads/new',
+        'leads/sources',
+        'upload',
+        'forms/project-brief',
+        'forms/site-reki',
+        'forms/plan-of-action',
+        'forms/payment-schedule',
+        'forms/scope-of-work',
       ],
     },
 

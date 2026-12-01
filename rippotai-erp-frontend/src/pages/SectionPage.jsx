@@ -795,35 +795,6 @@ const BoqTemplatesPage = () => {
   );
 };
 
-const ProjectTemplatesPage = () => {
-  const { data, loading } = useData("/project-templates");
-  if (loading)
-    return (
-      <EmptyState
-        msg="No project templates yet"
-        hint="Templates you save from finished projects will show up here."
-      />
-    );
-  return (
-    <SimpleTable
-      columns={[
-        { key: "name", label: "Template" },
-        {
-          key: "phases",
-          label: "Phases",
-          render: (r) => (r.phases || []).length,
-        },
-        {
-          key: "created_at",
-          label: "Created",
-          render: (r) => (r.created_at || "").slice(0, 10),
-        },
-      ]}
-      rows={data || []}
-    />
-  );
-};
-
 /* ---------------- Router ---------------- */
 
 const SLUG_MAP = {
@@ -874,11 +845,6 @@ const SLUG_MAP = {
     el: <ActivityFeed app="boq" />,
   },
   // Projects
-  "projects/templates": {
-    title: "Project Templates",
-    subtitle: "Reusable phase + milestone structures",
-    el: <ProjectTemplatesPage />,
-  },
   "projects/status": {
     title: "Project Status",
     subtitle: "Portfolio status across all projects",

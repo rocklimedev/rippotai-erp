@@ -531,9 +531,9 @@ There are 989 routes, 953 staff routes and 381 assignable staff capabilities.
 | procurement-quotations | `PATCH /procurement-quotations/:id/status` | ProcurementQuotationsController.status | `procurement-quotations:update` | staff |
 | procurement-quotations | `PUT /procurement-quotations/:id` | ProcurementQuotationsController.update | `procurement-quotations:update` | staff |
 | procurement-quotations | `GET /procurement-quotations/:id/versions/:version` | ProcurementQuotationsController.version | `procurement-quotations:read` | staff |
-| project-templates | `GET /project-templates/:projectId/files/:fileId/download` | ProjectTemplatesController.download | `templates:open` | account (scoped) |
-| project-templates | `GET /project-templates/:projectId/files` | ProjectTemplatesController.listFiles | `templates:open` | account (scoped) |
-| project-templates | `GET /project-templates` | ProjectTemplatesController.listProjects | `templates:open` | account (scoped) |
+| project-templates | `GET /project-templates/files/:fileId/download` | ProjectTemplatesController.download | `templates:open` | account (scoped) |
+| project-templates | `GET /project-templates` | ProjectTemplatesController.list | `templates:open` | account (scoped) |
+| project-templates | `POST /project-templates/types/:typeId/files` | ProjectTemplatesController.upload | `templates:open` | account (scoped) |
 | projects | `GET /dashboard/app-badges` | AppBadgesController.appBadges | `dashboard:read` | staff |
 | projects | `GET /command-center/authority/overview` | AuthorityController.overview | `command-center:authority` | staff |
 | projects | `POST /command-center/projects/:projectId/phases/:phaseId/approve-gate` | CommandCenterController.approveGate | `command-center:approve` | staff |

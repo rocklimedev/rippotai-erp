@@ -1,31 +1,31 @@
-import AppLayout from "@/layouts/AppLayout";
-import AppDashboard from "@/components/dashboard/AppDashboard";
+import AppLayout from '@/layouts/AppLayout';
+import AppDashboard from '@/components/dashboard/AppDashboard';
 
 // Inventory Pages
-import InventoryPage from "@/pages/workspace/InventoryPage";
-import InventoryDashboard from "../../pages/dashboard/InventoryDashboard";
+import InventoryPage from '@/pages/workspace/InventoryPage';
+import InventoryDashboard from '../../pages/dashboard/InventoryDashboard';
 
-import SiteInventoryView from "@/pages/materials/SiteInventoryView";
+import SiteInventoryView from '@/pages/materials/SiteInventoryView';
 // Legacy per-material ledger (still importable): pages/materials/SiteInventoryTransactions.jsx
-import InventoryTransactionNew from "../../pages/materials/SiteInventoryTransactionForm";
-import InventoryTransactionView from "../../pages/materials/SiteInventoryTransactionView";
+import InventoryTransactionNew from '../../pages/materials/SiteInventoryTransactionForm';
+import InventoryTransactionView from '../../pages/materials/SiteInventoryTransactionView';
 
-import MaterialsDashboard from "../../pages/dashboard/MaterialDashboard";
+import MaterialsDashboard from '../../pages/dashboard/MaterialDashboard';
 
 export const inventoryRoutes = [
   {
-    type: "layout",
-    path: "/inventory",
+    type: 'layout',
+    path: '/inventory',
     layout: AppLayout,
 
     layoutProps: {
-      app: "inventory",
+      app: 'inventory',
     },
 
     dynamicSections: {
-      appKey: "inventory",
+      appKey: 'inventory',
 
-      exclude: ["inventory", "edit-dashboard"],
+      exclude: ['inventory', 'edit-dashboard'],
     },
 
     children: [
@@ -43,7 +43,7 @@ export const inventoryRoutes = [
       // ============================================================
 
       {
-        path: "site-inventory/all",
+        path: 'site-inventory/all',
         element: <InventoryPage tab="stock" />,
       },
 
@@ -52,7 +52,7 @@ export const inventoryRoutes = [
       // /materials/inventory/:id?project_id=PROJECT_UUID
       //
       {
-        path: ":id",
+        path: ':id',
         element: <SiteInventoryView />,
       },
       // ------------------------------------------------------------
@@ -72,7 +72,7 @@ export const inventoryRoutes = [
       // ?to_date=
       //
       {
-        path: "site-inventory/transactions",
+        path: 'site-inventory/transactions',
         element: <InventoryPage tab="moves" />,
       },
 
@@ -86,7 +86,7 @@ export const inventoryRoutes = [
       // ?material_id=
       //
       {
-        path: "site-inventory/transactions/new",
+        path: 'site-inventory/transactions/new',
         element: <InventoryTransactionNew />,
       },
 
@@ -95,7 +95,7 @@ export const inventoryRoutes = [
       // /materials/inventory/transactions/:id
       //
       {
-        path: "site-inventory/transactions/:id",
+        path: 'site-inventory/transactions/:id',
         element: <InventoryTransactionView />,
       },
     ],
