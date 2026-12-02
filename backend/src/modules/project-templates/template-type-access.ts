@@ -99,6 +99,9 @@ const sources = new Map<string, Source[]>(
     PLAN_PAYMENT_SCHEDULE: [
       { resource: 'payment-schedules', path: '/ledger/payment-schedule/all' },
     ],
+    PLAN_EXECUTION_PLAN: [
+      { resource: 'plan-of-actions', path: '/crm/plan-of-action/all' },
+    ],
   }),
 );
 

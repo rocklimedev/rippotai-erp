@@ -4701,6 +4701,36 @@
   },
   {
     "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "download",
+    "method": "GET",
+    "path": "/project-files/:projectId/:kind/:id/download",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "list",
+    "method": "GET",
+    "path": "/project-files/:projectId",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "projects",
+    "method": "GET",
+    "path": "/project-files",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
+  },
+  {
+    "module": "project-templates",
     "controller": "ProjectTemplatesController",
     "handler": "download",
     "method": "GET",

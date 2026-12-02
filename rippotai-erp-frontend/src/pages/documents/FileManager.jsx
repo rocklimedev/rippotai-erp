@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, FileText, FolderOpen, Search, Upload } from 'lucide-react';
+import { Clock3, CloudAlert, CloudCheck, CloudUpload, Download, FileText, FolderOpen, HardDriveUpload, Search, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, EmptyState } from '@/components/inos';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,13 @@ const templatesApi = baseApi.injectEndpoints({
     getSharedTemplates: builder.query({
       query: () => '/project-templates',
     }),
+    getFileManagerProjects: builder.query({
+      query: () => '/project-files',
+      providesTags: ['Projects'],
+    }),
+    getProjectFiles: builder.query({
+      query: (projectId) => `/project-files/${projectId}`,
+    }),
     uploadSharedTemplate: builder.mutation({
       query: ({ typeId, file }) => {
         const body = new FormData();
@@ -24,8 +31,31 @@ const templatesApi = baseApi.injectEndpoints({
 });
 
 const folders = ['Design', 'Build'].map((name) => ({ id: name, name }));
+const designSubfolders = [
+  { id: 'pre-design', name: 'Pre Design' },
+  { id: 'drawings', name: 'Drawings' },
+];
 
-export default function ProjectTemplates() {
+const nasStates = {
+  queued: [Clock3, 'Queued for NAS'],
+  staging: [HardDriveUpload, 'Staging for NAS'],
+  uploading: [CloudUpload, 'Uploading to NAS'],
+  uploaded: [CloudCheck, 'Uploaded to NAS'],
+  retry: [CloudAlert, 'NAS upload will retry'],
+};
+
+function NasStatus({ status }) {
+  const state = nasStates[status];
+  if (!state) return null;
+  const [Icon, label] = state;
+  return (
+    <span role="img" aria-label={label} title={label}>
+      <Icon className={`h-4 w-4 ${status === 'uploading' ? 'motion-safe:animate-pulse' : ''}`} aria-hidden="true" />
+    </span>
+  );
+}
+
+export default function FileManager({ projectFiles = false }) {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [downloading, setDownloading] = useState(null);
@@ -33,24 +63,55 @@ export default function ProjectTemplates() {
   const { user } = useAuth();
   const roleName =
     user?.roleName ?? (typeof user?.role === 'string' ? user.role : user?.role?.name);
-  const canUpload = roleName?.toUpperCase() === 'SUPERADMIN';
-  const library = templatesApi.useGetSharedTemplatesQuery(undefined, {
+  const canUpload = !projectFiles && roleName?.toUpperCase() === 'SUPERADMIN';
+  const collectionName = projectFiles ? 'File Manager' : 'Templates';
+  const projects = templatesApi.useGetFileManagerProjectsQuery(undefined, { skip: !projectFiles });
+  const project = projects.currentData?.find(({ id }) => id === params.get('projectId'));
+  const templates = templatesApi.useGetSharedTemplatesQuery(undefined, {
+    skip: projectFiles,
     refetchOnMountOrArgChange: true,
   });
+  const documents = templatesApi.useGetProjectFilesQuery(project?.id, {
+    skip: !project,
+    pollingInterval: params.has('type') ? 5000 : 0,
+    refetchOnMountOrArgChange: true,
+  });
+  const library = projectFiles ? (project ? documents : projects) : templates;
   const [uploadTemplate, uploadState] = templatesApi.useUploadSharedTemplateMutation();
 
-  const folder = folders.find(({ id }) => id === params.get('folder'));
-  const types = (library.currentData ?? []).filter((type) => type.folder === folder?.id);
-  const type = types.find(({ id }) => id === params.get('type'));
-  const entries = type ? type.files : folder ? types : folders;
+  const projectRoot = projectFiles && !project;
+  const folder = projectRoot ? undefined : folders.find(({ id }) => id === params.get('folder'));
+  const types = (projectRoot ? [] : library.currentData ?? []).filter((type) => type.folder === folder?.id);
+  const selectedType = types.find(({ id }) => id === params.get('type'));
+  const subfolders = folder?.id === 'Design' ? designSubfolders : [];
+  const subfolder = subfolders.find(
+    ({ id }) => id === (params.get('subfolder') ?? selectedType?.subfolder),
+  );
+  const type = selectedType?.subfolder === subfolder?.id ? selectedType : undefined;
+  let entries = projectRoot ? projects.currentData ?? [] : folders;
+  if (type) {
+    entries = type.files;
+  } else if (subfolder) {
+    entries = types.filter((item) => item.subfolder === subfolder.id);
+  } else if (folder) {
+    const folderEntries = new Map();
+    for (const item of types) {
+      const group = subfolders.find(({ id }) => id === item.subfolder);
+      folderEntries.set(group?.id ?? item.id, group ?? item);
+    }
+    for (const group of subfolders) folderEntries.set(group.id, group);
+    entries = [...folderEntries.values()];
+  }
   const matching = entries.filter(({ name }) =>
     name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  function open(nextFolder, nextType) {
+  function open(nextFolder, nextSubfolder, nextType, nextProject = project?.id) {
     const next = new URLSearchParams(params);
-    for (const key of ['projectid', 'folder', 'source', 'type']) next.delete(key);
+    for (const key of ['projectid', 'projectId', 'folder', 'source', 'subfolder', 'type']) next.delete(key);
+    if (nextProject) next.set('projectId', nextProject);
     if (nextFolder) next.set('folder', nextFolder);
+    if (nextSubfolder) next.set('subfolder', nextSubfolder);
     if (nextType) next.set('type', nextType);
     setSearch('');
     setParams(next);
@@ -76,9 +137,12 @@ export default function ProjectTemplates() {
   async function download(file) {
     setDownloading(file.id);
     try {
-      await saveBlob(`/project-templates/files/${file.id}/download`, file.name);
+      const url = projectFiles
+        ? `/project-files/${project.id}/${file.kind}/${file.id}/download`
+        : `/project-templates/files/${file.id}/download`;
+      await saveBlob(url, file.name);
     } catch (error) {
-      toast.error(error.message || 'Could not download the template');
+      toast.error(error.message || 'Could not download the file');
     } finally {
       setDownloading(null);
     }
@@ -88,9 +152,17 @@ export default function ProjectTemplates() {
     <section className="flex min-h-[560px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
       <header className="space-y-3 border-b bg-background px-5 py-4">
         <nav aria-label="Folder breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
-          <button type="button" className="font-semibold hover:underline" onClick={() => open()}>
-            Templates
+          <button type="button" className="font-semibold hover:underline" onClick={() => open(undefined, undefined, undefined, null)}>
+            {collectionName}
           </button>
+          {project && (
+            <>
+              <span aria-hidden="true">/</span>
+              <button type="button" className="font-semibold hover:underline" onClick={() => open()}>
+                {project.name}
+              </button>
+            </>
+          )}
           {folder && (
             <>
               <span aria-hidden="true">/</span>
@@ -100,6 +172,18 @@ export default function ProjectTemplates() {
                 onClick={() => open(folder.id)}
               >
                 {folder.name}
+              </button>
+            </>
+          )}
+          {subfolder && (
+            <>
+              <span aria-hidden="true">/</span>
+              <button
+                type="button"
+                className="font-semibold hover:underline"
+                onClick={() => open(folder.id, subfolder.id)}
+              >
+                {subfolder.name}
               </button>
             </>
           )}
@@ -141,11 +225,13 @@ export default function ProjectTemplates() {
       </header>
 
       <div className="p-5">
-        <h1 className="mb-4 text-lg font-semibold">{type?.name ?? folder?.name ?? 'Templates'}</h1>
-        {library.isLoading ? (
+        <h1 className="mb-4 text-lg font-semibold">
+          {type?.name ?? subfolder?.name ?? folder?.name ?? project?.name ?? collectionName}
+        </h1>
+        {library.isLoading || (project && !library.currentData && library.isFetching) ? (
           <p role="status">Loading…</p>
         ) : library.isError ? (
-          <EmptyState icon={FolderOpen} title="Template library unavailable" />
+          <EmptyState icon={FolderOpen} title={`${collectionName} unavailable`} />
         ) : !matching.length ? (
           <EmptyState
             icon={FolderOpen}
@@ -153,8 +239,8 @@ export default function ProjectTemplates() {
               search.trim()
                 ? 'No matches'
                 : type
-                  ? 'No templates uploaded'
-                  : 'No document types available'
+                  ? (projectFiles ? 'No project files' : 'No templates uploaded')
+                  : (projectRoot ? 'No projects available' : 'No document types available')
             }
           />
         ) : type ? (
@@ -163,14 +249,15 @@ export default function ProjectTemplates() {
               <li key={file.id} className="flex items-center gap-3 px-4 py-3">
                 <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                 <span className="min-w-0 flex-1 break-words text-sm">{file.name}</span>
-                <Button
+                <NasStatus status={file.nasStatus} />
+                {(!projectFiles || file.canDownload) && <Button
                   icon={Download}
                   disabled={!!downloading}
                   loading={downloading === file.id}
                   onClick={() => download(file)}
                 >
                   Download
-                </Button>
+                </Button>}
               </li>
             ))}
           </ul>
@@ -181,7 +268,12 @@ export default function ProjectTemplates() {
                 <button
                   type="button"
                   className="flex w-full items-center gap-3 rounded-[var(--r-lg)] border bg-background px-4 py-4 text-left hover:bg-muted"
-                  onClick={() => (folder ? open(folder.id, entry.id) : open(entry.id))}
+                  onClick={() => {
+                    if (projectRoot) open(undefined, undefined, undefined, entry.id);
+                    else if (!folder) open(entry.id);
+                    else if (subfolders.includes(entry)) open(folder.id, entry.id);
+                    else open(folder.id, subfolder?.id, entry.id);
+                  }}
                 >
                   <FolderOpen className="h-6 w-6 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                   <span className="min-w-0 break-words text-sm font-semibold">{entry.name}</span>

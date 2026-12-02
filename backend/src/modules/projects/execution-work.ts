@@ -36,32 +36,69 @@ const title = (s: string) =>
   s
     .trim()
     .toLowerCase()
-    .replace(/(^|[\s/(&+-])([a-z])/g, (_m, p: string, c: string) => p + c.toUpperCase());
+    .replace(
+      /(^|[\s/(&+-])([a-z])/g,
+      (_m, p: string, c: string) => p + c.toUpperCase(),
+    );
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
-export function summariseExecution(rows: Row[], today = ymd(new Date())): ExecutionWork | null {
-  const open = rows.filter((r) => r.status !== 'COMPLETED' && r.status !== 'CANCELLED');
+export function summariseExecution(
+  rows: Row[],
+  today = ymd(new Date()),
+): ExecutionWork | null {
+  const open = rows.filter(
+    (r) => r.status !== 'COMPLETED' && r.status !== 'CANCELLED',
+  );
   if (!rows.length) return null;
-  if (!open.length) return { label: 'All planned work completed', phase: '', items: [], late: 0, upcoming: false };
-  const late = open.filter((r) => r.e && String(r.e).slice(0, 10) < today).length;
-  const active = open.filter((r) => r.status === 'IN_PROGRESS' || (r.s && String(r.s).slice(0, 10) <= today));
+  if (!open.length)
+    return {
+      label: 'All planned work completed',
+      phase: '',
+      items: [],
+      late: 0,
+      upcoming: false,
+    };
+  const late = open.filter(
+    (r) => r.e && String(r.e).slice(0, 10) < today,
+  ).length;
+  const active = open.filter(
+    (r) =>
+      r.status === 'IN_PROGRESS' || (r.s && String(r.s).slice(0, 10) <= today),
+  );
   const pool = active.length ? active : open;
-  const order = (r: Row) => [Number(r.phase_order ?? 9999), Number(r.sort_order ?? 0)];
+  const order = (r: Row) => [
+    Number(r.phase_order ?? 9999),
+    Number(r.sort_order ?? 0),
+  ];
   pool.sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
   const phase = pool[0].phase || 'Execution';
   const inPhase = pool.filter((r) => (r.phase || 'Execution') === phase);
   const names = [
-    ...new Set(inPhase.map((r) => r.work_name || r.details).filter((n): n is string => !!n && !!n.trim()).map(title)),
+    ...new Set(
+      inPhase
+        .map((r) => r.work_name || r.details)
+        .filter((n): n is string => !!n && !!n.trim())
+        .map(title),
+    ),
   ];
   const shown = names.slice(0, 2);
   const more = names.length - shown.length;
   const label = `${active.length ? '' : 'Next: '}${title(phase)}${shown.length ? ` · ${shown.join(', ')}${more > 0 ? ` +${more}` : ''}` : ''}`;
-  return { label, phase: title(phase), items: names, late, upcoming: !active.length };
+  return {
+    label,
+    phase: title(phase),
+    items: names,
+    late,
+    upcoming: !active.length,
+  };
 }
 
 /** Current Build-planner work per project id (only ids that have a Build planner). */
-export async function executionWorkFor(sequelize: Sequelize, projectIds: string[]): Promise<Map<string, ExecutionWork>> {
+export async function executionWorkFor(
+  sequelize: Sequelize,
+  projectIds: string[],
+): Promise<Map<string, ExecutionWork>> {
   const out = new Map<string, ExecutionWork>();
   if (!projectIds.length) return out;
   const rows = await sequelize.query<Row>(
@@ -74,7 +111,9 @@ export async function executionWorkFor(sequelize: Sequelize, projectIds: string[
     { replacements: { ids: projectIds }, type: QueryTypes.SELECT },
   );
   const by = new Map<string, Row[]>();
-  rows.forEach((r) => by.set(r.project_id, [...(by.get(r.project_id) || []), r]));
+  rows.forEach((r) =>
+    by.set(r.project_id, [...(by.get(r.project_id) || []), r]),
+  );
   by.forEach((list, id) => {
     const w = summariseExecution(list);
     if (w) out.set(id, w);

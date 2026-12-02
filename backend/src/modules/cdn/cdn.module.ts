@@ -16,6 +16,6 @@ import { NasTestService } from './nas-test.service';
     NasTransferService,
     NasTestService,
   ],
-  exports: [CdnService],
+  exports: [CdnService, NasService],
 })
 export class CdnModule {}
