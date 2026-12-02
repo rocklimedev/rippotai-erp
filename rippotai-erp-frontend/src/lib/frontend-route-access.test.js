@@ -58,14 +58,19 @@ test('catalogues protected pages and blocks only the route React Router matched'
 
 test('File Manager keeps existing route restrictions after moving to Projects', (t) => {
   setFrontendRouteCatalogue([
-    { path: '/projects', children: [{ path: 'file-manager', handle: { restrictable: true } }] },
+    { path: '/projects', children: [
+      { path: 'file-manager', handle: { restrictable: true } },
+      { path: 'project-files', handle: { restrictable: true } },
+    ] },
   ]);
   t.after(() => setFrontendRouteCatalogue([]));
 
   for (const pattern of ['/command-center/file-manager', '/command-center/*', '/projects/file-manager']) {
     const user = { frontend_route_restrictions: [pattern] };
     assert.equal(canOpenFrontendRoute(user, '/projects/file-manager'), false);
+    assert.equal(canOpenFrontendRoute(user, '/projects/project-files'), false);
     assert.equal(canOpenFrontendRoute(user, '/projects'), true);
   }
   assert.equal(canOpenFrontendRoute({}, '/projects/file-manager'), true);
+  assert.equal(canOpenFrontendRoute({}, '/projects/project-files'), true);
 });

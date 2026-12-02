@@ -31,6 +31,8 @@ export function canOpenFrontendRoute(user, path) {
   const registeredPattern = matches?.reduce((parent, { route }) =>
     route.path?.startsWith('/') ? route.path : [parent, route.path].filter(Boolean).join('/'), '');
   if (registeredPattern && restrictions.includes(registeredPattern.toLowerCase())) return false;
+  if (registeredPattern?.toLowerCase() === '/projects/project-files' &&
+    !canOpenFrontendRoute(user, '/projects/file-manager')) return false;
 
   if (registeredPattern?.toLowerCase() === '/projects/file-manager' &&
     matchRoutes(restrictions.map((pattern) => ({ path: pattern })), '/command-center/file-manager')) {

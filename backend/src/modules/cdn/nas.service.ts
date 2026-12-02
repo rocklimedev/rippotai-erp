@@ -8,6 +8,18 @@ import { pipeline } from 'stream/promises';
 import type { Writable } from 'stream';
 import { streamSftpFile } from './sftp-stream';
 
+export function projectArchiveRoot(): string | undefined {
+  const share = process.env.NAS_PROJECT_FILES_PATH?.trim() ?? '';
+  if (
+    !path.posix.isAbsolute(share) ||
+    !['RIPPTOAI_INOS', 'RIPPOTAI_INOS'].includes(path.posix.basename(share)) ||
+    share.split('/').includes('..') ||
+    share.includes('\\')
+  )
+    return undefined;
+  return path.posix.normalize(share);
+}
+
 @Injectable()
 export class NasService {
   enabled() {
@@ -70,12 +82,50 @@ export class NasService {
 
   async put(key: string, buffer: Buffer | string) {
     validateStorageKey(key);
+    await this.publish(buffer, async (_client, root) => `${root}/${key}`);
+  }
+
+  async archiveProjectFile(segments: string[], stagedPath: string) {
+    for (const segment of segments) {
+      if (
+        !/^[a-zA-Z0-9][a-zA-Z0-9._ -]*$/.test(segment) ||
+        segment.includes('..')
+      ) {
+        throw new ServiceUnavailableException('Invalid project archive path');
+      }
+    }
+    const share = projectArchiveRoot();
+    if (!share) {
+      throw new ServiceUnavailableException(
+        'NAS_PROJECT_FILES_PATH must point to the project archive share',
+      );
+    }
+    await this.publish(
+      stagedPath,
+      async (client) => {
+        const info = await client.stat(share);
+        if (!info.isDirectory)
+          throw new Error('Project file share is unavailable');
+        const destination = path.posix.join(share, ...segments);
+        await client.mkdir(path.posix.dirname(destination), true);
+        return destination;
+      },
+      '640',
+    );
+  }
+
+  private async publish(
+    buffer: Buffer | string,
+    resolveDestination: (client: SftpClient, root: string) => Promise<string>,
+    mode = '600',
+  ) {
     await this.withClient(async (client, root) => {
+      const destination = await resolveDestination(client, root);
       // The shared folder must be provisioned by an administrator first.
-      const temporary = `${root}/.upload-${randomUUID()}`;
+      const temporary = `${path.posix.dirname(destination)}/.upload-${randomUUID()}`;
       try {
         await client.put(buffer, temporary);
-        await client.chmod(temporary, '600');
+        await client.chmod(temporary, mode);
         if (typeof buffer === 'string') {
           const sourceHash = createHash('sha256');
           await pipeline(createReadStream(buffer), sourceHash);
@@ -94,7 +144,7 @@ export class NasService {
           }
         }
         // Replace atomically on retry; never serve a partially transferred final key.
-        await client.posixRename(temporary, `${root}/${key}`);
+        await client.posixRename(temporary, destination);
       } finally {
         await client.delete(temporary).catch(() => undefined);
       }
@@ -140,7 +190,8 @@ export class NasService {
         connected: false,
         status: 'disabled',
         checkedAt,
-        reason: 'NAS_ENABLED must be true in the running backend environment. Restart the backend after changing it.',
+        reason:
+          'NAS_ENABLED must be true in the running backend environment. Restart the backend after changing it.',
       };
     try {
       this.config();

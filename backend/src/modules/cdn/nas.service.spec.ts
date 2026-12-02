@@ -1,4 +1,8 @@
 import { NasService } from './nas.service';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { CdnService } from './cdn.service';
 import {
   fileScope,
@@ -16,6 +20,8 @@ const client = {
   get: jest.fn(),
   posixRename: jest.fn().mockResolvedValue(undefined),
   delete: jest.fn().mockResolvedValue(undefined),
+  mkdir: jest.fn().mockResolvedValue(undefined),
+  createReadStream: jest.fn(),
 };
 jest.mock('ssh2-sftp-client', () => ({
   __esModule: true,
@@ -136,5 +142,33 @@ describe('NAS storage integration', () => {
       expect.stringMatching(/^\/volume1\/erp\/\.upload-/),
       `/volume1/erp/${key}`,
     );
+  });
+
+  it('publishes approved project files under the configured shared folder', async () => {
+    const nas = new NasService();
+    const local = await mkdtemp(join(tmpdir(), 'inos-nas-test-'));
+    const source = join(local, 'file');
+    process.env.NAS_PROJECT_FILES_PATH = '/RIPPOTAI_INOS';
+    client.createReadStream.mockImplementation(() =>
+      Readable.from(['approved']),
+    );
+    try {
+      await writeFile(source, 'approved');
+      await nas.archiveProjectFile(
+        ['Project-1', 'Design', 'Pre Design', 'Layout.pdf'],
+        source,
+      );
+      const folder = '/RIPPOTAI_INOS/Project-1/Design/Pre Design';
+      expect(client.mkdir).toHaveBeenCalledWith(folder, true);
+      expect(client.posixRename).toHaveBeenCalledWith(
+        expect.stringContaining(`${folder}/.upload-`),
+        `${folder}/Layout.pdf`,
+      );
+      await expect(
+        nas.archiveProjectFile(['..', 'Layout.pdf'], source),
+      ).rejects.toThrow('Invalid project archive path');
+    } finally {
+      await rm(local, { recursive: true, force: true });
+    }
   });
 });

@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 989 routes, 953 staff routes and 381 assignable staff capabilities.
+There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -531,6 +531,9 @@ There are 989 routes, 953 staff routes and 381 assignable staff capabilities.
 | procurement-quotations | `PATCH /procurement-quotations/:id/status` | ProcurementQuotationsController.status | `procurement-quotations:update` | staff |
 | procurement-quotations | `PUT /procurement-quotations/:id` | ProcurementQuotationsController.update | `procurement-quotations:update` | staff |
 | procurement-quotations | `GET /procurement-quotations/:id/versions/:version` | ProcurementQuotationsController.version | `procurement-quotations:read` | staff |
+| project-templates | `GET /project-files/:projectId/:kind/:id/download` | ProjectFilesController.download | `templates:open` | account (scoped) |
+| project-templates | `GET /project-files/:projectId` | ProjectFilesController.list | `templates:open` | account (scoped) |
+| project-templates | `GET /project-files` | ProjectFilesController.projects | `templates:open` | account (scoped) |
 | project-templates | `GET /project-templates/files/:fileId/download` | ProjectTemplatesController.download | `templates:open` | account (scoped) |
 | project-templates | `GET /project-templates` | ProjectTemplatesController.list | `templates:open` | account (scoped) |
 | project-templates | `POST /project-templates/types/:typeId/files` | ProjectTemplatesController.upload | `templates:open` | account (scoped) |

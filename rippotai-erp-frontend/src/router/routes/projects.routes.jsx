@@ -8,7 +8,7 @@ import ProjectPlannerList from '../../pages/projects/ProjectPlannerList';
 import ProjectPlannerView from '../../pages/projects/ProjectPlannerView';
 import ProjectPlannerWorkspace from '../../pages/projects/ProjectPlannerWorkspace';
 import DocumentView from '@/pages/documents/DocumentView';
-import ProjectTemplates from '@/pages/documents/FileManager';
+import FileManager from '@/pages/documents/FileManager';
 import { DocumentUpload } from '@/pages/documents/DocumentUpload';
 import SnapshotView from '@/pages/records/SnapshotView';
 
@@ -35,7 +35,8 @@ export const projectsRoutes = [
       // "/projects/all" is the projects list (the index page), not a project id.
       { path: 'all', element: <Navigate to="/projects" replace /> },
       { path: 'new', element: <ProjectNew /> },
-      { path: 'file-manager', element: <ProjectTemplates /> },
+      { path: 'file-manager', element: <FileManager /> },
+      { path: 'project-files', element: <FileManager projectFiles /> },
       { path: 'templates', element: <Navigate to="/projects/file-manager" replace /> },
       { path: ':id/handover', element: <ProjectHandover /> },
       { path: ':id/edit', element: <ProjectNew /> },

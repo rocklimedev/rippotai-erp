@@ -1,0 +1,62 @@
+import { ForbiddenException } from '@nestjs/common';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
+import { hiddenDocumentTypes } from '@/common/security/document-type-access';
+import {
+  canOpenProjectDocumentRoute,
+  uploadedDocumentRoute,
+} from '@/common/security/project-document-access';
+import { DocumentType } from '../documents/models/document-type.model';
+import { canReadTemplateType } from './template-type-access';
+
+export function assertLibraryAccess(actor: CurrentUserPayload) {
+  if (
+    actor.roleName?.trim().toUpperCase() === 'CLIENT' ||
+    !canOpenProjectDocumentRoute(actor, '/projects/file-manager') ||
+    !canOpenProjectDocumentRoute(actor, '/command-center/file-manager')
+  ) {
+    throw new ForbiddenException('File library is unavailable');
+  }
+}
+
+export async function visibleLibraryTypes(actor: CurrentUserPayload) {
+  assertLibraryAccess(actor);
+  const hidden = new Set(hiddenDocumentTypes(actor));
+  const types = (
+    await DocumentType.findAll({
+      where: { isActive: true },
+      attributes: ['id', 'name', 'code', 'phaseCode', 'targetType'],
+      order: [
+        ['phaseCode', 'ASC'],
+        ['sequence', 'ASC'],
+        ['id', 'ASC'],
+      ],
+    })
+  ).filter(
+    (type) =>
+      !hidden.has(type.id.toLowerCase()) && canReadTemplateType(actor, type),
+  );
+  const brief = types.find(({ code }) => code === 'BRIEF_CLIENT_BRIEF');
+  return brief ? [brief, ...types.filter((type) => type !== brief)] : types;
+}
+
+export function libraryFolder(
+  type: Pick<DocumentType, 'code' | 'phaseCode' | 'targetType'>,
+) {
+  if (
+    (/^(MAT|EXEC|HANDOVER)_|AGREEMENT|PURCHASE_ORDER|WORK_ORDER|CHALLAN|PROCUREMENT|INVENTORY/.test(
+      type.code,
+    ) &&
+      type.code !== 'MATERIAL_PALETTE') ||
+    /^(08|09)_/.test(type.phaseCode)
+  ) {
+    return { folder: 'Build' };
+  }
+  const drawing = type.targetType === 'DRAWING';
+  if (
+    uploadedDocumentRoute(type.code, type.phaseCode, drawing) ===
+    '/design/pre-design'
+  ) {
+    return { folder: 'Design', subfolder: 'pre-design' };
+  }
+  return { folder: 'Design', ...(drawing ? { subfolder: 'drawings' } : {}) };
+}

@@ -17,6 +17,9 @@ export const ACCOUNT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
   'ProjectTemplatesController.list': 'templates:open',
   'ProjectTemplatesController.upload': 'templates:open',
   'ProjectTemplatesController.download': 'templates:open',
+  'ProjectFilesController.projects': 'templates:open',
+  'ProjectFilesController.list': 'templates:open',
+  'ProjectFilesController.download': 'templates:open',
   // The job service additionally enforces ownership and the original grant.
   'ExportJobsController.status': 'exports:read-own',
   'ExportJobsController.result': 'exports:read-own',

@@ -12,7 +12,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { EXECUTION_PHASE, ExecutionWork, executionWorkFor } from './execution-work';
+import {
+  EXECUTION_PHASE,
+  ExecutionWork,
+  executionWorkFor,
+} from './execution-work';
 import { CommandCenterCacheService } from './command-center-cache.service';
 import { GateEngineService } from '../gates/gate-engine.service';
 import {
@@ -197,7 +201,9 @@ export class CommandCenterService {
   async getPortfolio(
     query: PortfolioQueryDto,
   ): Promise<PortfolioProjectResponseDto[]> {
-    let rows = await this.withExecutionWork((await this.getPortfolioReadModel()).rows);
+    let rows = await this.withExecutionWork(
+      (await this.getPortfolioReadModel()).rows,
+    );
 
     if (query.health && query.health !== HealthFilter.ALL) {
       rows = rows.filter(
@@ -220,10 +226,17 @@ export class CommandCenterService {
   }
 
   private async getProjectEvidence(projectId: string) {
-    const entries = await this.cache.getOrLoad('project-evidence:v1:' + projectId, async () => {
-      const types = await this.docTypeModel.findAll({ where: { isActive: true } });
-      return [...(await this.evidence.resolveMany(projectId, types)).entries()];
-    });
+    const entries = await this.cache.getOrLoad(
+      'project-evidence:v1:' + projectId,
+      async () => {
+        const types = await this.docTypeModel.findAll({
+          where: { isActive: true },
+        });
+        return [
+          ...(await this.evidence.resolveMany(projectId, types)).entries(),
+        ];
+      },
+    );
     return new Map(entries);
   }
 
@@ -262,11 +275,20 @@ export class CommandCenterService {
   }
 
   /** Execution: attach the Build-planner work going on (fresh, not cached). */
-  private async withExecutionWork<T extends { id: string; currentPhaseCode?: string }>(rows: T[]): Promise<T[]> {
-    const ids = rows.filter((r) => r.currentPhaseCode === EXECUTION_PHASE).map((r) => r.id);
+  private async withExecutionWork<
+    T extends { id: string; currentPhaseCode?: string },
+  >(rows: T[]): Promise<T[]> {
+    const ids = rows
+      .filter((r) => r.currentPhaseCode === EXECUTION_PHASE)
+      .map((r) => r.id);
     if (!ids.length) return rows;
-    const work = await executionWorkFor(this.projectModel.sequelize!, ids).catch(() => new Map<string, ExecutionWork>());
-    return rows.map((r) => (work.has(r.id) ? { ...r, executionWork: work.get(r.id) } : r));
+    const work = await executionWorkFor(
+      this.projectModel.sequelize!,
+      ids,
+    ).catch(() => new Map<string, ExecutionWork>());
+    return rows.map((r) =>
+      work.has(r.id) ? { ...r, executionWork: work.get(r.id) } : r,
+    );
   }
 
   private async buildProjectPhases(
@@ -309,13 +331,22 @@ export class CommandCenterService {
     };
   }
 
-  async getPhaseDetail(projectId: string, phaseId: string, hiddenTypes: string[] = []) {
+  async getPhaseDetail(
+    projectId: string,
+    phaseId: string,
+    hiddenTypes: string[] = [],
+  ) {
     const detail = await this.cache.getOrLoad(
       'phase:' + JSON.stringify([projectId, phaseId]),
       () => this.buildPhaseDetail(projectId, phaseId),
     );
     return hiddenTypes.length
-      ? { ...detail, docs: detail.docs.filter((doc) => !hiddenTypes.includes(doc.id.toLowerCase())) }
+      ? {
+          ...detail,
+          docs: detail.docs.filter(
+            (doc) => !hiddenTypes.includes(doc.id.toLowerCase()),
+          ),
+        }
       : detail;
   }
 
@@ -326,7 +357,11 @@ export class CommandCenterService {
     );
   }
 
-  private async buildPhaseDetail(projectId: string, phaseId: string, includeGates = true) {
+  private async buildPhaseDetail(
+    projectId: string,
+    phaseId: string,
+    includeGates = true,
+  ) {
     const project = await this.mustFindProject(projectId);
     const phase = await this.phaseModel.findByPk(phaseId);
     if (!phase || phase.module !== this.getProjectModule(project))
@@ -367,9 +402,9 @@ export class CommandCenterService {
       taskExecs.map((t) => [t.task_definition_id, t]),
     );
 
-    const gates = (includeGates ? await this.gateEngine.listProjectGates(project.id) : []).filter(
-      (g) => g.phaseCode === phase.phase_code,
-    );
+    const gates = (
+      includeGates ? await this.gateEngine.listProjectGates(project.id) : []
+    ).filter((g) => g.phaseCode === phase.phase_code);
     return {
       gates,
       docs: docTypes.map((dt) => {
@@ -776,7 +811,12 @@ export class CommandCenterService {
       this.buildDocumentControl(),
     );
     return hiddenTypes.length
-      ? { ...control, missingDocs: control.missingDocs.filter((doc) => !hiddenTypes.includes(doc.id.toLowerCase())) }
+      ? {
+          ...control,
+          missingDocs: control.missingDocs.filter(
+            (doc) => !hiddenTypes.includes(doc.id.toLowerCase()),
+          ),
+        }
       : control;
   }
 

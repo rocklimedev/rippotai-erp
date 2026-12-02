@@ -35,6 +35,6 @@ import { TeamModule } from '../users/team.module';
 
   providers: [PlanOfActionsService, PlanOfActionPdfService],
 
-  exports: [PlanOfActionsService],
+  exports: [PlanOfActionsService, PlanOfActionPdfService],
 })
 export class PlanOfActionsModule {}

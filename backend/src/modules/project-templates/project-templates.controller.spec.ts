@@ -81,6 +81,44 @@ describe('Shared template access', () => {
     );
   });
 
+  it('groups Design types while retaining their linked template files', async () => {
+    const types = [
+      { id: 'layout', code: 'PRE_PROPOSED_LAYOUT', phaseCode: '03_PRE_DESIGN', targetType: 'DRAWING' },
+      { id: 'pitch', code: 'PRE_PITCH_PROPOSAL', phaseCode: '03_PRE_DESIGN', targetType: 'DOCUMENT' },
+      { id: 'working', code: 'WRK_LAYOUT', phaseCode: '07_WORKING', targetType: 'DRAWING' },
+    ] as DocumentType[];
+    jest.spyOn(DocumentType, 'findAll').mockResolvedValue(types);
+    jest.spyOn(ProjectTemplate, 'findAll').mockResolvedValue(
+      types.map(({ id }) => ({ id: `${id}-file`, name: `${id}.pdf`, documentTypeId: id })) as ProjectTemplate[],
+    );
+
+    const result = await controller.list({
+      user: { ...user, permissions: ['documents:read', 'drawings:read'] },
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({ id: 'layout', folder: 'Design', subfolder: 'pre-design', files: [{ id: 'layout-file', name: 'layout.pdf' }] }),
+      expect.objectContaining({ id: 'pitch', folder: 'Design', subfolder: 'pre-design', files: [{ id: 'pitch-file', name: 'pitch.pdf' }] }),
+      expect.objectContaining({ id: 'working', folder: 'Design', subfolder: 'drawings', files: [{ id: 'working-file', name: 'working.pdf' }] }),
+    ]);
+  });
+
+  it('places Client Brief first and preserves the saved order of visible types', async () => {
+    const recce = { id: 'recce', code: 'RECCE_SITE_RECCE', name: 'Site Recce' } as DocumentType;
+    const scope = { id: 'scope', code: 'BRIEF_SCOPE_OF_WORK', name: 'Scope of Work' } as DocumentType;
+    const find = jest.spyOn(DocumentType, 'findAll').mockResolvedValue([recce, scope, brief]);
+    jest.spyOn(ProjectTemplate, 'findAll').mockResolvedValue([]);
+
+    const result = await controller.list({
+      user: { ...user, permissions: [...user.permissions, 'site-recces:read', 'scope-of-work:read'] },
+    });
+
+    expect(result.map(({ id }) => id)).toEqual(['type', 'recce', 'scope']);
+    expect(find).toHaveBeenCalledWith(expect.objectContaining({
+      order: [['phaseCode', 'ASC'], ['sequence', 'ASC'], ['id', 'ASC']],
+    }));
+  });
+
   it('rejects direct downloads with missing source permission or a restricted source route', async () => {
     jest.spyOn(DocumentType, 'findAll').mockResolvedValue([brief]);
     const find = jest.spyOn(ProjectTemplate, 'findOne');

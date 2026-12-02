@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, UniqueConstraintError } from 'sequelize';
 import { ProjectPhaseModule } from '@/common/enums/project-planner.enum';
@@ -19,9 +24,12 @@ export class ProjectPhaseService {
   // ============================================================
 
   async create(dto: CreateProjectPhaseDto) {
-    if (dto.phase_number == null && dto.phase_code == null) return this.createNumberedPhase(dto);
+    if (dto.phase_number == null && dto.phase_code == null)
+      return this.createNumberedPhase(dto);
     if (dto.phase_number == null || dto.phase_code == null)
-      throw new BadRequestException('Provide both the phase number and code, or omit both.');
+      throw new BadRequestException(
+        'Provide both the phase number and code, or omit both.',
+      );
 
     return this.projectPhaseModel.create({
       phase_number: dto.phase_number,
@@ -30,7 +38,6 @@ export class ProjectPhaseService {
       description: dto.description ?? null,
       sort_order: dto.sort_order ?? dto.phase_number,
     } as ProjectPhase);
-
   }
 
   private async createNumberedPhase(dto: CreateProjectPhaseDto) {
@@ -42,8 +49,11 @@ export class ProjectPhaseService {
         attributes: ['phase_number', 'phase_code'],
         paranoid: false,
       });
-      let number = phases.reduce((max, phase) => Math.max(max, phase.phase_number), 0) + 1;
-      const codes = new Set(phases.map((phase) => phase.phase_code.toUpperCase()));
+      let number =
+        phases.reduce((max, phase) => Math.max(max, phase.phase_number), 0) + 1;
+      const codes = new Set(
+        phases.map((phase) => phase.phase_code.toUpperCase()),
+      );
       while (codes.has(`P${number}`)) number++;
 
       try {
@@ -59,7 +69,9 @@ export class ProjectPhaseService {
         if (!(error instanceof UniqueConstraintError)) throw error;
       }
     }
-    throw new ConflictException('Could not allocate a phase number. Try again.');
+    throw new ConflictException(
+      'Could not allocate a phase number. Try again.',
+    );
   }
 
   // ============================================================

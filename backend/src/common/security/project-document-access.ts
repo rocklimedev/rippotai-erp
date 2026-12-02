@@ -13,7 +13,7 @@ export function canOpenProjectDocumentRoute(actor: CurrentUserPayload, path: str
   const parts = path.toLowerCase().split('/').filter(Boolean);
   return !(actor.frontend_route_restrictions ?? []).some((restriction) => {
     const pattern = restriction.toLowerCase().split('/').filter(Boolean);
-    if (path === '/projects/file-manager' && pattern.length === 2 &&
+    if (['/projects/file-manager', '/projects/project-files'].includes(path) && pattern.length === 2 &&
         pattern[0] === 'projects' && pattern[1].startsWith(':')) return false;
     // The router registers these static list routes separately from record routes.
     if (pattern.length === parts.length && /^:(id|plannerid|scheduleid)$/.test(pattern.at(-1) ?? '') &&

@@ -100,6 +100,7 @@ export const APP_MENUS = {
     { label: 'Projects', slug: '/projects' },
     { label: 'Clients', slug: '/clients' },
     { label: 'Templates', slug: '/projects/file-manager' },
+    { label: 'File Manager', slug: '/projects/project-files' },
   ],
 
   // ------------------------------------------------------------

@@ -91,6 +91,7 @@ const ICONS = {
   Automation: Zap,
   Monitoring: Gauge,
   Templates: FolderOpen,
+  'File Manager': FolderOpen,
   Account: UserCog,
 
   // Projects
