@@ -19,7 +19,7 @@ export default defineConfig({
       injectRegister: "script",
 
       includeAssets: [
-        "favicon.svg",
+        "rippotai-favicon.png",
         "rippotai_logo.png",
         "apple-touch-icon.png",
       ],
