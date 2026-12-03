@@ -9,7 +9,7 @@ import { Modal } from '@/components/projects/_projects-ui';
 import { useDeleteDocumentMutation } from '@/api/documents/document.api';
 import { useDeleteDrawingMutation } from '@/api/documents/drawing.api';
 import FileUploadForm from '@/components/projects/upload-docs/FileUploadForm';
-import { cfgForRecord } from '@/components/projects/upload-docs/uploadDocs';
+import { cfgForRecord, uploadVersionTerm } from '@/components/projects/upload-docs/uploadDocs';
 import { useDocumentAccess } from '@/hooks/use-permission';
 
 const errText = (e, fallback) =>
@@ -23,7 +23,7 @@ function EditModal({ kind, record, focusFile, onClose }) {
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title={focusFile ? `Upload new version — ${record.title || cfg.name}` : `Edit ${record.title || cfg.name}`}
+      title={focusFile ? `Upload new ${uploadVersionTerm(cfg).toLowerCase()} — ${record.title || cfg.name}` : `Edit ${record.title || cfg.name}`}
       width={680}
       testId={kind === 'drawing' ? 'edit-drawing-modal' : 'edit-document-modal'}
     >
@@ -78,7 +78,7 @@ function DeleteModal({ kind, record, backTo, onClose }) {
       }
     >
       <p style={{ margin: 0, lineHeight: 1.5 }}>
-        <strong>{name}</strong> and all its {kind === 'drawing' ? 'revisions' : 'versions'} will be
+        <strong>{name}</strong> and all its {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}s will be
         removed from the project. This can’t be undone.
       </p>
     </Modal>
@@ -114,7 +114,7 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
       )}
       {withNewVersion && (access.canEdit || access.canCreate) && (
         <Button variant="primary" icon={CloudUpload} onClick={() => setOpen('version')} data-testid="record-new-version">
-          Upload new version
+          Upload new {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}
         </Button>
       )}
       {(open === 'edit' || open === 'version') && (

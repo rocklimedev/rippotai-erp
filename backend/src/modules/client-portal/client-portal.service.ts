@@ -6,6 +6,10 @@ import {
 } from '@nestjs/common';
 import { Sequelize } from 'sequelize-typescript';
 import { QueryTypes } from 'sequelize';
+import {
+  assertProjectAccess,
+  projectAccessContext,
+} from '@/common/security/project-access';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { ClientLinkCrypto } from './client-link-crypto';
 import * as path from 'path';
@@ -110,6 +114,7 @@ export class ClientPortalService {
 
   async createLink(dto: any, user: any, origin?: string) {
     const projectId = dto.project_id;
+    assertProjectAccess(projectId);
     const [project] = await this.select(
       'SELECT id, name FROM projects WHERE id = ? AND deleted_at IS NULL',
       [projectId],
@@ -232,20 +237,31 @@ export class ClientPortalService {
   }
 
   async listLinks(projectId: string | undefined, origin?: string) {
+    assertProjectAccess(projectId);
+    const restrictedProjects =
+      projectAccessContext.getStore()?.projectIds ?? [];
+    const filters = [
+      projectId ? 'l.project_id = ?' : '',
+      restrictedProjects.length
+        ? `l.project_id NOT IN (${restrictedProjects.map(() => '?').join(', ')})`
+        : '',
+    ].filter(Boolean);
     const rows = await this.select(
       `SELECT l.*, p.name project_name, u.name created_by_name FROM client_links l
          JOIN projects p ON p.id = l.project_id LEFT JOIN users u ON u.id = l.created_by
-        ${projectId ? 'WHERE l.project_id = ?' : ''} ORDER BY l.created_at DESC LIMIT 200`,
-      projectId ? [projectId] : [],
+        ${filters.length ? `WHERE ${filters.join(' AND ')}` : ''} ORDER BY l.created_at DESC LIMIT 200`,
+      [...(projectId ? [projectId] : []), ...restrictedProjects],
     );
     return rows.map((r) => this.linkOut(r, origin));
   }
 
   async revokeLink(id: string, user: any) {
-    const [l] = await this.select('SELECT id FROM client_links WHERE id = ?', [
-      id,
-    ]);
+    const [l] = await this.select(
+      'SELECT id, project_id FROM client_links WHERE id = ?',
+      [id],
+    );
     if (!l) throw new NotFoundException('Link not found');
+    assertProjectAccess(l.project_id);
     await this.exec(
       'UPDATE client_links SET revoked_at = NOW(), revoked_by = ? WHERE id = ? AND revoked_at IS NULL',
       [user?.id || null, id],

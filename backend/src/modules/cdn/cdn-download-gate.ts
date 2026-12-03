@@ -4,7 +4,9 @@ const MAX_DOWNLOADS = 3;
 let active = 0;
 const waiting: Array<() => void> = [];
 
-export async function withCdnDownloadSlot<T>(operation: () => Promise<T>): Promise<T> {
+export async function withCdnDownloadSlot<T>(
+  operation: () => Promise<T>,
+): Promise<T> {
   if (active >= MAX_DOWNLOADS) {
     await new Promise<void>((resolve) => waiting.push(resolve));
   } else {

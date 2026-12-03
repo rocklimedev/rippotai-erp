@@ -5,7 +5,7 @@ import { Modal } from "@/components/projects/_projects-ui";
 import { useGetDocumentVersionsQuery } from "@/api/documents/document.api";
 import { asList, formatDay, openDocumentVersion, openRow } from "./uploadDocs";
 
-export default function RevisionsModal({ row, onClose }) {
+export default function RevisionsModal({ row, onClose, versionTerm = 'Version' }) {
   const { data, isLoading } = useGetDocumentVersionsQuery(row.id);
   const versions = asList(data);
   const list = versions.length
@@ -23,7 +23,7 @@ export default function RevisionsModal({ row, onClose }) {
           <table className="inos-table">
             <thead>
               <tr>
-                <th>Version</th>
+                <th>{versionTerm}</th>
                 <th>Status</th>
                 <th>Date</th>
                 <th>By</th>

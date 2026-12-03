@@ -107,7 +107,9 @@ export const DealCardBody = forwardRef(function DealCardBody(
         {onTag ? (
           <TempMarker tag={deal.tag} compact onChange={(t) => onTag(deal, t)} />
         ) : (
-          deal.tag && <span className={`crm-temp crm-temp--${deal.tag.toLowerCase()}`}>{deal.tag}</span>
+          deal.tag && (
+            <span className={`crm-temp crm-temp--${deal.tag.toLowerCase()}`}>{deal.tag}</span>
+          )
         )}
       </div>
 

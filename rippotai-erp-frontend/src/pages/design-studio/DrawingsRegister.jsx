@@ -27,6 +27,7 @@ import {
   SelectInput,
 } from '@/components/inos';
 import { useGetDrawingsQuery, useApproveDrawingMutation } from '@/api/documents/drawing.api';
+import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
@@ -84,6 +85,7 @@ export default function DrawingsRegister() {
   const projectId = params.get('project') || '';
   const [q, setQ] = useState('');
   const [discipline, setDiscipline] = useState('');
+  const [area, setArea] = useState('');
   const [status, setStatus] = useState('');
   const [view, setView] = useState('grid');
   const [shown, setShown] = useState(30);
@@ -101,23 +103,25 @@ export default function DrawingsRegister() {
     if (id) next.set('project', id);
     else next.delete('project');
     setParams(next, { replace: true });
+    setArea('');
   };
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return [...rows]
       .filter((d) => !discipline || d.discipline === discipline)
+      .filter((d) => !area || (d.area?.name || '__unassigned__') === area)
       .filter((d) => !status || (d.status || 'Draft') === status)
       .filter(
         (d) =>
           !s ||
-          [d.drawingNumber, d.title, d.discipline, d.roomName, projectName(d.projectId)]
+          [d.drawingNumber, d.title, d.discipline, d.roomName, d.area?.name, projectName(d.projectId)]
             .filter(Boolean)
             .some((t) => String(t).toLowerCase().includes(s)),
       )
       .sort((a, b) => new Date(updatedAt(b) || 0) - new Date(updatedAt(a) || 0));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, q, discipline, status, projects]);
+  }, [rows, q, discipline, status, projects, area]);
 
   const count = (st) => rows.filter((d) => (d.status || 'Draft') === st).length;
   const revisions = rows.reduce((n, d) => n + (d.revisions?.length || 0), 0);
@@ -194,6 +198,7 @@ export default function DrawingsRegister() {
             </option>
           ))}
         </SelectInput>
+        <DrawingAreaFilter names={rows.map((drawing) => drawing.area?.name)} value={area} onChange={setArea} />
         <SelectInput
           value={discipline}
           onChange={(e) => setDiscipline(e.target.value)}
@@ -257,6 +262,7 @@ export default function DrawingsRegister() {
                   onClick={() => {
                     setQ('');
                     setDiscipline('');
+                    setArea('');
                     setStatus('');
                   }}
                 >
@@ -300,6 +306,7 @@ export default function DrawingsRegister() {
                   <span className="ds-dcard__sub">
                     {projectId ? phaseLabel(d.phaseCode) : projectName(d.projectId)} ·{' '}
                     {d.discipline || '—'}
+                    {d.area?.name ? ` · ${d.area.name}` : ''}
                   </span>
                   <div className="ds-dcard__foot">
                     <span className="ds-rev">
@@ -326,6 +333,7 @@ export default function DrawingsRegister() {
                   <th>Drawing no.</th>
                   <th>Title</th>
                   <th>Project</th>
+                  <th>Area Name</th>
                   <th>Discipline</th>
                   <th>Rev</th>
                   <th>Status</th>
@@ -360,6 +368,7 @@ export default function DrawingsRegister() {
                         {[d.title, d.roomName].filter(Boolean).join(' · ')}
                       </td>
                       <td className="muted">{projectName(d.projectId)}</td>
+                      <td>{d.area?.name || '—'}</td>
                       <td>{d.discipline || '—'}</td>
                       <td>
                         <span className="ds-rev">{rev?.revision || '—'}</span>

@@ -305,6 +305,7 @@ export function HistoryDrawer({
   id,
   name,
   version,
+  versionTerm = 'Version',
   canReview,
   onClose,
   earlier = [],
@@ -321,7 +322,7 @@ export function HistoryDrawer({
       <div className="dl-dialog__head">
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 className="dl-dialog__title">{name || 'Document'}</h2>
-          <p className="dl-dialog__sub">Current version v{version ?? 1}</p>
+          <p className="dl-dialog__sub">Current {versionTerm.toLowerCase()} v{version ?? 1}</p>
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
           <X size={16} aria-hidden />
@@ -402,7 +403,7 @@ export function HistoryDrawer({
             ))}
             {!revisions.length && !earlier.length && (
               <p className="dl-empty">
-                No earlier versions. Saving this document again keeps the previous one here.
+                No earlier {versionTerm.toLowerCase()}s. Saving this document again keeps the previous one here.
               </p>
             )}
           </ol>
@@ -414,6 +415,7 @@ export function HistoryDrawer({
           id={id}
           name={name}
           revision={viewing}
+          versionTerm={versionTerm}
           onClose={() => setViewing(null)}
           onRestored={() => window.location.reload()}
         />

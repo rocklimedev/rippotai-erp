@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from 'react-router-dom';
-import { backLabel } from '@/components/projects/upload-docs/uploadDocs';
+import { backLabel, cfgForRecord, uploadVersionTerm } from '@/components/projects/upload-docs/uploadDocs';
 import DownloadFileButton from '@/components/projects/upload-docs/DownloadFileButton';
 import { useGetDocumentQuery } from '@/api/documents/document.api';
 import { Page, PageHeader, Card, EmptyState } from '@/components/inos';
@@ -17,6 +17,7 @@ export default function DocumentView() {
   const back = params.get('back');
   const recordInfo = useRecordInfo('document', id);
   const { currentData: document, isLoading, isError } = useGetDocumentQuery(id);
+  const versionTerm = uploadVersionTerm(cfgForRecord('document', document));
   const kind = fileKind({ name: document?.filename, mime: document?.mime });
   const hasFile = !!(document?.storageFilename || document?.url);
   const title = document?.documentType?.name || document?.title || 'Document';
@@ -52,6 +53,7 @@ export default function DocumentView() {
         <RecordContext
           type="document"
           id={id}
+          versionTerm={versionTerm}
           listTo={
             back ||
             (document.projectId
@@ -94,7 +96,7 @@ export default function DocumentView() {
         )}
         {document?.remarks && <p>{document.remarks}</p>}
       </Card>
-      {document?.id && <VersionHistory type="document" id={id} />}
+      {document?.id && <VersionHistory type="document" id={id} versionTerm={versionTerm} />}
     </Page>
   );
 }

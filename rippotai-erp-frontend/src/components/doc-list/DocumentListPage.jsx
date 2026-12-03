@@ -15,6 +15,7 @@ import {
 } from '@/components/inos';
 import { useGetDocCapabilitiesQuery, useGetDocMetaQuery } from '@/api/doc-flow/doc-flow.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
+import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
 import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from './review';
 import { fmtDate } from './doc-utils';
 import './doc-list.css';
@@ -49,8 +50,10 @@ export default function DocumentListPage({
   projectId: fixedProjectId,
   emptyText,
   nameColumn,
+  versionTerm,
   // Optional second filter on row.group (e.g. drawing name on Tender / Working lists).
   groupFilter,
+  areaFilter = false,
 }) {
   const nav = useNavigate();
   const location = useLocation();
@@ -64,6 +67,7 @@ export default function DocumentListPage({
   const [history, setHistory] = useState(null);
   const [sort, setSort] = useState('new');
   const [group, setGroup] = useState('');
+  const [area, setArea] = useState('');
 
   const { data: meta = {} } = useGetDocMetaQuery(type, { skip: !type });
   const { data: caps } = useGetDocCapabilitiesQuery(type, { skip: !type });
@@ -118,6 +122,8 @@ export default function DocumentListPage({
     );
   }, [mapped, groupFilter, project]);
   const activeGroup = groups.includes(group) ? group : '';
+  const areaNames = areaFilter ? mapped.filter((r) => !project || r.projectId === project).map((r) => r.areaName) : [];
+  const activeArea = areaFilter && (area === '__unassigned__' || areaNames.includes(area)) ? area : '';
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -125,6 +131,7 @@ export default function DocumentListPage({
       .filter((r) => (archived ? isArchived(r, r.meta) : !isArchived(r, r.meta)))
       .filter((r) => !project || r.projectId === project)
       .filter((r) => !activeGroup || r.group === activeGroup)
+      .filter((r) => !activeArea || (r.areaName || '__unassigned__') === activeArea)
       .filter(
         (r) =>
           !term ||
@@ -149,7 +156,7 @@ export default function DocumentListPage({
         const d = new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
         return sort === 'old' ? -d : d;
       });
-  }, [mapped, q, project, archived, sort, activeGroup]);
+  }, [mapped, q, project, archived, sort, activeGroup, activeArea]);
 
   const go = (to, fn, row) => (fn ? fn(row) : to && nav(typeof to === 'function' ? to(row) : to));
   const createAction =
@@ -184,6 +191,7 @@ export default function DocumentListPage({
               ))}
             </select>
           )}
+          {areaFilter && <DrawingAreaFilter names={areaNames} value={activeArea} onChange={setArea} />}
           {groupFilter && (
             <select
               className="inos-select dl-group"
@@ -319,6 +327,7 @@ export default function DocumentListPage({
       id={history.row.id}
       name={history.row.name}
       version={history.row.version}
+      versionTerm={versionTerm}
       canReview={canReview}
       initialTab={history.tab}
       earlier={history.row.earlier?.map((e) => ({

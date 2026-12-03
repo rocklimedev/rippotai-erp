@@ -273,6 +273,12 @@ export class ProjectPlannerController {
     return this.projectPlannerService.getProjectLocations(projectId);
   }
 
+  @RequirePermission('drawings:read')
+  @Get('drawings/projects/:projectId/areas')
+  getDrawingAreas(@Param('projectId', ParseUUIDPipe) projectId: string) {
+    return this.projectPlannerService.getProjectLocations(projectId);
+  }
+
   /**
    * Update floor / room / area / zone.
    */

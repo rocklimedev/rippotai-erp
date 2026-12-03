@@ -20,8 +20,13 @@ export async function streamSftpFile(
     const code = (error as NodeJS.ErrnoException).code;
     if (
       (destination.destroyed || destination.writableEnded) &&
-      ['ERR_STREAM_UNABLE_TO_PIPE', 'ERR_STREAM_PREMATURE_CLOSE', 'ABORT_ERR'].includes(code || '')
-    ) return;
+      [
+        'ERR_STREAM_UNABLE_TO_PIPE',
+        'ERR_STREAM_PREMATURE_CLOSE',
+        'ABORT_ERR',
+      ].includes(code || '')
+    )
+      return;
     throw error;
   }
 }

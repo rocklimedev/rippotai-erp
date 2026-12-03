@@ -63,7 +63,7 @@ const DOC_ACTIONS = {
 
 const RANK = { none: 0, view: 1, edit: 2, create: 3, full: 4 };
 
-export default function RecordContext({ type, id, listTo, actions, deleteArg, onDeleted }) {
+export default function RecordContext({ type, id, listTo, actions, deleteArg, onDeleted, versionTerm = type === 'drawing' ? 'Revision' : 'Version' }) {
   const nav = useNavigate();
   const { ctx, reviews } = useRecordContext(type, id);
   const { data: caps } = useGetDocCapabilitiesQuery({ type, id }, { skip: !type || !id });
@@ -97,11 +97,11 @@ export default function RecordContext({ type, id, listTo, actions, deleteArg, on
         type="button"
         className="rc-version"
         onClick={() => setHistory(true)}
-        title="Versions and review history"
+        title={`${versionTerm}s and review history`}
         data-testid="rc-version"
       >
         <History aria-hidden size={14} />
-        Version {versionLabel(ctx, reviews)}
+        {versionTerm} {versionLabel(ctx, reviews)}
       </button>
       <span className="rc-bar__spacer" />
       {actions}
@@ -144,6 +144,7 @@ export default function RecordContext({ type, id, listTo, actions, deleteArg, on
           id={id}
           name={name}
           version={currentVersion(ctx, reviews)}
+          versionTerm={versionTerm}
           canReview={!!reviews?.canReview}
           initialTab="revisions"
           onClose={() => setHistory(false)}

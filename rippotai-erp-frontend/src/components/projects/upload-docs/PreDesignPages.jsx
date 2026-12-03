@@ -180,7 +180,7 @@ function SlotCard({ slot, row, types, rows, onUpload, onRevisions }) {
             icon={CloudUpload}
             onClick={() => onUpload({ slot, types, rows, typeId: row?.typeId })}
           >
-            {row ? 'New version' : 'Upload'}
+            {row ? 'New revision' : 'Upload'}
           </Button>
         )}
         {row && (
@@ -264,7 +264,7 @@ export function PreDesignProject() {
           onClose={() => setUpload(null)}
         />
       )}
-      {revisions && <RevisionsModal row={revisions} onClose={() => setRevisions(null)} />}
+      {revisions && <RevisionsModal row={revisions} versionTerm="Revision" onClose={() => setRevisions(null)} />}
     </Page>
   );
 }

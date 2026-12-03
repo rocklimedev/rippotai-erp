@@ -1,6 +1,21 @@
 import { workbookRows } from './plannerWorkbookFormat';
 
 export const PLANNER_VIEWS = ['Design', 'Build', 'Procurement'];
+export const ALL_FLOORS = 'all';
+export const UNASSIGNED_FLOOR = 'unassigned';
+
+export function projectFloors(locations = []) {
+  return locations.flatMap((location) => [
+    ...(['FLOOR', 'AREA', 'ROOM'].includes(location.type) ? [location] : []),
+    ...projectFloors(location.children ?? []),
+  ]);
+}
+
+export function matchesPlannerFloor(floorId, filter, floors) {
+  if (filter === ALL_FLOORS) return true;
+  if (filter === UNASSIGNED_FLOOR) return !floors.some(({ id }) => id === floorId);
+  return floorId === filter;
+}
 
 /** Old sheet names (links, saved URLs) → new planners. */
 export function normalizeView(v) {

@@ -1,27 +1,37 @@
 // INOS UI primitives — thin React wrappers over styles/inos-theme.css.
 // Use these for every new or redesigned screen so spacing, type and colour stay consistent.
-import { useHeaderPresence, usePageTitle, usePageTitleState } from "@/components/shell/page-title";
-import { buildCrumbs, parentOf } from "@/components/shell/breadcrumbs";
-import React, { forwardRef, useId } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Search, ChevronRight, Inbox } from "lucide-react";
-import { SectionStatus } from "@/components/doc-list/SectionTick";
-import { useSectionCompleteness } from "@/components/doc-list/useSectionCompleteness";
+import { useHeaderPresence, usePageTitle, usePageTitleState } from '@/components/shell/page-title';
+import { buildCrumbs, parentOf } from '@/components/shell/breadcrumbs';
+import React, { forwardRef, useId } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Search, ChevronRight, Inbox } from 'lucide-react';
+import { SectionStatus } from '@/components/doc-list/SectionTick';
+import { useSectionCompleteness } from '@/components/doc-list/useSectionCompleteness';
 
-const cx = (...c) => c.filter(Boolean).join(" ");
+const cx = (...c) => c.filter(Boolean).join(' ');
 
 /* ------------------------------------------------------------ layout */
 
 export function Page({ children, width, className }) {
   return (
-    <div className={cx("inos-page", width === "narrow" && "inos-page--narrow", width === "form" && "inos-page--form", className)}>
+    <div
+      className={cx(
+        'inos-page',
+        width === 'narrow' && 'inos-page--narrow',
+        width === 'form' && 'inos-page--form',
+        className,
+      )}
+    >
       {children}
     </div>
   );
 }
 
 // Decorative subtitles (sentences) are not shown; short facts are kept as the info line.
-const isInfoLike = (s) => s != null && s !== false && (typeof s !== "string" || (s.trim().length <= 90 && !/[.!?]$/.test(s.trim())));
+const isInfoLike = (s) =>
+  s != null &&
+  s !== false &&
+  (typeof s !== 'string' || (s.trim().length <= 90 && !/[.!?]$/.test(s.trim())));
 
 /**
  * Every page opens with this: breadcrumb (Home › App › Section › Item › … ›
@@ -35,24 +45,41 @@ const isInfoLike = (s) => s != null && s !== false && (typeof s !== "string" || 
  * trail    – false: only "Home › Title" (app-independent pages)
  * actions  – the page's primary action (+ small secondary ones)
  */
-export function PageHeader({ crumbs, trail = true, eyebrow, title, info, subtitle, actions, icon, auto = false }) {
+export function PageHeader({
+  crumbs,
+  trail = true,
+  eyebrow,
+  title,
+  info,
+  subtitle,
+  actions,
+  icon,
+  auto = false,
+}) {
   const ctx = usePageTitleState();
   const nav = useNavigate();
   const line = info ?? (isInfoLike(subtitle) ? subtitle : null);
-  const titleText = typeof title === "string" ? title : null;
-  usePageTitle(auto ? null : titleText, typeof line === "string" ? line : null);
+  const titleText = typeof title === 'string' ? title : null;
+  usePageTitle(auto ? null : titleText, typeof line === 'string' ? line : null);
   useHeaderPresence(!auto);
   const list = ctx
-    ? buildCrumbs({ app: ctx.app, active: ctx.active, activeExact: ctx.activeExact, title: titleText, crumbs, trail })
+    ? buildCrumbs({
+        app: ctx.app,
+        active: ctx.active,
+        activeExact: ctx.activeExact,
+        title: titleText,
+        crumbs,
+        trail,
+      })
     : crumbs?.length
       ? crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label, current: true } : c))
       : null;
   const back = () => {
     if ((window.history.state?.idx ?? 0) > 0) nav(-1);
-    else nav(list ? parentOf(list) : "/dashboard");
+    else nav(list ? parentOf(list) : '/dashboard');
   };
   return (
-    <div className="inos-page-header" data-testid={auto ? "auto-page-header" : "page-header"}>
+    <div className="inos-page-header" data-testid={auto ? 'auto-page-header' : 'page-header'}>
       <div className="inos-page-header__text">
         {list?.length ? (
           <nav className="inos-crumbs" aria-label="Breadcrumb">
@@ -76,7 +103,13 @@ export function PageHeader({ crumbs, trail = true, eyebrow, title, info, subtitl
         ) : null}
         <div className="inos-page-header__title-row">
           {ctx && (
-            <button type="button" className="inos-page-header__back" onClick={back} aria-label="Back" title="Back">
+            <button
+              type="button"
+              className="inos-page-header__back"
+              onClick={back}
+              aria-label="Back"
+              title="Back"
+            >
               <ArrowLeft size={18} aria-hidden />
             </button>
           )}
@@ -90,23 +123,46 @@ export function PageHeader({ crumbs, trail = true, eyebrow, title, info, subtitl
   );
 }
 
-export function Card({ title, subtitle, actions, children, flush, inset, flat, className, footer, headerPlain, onClick, ...rest }) {
+export function Card({
+  title,
+  subtitle,
+  actions,
+  children,
+  flush,
+  inset,
+  flat,
+  className,
+  footer,
+  headerPlain,
+  onClick,
+  ...rest
+}) {
   return (
     <section
-      className={cx("inos-card", inset && "inos-card--inset", flat && "inos-card--flat", onClick && "inos-card--interactive", className)}
+      className={cx(
+        'inos-card',
+        inset && 'inos-card--inset',
+        flat && 'inos-card--flat',
+        onClick && 'inos-card--interactive',
+        className,
+      )}
       onClick={onClick}
       {...rest}
     >
       {(title || actions) && (
-        <div className={cx("inos-card__header", headerPlain && "inos-card__header--plain")}>
+        <div className={cx('inos-card__header', headerPlain && 'inos-card__header--plain')}>
           <div style={{ minWidth: 0 }}>
             {title && <h2 className="inos-section-title">{title}</h2>}
             {subtitle && <p className="inos-section-sub">{subtitle}</p>}
           </div>
-          {actions && <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>{actions}</div>}
+          {actions && (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+              {actions}
+            </div>
+          )}
         </div>
       )}
-      <div className={cx("inos-card__body", flush && "inos-card__body--flush")}>{children}</div>
+      <div className={cx('inos-card__body', flush && 'inos-card__body--flush')}>{children}</div>
       {footer && <div className="inos-card__footer">{footer}</div>}
     </section>
   );
@@ -115,7 +171,17 @@ export function Card({ title, subtitle, actions, children, flush, inset, flat, c
 /* ------------------------------------------------------------ actions */
 
 export const Button = forwardRef(function Button(
-  { variant = "secondary", size, icon: Icon, iconRight: IconRight, children, className, type = "button", loading, ...rest },
+  {
+    variant = 'secondary',
+    size,
+    icon: Icon,
+    iconRight: IconRight,
+    children,
+    className,
+    type = 'button',
+    loading,
+    ...rest
+  },
   ref,
 ) {
   return (
@@ -123,17 +189,17 @@ export const Button = forwardRef(function Button(
       ref={ref}
       type={type}
       className={cx(
-        "inos-btn",
+        'inos-btn',
         `inos-btn--${variant}`,
         size && `inos-btn--${size}`,
-        !children && Icon && "inos-btn--icon",
+        !children && Icon && 'inos-btn--icon',
         className,
       )}
       disabled={loading || rest.disabled}
       {...rest}
     >
       {Icon && <Icon aria-hidden />}
-      {children && <span>{loading ? "Working…" : children}</span>}
+      {children && <span>{loading ? 'Working…' : children}</span>}
       {IconRight && <IconRight aria-hidden />}
     </button>
   );
@@ -142,26 +208,63 @@ export const Button = forwardRef(function Button(
 /* ------------------------------------------------------------ status */
 
 const TONE_BY_STATUS = {
-  active: "ok", approved: "ok", completed: "ok", done: "ok", cleared: "ok", verified: "ok", paid: "ok", accepted: "ok", passed: "ok", open: "info",
-  pending: "warn", pending_approval: "warn", awaiting: "warn", awaiting_approval: "warn", draft: "mute", in_progress: "info", "in progress": "info", on_hold: "peach", "on hold": "peach", review: "lilac", submitted: "lilac",
-  rejected: "bad", failed: "bad", blocked: "bad", overdue: "bad", cancelled: "mute", canceled: "mute", archived: "mute", inactive: "mute", closed: "mute", expired: "bad", stalled: "peach", at_risk: "peach",
+  active: 'ok',
+  approved: 'ok',
+  completed: 'ok',
+  done: 'ok',
+  cleared: 'ok',
+  verified: 'ok',
+  paid: 'ok',
+  accepted: 'ok',
+  passed: 'ok',
+  open: 'info',
+  pending: 'warn',
+  pending_approval: 'warn',
+  awaiting: 'warn',
+  awaiting_approval: 'warn',
+  draft: 'mute',
+  in_progress: 'info',
+  'in progress': 'info',
+  on_hold: 'peach',
+  'on hold': 'peach',
+  review: 'lilac',
+  submitted: 'lilac',
+  rejected: 'bad',
+  failed: 'bad',
+  blocked: 'bad',
+  overdue: 'bad',
+  cancelled: 'mute',
+  canceled: 'mute',
+  archived: 'mute',
+  inactive: 'mute',
+  closed: 'mute',
+  expired: 'bad',
+  stalled: 'peach',
+  at_risk: 'peach',
 };
 
 export function toneFor(status) {
-  if (!status) return "mute";
+  if (!status) return 'mute';
   const k = String(status).toLowerCase().trim();
-  return TONE_BY_STATUS[k] || TONE_BY_STATUS[k.replace(/\s+/g, "_")] || "mute";
+  return TONE_BY_STATUS[k] || TONE_BY_STATUS[k.replace(/\s+/g, '_')] || 'mute';
 }
 
 export const prettyStatus = (s) =>
-  String(s ?? "—")
-    .replace(/[_-]+/g, " ")
+  String(s ?? '—')
+    .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (m) => m.toUpperCase());
 
 /** tone: ok | warn | bad | info | lilac | peach | brand | mute */
-export function Pill({ tone = "mute", dot = true, size, children, title }) {
+export function Pill({ tone = 'mute', dot = true, size, children, title }) {
   return (
-    <span className={cx("inos-pill", tone !== "mute" && `inos-pill--${tone}`, size === "sm" && "inos-pill--sm")} title={title}>
+    <span
+      className={cx(
+        'inos-pill',
+        tone !== 'mute' && `inos-pill--${tone}`,
+        size === 'sm' && 'inos-pill--sm',
+      )}
+      title={title}
+    >
       {dot && <span className="inos-pill__dot" aria-hidden />}
       {children}
     </span>
@@ -179,14 +282,24 @@ export function StatusPill({ status, size }) {
 /* ------------------------------------------------------------ data */
 
 export function StatTile({ label, value, meta, icon, tone, active, onClick }) {
-  const Tag = onClick ? "button" : "div";
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? "button" : undefined} className={cx("inos-stat", active && "inos-stat--active")} onClick={onClick}>
+    <Tag
+      type={onClick ? 'button' : undefined}
+      className={cx('inos-stat', active && 'inos-stat--active')}
+      onClick={onClick}
+    >
       <div className="inos-stat__top">
         <span className="inos-stat__label">{label}</span>
-        {icon && <span className={cx("inos-icon-tile inos-icon-tile--sm", tone && `inos-icon-tile--${tone}`)}>{icon}</span>}
+        {icon && (
+          <span
+            className={cx('inos-icon-tile inos-icon-tile--sm', tone && `inos-icon-tile--${tone}`)}
+          >
+            {icon}
+          </span>
+        )}
       </div>
-      <div className="inos-stat__value">{value ?? "—"}</div>
+      <div className="inos-stat__value">{value ?? '—'}</div>
       {meta && <div className="inos-stat__meta">{meta}</div>}
     </Tag>
   );
@@ -209,18 +322,23 @@ export function EmptyState({ icon: Icon = Inbox, title, text, action }) {
   );
 }
 
-export function Avatar({ name = "", src, size = 32 }) {
+export function Avatar({ name = '', src, size = 32 }) {
   const initials = String(name)
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
-    .join("");
+    .join('');
   return src ? (
-    <img src={src} alt="" className="inos-avatar" style={{ width: size, height: size, objectFit: "cover" }} />
+    <img
+      src={src}
+      alt=""
+      className="inos-avatar"
+      style={{ width: size, height: size, objectFit: 'cover' }}
+    />
   ) : (
     <span className="inos-avatar" style={{ width: size, height: size }} aria-hidden>
-      {initials || "?"}
+      {initials || '?'}
     </span>
   );
 }
@@ -229,7 +347,13 @@ export function Progress({ value = 0, tone }) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
   const bg = tone ? `var(--${tone}-dot)` : undefined;
   return (
-    <div className="inos-progress" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className="inos-progress"
+      role="progressbar"
+      aria-valuenow={v}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <span style={{ width: `${v}%`, background: bg }} />
     </div>
   );
@@ -242,7 +366,7 @@ export function Toolbar({ children }) {
 }
 export const ToolbarSpacer = () => <div className="inos-toolbar__spacer" />;
 
-export function SearchInput({ value, onChange, placeholder = "Search…", id }) {
+export function SearchInput({ value, onChange, placeholder = 'Search…', id }) {
   return (
     <label className="inos-search">
       <Search aria-hidden />
@@ -266,7 +390,13 @@ export function Segmented({ value, onChange, options }) {
       {options.map((o) => {
         const I = o.icon;
         return (
-          <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}>
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={value === o.value}
+            onClick={() => onChange(o.value)}
+          >
             {I && <I aria-hidden />}
             {o.label}
           </button>
@@ -282,7 +412,13 @@ export function Tabs({ value, onChange, options }) {
       {options.map((o) => {
         const I = o.icon;
         return (
-          <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}>
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={value === o.value}
+            onClick={() => onChange(o.value)}
+          >
             {I && <I aria-hidden />}
             {o.label}
             {o.count != null && <span className="inos-count">{o.count}</span>}
@@ -309,7 +445,10 @@ export function FormSection({ step, title, description, children, columns = 2, t
           </div>
         </div>
       )}
-      <div className={cx("inos-form-grid", columns === 3 && "inos-form-grid--3")} style={columns === 1 ? { gridTemplateColumns: "1fr" } : undefined}>
+      <div
+        className={cx('inos-form-grid', columns === 3 && 'inos-form-grid--3')}
+        style={columns === 1 ? { gridTemplateColumns: '1fr' } : undefined}
+      >
         {children}
       </div>
     </section>
@@ -319,33 +458,63 @@ export function FormSection({ step, title, description, children, columns = 2, t
 /** Wraps any control with label / hint / error. Pass `full` to span both columns. */
 export function Field({ label, required, optional, hint, error, children, full, htmlFor }) {
   return (
-    <div className={cx("inos-field", full && "span-full")}>
+    <div className={cx('inos-field', full && 'span-full')}>
       {label && (
         <label className="inos-label" htmlFor={htmlFor}>
           {label}
-          {required && <span className="req" aria-hidden>*</span>}
+          {required && (
+            <span className="req" aria-hidden>
+              *
+            </span>
+          )}
           {optional && <span className="opt">(optional)</span>}
         </label>
       )}
       {children}
-      {error ? <span className="inos-error">{error}</span> : hint ? <span className="inos-hint">{hint}</span> : null}
+      {error ? (
+        <span className="inos-error">{error}</span>
+      ) : hint ? (
+        <span className="inos-hint">{hint}</span>
+      ) : null}
     </div>
   );
 }
 
 export const TextInput = forwardRef(function TextInput({ className, invalid, ...p }, ref) {
-  return <input ref={ref} className={cx("inos-input", className)} aria-invalid={invalid || undefined} {...p} />;
-});
-export const SelectInput = forwardRef(function SelectInput({ className, invalid, children, placeholder, ...p }, ref) {
   return (
-    <select ref={ref} className={cx("inos-select", className)} aria-invalid={invalid || undefined} {...p}>
+    <input
+      ref={ref}
+      className={cx('inos-input', className)}
+      aria-invalid={invalid || undefined}
+      {...p}
+    />
+  );
+});
+export const SelectInput = forwardRef(function SelectInput(
+  { className, invalid, children, placeholder, ...p },
+  ref,
+) {
+  return (
+    <select
+      ref={ref}
+      className={cx('inos-select', className)}
+      aria-invalid={invalid || undefined}
+      {...p}
+    >
       {placeholder != null && <option value="">{placeholder}</option>}
       {children}
     </select>
   );
 });
 export const TextArea = forwardRef(function TextArea({ className, invalid, ...p }, ref) {
-  return <textarea ref={ref} className={cx("inos-textarea", className)} aria-invalid={invalid || undefined} {...p} />;
+  return (
+    <textarea
+      ref={ref}
+      className={cx('inos-textarea', className)}
+      aria-invalid={invalid || undefined}
+      {...p}
+    />
+  );
 });
 
 /** Big tap targets for small option sets (priority, type, status). options: [{value,label,icon?}] */
@@ -375,7 +544,16 @@ export function ChoiceGroup({ value, onChange, options, name }) {
 }
 
 /** Sticky bar at the bottom of a form: note on the left, Cancel + primary on the right. */
-export function FormActions({ note, onCancel, cancelLabel = "Cancel", submitLabel = "Save", submitting, submitDisabled, extra, onSubmit }) {
+export function FormActions({
+  note,
+  onCancel,
+  cancelLabel = 'Cancel',
+  submitLabel = 'Save',
+  submitting,
+  submitDisabled,
+  extra,
+  onSubmit,
+}) {
   return (
     <div className="inos-form-actions">
       {note && <span className="inos-form-actions__note">{note}</span>}
@@ -386,7 +564,13 @@ export function FormActions({ note, onCancel, cancelLabel = "Cancel", submitLabe
             {cancelLabel}
           </Button>
         )}
-        <Button variant="primary" type={onSubmit ? "button" : "submit"} onClick={onSubmit} loading={submitting} disabled={submitDisabled}>
+        <Button
+          variant="primary"
+          type={onSubmit ? 'button' : 'submit'}
+          onClick={onSubmit}
+          loading={submitting}
+          disabled={submitDisabled}
+        >
           {submitLabel}
         </Button>
       </div>
@@ -396,8 +580,8 @@ export function FormActions({ note, onCancel, cancelLabel = "Cancel", submitLabe
 
 /* ------------------------------------------------------------ folder card */
 
-const FOLDER_TONES = ["brand", "ok", "info", "lilac", "peach", "warn"];
-export const folderToneFor = (key = "") => {
+const FOLDER_TONES = ['brand', 'ok', 'info', 'lilac', 'peach', 'warn'];
+export const folderToneFor = (key = '') => {
   let h = 0;
   for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return FOLDER_TONES[h % FOLDER_TONES.length];
@@ -405,12 +589,16 @@ export const folderToneFor = (key = "") => {
 
 export function FolderCard({ title, subtitle, tone, meta, badge, footer, onClick, children }) {
   return (
-    <button type="button" className={cx("inos-folder", tone && `inos-folder--${tone}`)} onClick={onClick}>
+    <button
+      type="button"
+      className={cx('inos-folder', tone && `inos-folder--${tone}`)}
+      onClick={onClick}
+    >
       <div className="inos-folder__art" aria-hidden>
         <span className="inos-folder__sheet" />
         <span className="inos-folder__sheet" />
         <span className="inos-folder__sheet" />
-        {badge && <span style={{ position: "absolute", top: 12, right: 12 }}>{badge}</span>}
+        {badge && <span style={{ position: 'absolute', top: 12, right: 12 }}>{badge}</span>}
       </div>
       <div className="inos-folder__pocket">
         <span className="inos-folder__tab" aria-hidden>
@@ -423,7 +611,12 @@ export function FolderCard({ title, subtitle, tone, meta, badge, footer, onClick
           {subtitle && <p className="inos-folder__sub">{subtitle}</p>}
         </div>
         {children}
-        {(meta || footer) && <div className="inos-folder__foot">{meta}{footer}</div>}
+        {(meta || footer) && (
+          <div className="inos-folder__foot">
+            {meta}
+            {footer}
+          </div>
+        )}
       </div>
     </button>
   );

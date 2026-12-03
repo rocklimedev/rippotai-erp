@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { projectAccessContext } from '@/common/security/project-access';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Actor, DocFlowService } from './doc-flow.service';
@@ -129,6 +130,9 @@ export class ApprovalsService {
     const project = has(d.projectCol ?? undefined)
       ? `t.${q(d.projectCol!)}`
       : null;
+    const restrictedProjects =
+      projectAccessContext.getStore()?.projectIds ?? [];
+    const scope = d.projectLevel ? 't.id' : project;
     const rows: any[] = await this.sequelize.query(
       `SELECT t.id, ${t(d.statusCol)} AS status, ${t(cfg.codeCol)} AS code,
               ${t(cfg.nameCol)} AS name, ${t(d.versionCol)} AS version,
@@ -147,9 +151,13 @@ export class ApprovalsService {
                AND r.created_at >= ${updated})))
           ${has(d.deletedCol ?? 'deleted_at') ? `AND t.${q(d.deletedCol ?? 'deleted_at')} IS NULL` : ''}
           ${d.rowsWhere ? `AND t.id IN (SELECT id FROM ${q(d.table)} WHERE ${d.rowsWhere})` : ''}
+          ${scope && restrictedProjects.length ? `AND (${scope} IS NULL OR ${scope} NOT IN (:restrictedProjects))` : ''}
         ORDER BY since ASC
         LIMIT 500`,
-      { replacements: { states, type: d.key }, type: QueryTypes.SELECT },
+      {
+        replacements: { states, type: d.key, restrictedProjects },
+        type: QueryTypes.SELECT,
+      },
     );
     return rows.map((r) => {
       const v =

@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, Transaction, WhereOptions } from 'sequelize';
 import { LibraryItem } from './models/library-item.model';
@@ -103,14 +108,19 @@ export class LibraryService {
     return this.categoryModel.create({ name } as LibraryCategory);
   }
 
-  private async validateCategoryName(value: string, id?: string, transaction?: Transaction) {
+  private async validateCategoryName(
+    value: string,
+    id?: string,
+    transaction?: Transaction,
+  ) {
     const name = value.trim();
     if (!name) throw new BadRequestException('Category name is required');
     const existing = await this.categoryModel.findOne({
       where: { name, ...(id ? { id: { [Op.ne]: id } } : {}) },
       transaction,
     });
-    if (existing) throw new ConflictException('A category with this name already exists');
+    if (existing)
+      throw new ConflictException('A category with this name already exists');
     return name;
   }
 
@@ -123,7 +133,9 @@ export class LibraryService {
     return category;
   }
 
-  private categoryItemFilter(category: LibraryCategory): WhereOptions<LibraryItem> {
+  private categoryItemFilter(
+    category: LibraryCategory,
+  ): WhereOptions<LibraryItem> {
     return {
       [Op.or]: [
         { category_id: category.id },
@@ -152,7 +164,9 @@ export class LibraryService {
         transaction,
       });
       if (itemCount) {
-        throw new ConflictException('Move or remove this category’s library items before deleting it');
+        throw new ConflictException(
+          'Move or remove this category’s library items before deleting it',
+        );
       }
       await category.destroy({ transaction });
       return { id, deleted: true };

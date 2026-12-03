@@ -42,7 +42,10 @@ export class LibraryController {
 
   @RequirePermission('library:update')
   @Patch('categories/:id')
-  updateCategory(@Param('id') id: string, @Body() dto: CreateLibraryCategoryDto) {
+  updateCategory(
+    @Param('id') id: string,
+    @Body() dto: CreateLibraryCategoryDto,
+  ) {
     return this.libraryService.updateCategory(id, dto);
   }
 

@@ -39,7 +39,9 @@ export function resolveFileLinks(
 export class FileLinksInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler) {
     if (context.getType() !== 'http') return next.handle();
-    const request = context.switchToHttp().getRequest();
+    const http = context.switchToHttp();
+    const request = http.getRequest();
+    const response = http.getResponse();
     const permissions = request.user?.permissions;
     if (request.body && typeof request.body === 'object') {
       request.body = JSON.parse(
@@ -48,12 +50,16 @@ export class FileLinksInterceptor implements NestInterceptor {
         ),
       );
     }
-    return next
-      .handle()
-      .pipe(
-        map((data) =>
-          resolveFileLinks(data, Array.isArray(permissions) ? permissions : []),
-        ),
-      );
+    return next.handle().pipe(
+      map((data) => {
+        // Express helpers return the response itself. A manually sent response
+        // has no JSON payload for this or any outer interceptor to serialize.
+        if (data === response || response.headersSent) return undefined;
+        return resolveFileLinks(
+          data,
+          Array.isArray(permissions) ? permissions : [],
+        );
+      }),
+    );
   }
 }

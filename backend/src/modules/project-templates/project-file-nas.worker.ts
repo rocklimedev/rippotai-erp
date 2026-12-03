@@ -18,7 +18,7 @@ import { CdnService } from '../cdn/cdn.service';
 import { NasService, projectArchiveRoot } from '../cdn/nas.service';
 import { PlanOfActionPdfService } from '../plan-of-action/plan-of-action-pdf.service';
 import { ScopeOfWorkPdfService } from '../scope-of-work/scope-of-work-pdf.service';
-import { libraryFolder } from './library-folders';
+import { libraryFolder, otherLibraryFolders } from './library-folders';
 import {
   ProjectFile,
   projectFileKey,
@@ -36,6 +36,10 @@ function pathLabel(value: string) {
       .trim()
       .slice(0, 80) || 'File'
   );
+}
+
+function archiveFolderName(name: string) {
+  return name.replace(/[/\\<>:"|?*\p{Cc}]/gu, '-').replace(/[. ]+$/, '') || '_';
 }
 
 @Injectable()
@@ -171,16 +175,26 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       const stagedPath = join(scratch, 'file');
       await this.stage(file, stagedPath);
       step = 'checking approval';
-      if (!(await queryProjectFiles(this.db, { check: file })).length) {
+      const [approvedFile] = await queryProjectFiles(this.db, { check: file });
+      if (!approvedFile) {
         await this.setState(key, 'retry');
         return;
       }
       await this.setState(key, 'uploading');
-      const { folder, subfolder } = libraryFolder({
-        code: file.folderCode,
-        phaseCode: file.phaseCode,
-        targetType: file.kind === 'drawing' ? 'DRAWING' : 'DOCUMENT',
-      });
+      const type =
+        approvedFile.typeName === null
+          ? otherLibraryFolders[
+              approvedFile.typeId as keyof typeof otherLibraryFolders
+            ]
+          : {
+              name: approvedFile.typeName,
+              ...libraryFolder({
+                code: approvedFile.folderCode,
+                phaseCode: approvedFile.phaseCode,
+                targetType: approvedFile.targetType ?? 'DOCUMENT',
+              }),
+            };
+      const subfolder = 'subfolder' in type ? type.subfolder : undefined;
       const extension = extname(file.name) || extname(file.storageFilename);
       const safeExtension = /^\.[A-Za-z0-9]{1,16}$/.test(extension)
         ? extension
@@ -188,12 +202,12 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       step = 'uploading to NAS';
       await this.nas.archiveProjectFile(
         [
-          `Project-${pathLabel(file.projectCode || file.projectId)}-${file.projectId}`,
-          folder,
+          archiveFolderName(approvedFile.projectName),
+          type.folder,
           ...(subfolder
             ? [subfolder === 'pre-design' ? 'Pre Design' : 'Drawings']
             : []),
-          `Type-${pathLabel(file.folderCode)}-${file.typeId}`,
+          archiveFolderName(type.name),
           `File-${key}-${pathLabel(file.name.slice(0, file.name.length - extname(file.name).length))}${safeExtension}`,
         ],
         stagedPath,

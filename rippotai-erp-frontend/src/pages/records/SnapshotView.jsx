@@ -2,7 +2,7 @@
 // (document_snapshots: the main row + its child rows). Opened in a new tab
 // from "Open vN ↗" in the version history.
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Card, EmptyState, Page, PageHeader, prettyStatus } from '@/components/inos';
 import { useLazyGetDocRevisionQuery } from '@/api/doc-flow/doc-flow.api';
 import {
@@ -219,6 +219,8 @@ function ProcurementItems({ snapshot, comparison }) {
 
 export default function SnapshotView() {
   const { type, snapshotId } = useParams();
+  const [params] = useSearchParams();
+  const versionTerm = type === 'drawing' || params.get('label') === 'revision' ? 'Revision' : 'Version';
   const [load, { data, isLoading, isError, error }] = useLazyGetDocRevisionQuery();
   useEffect(() => {
     load({ type, snapshotId });
@@ -253,7 +255,7 @@ export default function SnapshotView() {
       ) : isError ? (
         <Card>
           <EmptyState
-            title="Version unavailable"
+            title={`${versionTerm} unavailable`}
             text={error?.data?.message || 'It may have been removed or you may not have access.'}
           />
         </Card>

@@ -82,7 +82,9 @@ export class DocumentsService {
     documentTypeId?: string;
     hiddenTypeIds?: string[];
   }): Promise<Document[]> {
-    const where: Record<string, unknown> = visibleDocumentTypeWhere(filters.hiddenTypeIds ?? []);
+    const where: Record<string, unknown> = visibleDocumentTypeWhere(
+      filters.hiddenTypeIds ?? [],
+    );
 
     // Only filter by project when supplied.
     if (filters.projectId) {

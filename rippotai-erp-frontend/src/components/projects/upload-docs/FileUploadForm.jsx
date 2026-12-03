@@ -37,7 +37,8 @@ import {
   projectCode,
   uploadRevision,
 } from '@/pages/design-studio/drawingUtils';
-import { asList, useFlowTypes, useProjectsList } from './uploadDocs';
+import { asList, uploadVersionTerm, useFlowTypes, useProjectsList } from './uploadDocs';
+import DrawingAreaPicker from './DrawingAreaPicker';
 import UploadTypePicker from './UploadTypePicker';
 import DrawingRoomPicker from './DrawingRoomPicker';
 import './simple-drawing-upload.css';
@@ -46,9 +47,9 @@ const MAX_BYTES = 500 * 1024 * 1024;
 const today = () => new Date().toISOString().slice(0, 10);
 const day = (d) => (d ? String(d).slice(0, 10) : '');
 
-const docVersionLabel = (record) => {
+const docVersionLabel = (record, versionTerm) => {
   const m = /(\d+)/.exec(String(record?.version || ''));
-  return m ? `V${Number(m[1]) + 1}` : 'new version';
+  return m ? `V${Number(m[1]) + 1}` : `new ${versionTerm}`;
 };
 
 export default function FileUploadForm({
@@ -66,6 +67,7 @@ export default function FileUploadForm({
   const { user } = useAuth();
   const dispatch = useDispatch();
   const isDrawing = cfg.target === 'DRAWING';
+  const versionTerm = uploadVersionTerm(cfg).toLowerCase();
   const editing = !!record;
   const { types: loadedTypes } = useFlowTypes(cfg);
   const types = typesProp?.length ? typesProp : loadedTypes;
@@ -82,6 +84,7 @@ export default function FileUploadForm({
   const [category, setCategory] = useState(null);
   const [nameInput, setName] = useState(editing ? record.title || '' : null);
   const [roomName, setRoomName] = useState(record?.roomName || '');
+  const [floorId, setFloorId] = useState();
   const [issueDate, setIssueDate] = useState(
     editing ? day(record.documentDate) || today() : today(),
   );
@@ -161,7 +164,7 @@ export default function FileUploadForm({
       ? nextRevisionLabel(existing)
       : 'V0'
     : existing
-      ? docVersionLabel(existing)
+      ? docVersionLabel(existing, versionTerm)
       : 'V1';
   const fileRequired = !editing;
 
@@ -196,6 +199,7 @@ export default function FileUploadForm({
         const details = {
           title: name.trim(),
           roomName: roomName || null,
+          ...(floorId !== undefined ? { floorId: floorId || null } : {}),
           ...(effectiveType ? { documentTypeId: effectiveType.id } : {}),
           ...(effectiveType?.name ? { discipline: effectiveType.name.slice(0, 100) } : {}),
           remarks: notes.trim() || null,
@@ -297,6 +301,7 @@ export default function FileUploadForm({
             onChange={(e) => {
               setProjectId(e.target.value);
               setRoomName('');
+              setFloorId(undefined);
             }}
             data-testid="sdu-project"
           >
@@ -335,12 +340,15 @@ export default function FileUploadForm({
           </Field>
         )}
         {isDrawing && (
-          <DrawingRoomPicker
-            projectId={projectId}
-            value={roomName}
-            onChange={setRoomName}
-            disabled={busy}
-          />
+          <>
+            <DrawingAreaPicker
+              projectId={projectId}
+              value={floorId ?? existing?.floorId}
+              onChange={setFloorId}
+              disabled={busy}
+            />
+            <DrawingRoomPicker projectId={projectId} value={roomName} onChange={setRoomName} disabled={busy} />
+          </>
         )}
         <Field
           label={isDrawing ? 'Drawing name' : 'Document name'}
@@ -389,7 +397,7 @@ export default function FileUploadForm({
         />
       </Field>
       <Field
-        label={editing ? `New version (${versionLabel})` : 'File'}
+        label={editing ? `New ${versionTerm} (${versionLabel})` : 'File'}
         required={fileRequired}
         optional={!fileRequired}
         hint={editing ? 'Leave empty to only save the details above.' : null}

@@ -257,3 +257,12 @@ export function cfgForRecord(kind, record) {
     }
   );
 }
+
+export function uploadVersionTerm(cfg) {
+  return cfg?.target === 'DRAWING' ||
+    cfg?.key === 'design' ||
+    cfg?.key?.startsWith('pre-design:') ||
+    cfg?.phaseCode === '03_PRE_DESIGN'
+    ? 'Revision'
+    : 'Version';
+}

@@ -9,7 +9,7 @@ import { useGetDocumentHubQuery } from '@/api/projects/document-hub.api';
 import { useAccess } from '@/hooks/use-permission';
 import { PRE_DESIGN_SLOTS, PROJECT_DOCUMENTS, UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
 import { canUseDocumentRoute } from '@/lib/permissions';
-import { formatDay, openRow, useFlowTypes } from './upload-docs/uploadDocs';
+import { formatDay, openRow, uploadVersionTerm, useFlowTypes } from './upload-docs/uploadDocs';
 import UploadDocModal from './upload-docs/UploadDocModal';
 import RevisionsModal from './upload-docs/RevisionsModal';
 import ContractTemplateModal from './upload-docs/ContractTemplateModal';
@@ -25,6 +25,7 @@ const hubRow = (doc, entry, project) => ({
   kind: doc.target === 'DRAWING' ? 'drawing' : 'document',
   typeId: entry.latest.document_type_id,
   typeName: doc.name,
+  versionTerm: uploadVersionTerm(UPLOAD_DOCUMENTS[doc.key]),
   projectId: project.id,
   projectName: project.name,
   version: entry.latest.version || 'V1',
@@ -240,7 +241,7 @@ export default function ProjectDocumentsHub({ project }) {
                       {doc.kind === 'upload' && uploadAllowed && r.exists && (
                         <IconBtn
                           icon={CloudUpload}
-                          label="Upload new version"
+                          label={`Upload new ${uploadVersionTerm(uploadConfig).toLowerCase()}`}
                           onClick={() => setUpload({ doc, existing: row })}
                           data-testid={`hub-upload-${doc.key}`}
                         />
@@ -294,7 +295,7 @@ export default function ProjectDocumentsHub({ project }) {
           onDone={() => setUpload(null)}
         />
       )}
-      {revisions && <RevisionsModal row={revisions} onClose={() => setRevisions(null)} />}
+      {revisions && <RevisionsModal row={revisions} versionTerm={revisions.versionTerm} onClose={() => setRevisions(null)} />}
       {templateConfig && <ContractTemplateModal cfg={templateConfig} projectId={project.id} onClose={() => setTemplateConfig(null)} />}
     </Card>
   );

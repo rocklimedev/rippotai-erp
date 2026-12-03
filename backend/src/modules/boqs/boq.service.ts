@@ -1062,7 +1062,9 @@ export class BoqService {
         {
           boq_id: boqId,
           name,
-          sort_order: dto.sort_order ?? (Number.isFinite(lastOrder) ? Number(lastOrder) + 1 : 0),
+          sort_order:
+            dto.sort_order ??
+            (Number.isFinite(lastOrder) ? Number(lastOrder) + 1 : 0),
         } as BoqCategory,
         { transaction: t },
       );
@@ -1304,7 +1306,11 @@ export class BoqService {
     return this.findOne(boqId);
   }
 
-  async reorderCategories(boqId: string, orderedIds: string[], actorId?: string) {
+  async reorderCategories(
+    boqId: string,
+    orderedIds: string[],
+    actorId?: string,
+  ) {
     await this.sequelize.transaction(async (transaction) => {
       await this.lockEditableBoq(boqId, transaction);
       const categories = await this.categoryModel.findAll({
@@ -1312,15 +1318,23 @@ export class BoqService {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      const byId = new Map(categories.map((category) => [category.id, category]));
+      const byId = new Map(
+        categories.map((category) => [category.id, category]),
+      );
       const ids = new Set(orderedIds);
-      if (orderedIds.length !== categories.length || ids.size !== categories.length ||
-          orderedIds.some((categoryId) => !byId.has(categoryId))) {
-        throw new BadRequestException('The BOQ categories changed. Reload the BOQ and try again.');
+      if (
+        orderedIds.length !== categories.length ||
+        ids.size !== categories.length ||
+        orderedIds.some((categoryId) => !byId.has(categoryId))
+      ) {
+        throw new BadRequestException(
+          'The BOQ categories changed. Reload the BOQ and try again.',
+        );
       }
       for (const [sort_order, categoryId] of orderedIds.entries()) {
         const category = byId.get(categoryId)!;
-        if (category.sort_order !== sort_order) await category.update({ sort_order }, { transaction });
+        if (category.sort_order !== sort_order)
+          await category.update({ sort_order }, { transaction });
       }
     });
 
@@ -1571,7 +1585,10 @@ export class BoqService {
   }
 
   private async lockEditableBoq(id: string, transaction: Transaction) {
-    const boq = await this.boqModel.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+    const boq = await this.boqModel.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
     if (!boq) throw new NotFoundException('BOQ not found');
     this.assertEditable(boq);
   }

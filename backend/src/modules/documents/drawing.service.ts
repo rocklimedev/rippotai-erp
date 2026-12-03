@@ -16,6 +16,8 @@ import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 import { CdnService } from '../cdn/cdn.service';
 import { GateEngineService } from '../gates/gate-engine.service';
 import { projectDownloadName } from '@/common/download-name';
+import { validateProjectFloor } from '../projects/project-floor';
+import { ProjectLocation } from '../projects/models/project_locations.model';
 
 import { buildDocketPdf, docketEntries } from './drawing-docket';
 
@@ -23,6 +25,7 @@ const DRAWING_INCLUDES = [
   { model: DocumentType },
   { model: DocumentRequirement },
   { model: DrawingRevision },
+  { model: ProjectLocation, as: 'area', attributes: ['id', 'name'] },
 ];
 
 @Injectable()
@@ -41,6 +44,7 @@ export class DrawingsService {
   ) {}
 
   async create(dto: CreateDrawingDto): Promise<Drawing> {
+    if (dto.floorId) await validateProjectFloor(dto.projectId, dto.floorId);
     let requirementId = dto.requirementId;
     if (dto.documentTypeId) {
       const type = await this.documentTypeModel.findByPk(dto.documentTypeId);
@@ -110,6 +114,10 @@ export class DrawingsService {
 
   async update(id: string, dto: UpdateDrawingDto): Promise<Drawing> {
     const drawing = await this.findOne(id);
+    const floorId = dto.floorId === undefined ? drawing.floorId : dto.floorId;
+    if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
+      await validateProjectFloor(dto.projectId ?? drawing.projectId, floorId);
+    }
 
     try {
       return await drawing.update({ ...dto } as any);

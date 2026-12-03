@@ -21,7 +21,9 @@ export interface ProjectFile {
   approved: number;
   folderCode: string;
   phaseCode: string;
-  projectCode: string | null;
+  projectName: string;
+  typeName: string | null;
+  targetType: 'DRAWING' | 'DOCUMENT' | null;
   state: 'staging' | 'uploading' | 'uploaded' | 'retry' | null;
 }
 
@@ -136,7 +138,7 @@ export function queryProjectFiles(
            ${fileType} AS typeId, f.storage_filename AS storageFilename,
            f.approved, COALESCE(dt.code, '') AS folderCode,
            COALESCE(dt.phase_code, f.phase_code, '') AS phaseCode,
-           p.code AS projectCode, s.state
+           p.name AS projectName, dt.name AS typeName, dt.target_type AS targetType, s.state
       FROM (${files}) f
       JOIN projects p ON p.id = f.project_id AND p.deleted_at IS NULL
       LEFT JOIN document_types dt ON dt.id = f.document_type_id AND dt.is_active = 1

@@ -52,7 +52,7 @@ export default function DocketModal({ cfg, rows, onClose }) {
       open
       onClose={onClose}
       title={`${cfg.name} — single PDF`}
-      description="Latest version of every drawing in a trade, merged into one PDF."
+      description="Latest revision of every drawing in a trade, merged into one PDF."
       width={620}
       testId="docket-modal"
       footer={

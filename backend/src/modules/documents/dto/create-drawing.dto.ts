@@ -13,6 +13,10 @@ export class CreateDrawingDto {
 
   @IsOptional()
   @IsUUID()
+  floorId?: string | null;
+
+  @IsOptional()
+  @IsUUID()
   documentTypeId?: string;
 
   @IsOptional()

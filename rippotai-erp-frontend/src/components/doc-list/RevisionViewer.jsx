@@ -72,28 +72,29 @@ function ChildTable({ name, rows }) {
   );
 }
 
-export default function RevisionViewer({ type, id, revision, name, onClose, onRestored }) {
+export default function RevisionViewer({ type, id, revision, name, onClose, onRestored, versionTerm = 'Version' }) {
   const { data, isLoading, isError } = useGetDocRevisionQuery({ type, snapshotId: revision.id });
   const [restore, { isLoading: restoring }] = useRestoreDocRevisionMutation();
   const snapshot = data?.data || {};
   const [mainTable, ...childTables] = Object.keys(snapshot);
   const main = snapshot[mainTable] || {};
+  const term = versionTerm.toLowerCase();
 
   const doRestore = async () => {
-    if (!(await appConfirm(`Restore v${revision.version} of ${name || "this document"}? The current version is kept in the history.`)))
+    if (!(await appConfirm(`Restore v${revision.version} of ${name || "this document"}? The current ${term} is kept in the history.`)))
       return;
     try {
       await restore({ type, id, snapshotId: revision.id }).unwrap();
-      toast.success(`v${revision.version} restored — it is now the current version and can be edited.`);
+      toast.success(`v${revision.version} restored — it is now the current ${term} and can be edited.`);
       onRestored?.();
     } catch (e) {
-      toast.error([e?.data?.message || "Could not restore this version"].flat().join(". "));
+      toast.error([e?.data?.message || `Could not restore this ${term}`].flat().join(". "));
     }
   };
 
   return createPortal(
     <div className="rv-overlay" onClick={onClose} role="presentation">
-      <div className="rv-dialog" role="dialog" aria-modal="true" aria-label={`Version ${revision.version}`} onClick={(e) => e.stopPropagation()} data-testid="revision-viewer">
+      <div className="rv-dialog" role="dialog" aria-modal="true" aria-label={`${versionTerm} ${revision.version}`} onClick={(e) => e.stopPropagation()} data-testid="revision-viewer">
         <div className="rv-head">
           <div>
             <h2>
@@ -106,7 +107,7 @@ export default function RevisionViewer({ type, id, revision, name, onClose, onRe
           </div>
           <div className="rv-head__actions">
             <Button variant="primary" size="sm" icon={RotateCcw} loading={restoring} onClick={doRestore} data-testid="revision-restore">
-              Restore this version
+              Restore this {term}
             </Button>
             <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
               <X size={16} aria-hidden />
@@ -114,8 +115,8 @@ export default function RevisionViewer({ type, id, revision, name, onClose, onRe
           </div>
         </div>
         <div className="rv-body">
-          {isLoading && <p className="cc-muted">Loading version…</p>}
-          {isError && <p className="cc-muted">Couldn't load this version.</p>}
+          {isLoading && <p className="cc-muted">Loading {term}…</p>}
+          {isError && <p className="cc-muted">Couldn't load this {term}.</p>}
           {data && (
             <>
               <dl className="rv-fields">

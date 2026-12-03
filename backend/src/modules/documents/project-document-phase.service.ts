@@ -483,7 +483,10 @@ export class ProjectDocumentPhaseService {
    *         └── Document Types
    *               └── Uploaded Documents
    */
-  async getProjectDocumentPhaseList(projectId: string, hiddenTypes: string[] = []) {
+  async getProjectDocumentPhaseList(
+    projectId: string,
+    hiddenTypes: string[] = [],
+  ) {
     /*
      * Load all DOCUMENTS phases.
      *

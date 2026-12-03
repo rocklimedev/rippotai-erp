@@ -29,6 +29,7 @@ export interface ProjectPlannerItemCreationAttributes {
   id?: string;
 
   planner_id: string;
+  floor_id?: string | null;
   task_template_id?: string | null;
   phase_id: string;
 
@@ -105,6 +106,9 @@ export class ProjectPlannerItem extends Model<
     allowNull: false,
   })
   declare planner_id: string;
+
+  @Column({ type: DataType.CHAR(36), allowNull: true })
+  declare floor_id: string | null;
 
   @Column({ type: DataType.CHAR(36), allowNull: true })
   declare task_template_id: string | null;

@@ -1,3 +1,4 @@
+import { projectAccessContext } from '@/common/security/project-access';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { QueryTypes } from 'sequelize';
@@ -149,6 +150,17 @@ export class SearchService {
          ))`
       : '';
     if (hiddenTypes?.length) replacements.hiddenTypes = hiddenTypes;
+    const access = projectAccessContext.getStore();
+    const projectAccessFilter = access
+      ? 'AND (project_id IS NULL OR project_id NOT IN (:restrictedProjects))'
+      : '';
+    const clientAccessFilter = access?.clientIds.length
+      ? "AND (index_name <> 'clients' OR document_id NOT IN (:restrictedClients))"
+      : '';
+    if (access) {
+      replacements.restrictedProjects = access.projectIds;
+      replacements.restrictedClients = access.clientIds;
+    }
     let total = 0;
     const buckets = new Map<string, number>();
     let best: any[] = [];
@@ -157,6 +169,7 @@ export class SearchService {
       const rows = await this.db.query<any>(
         `SELECT sequence_id, index_name, document_id, document FROM erp_search_documents
          WHERE index_name IN (:indices) AND sequence_id > :cursor AND (${filter}) ${documentAccessFilter}
+         ${projectAccessFilter} ${clientAccessFilter}
          ORDER BY sequence_id LIMIT 500`,
         { type: QueryTypes.SELECT, replacements },
       );

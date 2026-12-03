@@ -122,13 +122,16 @@ function indexPages(
         color: GREEN,
       });
       y -= 40;
-      page.drawText(fit(bold, `${meta.trade} - Drawing docket`, 28.25, W - 120), {
-        x: 60,
-        y,
-        size: 28.25,
-        font: bold,
-        color: GREEN,
-      });
+      page.drawText(
+        fit(bold, `${meta.trade} - Drawing docket`, 28.25, W - 120),
+        {
+          x: 60,
+          y,
+          size: 28.25,
+          font: bold,
+          color: GREEN,
+        },
+      );
       y -= 26;
       page.drawText(
         fit(
