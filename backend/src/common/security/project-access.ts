@@ -9,8 +9,9 @@ export interface ProjectAccess {
 
 export const projectAccessContext = new AsyncLocalStorage<ProjectAccess>();
 
+// REGEXP is available on MySQL and Percona Server 5.7.
 export const protectedProjectRoleSql =
-  "LOWER(TRIM(REGEXP_REPLACE(tm.role_label, '[[:space:]]+', ' '))) IN ('project lead', 'principal architect')";
+  "LOWER(tm.role_label) REGEXP '^[[:space:]]*(project[[:space:]]+lead|principal[[:space:]]+architect)[[:space:]]*$'";
 
 export function assertProjectAccess(projectId: unknown) {
   if (typeof projectId === 'string' &&
