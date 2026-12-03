@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 const publicDir = path.join(projectRoot, "public");
 
-const source = path.join(publicDir, "rippotai_logo.png");
+const source = path.join(publicDir, "rippotai-favicon.png");
 
 await sharp(source)
   .resize(192, 192, {
