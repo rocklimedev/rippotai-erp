@@ -94,7 +94,10 @@ export class NasStagingService {
             throw error;
           }
           try {
-            await pipeline(file.createReadStream({ autoClose: false }), destination);
+            await pipeline(
+              file.createReadStream({ autoClose: false }),
+              destination,
+            );
           } finally {
             await file.close().catch(() => undefined);
           }

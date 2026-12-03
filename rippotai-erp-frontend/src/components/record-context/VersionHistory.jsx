@@ -21,7 +21,7 @@ const vLabel = (v) => {
 };
 const time = (v) => (v ? new Date(v).getTime() || 0 : 0);
 
-function buildHistory(type, id, ctx, reviews, extraItems = []) {
+function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
   const items = [...extraItems];
   const files = ctx?.files ?? [];
   const cur = currentVersion(ctx, reviews);
@@ -46,7 +46,7 @@ function buildHistory(type, id, ctx, reviews, extraItems = []) {
         version: `v${cur}`,
         label: ctx.status ? prettyStatus(String(ctx.status).toLowerCase()) : "Current",
         at: ctx.updated_at,
-        note: "Current version",
+        note: `Current ${versionTerm.toLowerCase()}`,
       });
   }
 
@@ -69,7 +69,7 @@ function buildHistory(type, id, ctx, reviews, extraItems = []) {
       at: s.created_at,
       user: s.user_name,
       note: `Replaced by v${Number(s.version) + 1}`,
-      snapshot: `/projects/records/${type}/snapshot/${s.id}`,
+      snapshot: `/projects/records/${type}/snapshot/${s.id}${versionTerm === 'Revision' ? '?label=revision' : ''}`,
     });
 
   items.sort((a, b) => time(b.at) - time(a.at));
@@ -78,10 +78,10 @@ function buildHistory(type, id, ctx, reviews, extraItems = []) {
   return items;
 }
 
-export default function VersionHistory({ type, id, title = "Version & approval history", extraItems }) {
+export default function VersionHistory({ type, id, versionTerm = type === 'drawing' ? 'Revision' : 'Version', title = `${versionTerm} & approval history`, extraItems }) {
   const { ctx, reviews, isLoading } = useRecordContext(type, id);
   if (!type || !id) return null;
-  const items = buildHistory(type, id, ctx, reviews, extraItems);
+  const items = buildHistory(type, id, ctx, reviews, extraItems, versionTerm);
   return (
     <Card className="rc-card rc-history" title={title} data-testid="version-history">
       {isLoading && !ctx ? (

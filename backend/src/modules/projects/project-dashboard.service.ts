@@ -1,3 +1,4 @@
+import { projectAccessContext } from '@/common/security/project-access';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, fn, col, literal } from 'sequelize';
@@ -151,6 +152,7 @@ export class ProjectDashboardService {
   }
 
   private async buildProjectsProgressTrend(months: number) {
+    const restrictedProjects = projectAccessContext.getStore()?.projectIds ?? [];
     const data = await this.sequelize.query(
       `
       SELECT
@@ -158,12 +160,13 @@ export class ProjectDashboardService {
         AVG(progress_pct) as avg_progress
       FROM projects
       WHERE deleted_at IS NULL
+        ${restrictedProjects.length ? 'AND id NOT IN (:restrictedProjects)' : ''}
         AND created_at >= DATE_SUB(CURDATE(), INTERVAL :months MONTH)
       GROUP BY month
       ORDER BY month ASC
       `,
       {
-        replacements: { months },
+        replacements: { months, restrictedProjects },
         type: 'SELECT',
       },
     );

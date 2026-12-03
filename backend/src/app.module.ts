@@ -17,6 +17,7 @@ import { AppsModule } from './modules/rbac/app.module';
 import { UsersModule } from './modules/users/users.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { MaterialPaletteModule } from './modules/material-palette/material-palette.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 
@@ -109,6 +110,7 @@ import { ExportJobsModule } from './modules/exports/export-jobs.module';
     TeamModule,
     SettingsModule,
     ProjectsModule,
+    MaterialPaletteModule,
     ClientsModule,
     ProjectPlannerModule,
     WorkspaceModule,

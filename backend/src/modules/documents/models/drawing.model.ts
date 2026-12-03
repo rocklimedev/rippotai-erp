@@ -13,6 +13,7 @@ import {
 import { DocumentType } from '../../documents/models/document-type.model';
 import { DocumentRequirement } from '../../documents/models/document-requirement.model';
 import { DrawingRevision } from './drawing-revision.model';
+import { ProjectLocation } from '../../projects/models/project_locations.model';
 
 export type DrawingStatus =
   | 'Draft'
@@ -46,6 +47,13 @@ export class Drawing extends Model<Drawing> {
     allowNull: false,
   })
   declare projectId: string;
+
+  @ForeignKey(() => ProjectLocation)
+  @Column({ field: 'floor_id', type: DataType.CHAR(36), allowNull: true })
+  declare floorId: string | null;
+
+  @BelongsTo(() => ProjectLocation, { foreignKey: 'floorId', as: 'area' })
+  declare area: ProjectLocation | null;
 
   @ForeignKey(() => DocumentType)
   @Column({

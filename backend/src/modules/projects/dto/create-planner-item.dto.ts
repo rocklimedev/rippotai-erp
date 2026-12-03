@@ -11,6 +11,10 @@ import {
 } from 'class-validator';
 
 export class CreatePlannerItemDto {
+  @IsOptional()
+  @IsUUID()
+  floor_id?: string | null;
+
   @IsUUID()
   phase_id: string;
 

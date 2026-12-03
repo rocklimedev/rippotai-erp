@@ -2,6 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { QueryTypes } from 'sequelize';
+import { projectAccessContext } from '@/common/security/project-access';
+
+function visibleProject(column: string) {
+  return projectAccessContext.getStore()
+    ? `AND (${column} IS NULL OR ${column} NOT IN (:restrictedProjects))`
+    : '';
+}
 
 /**
  * Super-authority (ADMIN / SUPERADMIN) dashboard for the Command Center.
@@ -48,7 +55,10 @@ export class AuthorityService {
     try {
       return (await this.sequelize.query(sql, {
         type: QueryTypes.SELECT,
-        replacements,
+        replacements: {
+          ...replacements,
+          restrictedProjects: projectAccessContext.getStore()?.projectIds ?? [],
+        },
       })) as T[];
     } catch (e) {
       this.logger.warn(
@@ -96,7 +106,7 @@ export class AuthorityService {
           link: '/ledger/boq/all',
         },
         `SELECT x.id, COALESCE(x.title, x.boq_number) title, CONCAT_WS(' · ', p.name, x.boq_number) sub, x.total_value amount, x.updated_at date
-           FROM boqs x ${P} WHERE x.deleted_at IS NULL AND x.status = 'awaiting_approval' ORDER BY x.updated_at`,
+           FROM boqs x ${P} WHERE x.deleted_at IS NULL AND x.status = 'awaiting_approval' ${visibleProject('x.project_id')} ORDER BY x.updated_at`,
         (r) => `/ledger/boq/${r.id}`,
       ),
       this.queue(
@@ -109,7 +119,7 @@ export class AuthorityService {
           link: '/procurement/purchase-orders',
         },
         `SELECT x.id, x.po_number title, CONCAT_WS(' · ', x.agency_name, p.name) sub, x.total_amount amount, x.created_at date
-           FROM purchase_orders x ${P} WHERE x.status = 'PENDING_APPROVAL' ORDER BY x.created_at`,
+           FROM purchase_orders x ${P} WHERE x.status = 'PENDING_APPROVAL' ${visibleProject('x.project_id')} ORDER BY x.created_at`,
         (r) => `/procurement/purchase-orders/${r.id}`,
       ),
       this.queue(
@@ -121,7 +131,7 @@ export class AuthorityService {
           link: '/procurement/work-order/all',
         },
         `SELECT x.id, x.wo_id title, CONCAT_WS(' · ', COALESCE(x.contractor_company_name, x.contractor_name), COALESCE(p.name, x.project_name)) sub, x.total_amount amount, x.created_at date
-           FROM work_orders x ${P} WHERE x.status = 'PENDING_APPROVAL' ORDER BY x.created_at`,
+           FROM work_orders x ${P} WHERE x.status = 'PENDING_APPROVAL' ${visibleProject('x.project_id')} ORDER BY x.created_at`,
         (r) => `/procurement/work-order/${r.id}`,
       ),
       this.queue(
@@ -134,7 +144,7 @@ export class AuthorityService {
           link: '/ledger/budget-estimates/all',
         },
         `SELECT x.id, COALESCE(x.title, x.estimate_number) title, CONCAT_WS(' · ', p.name, x.estimate_number) sub, x.total_amount amount, x.updated_at date
-           FROM budget_estimates x ${P} WHERE x.status = 'submitted' ORDER BY x.updated_at`,
+           FROM budget_estimates x ${P} WHERE x.status = 'submitted' ${visibleProject('x.project_id')} ORDER BY x.updated_at`,
         (r) => `/ledger/budget-estimate/${r.id}`,
       ),
       this.queue(
@@ -149,7 +159,7 @@ export class AuthorityService {
         `SELECT x.id, CONCAT(p.name, ' — ', g.name) title, CONCAT('Gate ', g.code) sub, NULL amount, x.updated_at date, p.id project_id
            FROM project_gates x JOIN projects p ON p.id = x.project_id AND p.deleted_at IS NULL
            JOIN gate_definitions g ON g.id = x.gate_definition_id
-          WHERE x.status = 'READY' ORDER BY x.updated_at`,
+          WHERE x.status = 'READY' ${visibleProject('x.project_id')} ORDER BY x.updated_at`,
         (r) => `/projects/${r.project_id}`,
       ),
       this.queue(
@@ -161,7 +171,7 @@ export class AuthorityService {
           link: '/command-center',
         },
         `SELECT x.id, x.title, CONCAT_WS(' · ', p.name, REPLACE(x.status, '_', ' ')) sub, NULL amount, x.updated_at date, x.project_id
-           FROM documents x ${P} WHERE x.status IN ('submitted', 'under_review') ORDER BY x.updated_at`,
+           FROM documents x ${P} WHERE x.status IN ('submitted', 'under_review') ${visibleProject('x.project_id')} ORDER BY x.updated_at`,
         (r) => `/projects/${r.project_id}`,
         (r) => ((r.sub || '').includes('under review') ? 'info' : 'warn'),
       ),
@@ -179,6 +189,7 @@ export class AuthorityService {
            FROM payment_schedule_milestones m JOIN payment_schedules s ON s.id = m.payment_schedule_id AND s.deleted_at IS NULL
            JOIN projects p ON p.id = s.project_id
           WHERE m.status NOT IN ('PAID', 'WAIVED') AND m.due_date < CURDATE() AND m.amount > m.paid_amount
+          ${visibleProject('s.project_id')}
           ORDER BY m.due_date`,
         () => `/ledger/payment-schedule/all`,
         () => 'bad',
@@ -194,6 +205,7 @@ export class AuthorityService {
         },
         `SELECT x.id, x.title, CONCAT_WS(' · ', p.name, CONCAT('Level ', x.level), x.priority) sub, NULL amount, x.opened_at date, x.priority
            FROM automation_escalations x ${P} WHERE x.status IN ('OPEN', 'ACKNOWLEDGED')
+          ${visibleProject('x.project_id')}
           ORDER BY FIELD(x.priority, 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'), x.opened_at`,
         () => `/automation/escalations`,
         (r) =>
@@ -213,6 +225,7 @@ export class AuthorityService {
                 NULL amount, q.checked_at date
            FROM qc_sign_offs q JOIN projects p ON p.id = q.project_id
           WHERE q.result IN ('FAIL', 'REWORK')
+            ${visibleProject('q.project_id')}
             AND q.attempt_number = (SELECT MAX(q2.attempt_number) FROM qc_sign_offs q2
                                      WHERE q2.project_id = q.project_id AND q2.step_id = q.step_id AND q2.trade_team_id = q.trade_team_id)
           ORDER BY q.checked_at DESC`,
@@ -230,7 +243,8 @@ export class AuthorityService {
         },
         `SELECT x.id, CONCAT_WS(' — ', x.rfi_number, x.subject) title, CONCAT_WS(' · ', p.name, x.priority, CONCAT(DATEDIFF(CURDATE(), x.raised_at), ' days open')) sub,
                 NULL amount, x.raised_at date
-           FROM rfis x ${P} WHERE x.status = 'OPEN' AND x.raised_at < (NOW() - INTERVAL 3 DAY) ORDER BY x.raised_at`,
+           FROM rfis x ${P} WHERE x.status = 'OPEN' AND x.raised_at < (NOW() - INTERVAL 3 DAY)
+          ${visibleProject('x.project_id')} ORDER BY x.raised_at`,
         () => `/site-operations/rfis`,
         () => 'warn',
       ),
@@ -274,6 +288,7 @@ export class AuthorityService {
         LEFT JOIN (SELECT project_id, SUM(total_amount) committed FROM work_orders
                     WHERE status NOT IN ('DRAFT', 'PENDING_APPROVAL', 'CANCELLED') GROUP BY project_id) wo ON wo.project_id = p.id
        WHERE p.deleted_at IS NULL AND p.archived_at IS NULL
+       ${visibleProject('p.id')}
        ORDER BY contract DESC`);
     const list = projects.map((r) => {
       const contract = Number(r.contract) || 0,
@@ -331,7 +346,8 @@ export class AuthorityService {
       SELECT c.id, p.name project, p.id project_id, c.purpose, c.client_name, c.client_email, c.open_count,
              c.last_opened_at, c.expires_at, c.created_at, u.name created_by
         FROM client_links c LEFT JOIN projects p ON p.id = c.project_id LEFT JOIN users u ON u.id = c.created_by
-       WHERE c.revoked_at IS NULL AND c.expires_at > NOW() ORDER BY c.created_at DESC LIMIT 50`);
+       WHERE c.revoked_at IS NULL AND c.expires_at > NOW()
+       ${visibleProject('c.project_id')} ORDER BY c.created_at DESC LIMIT 50`);
     const sensitive = await this.rows(`
       SELECT a.id, a.action, a.entity_type, a.entity_label, a.user_email, a.user_role, a.ip_address, a.created_at
         FROM activity_logs a
@@ -341,7 +357,7 @@ export class AuthorityService {
       SELECT x.id, p.name project, p.id project_id, g.name gate, x.cleared_at, u.name cleared_by, x.remarks
         FROM project_gates x JOIN projects p ON p.id = x.project_id JOIN gate_definitions g ON g.id = x.gate_definition_id
         LEFT JOIN users u ON u.id = x.cleared_by
-       WHERE x.overridden = 1 ORDER BY x.cleared_at DESC LIMIT 20`);
+       WHERE x.overridden = 1 ${visibleProject('x.project_id')} ORDER BY x.cleared_at DESC LIMIT 20`);
     const now = Date.now();
     return {
       summary: {

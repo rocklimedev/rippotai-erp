@@ -42,6 +42,7 @@ import { useGetUsersQuery } from '@/api/users/user.api';
 import { useGetDocumentTypesQuery } from '@/api/documents/document.api';
 import UploadTypePicker from '@/components/projects/upload-docs/UploadTypePicker';
 import DrawingRoomPicker from '@/components/projects/upload-docs/DrawingRoomPicker';
+import DrawingAreaPicker from '@/components/projects/upload-docs/DrawingAreaPicker';
 
 import { FileThumb, ProjectPicker } from './DrawingBits';
 import {
@@ -86,6 +87,7 @@ export default function DrawingUploadPage({
 
   const presetDrawingId = target ? '' : params.get('drawing') || '';
   const [projectId, setProjectId] = useState(target?.projectId || params.get('project') || '');
+  const [floorId, setFloorId] = useState(() => target ? '' : params.get('floor') || '');
   const [defaults, setDefaults] = useState(() => ({
     title: target?.name || '',
     documentTypeId: target?.documentTypeId || params.get('documentTypeId') || '',
@@ -333,6 +335,7 @@ export default function DrawingUploadPage({
   const changeProject = (id) => {
     if (id === projectId) return;
     setProjectId(id);
+    setFloorId('');
     setDefaults((current) => ({ ...current, roomName: '' }));
     setItems((current) => current.map((item) => ({ ...item, roomName: '' })));
   };
@@ -389,6 +392,7 @@ export default function DrawingUploadPage({
           const created = await createDrawing(
             clean({
               projectId,
+              floorId,
               documentTypeId: it.documentTypeId,
               title: it.title.trim(),
               roomName: it.roomName,
@@ -872,6 +876,8 @@ export default function DrawingUploadPage({
                   />
                 )}
               </Field>
+              <DrawingAreaPicker projectId={projectId} value={singleExisting?.floorId ?? floorId}
+                onChange={setFloorId} disabled={busy || includesRevision} />
               <DrawingRoomPicker
                 projectId={projectId}
                 value={

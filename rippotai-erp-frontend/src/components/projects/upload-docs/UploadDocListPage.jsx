@@ -8,7 +8,7 @@ import DocumentListPage from '@/components/doc-list/DocumentListPage';
 import { useDeleteDocumentMutation } from '@/api/documents/document.api';
 import { useDeleteDrawingMutation } from '@/api/documents/drawing.api';
 import { UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
-import { useUploadRows, viewPathFor } from './uploadDocs';
+import { uploadVersionTerm, useUploadRows, viewPathFor } from './uploadDocs';
 import UploadDocModal from './UploadDocModal';
 import DocketModal from './DocketModal';
 import ContractTemplateModal from './ContractTemplateModal';
@@ -58,7 +58,8 @@ export default function UploadDocListPage({ docKey, actions }) {
           version: versionNumber(r),
           status: r.status,
           updatedAt: r.updatedAt,
-          search: [r.typeName, r.title, r.record?.roomName].filter(Boolean).join(' '),
+          search: [r.typeName, r.title, r.record?.roomName, r.record?.area?.name].filter(Boolean).join(' '),
+          areaName: isDrawing ? r.record?.area?.name : undefined,
           group: isDrawing ? r.typeName || r.record?.title || null : null,
         })}
         onView={(row) => nav(viewPathFor(row.raw, cfg.listPath))}
@@ -73,7 +74,9 @@ export default function UploadDocListPage({ docKey, actions }) {
         createLabel="Upload"
         // Design and drawing lists hold several documents per project: show which one.
         nameColumn={isDrawing ? 'Drawing' : cfg.phaseCode ? 'Document' : undefined}
+        versionTerm={uploadVersionTerm(cfg)}
         groupFilter={isDrawing ? 'All drawings' : undefined}
+        areaFilter={isDrawing}
         headerActions={
           <>
             {cfg.hasTemplates && (

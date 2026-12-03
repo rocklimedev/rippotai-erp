@@ -32,6 +32,27 @@ function model(name: string, records: ReturnType<typeof row>[]) {
 }
 
 describe('SharedProjectDataService', () => {
+  it('merges signed-off brief spaces with the latest approved recce rooms', async () => {
+    const brief = { findOne: jest.fn().mockResolvedValue(row({
+      spaceRequirements: [{ spaceName: 'Kitchen' }, { spaceName: 'Dining' }],
+    })) };
+    const recce = { findByPk: jest.fn().mockResolvedValue(row({
+      rooms: [{ room_name: ' kitchen ' }, { room_name: 'Entry' }],
+    })) };
+    const query = jest.fn().mockResolvedValue([{ id: 'approved-recce' }]);
+    const service = new SharedProjectDataService({
+      models: { ProjectBrief: brief, SiteRecce: recce }, query,
+    } as any);
+
+    const spaces = await service.confirmedPlannerSpaces('project');
+    expect(spaces.map(({ name }) => name.toLowerCase()).sort()).toEqual(['dining', 'entry', 'kitchen']);
+    expect(brief.findOne).toHaveBeenCalledWith(expect.objectContaining({
+      where: { projectId: 'project', status: 'SIGNED_OFF' },
+    }));
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("r.created_at >= s.updated_at"), expect.anything());
+    expect(recce.findByPk).toHaveBeenCalledWith('approved-recce', expect.objectContaining({ include: ['rooms'] }));
+  });
+
   it('prefers the previous document over master data and never reads future documents', async () => {
     const brief = model('ProjectBrief', [
       row({ id: 'brief-a', projectId: 'a', siteAddress: 'Brief address' }),

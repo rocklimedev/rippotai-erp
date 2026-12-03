@@ -77,7 +77,7 @@ function Cover({ m }) {
       />
       <Line x1={408} x2={552} y={246.4} c={GOLD} sw={1.5} />
       <T x={0} y={265.7} s={18} c={GOLD} w={960} align="center" ls={2.2}>
-        MATERIAL PALLETE
+        MATERIAL PALETTE
       </T>
       {rows.map(([label, value], i) => (
         <div key={label}>
@@ -94,11 +94,11 @@ function Cover({ m }) {
   );
 }
 
-function Index({ m }) {
+function Index({ sections }) {
   // template rows: section heading → gold rule, entries 33.9 pt apart with grey rules
   let y = 100.7;
   const blocks = [];
-  m.sections.forEach((sec, si) => {
+  sections.forEach((sec, si) => {
     const top = y;
     blocks.push(
       <div key={`s${si}`}>
@@ -118,6 +118,10 @@ function Index({ m }) {
             s={14}
             c={G}
             style={{
+              maxWidth: pt(745),
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
               textDecoration: 'underline',
               textDecorationThickness: '1pt',
               textUnderlineOffset: '2pt',
@@ -229,10 +233,11 @@ function MaterialPage({ p }) {
       >
         <div
           style={{
-            fontSize: pt(16.5),
+            fontSize: pt(p.name.length > 90 ? 10 : 16.5),
             fontWeight: 700,
             color: G,
-            lineHeight: pt(17),
+            lineHeight: pt(p.name.length > 90 ? 11 : 17),
+            overflowWrap: 'anywhere',
             fontFamily: 'Lato, sans-serif',
           }}
         >
@@ -254,7 +259,9 @@ function MaterialPage({ p }) {
       </div>
       <Line x1={703.8} x2={885.2} y={236.4} />
       {rows.map(([label, value], i) => {
-        const y = 256.2 + 20.2 * i;
+        const brand = String(rows[0]?.[1] ?? '');
+        const longBrand = rows.length === 5 && brand.length > 30;
+        const y = 256.2 + 20.2 * i + (longBrand && i > 0 ? Math.ceil(brand.length / 17) * 8 : 0);
         return (
           <div key={label}>
             <T x={703.8} y={y} s={9} c={SAGE} wt={700} ls={0.5}>
@@ -263,7 +270,7 @@ function MaterialPage({ p }) {
             <T
               x={799.1}
               y={y - 0.9}
-              s={label === 'NOTES' || String(value).length > 16 ? 9 : 11}
+              s={longBrand && i === 0 ? 7 : label === 'NOTES' || String(value).length > 16 ? 9 : 11}
               c={INK}
               w={95}
               lh={label === 'NOTES' ? 11 : undefined}
@@ -373,7 +380,9 @@ const MaterialPaletteDocument = forwardRef(function MaterialPaletteDocument(prop
   return (
     <div ref={ref} className="ts-doc bp-deck mp-deck" data-page-width="960" data-page-height="540">
       <Cover m={m} />
-      <Index m={m} />
+      {m.indexPages.map((sections, index) => (
+        <Index key={index} sections={sections} />
+      ))}
       {m.pages.map((p) => (
         <MaterialPage key={p.key} p={p} />
       ))}

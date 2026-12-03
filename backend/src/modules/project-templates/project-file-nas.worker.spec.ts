@@ -11,7 +11,9 @@ describe('Approved project file NAS worker', () => {
     id: 'revision',
     sourceId: 'revision',
     projectId: 'project',
-    projectCode: 'PR-1',
+    projectName: 'Café & Studio (Phase 1)',
+    typeName: 'Proposed Layout',
+    targetType: 'DRAWING',
     typeId: 'layout',
     kind: 'drawing',
     name: 'Layout.pdf',
@@ -68,10 +70,10 @@ describe('Approved project file NAS worker', () => {
     await worker['run'];
     expect(nas.archiveProjectFile).toHaveBeenCalledWith(
       [
-        'Project-PR-1-project',
+        'Café & Studio (Phase 1)',
         'Design',
         'Pre Design',
-        'Type-PRE_PROPOSED_LAYOUT-layout',
+        'Proposed Layout',
         expect.stringMatching(/Layout\.pdf$/),
       ],
       expect.any(String),

@@ -8,6 +8,10 @@ import {
 import { randomUUID } from 'crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import {
+  assertProjectAccess,
+  projectAccessContext,
+} from '@/common/security/project-access';
 import { NotificationType } from '@/common/enums';
 import {
   assertDocumentTypeAccess,
@@ -171,6 +175,9 @@ export class DocFlowService {
       `SELECT * FROM ${q(d.table)} WHERE id = :id LIMIT 1`,
       { replacements: { id }, type: QueryTypes.SELECT },
     );
+    assertProjectAccess(
+      d.projectLevel ? id : d.projectCol && row?.[d.projectCol],
+    );
     return row;
   }
 
@@ -219,6 +226,7 @@ export class DocFlowService {
   async listReviews(actor: Actor, type: string, entityId: string) {
     const d = this.type(type);
     await this.assertRead(actor, d);
+    if (projectAccessContext.getStore()) await this.row(d, entityId);
     const reviews = await this.sequelize.query(
       `SELECT r.id, r.action, r.comment, r.version, r.created_at,
               r.user_id, u.name AS user_name
@@ -253,6 +261,10 @@ export class DocFlowService {
     );
     if (!row) throw new NotFoundException('Revision not found.');
     const data = JSON.parse(row.data || '{}');
+    if (projectAccessContext.getStore()) {
+      await this.row(d, row.entity_id);
+      if (d.projectCol) assertProjectAccess(data[d.table]?.[d.projectCol]);
+    }
     if (type !== 'procurement-sheet') return { ...row, data };
 
     const { procurement_after: saved, ...snapshot } = data;
@@ -459,7 +471,15 @@ export class DocFlowService {
   async meta(actor: Actor, type: string, ids?: string[]) {
     const d = this.type(type);
     await this.assertRead(actor, d);
-    const filter = ids?.length ? 'AND entity_id IN (:ids)' : '';
+    const restrictedProjects =
+      projectAccessContext.getStore()?.projectIds ?? [];
+    const scope = d.projectLevel ? 'id' : d.projectCol;
+    const visible =
+      scope && restrictedProjects.length
+        ? `AND entity_id IN (SELECT id FROM ${q(d.table)}
+           WHERE ${q(scope)} IS NULL OR ${q(scope)} NOT IN (:restrictedProjects))`
+        : '';
+    const filter = `${ids?.length ? 'AND entity_id IN (:ids)' : ''} ${visible}`;
     const reviews: any[] = await this.sequelize.query(
       `SELECT r.entity_id, r.action, r.comment, r.created_at, u.name AS user_name, c.n
          FROM document_reviews r
@@ -469,13 +489,19 @@ export class DocFlowService {
            ON c.entity_id = r.entity_id AND c.at = r.created_at
          LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('r.user_id')}
         WHERE r.entity_type = :type`,
-      { replacements: { type, ids }, type: QueryTypes.SELECT },
+      {
+        replacements: { type, ids, restrictedProjects },
+        type: QueryTypes.SELECT,
+      },
     );
     const snaps: any[] = await this.sequelize.query(
       `SELECT entity_id, COUNT(*) AS n, MAX(version) AS v, MAX(created_at) AS at
          FROM document_snapshots WHERE entity_type = :type ${filter}
         GROUP BY entity_id`,
-      { replacements: { type, ids }, type: QueryTypes.SELECT },
+      {
+        replacements: { type, ids, restrictedProjects },
+        type: QueryTypes.SELECT,
+      },
     );
     const out: Record<string, any> = {};
     const entry = (id: string) =>
@@ -534,6 +560,12 @@ export class DocFlowService {
     ].filter(Boolean);
     const name = d.projectLevel ? 'name' : d.nameCol ? q(d.nameCol) : 'NULL';
     const project = d.projectCol ? q(d.projectCol) : 'NULL';
+    const restrictedProjects =
+      projectAccessContext.getStore()?.projectIds ?? [];
+    const scope = d.projectLevel ? 'id' : project;
+    if (restrictedProjects.length && scope !== 'NULL') {
+      where.push(`(${scope} IS NULL OR ${scope} NOT IN (:restrictedProjects))`);
+    }
     const status = d.statusCol ? q(d.statusCol) : 'NULL';
     const owner = d.ownerCol ? q(d.ownerCol) : 'NULL';
     const updated = d.projectLevel
@@ -544,7 +576,7 @@ export class DocFlowService {
               ${owner} AS owner_id, ${updated} AS updated_at
          FROM ${q(d.table)} ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
         ORDER BY updated_at DESC LIMIT 2000`,
-      { type: QueryTypes.SELECT },
+      { type: QueryTypes.SELECT, replacements: { restrictedProjects } },
     );
   }
 
@@ -552,6 +584,7 @@ export class DocFlowService {
   async existing(actor: Actor, type: string, projectId: string) {
     const d = this.type(type);
     await this.assertRead(actor, d);
+    assertProjectAccess(projectId);
     if (!projectId || !d.projectCol || d.projectLevel) return { id: null };
     const order =
       d.versionChain && d.versionCol ? `${q(d.versionCol)} DESC,` : '';
@@ -600,6 +633,9 @@ export class DocFlowService {
       { replacements: { key }, type: QueryTypes.SELECT },
     );
     if (!row) return undefined;
+    assertProjectAccess(
+      d.projectLevel ? row.id : d.projectCol && row[d.projectCol],
+    );
     const data: Record<string, any> = { [d.table]: row };
     for (const c of await this.childTables(d.table)) {
       if (c.via) {

@@ -9,15 +9,17 @@ import {
   useListPlannerPhasesQuery,
 } from '../../api/documents/project-planner.api';
 import { VIEW_COLUMNS, VIEW_MODULE, mainPlanner, viewRows } from './plannerModel';
+import PlannerFloorSelect from './PlannerFloorSelect';
 
 const NEW_PHASE = '__new__';
 
-export function PlannerNewRow({ overview, view, refresh }) {
+export function PlannerNewRow({ overview, view, refresh, floors, initialFloor }) {
   const formId = useId();
   const [phaseId, setPhaseId] = useState('');
   const [newPhase, setNewPhase] = useState('');
   const [name, setName] = useState('');
   const [details, setDetails] = useState('');
+  const [floorId, setFloorId] = useState(initialFloor);
   const [start, setStart] = useState('');
   const [date, setDate] = useState('');
   const [remarks, setRemarks] = useState('');
@@ -63,6 +65,7 @@ export function PlannerNewRow({ overview, view, refresh }) {
             item_type: type,
             category_name: name.trim(),
             vendor_name: details.trim() || undefined,
+            floor_id: floorId || undefined,
             planned_start_date: start || undefined,
             planned_end_date: date || undefined,
             remarks: remarks.trim() || undefined,
@@ -84,6 +87,7 @@ export function PlannerNewRow({ overview, view, refresh }) {
             phase_id: phase,
             work_name: name.trim(),
             details: details.trim() || undefined,
+            floor_id: floorId || undefined,
             planned_start_date: start || undefined,
             planned_end_date: date || undefined,
             remarks: remarks.trim() || undefined,
@@ -165,6 +169,7 @@ export function PlannerNewRow({ overview, view, refresh }) {
       <td>
         <Input form={formId} aria-label={cols.c} placeholder={cols.c} value={details} disabled={busy} onChange={(e) => setDetails(e.target.value)} />
       </td>
+      <td><PlannerFloorSelect floors={floors} value={floorId} onChange={setFloorId} disabled={busy} form={formId} label="New row area or space" /></td>
       <td>
         <Input form={formId} type="date" aria-label="Start date" value={start} disabled={busy} onChange={(e) => setStart(e.target.value)} />
       </td>

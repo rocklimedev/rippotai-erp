@@ -7,7 +7,9 @@ import {
   signFileReference,
   verifyFileAccess,
 } from './file-access';
-import { resolveFileLinks } from './file-links.interceptor';
+import { FileLinksInterceptor, resolveFileLinks } from './file-links.interceptor';
+import type { ExecutionContext } from '@nestjs/common';
+import { lastValueFrom, of } from 'rxjs';
 import { localPrivateCdn } from './local-private-cdn';
 import { Readable, Writable } from 'stream';
 
@@ -198,6 +200,28 @@ describe('Absolute CDN URLs and original remote directory', () => {
     expect(links.legacy.startsWith(reference + '?')).toBe(true);
     expect(resolveFileLinks({ url: reference }, [])).toEqual({ url: null });
     expect(cdnBaseUrl()).toBe(base);
+  });
+
+  it('skips the Express response object when a handler sends its own response', async () => {
+    const socket = { parser: {} as { socket?: object } };
+    socket.parser.socket = socket;
+    const response = { socket, headersSent: true };
+    const request = { user: { permissions: ['documents:read'] } };
+    const context = {
+      getType: () => 'http',
+      switchToHttp: () => ({ getRequest: () => request, getResponse: () => response }),
+    } as unknown as ExecutionContext;
+    const interceptor = new FileLinksInterceptor();
+
+    await expect(lastValueFrom(interceptor.intercept(context, {
+      handle: () => of(response),
+    }))).resolves.toBeUndefined();
+
+    response.headersSent = false;
+    const result = await lastValueFrom(interceptor.intercept(context, {
+      handle: () => of({ url: reference }),
+    }));
+    expect(result).toEqual({ url: expect.stringContaining(`${reference}?expires=`) });
   });
 
   it('still denies the same leaked CDN capability after expiration', () => {

@@ -42,13 +42,14 @@ import { Vendor } from '@/modules/vendors/models/vendors.model';
 import { ProjectPhase } from './models/project-phase.model';
 import { ProjectPlanner } from './models/project_planners.model';
 import { ProjectPlannerItem } from './models/project_planner_items.model';
-import { ProjectLocation } from './models/project_locations.model';
+import { ProjectLocation, type ProjectLocationCreationAttributes } from './models/project_locations.model';
 import { ProjectPlannerItemLocation } from './models/project_planner_item_locations.model';
 import { ProjectProcurementItem } from './models/project_procurement_items.model';
 import { PlannerTaskTemplate } from './models/planner-task-template.model';
 import { WORKBOOK_TEMPLATE } from './planner-workbook-template';
 import { buildPlannerWorkbook } from './planner-excel';
 import { EvidenceRow, evidenceFor } from './planner-evidence';
+import { validateProjectFloor } from './project-floor';
 
 @Injectable()
 export class ProjectPlannerService {
@@ -177,58 +178,8 @@ export class ProjectPlannerService {
         if (!planner.planned_end_date && end) timeline.planned_end_date = end;
         if (Object.keys(timeline).length)
           await planner.update(timeline, { transaction });
-        const existingLocations = await this.locationModel.findAll({
-          where: { project_id: projectId },
-          transaction,
-        });
-        if (!existingLocations.length) {
-          const recce = context.documents['site-recce'];
-          const scope = context.documents['scope-of-work'];
-          const spaces = (scope?.items || [])
-            .map((item: any) => item.projectSpace?.name)
-            .filter(Boolean);
-          const rooms = ((context.shared?.rooms as { name?: string }[]) || [])
-            .map((room) => room.name)
-            .filter(Boolean);
-          const names = spaces.length
-            ? spaces
-            : rooms.length
-              ? rooms
-              : recce?.rooms?.length
-                ? recce.rooms.map((room: any) => room.room_name)
-                : (brief?.spaceRequirements || []).map(
-                    (room: any) => room.spaceName,
-                  );
-          if (names.length) {
-            const floor = await this.locationModel.create(
-              {
-                project_id: projectId,
-                name: recce?.unit_floor_no
-                  ? `Floor ${recce.unit_floor_no}`
-                  : 'Site Floor',
-                type: PlannerLocationType.FLOOR,
-                sort_order: 0,
-              },
-              { transaction },
-            );
-            const seen = new Set<string>();
-            for (const name of names) {
-              const normalized = String(name).trim().toLowerCase();
-              if (!normalized || seen.has(normalized)) continue;
-              seen.add(normalized);
-              await this.locationModel.create(
-                {
-                  project_id: projectId,
-                  parent_id: floor.id,
-                  name: String(name).trim(),
-                  type: PlannerLocationType.ROOM,
-                  sort_order: seen.size,
-                },
-                { transaction },
-              );
-            }
-          }
-        }
+        const spaces = await this.sharedProjectData.confirmedPlannerSpaces(projectId, transaction);
+        await this.addMissingPlannerSpaces(projectId, spaces, transaction);
       }
       return [planner];
     });
@@ -396,6 +347,7 @@ export class ProjectPlannerService {
       });
 
       this.ensureTaskPlanner(planner);
+      if (payload.floor_id) await validateProjectFloor(planner.project_id, payload.floor_id, transaction);
 
       const phase = await this.validatePlannerPhase(
         planner,
@@ -412,6 +364,7 @@ export class ProjectPlannerService {
           planner_id: planner.id,
 
           phase_id: phase.id,
+          floor_id: payload.floor_id ?? null,
 
           work_name: payload.work_name ?? null,
 
@@ -597,6 +550,10 @@ export class ProjectPlannerService {
         throw new NotFoundException('Planner not found for planner item');
       }
 
+      if (payload.floor_id !== undefined) {
+        await validateProjectFloor(item.planner.project_id, payload.floor_id, transaction);
+      }
+
       if (payload.phase_id) {
         await this.validatePlannerPhase(
           item.planner,
@@ -708,6 +665,7 @@ export class ProjectPlannerService {
       throw new NotFoundException('Project not found');
     }
 
+    await this.ensurePlannerSpaces(project.id);
     const locations = await this.locationModel.findAll({
       where: {
         project_id: projectId,
@@ -1054,6 +1012,7 @@ export class ProjectPlannerService {
     const planner = await this.getPlannerOrFail(plannerId);
 
     this.ensureProcurementPlanner(planner);
+    if (payload.floor_id) await validateProjectFloor(planner.project_id, payload.floor_id);
 
     if (payload.vendor_id) {
       const vendor = await Vendor.findByPk(payload.vendor_id);
@@ -1065,6 +1024,7 @@ export class ProjectPlannerService {
 
     return this.procurementItemModel.create({
       planner_id: planner.id,
+      floor_id: payload.floor_id ?? null,
 
       item_type: payload.item_type,
 
@@ -1144,6 +1104,11 @@ export class ProjectPlannerService {
       throw new NotFoundException('Procurement item not found');
     }
 
+    if (payload.floor_id !== undefined) {
+      const planner = await this.getPlannerOrFail(item.planner_id);
+      await validateProjectFloor(planner.project_id, payload.floor_id);
+    }
+
     if (payload.vendor_id) {
       const vendor = await Vendor.findByPk(payload.vendor_id);
 
@@ -1194,6 +1159,7 @@ export class ProjectPlannerService {
       throw new NotFoundException('Project not found');
     }
 
+    await this.ensurePlannerSpaces(project.id);
     const planners = await this.plannerModel.findAll({
       where: {
         project_id: projectId,
@@ -1351,12 +1317,12 @@ export class ProjectPlannerService {
   private async projectEvidence(projectId: string): Promise<EvidenceRow[]> {
     try {
       const [docs] = await this.sequelize.query(
-        `SELECT dt.phase_code, dt.name, d.title, d.created_at
+        `SELECT dt.phase_code, dt.name, d.title, d.created_at, NULL AS floor_id
            FROM documents d
            JOIN document_types dt ON dt.id = d.document_type_id
           WHERE d.project_id = :projectId
          UNION ALL
-         SELECT COALESCE(dt.phase_code, dr.phase_code) AS phase_code, dt.name, dr.title, dr.created_at
+         SELECT COALESCE(dt.phase_code, dr.phase_code) AS phase_code, dt.name, dr.title, dr.created_at, dr.floor_id
            FROM drawings dr
            LEFT JOIN document_types dt ON dt.id = dr.document_type_id
           WHERE dr.project_id = :projectId`,
@@ -1913,6 +1879,43 @@ export class ProjectPlannerService {
   // ============================================================
   // BUILD LOCATION TREE
   // ============================================================
+
+  private async ensurePlannerSpaces(projectId: string) {
+    if (!this.sharedProjectData) return;
+    const spaces = await this.sharedProjectData.confirmedPlannerSpaces(projectId);
+    if (!spaces.length) return;
+    const locations = await this.locationModel.findAll({ where: { project_id: projectId } });
+    const names = new Set(locations.map(({ name }) => this.normalizeTemplateValue(name)));
+    if (spaces.every(({ name }) => names.has(this.normalizeTemplateValue(name)))) return;
+
+    await this.sequelize.transaction(async (transaction) => {
+      const project = await this.projectModel.findByPk(projectId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (project) await this.addMissingPlannerSpaces(projectId, spaces, transaction);
+    });
+  }
+
+  private async addMissingPlannerSpaces(
+    projectId: string,
+    spaces: { name: string }[],
+    transaction: Transaction,
+  ) {
+    if (!spaces.length) return;
+    const locations = await this.locationModel.findAll({ where: { project_id: projectId }, transaction });
+    const names = new Set(locations.map(({ name }) => this.normalizeTemplateValue(name)));
+    let sortOrder = Math.max(0, ...locations.map(({ sort_order }) => sort_order));
+    const missing: ProjectLocationCreationAttributes[] = [];
+    for (const space of spaces) {
+      const name = space.name.trim();
+      const key = this.normalizeTemplateValue(name);
+      if (!key || names.has(key)) continue;
+      names.add(key);
+      missing.push({ project_id: projectId, name, type: PlannerLocationType.ROOM, sort_order: ++sortOrder });
+    }
+    if (missing.length) await this.locationModel.bulkCreate(missing, { transaction });
+  }
 
   private buildLocationTree(locations: ProjectLocation[]) {
     const map = new Map<string, any>();

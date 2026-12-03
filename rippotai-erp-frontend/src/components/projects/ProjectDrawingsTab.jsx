@@ -4,18 +4,23 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowUpRight, CheckCircle2, CloudUpload, Eye, LayoutGrid } from "lucide-react";
 import { Button, Card, EmptyState, Pill, SearchInput } from "@/components/inos";
-import { useApproveDrawingMutation, useGetDrawingsQuery } from "@/api/documents/drawing.api";
+import { useApproveDrawingMutation, useGetDrawingsQuery, useUpdateDrawingMutation } from "@/api/documents/drawing.api";
 import { useAccess } from "@/hooks/use-permission";
 import { latestRevision, phaseLabel, statusTone } from "@/pages/design-studio/drawingUtils";
 import { formatDay, openRow } from "./upload-docs/uploadDocs";
+import PlannerFloorSelect from "./PlannerFloorSelect";
+import { matchesPlannerFloor } from "./plannerModel";
+import DrawingAreaFilter from "./upload-docs/DrawingAreaFilter";
 import "./projects-ui.css";
 
-export default function ProjectDrawingsTab({ projectId }) {
+export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onFloorChange }) {
   const nav = useNavigate();
   const access = useAccess();
   const [search, setSearch] = useState("");
+  const [area, setArea] = useState("");
   const { data = [], isLoading } = useGetDrawingsQuery({ projectId }, { skip: !projectId });
   const [approve, { isLoading: approving }] = useApproveDrawingMutation();
+  const [updateDrawing, { isLoading: assigning }] = useUpdateDrawingMutation();
   const canUpload = access.can("drawings", "create");
   const canApprove = access.can("documents", "approve");
 
@@ -23,9 +28,23 @@ export default function ProjectDrawingsTab({ projectId }) {
     const t = search.trim().toLowerCase();
     return (Array.isArray(data) ? data : [])
       .map((d) => ({ d, rev: latestRevision(d) }))
-      .filter(({ d }) => !t || `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status}`.toLowerCase().includes(t))
+      .filter(({ d }) => !floors || matchesPlannerFloor(d.floorId, floorFilter, floors))
+      .filter(({ d }) => !area || (d.area?.name || '__unassigned__') === area)
+      .filter(({ d }) => !t || `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status} ${d.area?.name || ''}`.toLowerCase().includes(t))
       .sort((a, b) => new Date(b.rev?.created_at || b.d.updated_at || 0) - new Date(a.rev?.created_at || a.d.updated_at || 0));
-  }, [data, search]);
+  }, [data, search, floors, floorFilter, area]);
+
+  const assignFloor = async (id, floorId) => {
+    try {
+      await updateDrawing({ id, data: { floorId: floorId || null } }).unwrap();
+      await onFloorChange?.();
+    } catch (error) {
+      toast.error(error?.data?.message || "Could not save the drawing area or space");
+    }
+  };
+
+  const uploadParams = new URLSearchParams({ project: projectId });
+  if (floors?.some(({ id }) => id === floorFilter)) uploadParams.set('floor', floorFilter);
 
   const doApprove = async (d) => {
     try {
@@ -43,8 +62,9 @@ export default function ProjectDrawingsTab({ projectId }) {
       actions={
         <>
           <SearchInput value={search} onChange={setSearch} placeholder="Search drawings…" />
+          {!floors && <DrawingAreaFilter names={data.map((drawing) => drawing.area?.name)} value={area} onChange={setArea} />}
           {canUpload && (
-            <Button variant="primary" size="sm" icon={CloudUpload} onClick={() => nav(`/design-studio/upload?project=${projectId}`)} data-testid="drawings-upload-btn">
+            <Button variant="primary" size="sm" icon={CloudUpload} onClick={() => nav(`/design-studio/upload?${uploadParams}`)} data-testid="drawings-upload-btn">
               Upload
             </Button>
           )}
@@ -64,6 +84,7 @@ export default function ProjectDrawingsTab({ projectId }) {
               <tr>
                 <th>Drawing</th>
                 <th>Stage</th>
+                <th>Area Name</th>
                 <th>Rev</th>
                 <th>Status</th>
                 <th>Date</th>
@@ -82,6 +103,12 @@ export default function ProjectDrawingsTab({ projectId }) {
                       </div>
                     </td>
                     <td className="muted">{phaseLabel(d.phaseCode)}</td>
+                    <td>
+                        {floors && access.can('drawings', 'update') ? (
+                          <PlannerFloorSelect floors={floors} value={d.floorId} disabled={assigning}
+                            label={`Area or space — ${d.title}`} onChange={(id) => assignFloor(d.id, id)} />
+                        ) : d.area?.name || 'Unassigned'}
+                    </td>
                     <td className="tabular">{rev?.revision || "—"}</td>
                     <td>
                       <Pill tone={statusTone(d.status)} size="sm">

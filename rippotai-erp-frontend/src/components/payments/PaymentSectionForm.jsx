@@ -169,7 +169,9 @@ export function PaymentSectionForm({
         onInvalidCapture={(event) => {
           const input = event.target;
           const label = input.labels?.[0]?.textContent?.trim() || 'a schedule field';
-          toast.error(`Please check ${label}: ${input.validationMessage}`, { id: 'payment-schedule-validation' });
+          toast.error(`Please check ${label}: ${input.validationMessage}`, {
+            id: 'payment-schedule-validation',
+          });
         }}
         onSubmit={(e) => {
           e.preventDefault();

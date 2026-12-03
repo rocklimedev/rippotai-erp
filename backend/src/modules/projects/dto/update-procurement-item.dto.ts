@@ -16,6 +16,10 @@ import {
 
 export class UpdateProcurementItemDto {
   @IsOptional()
+  @IsUUID()
+  floor_id?: string | null;
+
+  @IsOptional()
   @IsEnum(ProcurementItemType)
   item_type?: ProcurementItemType;
 

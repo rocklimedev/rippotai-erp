@@ -58,7 +58,9 @@ export class DocumentTypesController {
   @RequirePermission('document-types:read')
   @Get('project-phase-tree')
   getProjectDocumentPhaseTree(@CurrentUser() user?: DocumentTypeActor) {
-    return this.projectDocumentPhaseService.getAllProjectsDocumentPhaseTree(hiddenDocumentTypes(user));
+    return this.projectDocumentPhaseService.getAllProjectsDocumentPhaseTree(
+      hiddenDocumentTypes(user),
+    );
   }
 
   /**

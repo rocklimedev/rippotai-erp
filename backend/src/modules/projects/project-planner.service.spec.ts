@@ -60,16 +60,17 @@ describe('unified project planner', () => {
     expect(pmc.destroy).toHaveBeenCalled();
     expect(vendor.destroy).toHaveBeenCalled();
   });
-  it('inherits brief dates and recce rooms when initializing an empty location list', async () => {
+  it('inherits brief dates and adds confirmed spaces when initializing', async () => {
     const planner = record({ id: 'planner', type: 'PROJECT' });
     const locationModel = {
       findAll: jest.fn().mockResolvedValue([]),
-      create: jest.fn().mockResolvedValue({ id: 'floor' }),
+      bulkCreate: jest.fn(),
     };
     const instance = service({
       plannerModel: { findAll: jest.fn().mockResolvedValue([planner]) },
       locationModel,
       sharedProjectData: {
+        confirmedPlannerSpaces: jest.fn().mockResolvedValue([{ name: 'Kitchen' }, { name: 'kitchen' }]),
         prefill: jest.fn().mockResolvedValue({
           documents: {
             'client-brief': {
@@ -87,15 +88,45 @@ describe('unified project planner', () => {
     await instance.initializeProjectPlanners('project');
     expect(planner.planned_start_date).toBe('2026-10-10');
     expect(planner.planned_end_date).toBe('2026-12-10');
-    expect(locationModel.create).toHaveBeenCalledTimes(2);
-    expect(locationModel.create).toHaveBeenLastCalledWith(
-      expect.objectContaining({
+    expect(locationModel.bulkCreate).toHaveBeenCalledWith(
+      [expect.objectContaining({
         name: 'Kitchen',
         type: 'ROOM',
-        parent_id: 'floor',
-      }),
+      })],
       { transaction },
     );
+  });
+
+  it('autofills missing confirmed spaces without changing existing locations', async () => {
+    const project = { id: 'project', name: 'Residence', number_of_floors: 3 };
+    const existing = { id: 'existing', name: 'Living room', type: 'ROOM', sort_order: 5 };
+    const floors = [{ ...existing, toJSON: () => existing }];
+    const locationModel = {
+      findAll: jest.fn(async () => [...floors]),
+      bulkCreate: jest.fn(async (rows) => {
+        rows.forEach((row) => {
+          const floor = { ...row, id: row.name };
+          floors.push({ ...floor, toJSON: () => floor });
+        });
+      }),
+    };
+    const projectModel = { findByPk: jest.fn().mockResolvedValue(project) };
+    const instance = service({
+      projectModel,
+      locationModel,
+      sharedProjectData: {
+        confirmedPlannerSpaces: jest.fn().mockResolvedValue([{ name: 'living room' }, { name: 'Kitchen' }]),
+      },
+    });
+
+    const result = await instance.getProjectLocations(project.id);
+    expect(result.map(({ name }) => name)).toEqual(['Living room', 'Kitchen']);
+    expect(result[0].id).toBe(existing.id);
+    expect(projectModel.findByPk).toHaveBeenCalledWith(project.id, { transaction, lock: 'UPDATE' });
+
+    await instance.getProjectLocations(project.id);
+    expect(await instance.getProjectLocations(project.id)).toHaveLength(2);
+    expect(locationModel.bulkCreate).toHaveBeenCalledTimes(1);
   });
 
   it('syncs an edited template row without duplicating it or resetting progress', async () => {

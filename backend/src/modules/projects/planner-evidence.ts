@@ -12,6 +12,7 @@
  */
 
 export interface EvidenceRow {
+  floor_id?: string | null;
   phase_code: string | null;
   name: string | null;
   title: string | null;
@@ -112,6 +113,7 @@ const day = (d: string | Date) => {
 /** Evidence (earliest matching upload) for one planner row, or null. */
 export function evidenceFor(
   item: {
+    floor_id?: string | null;
     work_name?: string | null;
     details?: string | null;
     phase?: { module?: string; title?: string } | null;
@@ -131,6 +133,7 @@ export function evidenceFor(
   );
   let best: { score: number; row: EvidenceRow } | null = null;
   for (const row of rows) {
+    if (item.floor_id && row.floor_id !== item.floor_id) continue;
     if (!codes.includes(String(row.phase_code || ''))) continue;
     const score = Math.max(
       matchScore(words, coreWords(row.name)),

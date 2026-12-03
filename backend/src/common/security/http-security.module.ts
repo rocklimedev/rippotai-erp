@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_GUARD, Reflector } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
+import { ProjectAccessInterceptor } from './project-access.interceptor';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../guards/jwt-auth-guard';
 import { PortalAccessGuard } from '../guards/portal-access.guard';
@@ -65,6 +66,7 @@ function positiveInteger(config: ConfigService, key: string, fallback: number) {
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PortalAccessGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
+    { provide: APP_INTERCEPTOR, useClass: ProjectAccessInterceptor },
   ],
   exports: [HttpSecurityTelemetryService],
 })

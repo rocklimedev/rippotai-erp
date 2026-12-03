@@ -33,4 +33,13 @@ describe('planner evidence', () => {
     expect([...coreWords('Tender – Section & Elevations')]).toEqual(['section', 'elevation']);
     expect(matchScore(coreWords('WALL ELEVATION'), coreWords('Wall Elevations'))).toBeGreaterThan(0);
   });
+  it('uses only drawings from the assigned floor as evidence for a floor-specific task', () => {
+    const task = { ...item('WORKING DRAWINGS', 'KITCHEN DETAILS'), floor_id: 'first' };
+    const drawing = row('07_WORKING', 'Kitchen Details');
+    expect(evidenceFor(task, [drawing, { ...drawing, floor_id: 'ground' }])).toBeNull();
+    expect(evidenceFor(task, [
+      { ...drawing, floor_id: 'ground' },
+      { ...drawing, floor_id: 'first', created_at: '2026-08-04T10:00:00Z' },
+    ])?.date).toBe('2026-08-04');
+  });
 });

@@ -6,7 +6,7 @@ describe('project team assignments', () => {
     findOne: jest.fn(),
     findByPk: jest.fn(),
     create: jest.fn(),
-    sequelize: { transaction: jest.fn() },
+    sequelize: { transaction: jest.fn(), query: jest.fn() },
   };
   const assignments = {
     findOne: jest.fn(),
@@ -78,5 +78,34 @@ describe('project team assignments', () => {
     })).rejects.toThrow('only one Principal Architect');
     expect(projects.findByPk).toHaveBeenCalledWith('project', { transaction, lock: 'UPDATE' });
     expect(assignments.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [' Project  Lead ', 'Project Lead'],
+    ['principal architect', 'Principal Architect'],
+  ])('rejects a restriction for an assigned %s', async (role_label, label) => {
+    assignments.findAll.mockResolvedValue([{ role_label }]);
+
+    await expect(service.setUserAccess('project', 'staff', false)).rejects.toThrow(label);
+    expect(assignments.findAll).toHaveBeenCalledWith({
+      where: { owner_type: 'PROJECT', owner_id: 'project', user_id: 'staff' },
+      transaction,
+    });
+    expect(projects.sequelize.query).not.toHaveBeenCalled();
+  });
+
+  it('changes only the selected user and project when restricting or restoring access', async () => {
+    await service.setUserAccess('project', 'staff', false);
+    await service.setUserAccess('project', 'staff', true);
+
+    const sql = expect.stringContaining('ON DUPLICATE KEY UPDATE allowed');
+    expect(projects.sequelize.query).toHaveBeenNthCalledWith(1, sql, {
+      replacements: { projectId: 'project', userId: 'staff', allowed: 0 },
+      transaction,
+    });
+    expect(projects.sequelize.query).toHaveBeenNthCalledWith(2, sql, {
+      replacements: { projectId: 'project', userId: 'staff', allowed: 1 },
+      transaction,
+    });
   });
 });

@@ -15,6 +15,10 @@ import {
 } from '@/common/enums/project-planner.enum';
 
 export class CreateProcurementItemDto {
+  @IsOptional()
+  @IsUUID()
+  floor_id?: string | null;
+
   @IsEnum(ProcurementItemType)
   item_type: ProcurementItemType;
 

@@ -88,8 +88,10 @@ export class NasService {
   async archiveProjectFile(segments: string[], stagedPath: string) {
     for (const segment of segments) {
       if (
-        !/^[a-zA-Z0-9][a-zA-Z0-9._ -]*$/.test(segment) ||
-        segment.includes('..')
+        !segment ||
+        segment === '.' ||
+        segment === '..' ||
+        /[/\\\p{Cc}]/u.test(segment)
       ) {
         throw new ServiceUnavailableException('Invalid project archive path');
       }

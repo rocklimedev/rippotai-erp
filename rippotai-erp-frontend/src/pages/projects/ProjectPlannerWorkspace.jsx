@@ -6,10 +6,12 @@ import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { toast } from 'sonner';
-import { AlertCircle, Download, FileDown, Loader2, MapPin, RefreshCw } from 'lucide-react';
+import { AlertCircle, Download, FileDown, Layers, Loader2, MapPin, RefreshCw } from 'lucide-react';
 
-import { Page, PageHeader, Card, Button, Tabs, EmptyState, SelectInput } from '@/components/inos';
-import { Skeleton } from '@/components/projects/_projects-ui';
+import { Page, PageHeader, Card, Button, Field, Tabs, EmptyState, SelectInput, TextInput } from '@/components/inos';
+import { Modal, Skeleton } from '@/components/projects/_projects-ui';
+import { useAccess } from '@/hooks/use-permission';
+import ProjectDrawingsTab from '@/components/projects/ProjectDrawingsTab';
 
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 
@@ -19,11 +21,15 @@ import {
   useInitializeProjectPlannersMutation,
   useGeneratePlannerFromTemplateMutation,
   useDownloadPlannerWorkbookMutation,
+  useCreateLocationMutation,
 } from '../../api/documents/project-planner.api';
 
 import { PlannerWorkbook } from '../../components/projects/PlannerWorkbook';
 import {
   PLANNER_VIEWS,
+  ALL_FLOORS,
+  UNASSIGNED_FLOOR,
+  projectFloors,
   normalizeView,
   viewCounts,
   viewRows,
@@ -35,6 +41,68 @@ import { downloadPlannerPdf } from '../../components/projects/plannerWorkbookPdf
 // ============================================================
 
 const array = (response) => (Array.isArray(response) ? response : response?.data || []);
+
+function FloorWorkbook({ overview, view, refresh }) {
+  const { can } = useAccess();
+  const [filter, setFilter] = useState(ALL_FLOORS);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [createFloor, { isLoading: creating }] = useCreateLocationMutation();
+  const floors = projectFloors(overview.locations);
+  const floorFilter = floors.some(({ id }) => id === filter) || filter === UNASSIGNED_FLOOR
+    ? filter : ALL_FLOORS;
+  const options = [
+    { value: ALL_FLOORS, label: 'All areas and spaces' },
+    ...floors.map(({ id, name }) => ({ value: id, label: name })),
+    { value: UNASSIGNED_FLOOR, label: 'Unassigned' },
+  ];
+
+  async function addFloor(event) {
+    event.preventDefault();
+    if (!name.trim() || creating) return;
+    if (floors.some((floor) => floor.name.toLowerCase() === name.trim().toLowerCase())) {
+      toast.error('An area or space with this name already exists');
+      return;
+    }
+    try {
+      const response = await createFloor({
+        projectId: overview.project.id,
+        data: { type: 'AREA', name: name.trim() },
+      }).unwrap();
+      await refresh();
+      setFilter((response?.data ?? response).id);
+      setAdding(false);
+      setName('');
+    } catch (error) {
+      toast.error(error?.data?.message || 'Could not add the area or space');
+    }
+  }
+
+  return (
+    <>
+      <Card title="Areas and spaces" actions={can('project-planners', 'create') && (
+        <Button icon={Layers} onClick={() => setAdding(true)}>Add area or space</Button>
+      )}>
+        <Tabs value={floorFilter} onChange={setFilter} options={options} />
+      </Card>
+      <PlannerWorkbook overview={overview} view={view} refresh={refresh} floors={floors} floorFilter={floorFilter} />
+      {view !== 'Procurement' && can('drawings', 'read') && (
+        <ProjectDrawingsTab projectId={overview.project.id} floors={floors} floorFilter={floorFilter} onFloorChange={refresh} />
+      )}
+      {adding && (
+        <Modal open title="Add area or space" onClose={() => { if (!creating) setAdding(false); }}>
+          <form onSubmit={addFloor}>
+            <Field label="Area or space name" htmlFor="planner-floor-name">
+              <TextInput id="planner-floor-name" value={name} maxLength={255} required disabled={creating}
+                onChange={(event) => setName(event.target.value)} />
+            </Field>
+            <Button type="submit" variant="primary" disabled={!name.trim() || creating}>Add area or space</Button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
 
 // ============================================================
 // COMPONENT
@@ -81,7 +149,7 @@ export function ProjectPlannerWorkspace() {
   // ==========================================================
 
   const {
-    data: response,
+    currentData: response,
     isFetching,
     error,
     refetch,
@@ -298,7 +366,7 @@ export function ProjectPlannerWorkspace() {
             })}
           />
 
-          <PlannerWorkbook key={projectId} overview={overview} view={view} refresh={refetch} />
+          <FloorWorkbook key={projectId} overview={overview} view={view} refresh={refetch} />
 
           {pdfBusy && (
             <div style={OFFSCREEN_STYLE} aria-hidden>

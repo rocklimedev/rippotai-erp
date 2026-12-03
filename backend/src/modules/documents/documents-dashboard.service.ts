@@ -1,3 +1,4 @@
+import { projectAccessContext } from '@/common/security/project-access';
 // src/modules/documents/services/documents-dashboard.service.ts
 
 import { Injectable } from '@nestjs/common';
@@ -269,6 +270,7 @@ export class DocumentsDashboardService {
 
   async getProjectWiseDocuments(limit: number = 5, hiddenTypes: string[] = []) {
     const safeLimit = Math.min(Math.max(Number(limit) || 5, 1), 50);
+    const restrictedProjects = projectAccessContext.getStore()?.projectIds ?? [];
     const [rows] = await this.projectModel.sequelize!.query(
       `
       SELECT p.id, p.name,
@@ -277,9 +279,10 @@ export class DocumentsDashboardService {
         (SELECT COUNT(*) FROM drawings dr WHERE dr.project_id = p.id) AS drawing_count
       FROM projects p
       WHERE p.deleted_at IS NULL
+        ${restrictedProjects.length ? 'AND p.id NOT IN (:restrictedProjects)' : ''}
       ORDER BY document_count DESC, drawing_count DESC
       LIMIT :limit`,
-      { replacements: { limit: safeLimit, hiddenTypes } },
+      { replacements: { limit: safeLimit, hiddenTypes, restrictedProjects } },
     );
     return (rows as Array<Record<string, unknown>>).map((r) => ({
       ...r,

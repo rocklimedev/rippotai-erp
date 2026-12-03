@@ -12,6 +12,7 @@ import {
   Pencil,
   RefreshCw,
   Share2,
+  Shield,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -47,6 +48,7 @@ import {
 import { PRE_DESIGN_SLOTS, PROJECT_DOCUMENTS } from '@/config/projectDocuments';
 import ProjectDocumentsHub from '@/components/projects/ProjectDocumentsHub';
 import ProjectDrawingsTab from '@/components/projects/ProjectDrawingsTab';
+import ProjectAccessTab from '@/components/projects/ProjectAccessTab';
 import { useAccess } from '@/hooks/use-permission';
 import { canUseDocumentRoute } from '@/lib/permissions';
 import RecentActivity from '@/components/record-context/RecentActivity';
@@ -451,8 +453,12 @@ export default function ProjectWorkspace() {
   const { id } = useParams();
   const nav = useNavigate();
   const access = useAccess();
+  const canManageAccess = access.can('projects', 'update') && access.can('users', 'read');
+  const tabs = canManageAccess
+    ? [...TABS, { value: 'access', label: 'Access', icon: Shield }]
+    : TABS;
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview';
+  const tab = tabs.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview';
   const setTab = (value) => {
     const next = new URLSearchParams(params);
     if (value === 'overview') next.delete('tab');
@@ -590,7 +596,7 @@ export default function ProjectWorkspace() {
         }
       />
 
-      <Tabs value={tab} onChange={setTab} options={TABS} />
+      <Tabs value={tab} onChange={setTab} options={tabs} />
 
       {tab === 'overview' && (
         <div className="pj-two-col pj-two-col--even">
@@ -601,6 +607,8 @@ export default function ProjectWorkspace() {
       {tab === 'overview' && <RecentActivity projectId={id} />}
       {tab === 'drawings' && <ProjectDrawingsTab projectId={id} />}
       {tab === 'documents' && <ProjectDocumentsHub project={p} />}
+
+      {tab === 'access' && <ProjectAccessTab key={id} project={p} />}
 
       <ShareClientModal
         open={shareModal}

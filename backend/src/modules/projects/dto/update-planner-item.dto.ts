@@ -16,6 +16,10 @@ import { PlannerItemStatus } from '@/common/enums/project-planner.enum';
 export class UpdatePlannerItemDto {
   @IsOptional()
   @IsUUID()
+  floor_id?: string | null;
+
+  @IsOptional()
+  @IsUUID()
   phase_id?: string;
 
   @IsOptional()

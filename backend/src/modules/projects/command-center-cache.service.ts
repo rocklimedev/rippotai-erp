@@ -1,3 +1,4 @@
+import { projectAccessContext } from '@/common/security/project-access';
 import {
   Inject,
   Injectable,
@@ -143,6 +144,7 @@ export class CommandCenterCacheService
   }
 
   async getOrLoad<T>(name: string, loader: () => Promise<T>): Promise<T> {
+    if (projectAccessContext.getStore()) return loader();
     const version = await this.redisOperation(() =>
       this.redis.get(this.versionKey),
     );

@@ -29,6 +29,7 @@ import { PlanOfActionPdfService } from '../plan-of-action/plan-of-action-pdf.ser
 import {
   assertLibraryAccess,
   libraryFolder,
+  otherLibraryFolders,
   visibleLibraryTypes,
 } from './library-folders';
 import { projectArchivesEnabled } from './project-file-nas.worker';
@@ -65,28 +66,22 @@ export class ProjectFilesController {
     if (canReadProjectDocument(user, 'documents', '/projects/documents/:id')) {
       types.push({
         id: 'other-documents',
-        name: 'Other Documents',
-        folder: 'Design',
+        ...otherLibraryFolders['other-documents'],
       });
     }
     if (canReadProjectDocument(user, 'drawings', '/design-studio/:id')) {
       types.push({
         id: 'other-drawings',
-        name: 'Other Drawings',
-        folder: 'Design',
-        subfolder: 'drawings',
+        ...otherLibraryFolders['other-drawings'],
       });
       types.push({
         id: 'other-build-drawings',
-        name: 'Other Drawings',
-        folder: 'Build',
+        ...otherLibraryFolders['other-build-drawings'],
       });
       if (canOpenProjectDocumentRoute(user, '/design/pre-design')) {
         types.push({
           id: 'other-pre-design-drawings',
-          name: 'Other Drawings',
-          folder: 'Design',
-          subfolder: 'pre-design',
+          ...otherLibraryFolders['other-pre-design-drawings'],
         });
       }
     }

@@ -3,6 +3,10 @@ import { documentUploadTags } from "./document.api";
 
 export const drawingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getDrawingAreas: builder.query({
+      query: (projectId) => `/drawings/projects/${projectId}/areas`,
+      providesTags: (_result, _error, projectId) => [{ type: 'ProjectLocation', id: `PROJECT-${projectId}` }],
+    }),
     approveDrawing: builder.mutation({
       query: (id) => ({ url: `/drawings/${id}/approve`, method: "POST" }),
       invalidatesTags: (result, error) => error ? [] : ["Drawing", "DrawingRevision", ...documentUploadTags],
@@ -195,6 +199,7 @@ export const {
   useGetDrawingByIdQuery,
   useCreateDrawingMutation,
   useUpdateDrawingMutation,
+  useGetDrawingAreasQuery,
   useDeleteDrawingMutation,
   useAddDrawingRevisionMutation,
   useGetDrawingRevisionsQuery,

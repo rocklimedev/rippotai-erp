@@ -7,6 +7,8 @@ import {
 import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Model, ModelStatic, Op, QueryTypes, Transaction } from 'sequelize';
+import { ProjectBriefStatus } from '@/common/types/project-brief.types';
+import { approvalText } from '../doc-flow/approval-sql';
 import {
   SHARED_PROJECT_FIELDS,
   canReceiveSharedData,
@@ -78,6 +80,45 @@ export class SharedProjectDataService implements OnModuleInit {
       roomsFromProjectSpaces(spaces.map((space) => space.get({ plain: true }))),
       roomsFromRecce(documents['site-recce']),
       roomsFromBrief(documents['client-brief']),
+    );
+  }
+
+  async confirmedPlannerSpaces(projectId: string, transaction?: Transaction) {
+    const briefModel = this.sequelize.models.ProjectBrief;
+    const recceModel = this.sequelize.models.SiteRecce;
+    const brief = await briefModel?.findOne({
+      where: { projectId, status: ProjectBriefStatus.SIGNED_OFF },
+      include: ['spaceRequirements'],
+      order: [
+        ['version', 'DESC'],
+        ['updatedAt', 'DESC'],
+      ],
+      transaction,
+    });
+    const [approvedRecce] = recceModel
+      ? await this.sequelize.query<{ id: string }>(
+          `SELECT s.id FROM site_recces s
+            WHERE s.project_id = :projectId AND s.deleted_at IS NULL
+              AND 'approve' = (
+                SELECT IF(r.created_at >= s.updated_at, r.action, NULL)
+                  FROM document_reviews r
+                 WHERE r.entity_type = 'site-recce'
+                   AND ${approvalText('r.entity_id')} = ${approvalText('s.id')}
+                 ORDER BY r.created_at DESC, r.id DESC LIMIT 1
+              )
+            ORDER BY s.updated_at DESC, s.id DESC LIMIT 1`,
+          { replacements: { projectId }, type: QueryTypes.SELECT, transaction },
+        )
+      : [];
+    const recce = approvedRecce
+      ? await recceModel.findByPk(approvedRecce.id, {
+          include: ['rooms'],
+          transaction,
+        })
+      : null;
+    return mergeRooms(
+      roomsFromRecce(recce?.get({ plain: true })),
+      roomsFromBrief(brief?.get({ plain: true })),
     );
   }
 

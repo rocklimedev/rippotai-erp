@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { QueryTypes, Sequelize } from 'sequelize';
+import { assertClientAccess, projectAccessContext } from '@/common/security/project-access';
 
 /** app key (frontend appNav) -> activity_logs.entity_type values (case-insensitive) */
 export const APP_ENTITY_TYPES: Record<string, string[]> = {
@@ -63,6 +64,9 @@ export class WorkspaceService {
   /* ------------------------------------------------------------ clients */
 
   async clientsSummary() {
+    const access = projectAccessContext.getStore();
+    const projectIds = access?.projectIds ?? [];
+    const clientIds = access?.clientIds ?? [];
     return this.q(`
       SELECT c.id,
              COUNT(DISTINCT p.id) AS project_count,
@@ -71,11 +75,15 @@ export class WorkspaceService {
              MAX(p.updated_at) AS last_activity
       FROM clients c
       LEFT JOIN projects p ON p.client_id = c.id AND p.deleted_at IS NULL
+        ${projectIds.length ? 'AND p.id NOT IN (:projectIds)' : ''}
       WHERE c.deleted_at IS NULL
-      GROUP BY c.id`);
+        ${clientIds.length ? 'AND c.id NOT IN (:clientIds)' : ''}
+      GROUP BY c.id`, { projectIds, clientIds });
   }
 
   async clientOverview(id: string, hiddenTypes: string[] = []) {
+    assertClientAccess(id);
+    const restrictedProjects = projectAccessContext.getStore()?.projectIds ?? [];
     const [client] = await this.q(`SELECT * FROM clients WHERE id = :id`, {
       id,
     });
@@ -83,8 +91,10 @@ export class WorkspaceService {
     const projects = await this.q(
       `SELECT id, name, site_location, status, priority, current_phase, progress_pct,
               approved_value, expected_completion_date, created_at, updated_at
-       FROM projects WHERE client_id = :id AND deleted_at IS NULL ORDER BY updated_at DESC`,
-      { id },
+       FROM projects WHERE client_id = :id AND deleted_at IS NULL
+         ${restrictedProjects.length ? 'AND id NOT IN (:restrictedProjects)' : ''}
+       ORDER BY updated_at DESC`,
+      { id, restrictedProjects },
     );
     const ids = projects.map((p: any) => p.id);
     if (!ids.length) {
@@ -135,12 +145,14 @@ export class WorkspaceService {
   }
 
   private async notesFor(clientId: string, projectIds: string[]) {
+    const restrictedProjects = projectAccessContext.getStore()?.projectIds ?? [];
     try {
       return await this.q(
         `SELECT id, title, body, category, tone, pinned, project_id, client_id, updated_at FROM notes
-         WHERE client_id = :clientId ${projectIds.length ? 'OR project_id IN (:projectIds)' : ''}
+         WHERE (client_id = :clientId ${projectIds.length ? 'OR project_id IN (:projectIds)' : ''})
+           ${restrictedProjects.length ? 'AND (project_id IS NULL OR project_id NOT IN (:restrictedProjects))' : ''}
          ORDER BY pinned DESC, updated_at DESC LIMIT 50`,
-        { clientId, projectIds },
+        { clientId, projectIds, restrictedProjects },
       );
     } catch {
       return [];

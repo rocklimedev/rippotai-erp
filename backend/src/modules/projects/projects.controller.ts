@@ -9,6 +9,7 @@ import {
   Param,
   Query,
   ParseUUIDPipe,
+  ParseBoolPipe,
   HttpCode,
   HttpStatus,
   UseGuards,
@@ -145,6 +146,23 @@ export class ProjectsController {
   // =========================
   // UPDATE
   // =========================
+  @RequirePermission('projects:update')
+  @Get(':id/access')
+  getUserAccess(@Param('id', ParseUUIDPipe) id: string) {
+    return this.projectsService.getUserAccess(id);
+  }
+
+  @RequirePermission('projects:update')
+  @Patch(':id/access/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  setUserAccess(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body('allowed', ParseBoolPipe) allowed: boolean,
+  ) {
+    return this.projectsService.setUserAccess(id, userId, allowed);
+  }
+
   @RequirePermission('projects:update')
   @Patch(':id')
   update(

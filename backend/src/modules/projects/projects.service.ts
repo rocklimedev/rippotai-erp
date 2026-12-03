@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { EXECUTION_PHASE, executionWorkFor } from './execution-work';
-import { col, fn, Op, Transaction, where, WhereOptions } from 'sequelize';
+import { col, fn, Op, QueryTypes, Transaction, where, WhereOptions } from 'sequelize';
 import { ConflictException } from '@nestjs/common';
 import { Project } from './models/projects.model';
 import { normalizeGoogleMapsUrl } from '@/common/google-maps-url';
@@ -553,6 +553,50 @@ export class ProjectsService {
       lock: transaction.LOCK.UPDATE,
     });
     if (!project) throw new NotFoundException('Project not found');
+  }
+
+  async getUserAccess(projectId: string) {
+    await this.findOne(projectId);
+    const rows = await this.projectModel.sequelize!.query<{ user_id: string; allowed: number }>(
+      'SELECT user_id, allowed FROM project_user_restrictions WHERE project_id = :projectId',
+      { replacements: { projectId }, type: QueryTypes.SELECT },
+    );
+    return rows.map(({ user_id, allowed }) => ({ user_id, allowed: Boolean(allowed) }));
+  }
+
+  async setUserAccess(projectId: string, userId: string, allowed: boolean) {
+    const db = this.projectModel.sequelize!;
+    await db.transaction(async (transaction) => {
+      await this.lockProjectTeam(projectId, transaction);
+      const person = await this.userModel.findByPk(userId, { include: [Role], transaction });
+      if (!person || person.role?.name?.toUpperCase() === 'CLIENT') {
+        throw new NotFoundException('Staff user not found');
+      }
+
+      if (!allowed) {
+        const assignments = await this.teamMemberModel.findAll({
+          where: {
+            owner_type: TeamMemberOwnerType.PROJECT,
+            owner_id: projectId,
+            user_id: userId,
+          },
+          transaction,
+        });
+        for (const assignment of assignments) {
+          const role = normalizeRole(assignment.role_label);
+          if (role === 'project lead' || role === 'principal architect') {
+            const label = role === 'project lead' ? 'Project Lead' : 'Principal Architect';
+            throw new ConflictException(`Cannot restrict this user because they are a ${label} on this project.`);
+          }
+        }
+      }
+
+      await db.query(
+        `INSERT INTO project_user_restrictions (project_id, user_id, allowed)
+         VALUES (:projectId, :userId, :allowed) ON DUPLICATE KEY UPDATE allowed = :allowed`,
+        { replacements: { projectId, userId, allowed: Number(allowed) }, transaction },
+      );
+    });
   }
 
   private async assertAvailablePrincipal(

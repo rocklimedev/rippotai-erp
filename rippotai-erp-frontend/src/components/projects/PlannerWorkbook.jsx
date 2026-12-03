@@ -13,7 +13,8 @@ import {
   useUpdatePlannerItemMutation,
   useUpdateProcurementItemMutation,
 } from '../../api/documents/project-planner.api';
-import { STATUS_OPTIONS, VIEW_COLUMNS, mainPlanner, rowState, viewRows } from './plannerModel';
+import { ALL_FLOORS, STATUS_OPTIONS, VIEW_COLUMNS, mainPlanner, matchesPlannerFloor, rowState, viewRows } from './plannerModel';
+import PlannerFloorSelect from './PlannerFloorSelect';
 import { PlannerNewRow } from './PlannerNewRow';
 import './PlannerWorkbook.css';
 
@@ -67,7 +68,7 @@ function EditCell({ value, type = 'text', title, save, className }) {
   );
 }
 
-export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
+export function PlannerWorkbook({ overview, view, refresh, editable = true, floors = [], floorFilter = ALL_FLOORS }) {
   const [updateItem] = useUpdatePlannerItemMutation();
   const [updateProcurement] = useUpdateProcurementItemMutation();
   const [deleteItem, { isLoading: deletingItem }] = useDeletePlannerItemMutation();
@@ -75,7 +76,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
   const [saving, setSaving] = useState('');
   const isProc = view === 'Procurement';
   const cols = VIEW_COLUMNS[view] || VIEW_COLUMNS.Design;
-  const rows = viewRows(overview, view);
+  const rows = viewRows(overview, view).filter((item) => matchesPlannerFloor(item.floor_id, floorFilter, floors));
   const showRowActions = editable && Boolean(mainPlanner(overview));
 
   const remove = async (item) => {
@@ -157,6 +158,29 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
 
   const startCell = (item) => <div className="planner-date">{field(item, 'planned_start_date', 'date')}</div>;
 
+  const floorCell = (item) => (
+    <td>
+      {editable ? (
+        <PlannerFloorSelect
+          floors={floors}
+          value={item.floor_id}
+          label={`Area or space — ${item.work_name || item.category_name || 'planner item'}`}
+          disabled={saving === item.id}
+          onChange={async (id) => {
+            setSaving(item.id);
+            try {
+              await save(item, { floor_id: id || null });
+            } catch (error) {
+              toast.error(error?.data?.message || 'Could not save the area or space');
+            } finally {
+              setSaving('');
+            }
+          }}
+        />
+      ) : floors.find(({ id }) => id === item.floor_id)?.name || 'Unassigned'}
+    </td>
+  );
+
   const dateCell = (item, st) => {
     const tone = st.key === 'late' ? 'is-late' : st.key === 'completed' ? 'is-done' : '';
     if (st.auto)
@@ -217,7 +241,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
 
   return (
     <div className="planner-sheet-scroll">
-      <section className="planner-sheet" style={{ minWidth: showRowActions ? 1230 : 1130 }} data-sheet={view}>
+      <section className="planner-sheet" style={{ minWidth: showRowActions ? 1380 : 1280 }} data-sheet={view}>
         <header>
           <strong>RIPPŌTAI</strong>
           <h2>{`${view.toUpperCase()} — PROJECT PLANNER`}</h2>
@@ -226,7 +250,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
 
         <table>
           <colgroup>
-            {[48, 116, 186, 146, 142, 142, 122, 158].map((width, index) => (
+            {[48, 116, 186, 146, 150, 142, 142, 122, 158].map((width, index) => (
               <col key={index} style={{ width }} />
             ))}
             {showRowActions && <col className="planner-row-action" style={{ width: 100 }} />}
@@ -237,6 +261,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
               <th>{cols.a}</th>
               <th>{cols.b}</th>
               <th>{cols.c}</th>
+              <th>AREA / SPACE</th>
               <th>START</th>
               <th>END</th>
               <th>STATUS</th>
@@ -255,6 +280,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
                     <td>{item.item_type === 'LABOUR' ? field(item, 'category_name') : ''}</td>
                     <td>{item.item_type === 'MATERIAL' ? field(item, 'category_name') : ''}</td>
                     <td>{field(item, 'vendor_name')}</td>
+                    {floorCell(item)}
                     <td>{startCell(item)}</td>
                     <td>{dateCell(item, st)}</td>
                     <td>{statusCell(item, st)}</td>
@@ -275,6 +301,7 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
                   )}
                   <td>{field(item, 'work_name')}</td>
                   <td>{field(item, 'details')}</td>
+                  {floorCell(item)}
                   <td>{startCell(item)}</td>
                   <td>{dateCell(item, st)}</td>
                   <td>{statusCell(item, st)}</td>
@@ -284,7 +311,8 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true }) {
               );
             })}
             {showRowActions && (
-              <PlannerNewRow key={view} overview={overview} view={view} refresh={refresh} />
+              <PlannerNewRow key={`${view}:${floorFilter}`} overview={overview} view={view} refresh={refresh}
+                floors={floors} initialFloor={floors.some(({ id }) => id === floorFilter) ? floorFilter : ''} />
             )}
           </tbody>
         </table>

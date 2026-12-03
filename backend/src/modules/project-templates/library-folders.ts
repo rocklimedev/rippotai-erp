@@ -60,3 +60,18 @@ export function libraryFolder(
   }
   return { folder: 'Design', ...(drawing ? { subfolder: 'drawings' } : {}) };
 }
+
+export const otherLibraryFolders = {
+  'other-documents': { name: 'Other Documents', folder: 'Design' },
+  'other-drawings': {
+    name: 'Other Drawings',
+    folder: 'Design',
+    subfolder: 'drawings',
+  },
+  'other-build-drawings': { name: 'Other Drawings', folder: 'Build' },
+  'other-pre-design-drawings': {
+    name: 'Other Drawings',
+    folder: 'Design',
+    subfolder: 'pre-design',
+  },
+} as const;
