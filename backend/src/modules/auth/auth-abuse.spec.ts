@@ -15,6 +15,7 @@ import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
 import { ForgotPasswordService } from './forgot-password.service';
 import { HttpSecurityModule } from '@/common/security/http-security.module';
+import { EmptySequelizeTestModule } from '@/common/testing/empty-sequelize-test.module';
 import { authTracker } from '@/common/security/auth-throttle.decorator';
 
 jest.mock('@/common/mail/mail.service', () => ({ MailService: class {} }));
@@ -59,6 +60,7 @@ describe('Authentication and reset abuse budgets', () => {
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ ignoreEnvFile: true }),
+        EmptySequelizeTestModule,
         HttpSecurityModule,
       ],
       controllers: [AuthController],

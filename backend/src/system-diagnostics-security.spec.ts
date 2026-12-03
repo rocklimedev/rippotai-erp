@@ -9,6 +9,7 @@ import request from 'supertest';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HttpSecurityModule } from './common/security/http-security.module';
+import { EmptySequelizeTestModule } from './common/testing/empty-sequelize-test.module';
 
 describe('System diagnostics access', () => {
   let app: any;
@@ -43,6 +44,7 @@ describe('System diagnostics access', () => {
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ ignoreEnvFile: true }),
+        EmptySequelizeTestModule,
         HttpSecurityModule,
       ],
       controllers: [AppController],
@@ -55,7 +57,7 @@ describe('System diagnostics access', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
     passport.unuse('jwt');
   });
 
