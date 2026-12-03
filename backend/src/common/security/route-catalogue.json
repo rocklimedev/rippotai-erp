@@ -3010,6 +3010,36 @@
     "file": "src/modules/leads/leads.controller.ts"
   },
   {
+    "module": "material-palette",
+    "controller": "MaterialPaletteController",
+    "handler": "read",
+    "method": "GET",
+    "path": "/material-palettes/:projectId",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/material-palette/material-palette.controller.ts"
+  },
+  {
+    "module": "material-palette",
+    "controller": "MaterialPaletteController",
+    "handler": "save",
+    "method": "PUT",
+    "path": "/material-palettes/:projectId",
+    "permission": "documents:update",
+    "public": false,
+    "file": "src/modules/material-palette/material-palette.controller.ts"
+  },
+  {
+    "module": "material-palette",
+    "controller": "MaterialPaletteController",
+    "handler": "upload",
+    "method": "POST",
+    "path": "/material-palettes/:projectId/images",
+    "permission": "documents:update",
+    "public": false,
+    "file": "src/modules/material-palette/material-palette.controller.ts"
+  },
+  {
     "module": "material-procurement",
     "controller": "DeliveryChallanController",
     "handler": "create",
@@ -5232,6 +5262,16 @@
   {
     "module": "projects",
     "controller": "ProjectPlannerController",
+    "handler": "getDrawingAreas",
+    "method": "GET",
+    "path": "/drawings/projects/:projectId/areas",
+    "permission": "drawings:read",
+    "public": false,
+    "file": "src/modules/projects/project-planner.controller.ts"
+  },
+  {
+    "module": "projects",
+    "controller": "ProjectPlannerController",
     "handler": "getPlannerById",
     "method": "GET",
     "path": "/planners/:plannerId",
@@ -5532,6 +5572,16 @@
   {
     "module": "projects",
     "controller": "ProjectsController",
+    "handler": "getUserAccess",
+    "method": "GET",
+    "path": "/projects/:id/access",
+    "permission": "projects:update",
+    "public": false,
+    "file": "src/modules/projects/projects.controller.ts"
+  },
+  {
+    "module": "projects",
+    "controller": "ProjectsController",
     "handler": "getVarianceByProject",
     "method": "GET",
     "path": "/projects/variance-by-project",
@@ -5566,6 +5616,16 @@
     "method": "PATCH",
     "path": "/projects/:id/restore",
     "permission": "projects:restore",
+    "public": false,
+    "file": "src/modules/projects/projects.controller.ts"
+  },
+  {
+    "module": "projects",
+    "controller": "ProjectsController",
+    "handler": "setUserAccess",
+    "method": "PATCH",
+    "path": "/projects/:id/access/:userId",
+    "permission": "projects:update",
     "public": false,
     "file": "src/modules/projects/projects.controller.ts"
   },

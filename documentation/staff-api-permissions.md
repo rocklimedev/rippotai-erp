@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
+There are 998 routes, 959 staff routes and 381 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -35,6 +35,7 @@ There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 | gates | `gates:clear`, `gates:read`, `gates:reopen`, `phase-definitions:read` |
 | google | `google-calendar:create`, `google-calendar:delete`, `google-calendar:read`, `google-calendar:update`, `google-tasks:complete`, `google-tasks:create`, `google-tasks:delete`, `google-tasks:read`, `google-tasks:update` |
 | leads | `leads:create`, `leads:delete`, `leads:read`, `leads:sync`, `leads:update` |
+| material-palette | `documents:read`, `documents:update` |
 | material-procurement | `delivery-challans:create`, `delivery-challans:delete`, `delivery-challans:read`, `delivery-challans:receive`, `delivery-challans:update`, `inventory:adjust`, `inventory:create`, `inventory:deliver`, `inventory:issue`, `inventory:read`, `inventory:return`, `inventory:transfer`, `material-procurement:create`, `material-procurement:delete`, `material-procurement:read`, `material-procurement:submit`, `material-procurement:update`, `materials:create`, `materials:delete`, `materials:read`, `materials:update`, `procurement-estimates:approve`, `procurement-estimates:create`, `procurement-estimates:read`, `procurement-estimates:reject`, `procurement-rate-sheets:approve`, `procurement-rate-sheets:create`, `procurement-rate-sheets:delete`, `procurement-rate-sheets:read`, `procurement-rate-sheets:reject`, `procurement-requirements:create`, `procurement-requirements:delete`, `procurement-requirements:read`, `procurement-requirements:update`, `procurement-sample-boards:approve`, `procurement-sample-boards:create`, `procurement-sample-boards:delete`, `procurement-sample-boards:read`, `procurement-sample-boards:reject`, `purchase-orders:approve`, `purchase-orders:cancel`, `purchase-orders:create`, `purchase-orders:delete`, `purchase-orders:read`, `purchase-orders:update`, `vendor-rate-comparisons:create`, `vendor-rate-comparisons:delete`, `vendor-rate-comparisons:read`, `vendor-rate-comparisons:update`, `work-orders:approve`, `work-orders:create`, `work-orders:delete`, `work-orders:read`, `work-orders:reject`, `work-orders:update` |
 | metas | `terms-templates:create`, `terms-templates:delete`, `terms-templates:read`, `terms-templates:update`, `units:create`, `units:delete`, `units:read`, `units:update` |
 | microsoft | `onedrive:create`, `onedrive:delete`, `onedrive:read`, `onedrive:update`, `onedrive:upload` |
@@ -42,7 +43,7 @@ There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 | plan-of-action | `plan-of-actions:create`, `plan-of-actions:delete`, `plan-of-actions:publish`, `plan-of-actions:read`, `plan-of-actions:update` |
 | process-workflow | `gates:create`, `gates:read`, `workflow-library:assign`, `workflow-library:create`, `workflow-library:delete`, `workflow-library:deliver`, `workflow-library:read`, `workflow-library:update`, `workflow-progress:create`, `workflow-progress:read`, `workflow-progress:sign-off`, `workflow-progress:update`, `workflow-timeline:read`, `workflow:create`, `workflow:read`, `workflow:update` |
 | procurement-quotations | `procurement-quotations:create`, `procurement-quotations:delete`, `procurement-quotations:read`, `procurement-quotations:update`, `purchase-orders:create`, `work-orders:create` |
-| projects | `command-center:approve`, `command-center:authority`, `command-center:complete`, `command-center:read`, `command-center:refresh`, `command-center:review`, `command-center:upload`, `dashboard:read`, `project-dashboard:read`, `project-planners:create`, `project-planners:delete`, `project-planners:generate`, `project-planners:read`, `project-planners:update`, `project-types:create`, `project-types:delete`, `project-types:read`, `project-types:update`, `projects-phases:create`, `projects-phases:delete`, `projects-phases:read`, `projects-phases:update`, `projects:create`, `projects:delete`, `projects:read`, `projects:restore`, `projects:update` |
+| projects | `command-center:approve`, `command-center:authority`, `command-center:complete`, `command-center:read`, `command-center:refresh`, `command-center:review`, `command-center:upload`, `dashboard:read`, `drawings:read`, `project-dashboard:read`, `project-planners:create`, `project-planners:delete`, `project-planners:generate`, `project-planners:read`, `project-planners:update`, `project-types:create`, `project-types:delete`, `project-types:read`, `project-types:update`, `projects-phases:create`, `projects-phases:delete`, `projects-phases:read`, `projects-phases:update`, `projects:create`, `projects:delete`, `projects:read`, `projects:restore`, `projects:update` |
 | rbac | `apps:create`, `apps:delete`, `apps:read`, `apps:update`, `permissions:create`, `permissions:delete`, `permissions:read`, `permissions:update`, `rbac:create`, `rbac:delete`, `rbac:read`, `rbac:update`, `role-apps:assign`, `role-apps:grant`, `role-apps:read`, `role-apps:revoke`, `role-apps:update`, `role-permissions:assign`, `role-permissions:grant`, `role-permissions:read`, `role-permissions:revoke` |
 | reki | `site-recces:create`, `site-recces:delete`, `site-recces:read`, `site-recces:restore`, `site-recces:update`, `site-recces:upload` |
 | scope-of-work | `scope-of-work:create`, `scope-of-work:delete`, `scope-of-work:read`, `scope-of-work:update` |
@@ -362,6 +363,9 @@ There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 | leads | `POST /leads/sync/zoho` | LeadsController.syncZoho | `leads:sync` | staff |
 | leads | `PUT /leads/:id` | LeadsController.updateLead | `leads:update` | staff |
 | leads | `PUT /leads/:id/tasks/:taskId` | LeadsController.updateTask | `leads:update` | staff |
+| material-palette | `GET /material-palettes/:projectId` | MaterialPaletteController.read | `documents:read` | staff |
+| material-palette | `PUT /material-palettes/:projectId` | MaterialPaletteController.save | `documents:update` | staff |
+| material-palette | `POST /material-palettes/:projectId/images` | MaterialPaletteController.upload | `documents:update` | staff |
 | material-procurement | `POST /delivery-challans` | DeliveryChallanController.create | `delivery-challans:create` | staff |
 | material-procurement | `GET /delivery-challans` | DeliveryChallanController.findAll | `delivery-challans:read` | staff |
 | material-procurement | `GET /delivery-challans/:id` | DeliveryChallanController.findOne | `delivery-challans:read` | staff |
@@ -584,6 +588,7 @@ There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 | projects | `DELETE /procurement-items/:itemId` | ProjectPlannerController.deleteProcurementItem | `project-planners:delete` | staff |
 | projects | `GET /projects/:projectId/planners/workbook.xlsx` | ProjectPlannerController.downloadWorkbook | `project-planners:read` | staff |
 | projects | `POST /planners/:plannerId/generate-template` | ProjectPlannerController.generatePlannerFromTemplate | `project-planners:generate` | staff |
+| projects | `GET /drawings/projects/:projectId/areas` | ProjectPlannerController.getDrawingAreas | `drawings:read` | staff |
 | projects | `GET /planners/:plannerId` | ProjectPlannerController.getPlannerById | `project-planners:read` | staff |
 | projects | `GET /planner-items/:itemId` | ProjectPlannerController.getPlannerItem | `project-planners:read` | staff |
 | projects | `GET /planners/:plannerId/items` | ProjectPlannerController.getPlannerItems | `project-planners:read` | staff |
@@ -614,10 +619,12 @@ There are 992 routes, 953 staff routes and 381 assignable staff capabilities.
 | projects | `GET /projects/:id/team` | ProjectsController.getTeam | `projects:read` | staff |
 | projects | `GET /projects/upcoming-milestones` | ProjectsController.getUpcomingMilestones | `projects:read` | staff |
 | projects | `GET /projects/milestones/upcoming` | ProjectsController.getUpcomingMilestonesGlobal | `projects:read` | staff |
+| projects | `GET /projects/:id/access` | ProjectsController.getUserAccess | `projects:update` | staff |
 | projects | `GET /projects/variance-by-project` | ProjectsController.getVarianceByProject | `projects:read` | staff |
 | projects | `DELETE /projects/:id` | ProjectsController.remove | `projects:delete` | staff |
 | projects | `DELETE /projects/:id/team/:teamMemberId` | ProjectsController.removeTeamMember | `projects:delete` | staff |
 | projects | `PATCH /projects/:id/restore` | ProjectsController.restore | `projects:restore` | staff |
+| projects | `PATCH /projects/:id/access/:userId` | ProjectsController.setUserAccess | `projects:update` | staff |
 | projects | `PATCH /projects/:id` | ProjectsController.update | `projects:update` | staff |
 | projects | `PATCH /projects/:id/team/:teamMemberId` | ProjectsController.updateTeamMember | `projects:update` | staff |
 | projects | `POST /project-types` | ProjectTypeController.create | `project-types:create` | staff |
