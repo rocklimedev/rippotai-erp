@@ -1,12 +1,17 @@
-import { useGetDrawingAreasQuery } from '@/api/documents/drawing.api';
+import { useGetDocumentAreasQuery, useGetDrawingAreasQuery } from '@/api/documents/drawing.api';
 import { Field, SelectInput } from '@/components/inos';
 import { projectFloors } from '../plannerModel';
 
-export default function DrawingAreaPicker({ projectId, value, onChange, disabled }) {
-  const { currentData, isFetching, isError } = useGetDrawingAreasQuery(projectId, {
-    skip: !projectId,
+export default function DrawingAreaPicker({ projectId, value, onChange, disabled, forDocument = false }) {
+  const drawingAreas = useGetDrawingAreasQuery(projectId, {
+    skip: !projectId || forDocument,
     refetchOnMountOrArgChange: true,
   });
+  const documentAreas = useGetDocumentAreasQuery(projectId, {
+    skip: !projectId || !forDocument,
+    refetchOnMountOrArgChange: true,
+  });
+  const { currentData, isFetching, isError } = forDocument ? documentAreas : drawingAreas;
   const areas = projectFloors(currentData?.data ?? currentData ?? []);
   const hint = isError ? 'Could not load project areas.' :
     isFetching ? 'Loading project areas…' :

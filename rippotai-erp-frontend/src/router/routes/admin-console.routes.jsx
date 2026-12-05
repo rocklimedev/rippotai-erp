@@ -1,9 +1,8 @@
 import UsersSettings from '@/pages/settings/UserSettings';
 import ApprovalQueue from '@/pages/approvals/ApprovalQueue';
 import RolesPermissions from '@/pages/settings/RolesPermissions';
-import SuperAdmin from '@/pages/settings/SuperAdmin';
 import TermsSettings from '@/pages/settings/TermsSettings';
-import EstimateSignature from '@/pages/settings/EstimateSignature';
+import LocationRedirect from '../LocationRedirect';
 
 import AppLayout from '@/layouts/AppLayout';
 import ClientSettings from '../../pages/settings/ClientSettings';
@@ -41,10 +40,10 @@ export const adminConsoleRoutes = [
         'approval-queue',
         'project-phases',
         'document-types',
+        'drawing-categories',
         'project-structure',
         'estimate-signature',
         'terms-and-conditions',
-        'super-admin',
         'company-profile',
         'boq-categories',
         'vendor-database',
@@ -90,7 +89,11 @@ export const adminConsoleRoutes = [
 
       {
         path: 'document-types',
-        element: <DocumentTypes />,
+        element: <DocumentTypes key="document-types" />,
+      },
+      {
+        path: 'drawing-categories',
+        element: <DocumentTypes key="drawing-categories" drawingCategories />,
       },
 
       {
@@ -100,7 +103,7 @@ export const adminConsoleRoutes = [
 
       {
         path: 'estimate-signature',
-        element: <EstimateSignature />,
+        element: <LocationRedirect to="/settings/my-approvals/estimate-signature" />,
       },
       {
         path: 'boq-categories',
@@ -118,11 +121,6 @@ export const adminConsoleRoutes = [
       {
         path: 'terms-and-conditions',
         element: <TermsSettings />,
-      },
-
-      {
-        path: 'super-admin',
-        element: <SuperAdmin />,
       },
 
       {

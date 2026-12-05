@@ -22,15 +22,17 @@ import inventoryRoutes from './routes/inventory.routes';
 import { workspaceRoutes } from './routes/workspace.routes';
 import AppLayout from '@/layouts/AppLayout';
 import AppDashboard from '@/components/dashboard/AppDashboard';
-import { Navigate, useLocation } from 'react-router-dom';
+import LocationRedirect from './LocationRedirect';
 import { flowRedirectRoutes } from './routes/flow-redirects.routes';
 import UploadDocListPage from '@/components/projects/upload-docs/UploadDocListPage';
+import DrawingProjectListPage from '@/components/projects/upload-docs/DrawingProjectListPage';
 import { PreDesignList, PreDesignProject } from '@/components/projects/upload-docs/PreDesignPages';
 import MaterialPalettePage from '@/components/projects/upload-docs/MaterialPalettePage';
 import MaterialPaletteWorkspace from '@/components/material-palette/MaterialPaletteWorkspace';
 import ConsentFormPage from '@/components/projects/upload-docs/ConsentFormPage';
 import DocumentView from '@/pages/documents/DocumentView';
 import DrawingsView from '@/pages/documents/DrawingsView';
+import DrawingsRegister from '@/pages/design-studio/DrawingsRegister';
 
 // Uploaded drawings / documents open inside the app the user is working in.
 const RECORD_PAGES = [
@@ -38,14 +40,10 @@ const RECORD_PAGES = [
   { path: 'drawings/:id', element: <DrawingsView /> },
 ];
 
-function GroupDashboardRedirect({ to }) {
-  const { search, hash } = useLocation();
-  return <Navigate to={`${to}${search}${hash}`} replace />;
-}
-
 // Flow pages that live directly under the Design / Build apps (FLOW-SPEC).
 const FLOW_PAGES = {
   design: [
+    { path: 'dock', element: <DrawingsRegister /> },
     { path: 'pre-design', element: <PreDesignList /> },
     { path: 'pre-design/:projectId', element: <PreDesignProject /> },
     { path: 'contract', element: <UploadDocListPage key="contract" docKey="contract" /> },
@@ -55,11 +53,11 @@ const FLOW_PAGES = {
     { path: 'material-palette/:projectId/workspace', element: <MaterialPaletteWorkspace /> },
     {
       path: 'working-drawings',
-      element: <UploadDocListPage key="working-drawings" docKey="working-drawings" />,
+      element: <DrawingProjectListPage key="working-drawings" docKey="working-drawings" />,
     },
     {
       path: 'tender-drawings',
-      element: <UploadDocListPage key="tender-drawings" docKey="tender-drawings" />,
+      element: <DrawingProjectListPage key="tender-drawings" docKey="tender-drawings" />,
     },
     ...RECORD_PAGES,
   ],
@@ -122,7 +120,7 @@ export default masterRoutes.map((route) => {
   return {
     ...route,
     children: route.children.map((child) =>
-      child.index ? { ...child, element: <GroupDashboardRedirect to={to} /> } : child,
+      child.index ? { ...child, element: <LocationRedirect to={to} /> } : child,
     ),
   };
 });

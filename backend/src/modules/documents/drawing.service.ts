@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { UniqueConstraintError } from 'sequelize';
+import { Op, UniqueConstraintError } from 'sequelize';
 import { Drawing } from './models/drawing.model';
 import { DrawingRevision } from './models/drawing-revision.model';
 import { DocumentType } from '../documents/models/document-type.model';
@@ -313,22 +313,56 @@ export class DrawingsService {
       where: { projectId, documentTypeId },
       include: DRAWING_INCLUDES,
     });
+    const type = await this.documentTypeModel.findByPk(documentTypeId);
+    const label = String(type?.name || 'Drawings');
+    return this.renderDocket(projectId, label, `${label} Drawing Docket`, drawings);
+  }
+
+  async buildPhaseDocket(projectId: string, phaseCode: string) {
+    const phaseName =
+      phaseCode === '06_TENDER'
+        ? 'Tender Drawings'
+        : phaseCode === '07_WORKING'
+          ? 'Working Drawings'
+          : null;
+    if (!phaseName) throw new BadRequestException('Unsupported drawing phase');
+    const types = await this.documentTypeModel.findAll({
+      where: { phaseCode, targetType: 'DRAWING' },
+      attributes: ['id'],
+    });
+    const drawings = await this.drawingModel.findAll({
+      where: {
+        projectId,
+        [Op.or]: [
+          { documentTypeId: { [Op.in]: types.map((type) => type.id) } },
+          { documentTypeId: null, phaseCode },
+        ],
+      },
+      include: DRAWING_INCLUDES,
+    });
+    return this.renderDocket(projectId, phaseName, `${phaseName} Docket`, drawings);
+  }
+
+  private async renderDocket(
+    projectId: string,
+    label: string,
+    document: string,
+    drawings: Drawing[],
+  ) {
     const entries = docketEntries(
       drawings.map((d) => d.get({ plain: true }) as any),
     );
     if (!entries.length)
-      throw new NotFoundException('No uploaded drawings in this category yet');
-    const type = await this.documentTypeModel.findByPk(documentTypeId);
+      throw new NotFoundException('No uploaded drawings for this docket yet');
     const project = await this.projectName(projectId);
-    const trade = String(type?.name || 'Drawings');
     const bytes = await buildDocketPdf(
       entries,
-      { project: project || 'Project', trade },
+      { project: project || 'Project', trade: label },
       (f) => this.cdnService.downloadFile(f),
     );
     const filename = projectDownloadName({
       project,
-      document: `${trade} Drawing Docket`,
+      document,
     });
     return { buffer: Buffer.from(bytes), filename, count: entries.length };
   }

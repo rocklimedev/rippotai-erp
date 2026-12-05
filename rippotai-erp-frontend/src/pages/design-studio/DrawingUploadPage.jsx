@@ -3,7 +3,7 @@
 // recent drawings of the chosen project underneath the queue so the page never sits empty.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   CheckCircle2,
@@ -83,19 +83,24 @@ export default function DrawingUploadPage({
   const nav = useNavigate();
   const dispatch = useDispatch();
   const [params] = useSearchParams();
+  const { id: routeDrawingId } = useParams();
   const { user } = useAuth();
 
-  const presetDrawingId = target ? '' : params.get('drawing') || '';
-  const [projectId, setProjectId] = useState(target?.projectId || params.get('project') || '');
+  const presetDrawingId = target ? '' : routeDrawingId || params.get('drawing') || '';
+  const { currentData: presetDrawing, isError: presetError } = useGetDrawingByIdQuery(presetDrawingId, {
+    skip: !presetDrawingId,
+  });
+  const [selectedProjectId, setProjectId] = useState(target?.projectId || params.get('project') || '');
+  const projectId = presetDrawingId ? presetDrawing?.projectId || '' : selectedProjectId;
   const [floorId, setFloorId] = useState(() => target ? '' : params.get('floor') || '');
   const [defaults, setDefaults] = useState(() => ({
     title: target?.name || '',
     documentTypeId: target?.documentTypeId || params.get('documentTypeId') || '',
-    phaseCode: target?.phaseCode || '05_DESIGN',
+    phaseCode: target?.phaseCode || params.get('phase') || '05_DESIGN',
     revision: '',
     issueDate: today(),
     sheetNumber: '',
-    drawnBy: '',
+    drawnBy: user?.id,
     checkedBy: '',
     remarks: '',
   }));
@@ -109,7 +114,6 @@ export default function DrawingUploadPage({
   }, [busy, creatingCategory, onBusyChange]);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const inputRef = useRef(null);
-  const presetUsed = useRef(false);
 
   const { data: projects = [] } = useGetProjectsQuery({});
   const { data: users = [] } = useGetUsersQuery({});
@@ -120,31 +124,12 @@ export default function DrawingUploadPage({
   const { data: projectDrawings = [], isFetching: drawingsLoading } = useGetDrawingsQuery(
     projectId ? { projectId } : {},
   );
-  const { data: presetDrawing } = useGetDrawingByIdQuery(presetDrawingId, {
-    skip: !presetDrawingId,
-  });
   const [createDrawing] = useCreateDrawingMutation();
 
   const project =
     projects.find((p) => p.id === projectId) ||
     (target ? { id: projectId, name: target.projectName } : null);
   const userList = Array.isArray(users) ? users : users?.data || [];
-
-  // current user = default "drawn by"
-  useEffect(() => {
-    if (user?.id) setDefaults((d) => (d.drawnBy ? d : { ...d, drawnBy: user.id }));
-  }, [user?.id]);
-
-  // ?drawing=<id> → new revision of an existing drawing
-  useEffect(() => {
-    if (!presetDrawing) return;
-    setProjectId(presetDrawing.projectId);
-    setDefaults((d) => ({
-      ...d,
-      phaseCode: presetDrawing.phaseCode || d.phaseCode,
-      sheetNumber: presetDrawing.sheetNumber || '',
-    }));
-  }, [presetDrawing]);
 
   // revoke previews on unmount
   const itemsRef = useRef(items);
@@ -164,8 +149,10 @@ export default function DrawingUploadPage({
     projectDrawings.forEach(
       (d) => d.projectId === projectId && m.set(String(d.drawingNumber).toUpperCase(), d),
     );
+    if (presetDrawing && !m.has(presetDrawing.drawingNumber.toUpperCase()))
+      m.set(presetDrawing.drawingNumber.toUpperCase(), presetDrawing);
     return m;
-  }, [projectDrawings, projectId]);
+  }, [projectDrawings, projectId, presetDrawing]);
 
   // Project code: reuse the prefix the project's register already uses (e.g. KAP), else initials of the name.
   const projCode = useMemo(() => {
@@ -242,28 +229,38 @@ export default function DrawingUploadPage({
 
   const addFiles = useCallback(
     (fileList) => {
+      if (presetDrawingId && !presetDrawing) {
+        toast.error(presetError ? 'Could not load this drawing' : 'Wait for the drawing to load');
+        return;
+      }
+      if (presetDrawing && itemsRef.current.some((item) => item.state !== 'done')) {
+        toast.error('Finish or remove the pending revision before adding another file');
+        return;
+      }
       const files = Array.from(fileList || []);
       const skipped = [];
       const fresh = [];
       files.forEach((file) => {
+        if (presetDrawing && fresh.length) return skipped.push(`${file.name} (one revision at a time)`);
         if (!ACCEPT_EXT.includes(extOf(file.name))) return skipped.push(`${file.name} (type)`);
         if (file.size > MAX_BYTES) return skipped.push(`${file.name} (over 500 MB)`);
         const kind = fileKind({ name: file.name, mime: file.type });
-        const usePreset = presetDrawing && !presetUsed.current;
-        if (usePreset) presetUsed.current = true;
         fresh.push({
           key: `f${++keySeq}`,
           file,
           kind,
           previewUrl: kind === 'image' ? URL.createObjectURL(file) : null,
           ...defaults,
-          title: usePreset ? presetDrawing.title : defaults.title || titleFromFilename(file.name),
-          drawingNumber: usePreset ? presetDrawing.drawingNumber : '',
-          autoNumber: !usePreset,
+          drawnBy: defaults.drawnBy ?? user?.id,
+          phaseCode: presetDrawing?.phaseCode || defaults.phaseCode,
+          sheetNumber: presetDrawing?.sheetNumber || defaults.sheetNumber,
+          title: presetDrawing?.title || defaults.title || titleFromFilename(file.name),
+          drawingNumber: presetDrawing?.drawingNumber || '',
+          autoNumber: !presetDrawing,
           state: 'ready',
           progress: 0,
           error: null,
-          drawingId: null,
+          drawingId: presetDrawing?.id || null,
         });
       });
       if (skipped.length)
@@ -274,7 +271,7 @@ export default function DrawingUploadPage({
       setItems((list) => [...list, ...fresh]);
       setSelected(fresh.map((f) => f.key));
     },
-    [defaults, presetDrawing],
+    [defaults, presetDrawing, presetDrawingId, presetError, user?.id],
   );
 
   const removeItem = (key) => {
@@ -503,13 +500,16 @@ export default function DrawingUploadPage({
   );
 
   const Container = embedded ? Fragment : Page;
+  const registerHref = projectId
+    ? `/design/dock?project=${encodeURIComponent(projectId)}`
+    : '/design/dock';
   return (
     <Container>
       {!embedded && (
         <PageHeader
           crumbs={[
             { label: 'Design Studio', to: '/design-studio' },
-            { label: 'Drawings', to: '/design-studio/all' },
+            { label: 'Drawings', to: '/design/dock' },
             { label: 'Upload' },
           ]}
           title={
@@ -524,9 +524,7 @@ export default function DrawingUploadPage({
               <Button
                 variant="secondary"
                 icon={FolderOpen}
-                onClick={() =>
-                  nav(projectId ? `/design-studio/all?project=${projectId}` : '/design-studio/all')
-                }
+                onClick={() => nav(registerHref)}
               >
                 Drawing register
               </Button>
@@ -602,7 +600,7 @@ export default function DrawingUploadPage({
             <input
               ref={inputRef}
               type="file"
-              multiple
+              multiple={!presetDrawingId}
               accept={ACCEPT}
               hidden
               data-testid="drawing-file-input"
@@ -771,18 +769,16 @@ export default function DrawingUploadPage({
                 ? `${projectDrawings.length} drawing${projectDrawings.length === 1 ? '' : 's'} in this project's register`
                 : 'Latest drawings across all projects — pick a project to focus'
             }
-            actions={
+            actions={!projectId && (
               <Button
                 variant="ghost"
                 size="sm"
                 icon={FolderOpen}
-                onClick={() =>
-                  nav(projectId ? `/design-studio/all?project=${projectId}` : '/design-studio/all')
-                }
+                onClick={() => nav(registerHref)}
               >
                 Open register
               </Button>
-            }
+            )}
           >
             {Object.keys(statusCounts).length > 0 && (
               <div className="ds-summary" style={{ marginBottom: 16 }}>
@@ -857,6 +853,17 @@ export default function DrawingUploadPage({
             <div className="ds-group">
               <div className="ds-group__head">
                 <h3 className="ds-group__title">Project</h3>
+                {projectId && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={FolderOpen}
+                    disabled={busy || creatingCategory}
+                    onClick={() => nav(registerHref)}
+                  >
+                    Open Register
+                  </Button>
+                )}
               </div>
               <Field
                 label="Project"
@@ -864,8 +871,8 @@ export default function DrawingUploadPage({
                 error={triedSubmit && !projectId ? 'Choose a project' : null}
                 hint="Applies to the whole batch"
               >
-                {target ? (
-                  <TextInput value={target.projectName || projectId} disabled />
+                {target || presetDrawingId ? (
+                  <TextInput value={target?.projectName || project?.name || projectId} disabled />
                 ) : (
                   <ProjectPicker
                     id="ds-project"
@@ -996,6 +1003,7 @@ export default function DrawingUploadPage({
                         id="ds-number"
                         className="ds-mono"
                         value={numbers[single.key] || ''}
+                        disabled={Boolean(presetDrawingId)}
                         placeholder={projectId ? '' : 'Pick a project first'}
                         onChange={(e) =>
                           patch(single.key, {
@@ -1004,7 +1012,7 @@ export default function DrawingUploadPage({
                           })
                         }
                       />
-                      {!single.autoNumber && (
+                      {!single.autoNumber && !presetDrawingId && (
                         <Button
                           variant="secondary"
                           icon={Wand2}
@@ -1113,7 +1121,7 @@ export default function DrawingUploadPage({
               <Button
                 variant="secondary"
                 icon={FolderOpen}
-                onClick={() => nav(`/design-studio/all?project=${projectId}`)}
+                onClick={() => nav(registerHref)}
               >
                 View in register
               </Button>

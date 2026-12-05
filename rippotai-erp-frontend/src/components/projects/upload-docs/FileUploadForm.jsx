@@ -69,6 +69,9 @@ export default function FileUploadForm({
   const isDrawing = cfg.target === 'DRAWING';
   const versionTerm = uploadVersionTerm(cfg).toLowerCase();
   const editing = !!record;
+  const hasDrawingLocation =
+    isDrawing && (editing || (cfg.key !== 'tender-drawings' && cfg.key !== 'working-drawings'));
+  const hasArea = hasDrawingLocation || cfg.key === 'design';
   const { types: loadedTypes } = useFlowTypes(cfg);
   const types = typesProp?.length ? typesProp : loadedTypes;
   const isList = !!cfg.phaseCode; // Design / Tender / Working: categories with many records
@@ -198,8 +201,8 @@ export default function FileUploadForm({
         let drawingId = existing?.id;
         const details = {
           title: name.trim(),
-          roomName: roomName || null,
-          ...(floorId !== undefined ? { floorId: floorId || null } : {}),
+          ...(hasDrawingLocation ? { roomName: roomName || null } : {}),
+          ...(hasDrawingLocation && floorId !== undefined ? { floorId: floorId || null } : {}),
           ...(effectiveType ? { documentTypeId: effectiveType.id } : {}),
           ...(effectiveType?.name ? { discipline: effectiveType.name.slice(0, 100) } : {}),
           remarks: notes.trim() || null,
@@ -235,6 +238,7 @@ export default function FileUploadForm({
           ...(effectiveType ? { documentTypeId: effectiveType.id } : {}),
           documentDate: issueDate || undefined,
           remarks: notes.trim(),
+          ...(hasArea && floorId !== undefined ? { floorId: floorId || null } : {}),
         };
         const sectionData = { ...sections, drawnBy: drawnBy || null, checkedBy: checkedBy || null };
         if (existing) {
@@ -339,16 +343,22 @@ export default function FileUploadForm({
             <TextInput value={effectiveType?.name || cfg.name} disabled />
           </Field>
         )}
-        {isDrawing && (
-          <>
-            <DrawingAreaPicker
-              projectId={projectId}
-              value={floorId ?? existing?.floorId}
-              onChange={setFloorId}
-              disabled={busy}
-            />
-            <DrawingRoomPicker projectId={projectId} value={roomName} onChange={setRoomName} disabled={busy} />
-          </>
+        {hasArea && (
+          <DrawingAreaPicker
+            projectId={projectId}
+            value={floorId ?? existing?.floorId}
+            onChange={setFloorId}
+            disabled={busy}
+            forDocument={!isDrawing}
+          />
+        )}
+        {hasDrawingLocation && (
+          <DrawingRoomPicker
+            projectId={projectId}
+            value={roomName}
+            onChange={setRoomName}
+            disabled={busy}
+          />
         )}
         <Field
           label={isDrawing ? 'Drawing name' : 'Document name'}

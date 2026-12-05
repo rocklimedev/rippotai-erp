@@ -19,6 +19,8 @@ describe('Approved project file NAS worker', () => {
     name: 'Layout.pdf',
     storageFilename: 'layout.pdf',
     approved: 1,
+    archiveReady: 1,
+    revision: 'V0',
     folderCode: 'PRE_PROPOSED_LAYOUT',
     phaseCode: '03_PRE_DESIGN',
     state: null,
@@ -43,7 +45,8 @@ describe('Approved project file NAS worker', () => {
     jest.clearAllMocks();
     process.env.NAS_PROJECT_FILES_ENABLED = 'true';
     process.env.NAS_PROJECT_FILES_WORKER_ENABLED = 'true';
-    process.env.NAS_PROJECT_FILES_PATH = '/RIPPTOAI_INOS';
+    process.env.NODE_ENV = 'development';
+    process.env.NAS_PROJECT_FILES_PATH = '/ROCKLIME_DEV';
     worker = new ProjectFileNasWorker(
       { query } as unknown as Sequelize,
       cdn as never,
@@ -104,5 +107,20 @@ describe('Approved project file NAS worker', () => {
         replacements: { key: expect.any(String), state: 'retry' },
       },
     );
+  });
+
+  it('writes a follow-up revision to the same folder using its own NAS filename', async () => {
+    const next = { ...file, id: 'next', sourceId: 'next', revision: 'V1', storageFilename: 'next.pdf', approved: 0 };
+    query.mockResolvedValueOnce([file, next]);
+    for (const revision of [file, next]) {
+      query.mockResolvedValueOnce([undefined, 0]).mockResolvedValueOnce([undefined, 1])
+        .mockResolvedValueOnce([revision]).mockResolvedValueOnce([]);
+    }
+    worker.onModuleInit();
+    await worker['run'];
+    const [[previousPath], [nextPath]] = nas.archiveProjectFile.mock.calls;
+    expect(previousPath.slice(0, -1)).toEqual(nextPath.slice(0, -1));
+    expect(previousPath.at(-1)).toMatch(/^V0-File-/);
+    expect(nextPath.at(-1)).toMatch(/^V1-File-/);
   });
 });

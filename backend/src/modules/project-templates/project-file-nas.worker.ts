@@ -87,7 +87,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     this.run = this.transferPending()
       .catch(() =>
         this.logger.warn(
-          'Could not scan approved project files for NAS transfer',
+          'Could not scan project files for NAS transfer',
         ),
       )
       .finally(() => {
@@ -174,24 +174,24 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       scratch = await mkdtemp(join(tmpdir(), 'inos-project-file-'));
       const stagedPath = join(scratch, 'file');
       await this.stage(file, stagedPath);
-      step = 'checking approval';
-      const [approvedFile] = await queryProjectFiles(this.db, { check: file });
-      if (!approvedFile) {
+      step = 'checking archive eligibility';
+      const [eligibleFile] = await queryProjectFiles(this.db, { check: file });
+      if (!eligibleFile) {
         await this.setState(key, 'retry');
         return;
       }
       await this.setState(key, 'uploading');
       const type =
-        approvedFile.typeName === null
+        eligibleFile.typeName === null
           ? otherLibraryFolders[
-              approvedFile.typeId as keyof typeof otherLibraryFolders
+              eligibleFile.typeId as keyof typeof otherLibraryFolders
             ]
           : {
-              name: approvedFile.typeName,
+              name: eligibleFile.typeName,
               ...libraryFolder({
-                code: approvedFile.folderCode,
-                phaseCode: approvedFile.phaseCode,
-                targetType: approvedFile.targetType ?? 'DOCUMENT',
+                code: eligibleFile.folderCode,
+                phaseCode: eligibleFile.phaseCode,
+                targetType: eligibleFile.targetType ?? 'DOCUMENT',
               }),
             };
       const subfolder = 'subfolder' in type ? type.subfolder : undefined;
@@ -199,16 +199,17 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       const safeExtension = /^\.[A-Za-z0-9]{1,16}$/.test(extension)
         ? extension
         : '';
+      const revisionPrefix = file.revision ? `${pathLabel(file.revision).slice(0, 24)}-` : '';
       step = 'uploading to NAS';
       await this.nas.archiveProjectFile(
         [
-          archiveFolderName(approvedFile.projectName),
+          archiveFolderName(eligibleFile.projectName),
           type.folder,
           ...(subfolder
             ? [subfolder === 'pre-design' ? 'Pre Design' : 'Drawings']
             : []),
           archiveFolderName(type.name),
-          `File-${key}-${pathLabel(file.name.slice(0, file.name.length - extname(file.name).length))}${safeExtension}`,
+          `${revisionPrefix}File-${key}-${pathLabel(file.name.slice(0, file.name.length - extname(file.name).length))}${safeExtension}`,
         ],
         stagedPath,
       );
@@ -223,7 +224,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
           ? ` (${code})`
           : '';
       this.logger.warn(
-        `Approved project file transfer will retry after failure while ${step}${detail}`,
+        `Project file transfer will retry after failure while ${step}${detail}`,
       );
     } finally {
       if (scratch)

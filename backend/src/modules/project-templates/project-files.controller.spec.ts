@@ -49,6 +49,8 @@ describe('Project file manager', () => {
         name: 'Contract.pdf',
         storageFilename: 'contract.pdf',
         approved: 1,
+        archiveReady: 1,
+        revision: 'V1',
         state: 'uploaded',
       },
     ]);
@@ -62,6 +64,7 @@ describe('Project file manager', () => {
             id: 'contract-file',
             kind: 'document',
             name: 'Contract.pdf',
+            revision: 'V1',
             approved: true,
             canDownload: true,
             nasStatus: 'uploaded',

@@ -1,4 +1,5 @@
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import type { DocumentStatus } from '../models/document.model';
 
 export class CreateDocumentVersionDto {
   @IsOptional()
@@ -15,7 +16,7 @@ export class CreateDocumentVersionDto {
     'rejected',
     'archived',
   ])
-  status?: string;
+  status?: DocumentStatus;
 
   @IsOptional()
   @IsString()

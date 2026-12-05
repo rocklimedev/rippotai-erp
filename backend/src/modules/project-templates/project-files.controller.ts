@@ -128,12 +128,13 @@ export class ProjectFilesController {
           id: file.id,
           kind: file.kind,
           name: file.name,
+          revision: file.revision,
           approved: Boolean(file.approved),
           canDownload: Boolean(file.storageFilename),
           nasStatus:
             file.state === 'uploaded'
               ? file.state
-              : file.approved &&
+              : file.archiveReady &&
                   file.storageFilename &&
                   projectArchivesEnabled()
                 ? (file.state ?? 'queued')

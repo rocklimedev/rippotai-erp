@@ -1,6 +1,7 @@
 jest.mock('../cdn/cdn.service', () => ({ CdnService: class {} }));
 
 import { DrawingsService } from './drawing.service';
+import { Op } from 'sequelize';
 
 describe('Connected drawing uploads', () => {
   function setup(targetType = 'DRAWING') {
@@ -45,5 +46,32 @@ describe('Connected drawing uploads', () => {
     const { documentTypeId, ...standalone } = dto;
     await expect(service.create(standalone)).resolves.toMatchObject(standalone);
     expect(requirements.findOrCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Project phase drawing docket', () => {
+  it('scopes the docket to the project and includes typed and standalone drawings for the phase', async () => {
+    const drawings = { findAll: jest.fn().mockResolvedValue([]) };
+    const types = { findAll: jest.fn().mockResolvedValue([{ id: 'electrical' }, { id: 'joinery' }]) };
+    const service = new DrawingsService(
+      drawings as any, {} as any, {} as any, types as any, {} as any, {} as any,
+    );
+
+    await expect(service.buildPhaseDocket('project', '06_TENDER')).rejects.toThrow(
+      'No uploaded drawings for this docket yet',
+    );
+    expect(types.findAll).toHaveBeenCalledWith({
+      where: { phaseCode: '06_TENDER', targetType: 'DRAWING' },
+      attributes: ['id'],
+    });
+    expect(drawings.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        projectId: 'project',
+        [Op.or]: [
+          { documentTypeId: { [Op.in]: ['electrical', 'joinery'] } },
+          { documentTypeId: null, phaseCode: '06_TENDER' },
+        ],
+      },
+    }));
   });
 });

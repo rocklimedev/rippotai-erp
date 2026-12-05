@@ -10,9 +10,13 @@ import { streamSftpFile } from './sftp-stream';
 
 export function projectArchiveRoot(): string | undefined {
   const share = process.env.NAS_PROJECT_FILES_PATH?.trim() ?? '';
+  const allowedShares =
+    process.env.NODE_ENV === 'production'
+      ? ['RIPPTOAI_INOS', 'RIPPOTAI_INOS']
+      : ['ROCKLIME_DEV'];
   if (
     !path.posix.isAbsolute(share) ||
-    !['RIPPTOAI_INOS', 'RIPPOTAI_INOS'].includes(path.posix.basename(share)) ||
+    !allowedShares.includes(path.posix.basename(share)) ||
     share.split('/').includes('..') ||
     share.includes('\\')
   )

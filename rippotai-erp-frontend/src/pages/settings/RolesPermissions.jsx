@@ -53,9 +53,9 @@ const LEVEL_LABEL = Object.fromEntries(ACCESS_LEVELS.map((l) => [l.key, l.label]
 const ROUTE_GROUPS = [
   [/^\/console\/(users|roles-permissions)(\/|$)/, 'admin.users'],
   [/^\/console\/(company-profile|estimate-signature)(\/|$)/, 'admin.settings'],
-  [/^\/console\/(project-phases|document-types|project-structure|terms-and-conditions)(\/|$)/, 'admin.masters'],
+  [/^\/settings\/my-approvals\/estimate-signature(\/|$)/, 'admin.settings'],
+  [/^\/console\/(project-phases|document-types|drawing-categories|project-structure|terms-and-conditions)(\/|$)/, 'admin.masters'],
   [/^\/console\/activity(\/|$)/, 'admin.activity'],
-  [/^\/console\/super-admin(\/|$)/, 'admin.system'],
   [/^\/tasks\/notes(\/|$)/, 'tasks.notes'],
   [/^\/tasks(\/|$)/, 'tasks.tasks'],
   [/^\/projects\/(file-manager|project-files)$/, 'projects.documents'],
@@ -156,6 +156,8 @@ export default function RolesPermissions() {
   const [newRoleError, setNewRoleError] = useState('');
   const [roleDraft, setRoleDraft] = useState(null);
   const [editRoleError, setEditRoleError] = useState('');
+  const [importDraft, setImportDraft] = useState(null);
+  const [importError, setImportError] = useState('');
 
   const accessByApp = useMemo(
     () => Object.fromEntries((access?.apps || []).map((a) => [a.code, a])),
@@ -176,6 +178,28 @@ export default function RolesPermissions() {
   const isProtected = Boolean(access?.protected);
   const canEditSelectedRole = canEditRole && !isProtected
     && !['ADMIN', 'SUPERADMIN'].includes(selectedRole?.name);
+  const importSources = roles.filter((role) => role.id !== importDraft?.target.id
+    && !['ADMIN', 'SUPERADMIN'].includes(role.name));
+
+  const importPermissions = async (event) => {
+    event.preventDefault();
+    if (busyKey || !importSources.some((role) => role.id === importDraft?.sourceId)) return;
+    const { target, sourceId } = importDraft;
+    setBusyKey('import');
+    setImportError('');
+    try {
+      const result = await setRoleAccess({ roleId: target.id, source_role_id: sourceId }).unwrap();
+      setImportDraft(null);
+      if (result.changed && (user.roleId ?? user.role_id) === target.id) void refresh();
+      toast.success(result.changed
+        ? `Permissions imported into ${humanize(target.name)}`
+        : 'The roles already have matching permissions');
+    } catch (error) {
+      setImportError(error?.data?.message?.message || error?.data?.message || "Couldn't import permissions");
+    } finally {
+      setBusyKey(null);
+    }
+  };
 
   const save = async (key, body, label) => {
     setBusyKey(key);
@@ -412,6 +436,20 @@ export default function RolesPermissions() {
                       data-testid="edit-role-btn"
                     >
                       Edit role
+                    </Button>
+                  )}
+                  {canAssign && !isProtected && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={Boolean(busyKey) || !access || !roles.some((role) =>
+                        role.id !== selectedRoleId && !['ADMIN', 'SUPERADMIN'].includes(role.name))}
+                      onClick={() => {
+                        setImportError('');
+                        setImportDraft({ target: selectedRole, sourceId: '' });
+                      }}
+                    >
+                      Import permissions
                     </Button>
                   )}
                   {canAssign && !isProtected && (
@@ -659,6 +697,45 @@ export default function RolesPermissions() {
             placeholder="e.g. Site Supervisor"
           />
         </Field>
+      </AdminModal>
+      <AdminModal
+        open={Boolean(importDraft)}
+        as="form"
+        onSubmit={importPermissions}
+        onClose={() => setImportDraft(null)}
+        busy={busyKey === 'import'}
+        title="Import permissions"
+        width={460}
+        footer={<ModalActions
+          onCancel={() => setImportDraft(null)}
+          submitting={busyKey === 'import'}
+          disabled={!importDraft?.sourceId || Boolean(busyKey)}
+          submitLabel="Replace permissions"
+          submittingLabel="Importing…"
+        />}
+      >
+        <p>
+          Replace permissions, document type access, and page restrictions for
+          {' '}<strong>{humanize(importDraft?.target.name ?? '')}</strong> with those from the source role.
+          You can edit access after importing.
+        </p>
+        <Field label="Source role" required htmlFor="permission-import-source">
+          <select
+            id="permission-import-source"
+            className="inos-select"
+            required
+            disabled={busyKey === 'import'}
+            value={importDraft?.sourceId ?? ''}
+            onChange={(event) => {
+              setImportDraft({ ...importDraft, sourceId: event.target.value });
+              setImportError('');
+            }}
+          >
+            <option value="">Select a role</option>
+            {importSources.map((role) => <option key={role.id} value={role.id}>{humanize(role.name)}</option>)}
+          </select>
+        </Field>
+        {importError && <p className="inos-error" role="alert">{importError}</p>}
       </AdminModal>
       <AdminModal
         open={Boolean(roleDraft)}

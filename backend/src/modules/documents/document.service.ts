@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import type { Transaction } from 'sequelize';
 
 import { Document } from './models/document.model';
 import { DocumentType } from './models/document-type.model';
@@ -20,6 +21,8 @@ import { CreateDocumentAttachmentDto } from './dto/create-document-attachment.dt
 import { CdnService } from '../cdn/cdn.service';
 import { GateEngineService } from '../gates/gate-engine.service';
 import { Project } from '../projects/models/projects.model';
+import { ProjectLocation } from '../projects/models/project_locations.model';
+import { validateProjectFloor } from '../projects/project-floor';
 import { visibleDocumentTypeWhere } from '@/common/security/document-type-access';
 
 const PRE_DESIGN_UPLOAD_TYPES = new Set([
@@ -33,6 +36,7 @@ const DOCUMENT_INCLUDES = [
   { model: DocumentRequirement },
   { model: DocumentVersion },
   { model: DocumentAttachment },
+  { model: ProjectLocation, as: 'area', attributes: ['id', 'name'] },
 ];
 
 @Injectable()
@@ -114,12 +118,13 @@ export class DocumentsService {
   // FIND ONE
   // ============================================================
 
-  async findOne(id: string): Promise<Document> {
+  async findOne(id: string, transaction?: Transaction): Promise<Document> {
     const document = await this.documentModel.findByPk(id, {
       include: [
         ...DOCUMENT_INCLUDES,
         { model: Project, as: 'project', attributes: ['id', 'name'] },
       ],
+      ...(transaction ? { transaction, lock: transaction.LOCK.UPDATE } : {}),
     });
 
     if (!document) {
@@ -137,6 +142,13 @@ export class DocumentsService {
     dto: CreateDocumentDto,
     file?: Express.Multer.File,
   ): Promise<Document> {
+    if (dto.floorId) {
+      if (!dto.projectId)
+        throw new BadRequestException(
+          'Choose a project before assigning an area',
+        );
+      await validateProjectFloor(dto.projectId, dto.floorId);
+    }
     let fileFields: Partial<Document> = {};
     let requirement: DocumentRequirement | undefined;
     const documentType =
@@ -209,6 +221,16 @@ export class DocumentsService {
     const document = await this.findOne(id);
 
     this.assertNotLocked(document);
+    const floorId = dto.floorId === undefined ? document.floorId : dto.floorId;
+    if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
+      const projectId =
+        dto.projectId === undefined ? document.projectId : dto.projectId;
+      if (!projectId)
+        throw new BadRequestException(
+          'Choose a project before assigning an area',
+        );
+      await validateProjectFloor(projectId, floorId);
+    }
 
     await document.update({
       ...dto,
@@ -218,42 +240,58 @@ export class DocumentsService {
   }
 
   async approveUploaded(id: string): Promise<Document> {
-    const document = await this.findOne(id);
-    this.assertNotLocked(document);
-    if (!document.storageFilename && !document.url) {
-      throw new BadRequestException(
-        'Upload a file before approving this document',
-      );
-    }
-    if (document.status === 'archived') {
-      throw new BadRequestException('Archived documents cannot be approved');
-    }
-    if (document.projectId && document.documentTypeId) {
-      const latest = await this.documentModel.findOne({
-        where: {
-          projectId: document.projectId,
-          documentTypeId: document.documentTypeId,
-        },
-        order: [
-          ['created_at', 'DESC'],
-          ['id', 'DESC'],
-        ],
-      });
-      if (latest?.id !== document.id) {
-        throw new BadRequestException('Approve the latest uploaded document');
-      }
-    }
-    const currentVersion = document.versions?.find(
-      (version) => version.storageFilename === document.storageFilename,
+    const document = await this.documentModel.sequelize!.transaction(
+      async (transaction) => {
+        const current = await this.findOne(id, transaction);
+        this.assertNotLocked(current);
+        if (!current.storageFilename && !current.url) {
+          throw new BadRequestException(
+            'Upload a file before approving this document',
+          );
+        }
+        if (current.status === 'archived') {
+          throw new BadRequestException(
+            'Archived documents cannot be approved',
+          );
+        }
+        if (current.projectId && current.documentTypeId) {
+          const latest = await this.documentModel.findOne({
+            where: {
+              projectId: current.projectId,
+              documentTypeId: current.documentTypeId,
+            },
+            order: [
+              ['created_at', 'DESC'],
+              ['id', 'DESC'],
+            ],
+            transaction,
+          });
+          if (latest?.id !== current.id)
+            throw new BadRequestException(
+              'Approve the latest uploaded document',
+            );
+        }
+        const currentVersion = current.versions?.find(
+          (version) => version.storageFilename === current.storageFilename,
+        );
+        if (currentVersion)
+          await currentVersion.update({ status: 'approved' }, { transaction });
+        else if (current.storageFilename)
+          await this.recordCurrentVersion(current, 'approved', transaction);
+        await current.update({ status: 'approved' }, { transaction });
+        if (current.requirementId) {
+          const requirement = await this.requirementModel.findByPk(
+            current.requirementId,
+            { transaction },
+          );
+          await requirement?.update(
+            { isCompleted: true, completedAt: new Date() },
+            { transaction },
+          );
+        }
+        return current;
+      },
     );
-    await currentVersion?.update({ status: 'approved' });
-    await document.update({ status: 'approved' });
-    if (document.requirementId) {
-      const requirement = await this.requirementModel.findByPk(
-        document.requirementId,
-      );
-      await requirement?.update({ isCompleted: true, completedAt: new Date() });
-    }
     if (document.projectId)
       await this.gateEngine.invalidateReadinessCache(document.projectId);
     return document;
@@ -263,53 +301,16 @@ export class DocumentsService {
   // REPLACE FILE
   // ============================================================
 
-  async replaceFile(id: string, file: Express.Multer.File): Promise<Document> {
-    if (!file) {
-      throw new BadRequestException('A file is required');
-    }
-
-    const document = await this.findOne(id);
-
-    this.assertNotLocked(document);
-
-    const previousStorageFilename = document.storageFilename;
-    const type = document.documentTypeId
-      ? await this.documentTypeModel.findByPk(document.documentTypeId)
-      : null;
-    const startsInDraft = type && PRE_DESIGN_UPLOAD_TYPES.has(type.code);
-    const reviewStatus =
-      type && !type.requiresApproval ? 'approved' : 'submitted';
-    const status = startsInDraft ? 'draft' : reviewStatus;
-
-    const { filename, url } = await this.cdnService.uploadFile(file);
-
-    const updated = await document.update({
-      status,
-      filename: file.originalname,
-      storageFilename: filename,
-      url,
-      mime: file.mimetype,
-      size: file.size,
-    });
-
-    if (document.requirementId) {
-      const requirement = await this.requirementModel.findByPk(
-        document.requirementId,
-      );
-      await requirement?.update({
-        isCompleted: status === 'approved',
-        completedAt: status === 'approved' ? new Date() : null,
-      });
-    }
-
-    if (previousStorageFilename) {
-      await this.cdnService.deleteFile(previousStorageFilename);
-    }
-
-    if (document.projectId)
-      await this.gateEngine.invalidateReadinessCache(document.projectId);
-
-    return updated;
+  async replaceFile(
+    id: string,
+    file: Express.Multer.File,
+    uploader: Pick<
+      CreateDocumentVersionDto,
+      'uploadedBy' | 'uploadedByName'
+    > = {},
+  ): Promise<Document> {
+    await this.saveVersion(id, uploader, file, true);
+    return this.findOne(id);
   }
 
   // ============================================================
@@ -383,80 +384,94 @@ export class DocumentsService {
     dto: CreateDocumentVersionDto,
     file: Express.Multer.File,
   ): Promise<DocumentVersion> {
+    return this.saveVersion(documentId, dto, file, false);
+  }
+
+  private async saveVersion(
+    documentId: string,
+    dto: CreateDocumentVersionDto,
+    file: Express.Multer.File,
+    replacing: boolean,
+  ): Promise<DocumentVersion> {
     if (!file) {
       throw new BadRequestException('A file is required to create a version');
     }
 
-    const document = await this.findOne(documentId);
-
-    this.assertNotLocked(document);
-
-    // The first upload lives only on the document row; keep it in the
-    // revision history before the row is overwritten by the new file.
-    if (
-      document.storageFilename &&
-      (await this.versionModel.count({ where: { documentId } })) === 0
-    ) {
-      await this.versionModel.create({
-        documentId,
-        version: document.version ?? 'V1',
-        filename: document.filename,
-        storageFilename: document.storageFilename,
-        url: document.url,
-        mime: document.mime,
-        size: document.size,
-        status: document.status,
-        remarks: document.remarks,
-        uploadedBy: document.uploadedBy,
-        uploadedByName: document.uploadedByName,
-      } as any);
-    }
-
+    this.assertNotLocked(await this.findOne(documentId));
     const { filename, url } = await this.cdnService.uploadFile(file);
-
-    const nextVersionLabel =
-      dto.version ?? this.computeNextVersionLabel(document);
-    const startsInDraft =
-      document.documentType &&
-      PRE_DESIGN_UPLOAD_TYPES.has(document.documentType.code);
-    const status = startsInDraft ? 'draft' : dto.status;
-
-    const version = await this.versionModel.create({
-      documentId,
-      version: nextVersionLabel,
+    const fileFields = {
       filename: file.originalname,
       storageFilename: filename,
       url,
       mime: file.mimetype,
       size: file.size,
-      status: status ?? 'draft',
-      remarks: dto.remarks,
-      uploadedBy: dto.uploadedBy,
-      uploadedByName: dto.uploadedByName,
-    } as any);
+    };
+    let saved: { version: DocumentVersion; projectId: string | null };
+    try {
+      saved = await this.documentModel.sequelize!.transaction(
+        async (transaction) => {
+          const document = await this.findOne(documentId, transaction);
+          this.assertNotLocked(document);
+          if (
+            document.storageFilename &&
+            !document.versions?.some(
+              (version) => version.storageFilename === document.storageFilename,
+            )
+          )
+            await this.recordCurrentVersion(
+              document,
+              document.status,
+              transaction,
+            );
 
-    await document.update({
-      version: nextVersionLabel,
-      filename: file.originalname,
-      storageFilename: filename,
-      url,
-      mime: file.mimetype,
-      size: file.size,
-      status: status ?? document.status,
-    } as any);
-
-    if (startsInDraft) {
-      if (document.requirementId) {
-        const requirement = await this.requirementModel.findByPk(
-          document.requirementId,
-        );
-        await requirement?.update({ isCompleted: false, completedAt: null });
-      }
-      if (document.projectId)
-        await this.gateEngine.invalidateReadinessCache(document.projectId);
+          const type = document.documentType;
+          const replacementStatus =
+            type && !type.requiresApproval ? 'approved' : 'submitted';
+          const status =
+            type && PRE_DESIGN_UPLOAD_TYPES.has(type.code)
+              ? 'draft'
+              : (dto.status ?? (replacing ? replacementStatus : 'draft'));
+          const versionLabel =
+            dto.version ?? this.computeNextVersionLabel(document);
+          const version = await this.versionModel.create(
+            {
+              documentId,
+              version: versionLabel,
+              ...fileFields,
+              status,
+              remarks: dto.remarks,
+              uploadedBy: dto.uploadedBy,
+              uploadedByName: dto.uploadedByName,
+            } as any,
+            { transaction },
+          );
+          await document.update(
+            { ...fileFields, version: versionLabel, status },
+            { transaction },
+          );
+          if (document.requirementId) {
+            const requirement = await this.requirementModel.findByPk(
+              document.requirementId,
+              { transaction },
+            );
+            await requirement?.update(
+              {
+                isCompleted: status === 'approved',
+                completedAt: status === 'approved' ? new Date() : null,
+              },
+              { transaction },
+            );
+          }
+          return { version, projectId: document.projectId };
+        },
+      );
+    } catch (error) {
+      await this.cdnService.deleteFile(filename).catch(() => undefined);
+      throw error;
     }
-
-    return version;
+    if (saved.projectId)
+      await this.gateEngine.invalidateReadinessCache(saved.projectId);
+    return saved.version;
   }
 
   async listVersions(documentId: string): Promise<DocumentVersion[]> {
@@ -469,6 +484,7 @@ export class DocumentsService {
   }
 
   async removeVersion(documentId: string, versionId: string): Promise<void> {
+    const document = await this.findOne(documentId);
     const version = await this.versionModel.findOne({
       where: {
         id: versionId,
@@ -483,6 +499,11 @@ export class DocumentsService {
     }
 
     const storageFilename = version.storageFilename;
+    if (storageFilename && storageFilename === document.storageFilename) {
+      throw new BadRequestException(
+        'The current document version cannot be deleted',
+      );
+    }
 
     await version.destroy();
 
@@ -579,8 +600,33 @@ export class DocumentsService {
     }
   }
 
+  private async recordCurrentVersion(
+    document: Document,
+    status: Document['status'],
+    transaction: Transaction,
+  ) {
+    await this.versionModel.create(
+      {
+        documentId: document.id,
+        version: document.version ?? 'V1',
+        filename: document.filename,
+        storageFilename: document.storageFilename,
+        url: document.url,
+        mime: document.mime,
+        size: document.size,
+        status,
+        remarks: document.remarks,
+        uploadedBy: document.uploadedBy,
+        uploadedByName: document.uploadedByName,
+        created_at: document.createdAt,
+      } as any,
+      { transaction },
+    );
+  }
+
   private computeNextVersionLabel(document: Document): string {
-    const current = document.version ?? 'V0';
+    const current =
+      document.version ?? (document.storageFilename ? 'V1' : 'V0');
 
     const match = /^V(\d+)$/i.exec(current);
 

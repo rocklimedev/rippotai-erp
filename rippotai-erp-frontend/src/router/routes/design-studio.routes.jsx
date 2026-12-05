@@ -1,11 +1,11 @@
 import AppLayout from '@/layouts/AppLayout';
 import AppDashboard from '@/components/dashboard/AppDashboard';
-import { DrawingUpload } from '@/pages/documents/DocumentsRoutes';
 import DrawingUploadPage from '@/pages/design-studio/DrawingUploadPage';
-import DrawingsRegister from '@/pages/design-studio/DrawingsRegister';
 import { Navigate } from 'react-router-dom';
+import LocationRedirect from '../LocationRedirect';
 
 import DrawingsView from '@/pages/documents/DrawingsView';
+
 export const designStudioRoutes = [
   {
     type: 'layout',
@@ -35,7 +35,7 @@ export const designStudioRoutes = [
 
       {
         path: 'all',
-        element: <DrawingsRegister />,
+        element: <LocationRedirect to="/design/dock" />,
       },
 
       {
@@ -62,7 +62,7 @@ export const designStudioRoutes = [
 
       {
         path: ':id/edit',
-        element: <DrawingUpload />,
+        element: <DrawingUploadPage />,
       },
     ],
   },

@@ -114,12 +114,17 @@ export class DocumentsController {
   async create(
     @Body() dto: CreateDocumentDto,
     @UploadedFile() file?: Express.Multer.File,
-    @CurrentUser() user?: DocumentTypeActor & ApprovalActor,
+    @CurrentUser() user?: DocumentTypeActor & ApprovalActor & { name?: string },
   ) {
     assertDocumentTypeAccess(user, dto.documentTypeId, 'create');
     if (dto.status === 'approved' || dto.status === 'rejected')
       await this.approvalPolicy.assertDecision(user ?? { id: '' }, 'document');
-    return this.documentsService.create(dto, file);
+    return this.documentsService.create(
+      file && user?.id
+        ? { ...dto, uploadedBy: user.id, uploadedByName: user.name }
+        : dto,
+      file,
+    );
   }
 
   /**
@@ -196,8 +201,12 @@ export class DocumentsController {
   replaceFile(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user?: ApprovalActor & { name?: string },
   ) {
-    return this.documentsService.replaceFile(id, file);
+    return this.documentsService.replaceFile(id, file, {
+      uploadedBy: user?.id,
+      uploadedByName: user?.name,
+    });
   }
 
   /**
@@ -287,11 +296,17 @@ export class DocumentsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CreateDocumentVersionDto,
     @UploadedFile() file: Express.Multer.File,
-    @CurrentUser() user: ApprovalActor,
+    @CurrentUser() user: ApprovalActor & { name?: string },
   ) {
     if (dto.status === 'approved' || dto.status === 'rejected')
       await this.approvalPolicy.assertDecision(user, 'document', id);
-    return this.documentsService.addVersion(id, dto, file);
+    return this.documentsService.addVersion(
+      id,
+      user?.id
+        ? { ...dto, uploadedBy: user.id, uploadedByName: user.name }
+        : dto,
+      file,
+    );
   }
 
   @RequirePermission('documents:read')

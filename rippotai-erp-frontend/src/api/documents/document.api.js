@@ -525,6 +525,7 @@ export const documentApi = baseApi.enhanceEndpoints({ addTagTypes: documentUploa
       invalidatesTags: (result, error, { id }) => [
         "DocumentType",
         "ProjectDocumentPhase",
+        "Drawing",
         {
           type: "DocumentType",
           id,

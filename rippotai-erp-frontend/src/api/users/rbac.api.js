@@ -214,10 +214,10 @@ export const rbacApi = baseApi.injectEndpoints({
         error ? [] : [{ type: "RolePermissions", id: roleId }],
     }),
     setRoleAccess: builder.mutation({
-      query: ({ roleId, apps, parts }) => ({
+      query: ({ roleId, apps, parts, source_role_id }) => ({
         url: `/role-access/${roleId}`,
         method: "PUT",
-        body: { apps, parts },
+        body: { apps, parts, source_role_id },
       }),
       invalidatesTags: ["RolePermissions", "RoleApps", "Roles"],
     }),

@@ -102,8 +102,8 @@ export default function FileManager({ projectFiles = false }) {
     for (const group of subfolders) folderEntries.set(group.id, group);
     entries = [...folderEntries.values()];
   }
-  const matching = entries.filter(({ name }) =>
-    name.toLowerCase().includes(search.trim().toLowerCase()),
+  const matching = entries.filter(({ name, revision }) =>
+    [name, revision].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()),
   );
 
   function open(nextFolder, nextSubfolder, nextType, nextProject = project?.id) {
@@ -246,9 +246,17 @@ export default function FileManager({ projectFiles = false }) {
         ) : type ? (
           <ul className="divide-y rounded-[var(--r-lg)] border bg-background">
             {matching.map((file) => (
-              <li key={file.id} className="flex items-center gap-3 px-4 py-3">
+              <li key={`${file.kind ?? 'template'}:${file.id}`} className="flex items-center gap-3 px-4 py-3">
                 <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
-                <span className="min-w-0 flex-1 break-words text-sm">{file.name}</span>
+                <div className="min-w-0 flex-1 break-words text-sm">
+                  <div>{file.name}</div>
+                  {file.revision && (
+                    <div className="text-xs text-muted-foreground">
+                      {file.kind === 'drawing' ? 'Revision' : 'Version'} {file.revision}
+                      {' · '}{file.approved ? 'Approved' : 'Unapproved'}
+                    </div>
+                  )}
+                </div>
                 <NasStatus status={file.nasStatus} />
                 {(!projectFiles || file.canDownload) && <Button
                   icon={Download}

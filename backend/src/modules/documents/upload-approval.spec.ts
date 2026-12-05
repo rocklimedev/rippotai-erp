@@ -7,6 +7,7 @@ import { DrawingsController } from './drawing.controller';
 import { PERMISSION_KEY } from '@/common/decorator/require-permission.decorator';
 
 describe('Uploaded evidence approval', () => {
+  const transaction = {};
   function documentSetup() {
     const document: any = {
       id: 'document', projectId: 'project', documentTypeId: 'type',
@@ -18,7 +19,11 @@ describe('Uploaded evidence approval', () => {
     const service: any = Object.create(DocumentsService.prototype);
     Object.assign(service, {
       findOne: jest.fn(async () => document),
-      documentModel: { findOne: jest.fn(async () => document) },
+      documentModel: {
+        findOne: jest.fn(async () => document),
+        sequelize: { transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
+      },
+      versionModel: { create: jest.fn(async (record) => record) },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
       documentTypeModel: { findByPk: jest.fn(async () => ({ requiresApproval: true })) },
       gateEngine: { invalidateReadinessCache: jest.fn() },
@@ -39,8 +44,8 @@ describe('Uploaded evidence approval', () => {
     document.status = 'draft';
     await service.approveUploaded('document');
     expect(document.status).toBe('approved');
-    expect(currentVersion.update).toHaveBeenCalledWith({ status: 'approved' });
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) });
+    expect(currentVersion.update).toHaveBeenCalledWith({ status: 'approved' }, { transaction });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });
 
@@ -48,11 +53,10 @@ describe('Uploaded evidence approval', () => {
     const { service, document, requirement } = documentSetup();
     document.status = 'approved';
     document.documentType = { code: 'PRE_BUSINESS_PROPOSAL' };
-    service.versionModel = { count: jest.fn(async () => 0), create: jest.fn(async (record) => record) };
     const version = await service.addVersion('document', {}, { originalname: 'new.pdf', mimetype: 'application/pdf', size: 10 });
     expect(version.status).toBe('draft');
     expect(document.status).toBe('draft');
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });
 
@@ -72,8 +76,23 @@ describe('Uploaded evidence approval', () => {
     document.status = 'approved';
     await service.replaceFile('document', { originalname: 'new.pdf', mimetype: 'application/pdf', size: 10 });
     expect(document.status).toBe('submitted');
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null });
+    expect(service.versionModel.create).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      version: 'V1', storageFilename: 'stored.pdf', status: 'approved',
+    }), { transaction });
+    expect(service.versionModel.create).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      version: 'V2', storageFilename: 'new.pdf', status: 'submitted',
+    }), { transaction });
+    expect(service.cdnService.deleteFile).not.toHaveBeenCalled();
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
+  });
+
+  it('preserves first approval as a version before a revision can be requested', async () => {
+    const { service } = documentSetup();
+    await service.approveUploaded('document');
+    expect(service.versionModel.create).toHaveBeenCalledWith(expect.objectContaining({
+      version: 'V1', storageFilename: 'stored.pdf', status: 'approved',
+    }), { transaction });
   });
 
   function drawingSetup() {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -172,6 +171,12 @@ export default function AdminOverview() {
           title: 'Project structure',
           desc: 'See phases and their documents as one tree.',
         },
+        {
+          to: '/console/drawing-categories',
+          icon: PenLine,
+          title: 'Drawing Categories',
+          desc: 'Manage the folders used in the Drawing Register.',
+        },
       ],
     },
     {
@@ -184,13 +189,6 @@ export default function AdminOverview() {
           tone: 'brand',
           title: 'Company profile',
           desc: 'Letterhead, GSTIN, PAN and bank details on PDFs.',
-        },
-        {
-          to: '/console/estimate-signature',
-          icon: PenLine,
-          tone: 'warn',
-          title: 'Estimate signature',
-          desc: 'The signature printed on approved estimates.',
         },
         {
           to: '/console/terms-and-conditions',
@@ -206,13 +204,6 @@ export default function AdminOverview() {
                 Needs setup
               </Pill>
             ) : null,
-        },
-        {
-          to: '/console/super-admin',
-          icon: Activity,
-          tone: 'lilac',
-          title: 'Super admin',
-          desc: 'Full activity log across the workspace.',
         },
       ],
     },
@@ -302,7 +293,7 @@ export default function AdminOverview() {
               variant="ghost"
               size="sm"
               iconRight={ArrowRight}
-              onClick={() => nav('/console/super-admin')}
+              onClick={() => nav('/console/activity')}
             >
               View all
             </Button>

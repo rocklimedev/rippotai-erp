@@ -1,0 +1,24 @@
+.drawing-advanced-filters {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-block: 8px 14px;
+}
+
+.drawing-advanced-filters summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.drawing-advanced-filters__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.drawing-advanced-filters__fields > button {
+  justify-self: start;
+  align-self: end;
+}

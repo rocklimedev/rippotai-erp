@@ -2,7 +2,7 @@
 // Palette, Tender / Working Drawings) in the shared DocumentListPage format.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, FileStack, FileText } from 'lucide-react';
+import { Download, FileStack, FileText, FolderOpen } from 'lucide-react';
 import { Button } from '@/components/inos';
 import DocumentListPage from '@/components/doc-list/DocumentListPage';
 import { useDeleteDocumentMutation } from '@/api/documents/document.api';
@@ -12,6 +12,7 @@ import { uploadVersionTerm, useUploadRows, viewPathFor } from './uploadDocs';
 import UploadDocModal from './UploadDocModal';
 import DocketModal from './DocketModal';
 import ContractTemplateModal from './ContractTemplateModal';
+import { drawingFilterData } from './drawingFilters';
 import './simple-drawing-upload.css';
 
 const versionNumber = (row) => {
@@ -30,6 +31,7 @@ export default function UploadDocListPage({ docKey, actions }) {
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteDrawing] = useDeleteDrawingMutation();
   const isDrawing = cfg.target === 'DRAWING';
+  const showRegister = ['design', 'working-drawings', 'tender-drawings'].includes(docKey);
 
   return (
     <>
@@ -61,6 +63,7 @@ export default function UploadDocListPage({ docKey, actions }) {
           search: [r.typeName, r.title, r.record?.roomName, r.record?.area?.name].filter(Boolean).join(' '),
           areaName: isDrawing ? r.record?.area?.name : undefined,
           group: isDrawing ? r.typeName || r.record?.title || null : null,
+          drawingFilters: showRegister ? drawingFilterData(r.record, { categoryName: r.typeName, isDocument: !isDrawing }) : undefined,
         })}
         onView={(row) => nav(viewPathFor(row.raw, cfg.listPath))}
         // Edit opens the record page (same form for edit + new version).
@@ -76,7 +79,18 @@ export default function UploadDocListPage({ docKey, actions }) {
         nameColumn={isDrawing ? 'Drawing' : cfg.phaseCode ? 'Document' : undefined}
         versionTerm={uploadVersionTerm(cfg)}
         groupFilter={isDrawing ? 'All drawings' : undefined}
-        areaFilter={isDrawing}
+        areaFilter={isDrawing && !showRegister}
+        advancedDrawingFilters={showRegister}
+        projectActions={showRegister ? (projectId) => (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={FolderOpen}
+            onClick={() => nav(`/design/dock?project=${encodeURIComponent(projectId)}`)}
+          >
+            Open Register
+          </Button>
+        ) : undefined}
         headerActions={
           <>
             {cfg.hasTemplates && (

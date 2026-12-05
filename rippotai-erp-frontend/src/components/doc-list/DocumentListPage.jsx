@@ -16,6 +16,8 @@ import {
 import { useGetDocCapabilitiesQuery, useGetDocMetaQuery } from '@/api/doc-flow/doc-flow.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
 import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
+import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
+import { EMPTY_DRAWING_FILTERS, matchesDrawingFilters } from '@/components/projects/upload-docs/drawingFilters';
 import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from './review';
 import { fmtDate } from './doc-utils';
 import './doc-list.css';
@@ -46,6 +48,7 @@ export default function DocumentListPage({
   canDelete: canDeleteProp,
   latestPerProject,
   headerActions,
+  projectActions,
   embedded,
   projectId: fixedProjectId,
   emptyText,
@@ -54,6 +57,7 @@ export default function DocumentListPage({
   // Optional second filter on row.group (e.g. drawing name on Tender / Working lists).
   groupFilter,
   areaFilter = false,
+  advancedDrawingFilters = false,
 }) {
   const nav = useNavigate();
   const location = useLocation();
@@ -68,6 +72,7 @@ export default function DocumentListPage({
   const [sort, setSort] = useState('new');
   const [group, setGroup] = useState('');
   const [area, setArea] = useState('');
+  const [advancedFilters, setAdvancedFilters] = useState(EMPTY_DRAWING_FILTERS);
 
   const { data: meta = {} } = useGetDocMetaQuery(type, { skip: !type });
   const { data: caps } = useGetDocCapabilitiesQuery(type, { skip: !type });
@@ -105,7 +110,7 @@ export default function DocumentListPage({
       g.sort((a, b) => b.version - a.version || new Date(b.updatedAt) - new Date(a.updatedAt));
       return { ...g[0], earlier: g.slice(1) };
     });
-  }, [rows, getRow, meta, latestPerProject, projectNames, type]);
+  }, [rows, getRow, meta, latestPerProject, projectNames]);
 
   const projects = useMemo(() => {
     const m = new Map();
@@ -124,6 +129,7 @@ export default function DocumentListPage({
   const activeGroup = groups.includes(group) ? group : '';
   const areaNames = areaFilter ? mapped.filter((r) => !project || r.projectId === project).map((r) => r.areaName) : [];
   const activeArea = areaFilter && (area === '__unassigned__' || areaNames.includes(area)) ? area : '';
+  const hasAdvancedFilters = advancedDrawingFilters && Object.values(advancedFilters).some(Boolean);
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -132,6 +138,7 @@ export default function DocumentListPage({
       .filter((r) => !project || r.projectId === project)
       .filter((r) => !activeGroup || r.group === activeGroup)
       .filter((r) => !activeArea || (r.areaName || '__unassigned__') === activeArea)
+      .filter((r) => !advancedDrawingFilters || matchesDrawingFilters(r.drawingFilters, advancedFilters))
       .filter(
         (r) =>
           !term ||
@@ -156,7 +163,7 @@ export default function DocumentListPage({
         const d = new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
         return sort === 'old' ? -d : d;
       });
-  }, [mapped, q, project, archived, sort, activeGroup, activeArea]);
+  }, [mapped, q, project, archived, sort, activeGroup, activeArea, advancedDrawingFilters, advancedFilters]);
 
   const go = (to, fn, row) => (fn ? fn(row) : to && nav(typeof to === 'function' ? to(row) : to));
   const createAction =
@@ -180,7 +187,10 @@ export default function DocumentListPage({
             <select
               className="inos-select dl-project"
               value={project}
-              onChange={(e) => setProject(e.target.value)}
+              onChange={(e) => {
+                setProject(e.target.value);
+                if (advancedDrawingFilters) setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
+              }}
               aria-label="Project"
             >
               <option value="">All projects</option>
@@ -191,6 +201,7 @@ export default function DocumentListPage({
               ))}
             </select>
           )}
+          {project && projectActions?.(project)}
           {areaFilter && <DrawingAreaFilter names={areaNames} value={activeArea} onChange={setArea} />}
           {groupFilter && (
             <select
@@ -230,6 +241,13 @@ export default function DocumentListPage({
           <ToolbarSpacer />
           {embedded && createAction}
         </Toolbar>
+        {advancedDrawingFilters && (
+          <DrawingAdvancedFilters
+            rows={mapped.filter((row) => !project || row.projectId === project).map((row) => row.drawingFilters)}
+            filters={advancedFilters}
+            onChange={setAdvancedFilters}
+          />
+        )}
       </div>
       {error ? (
         <EmptyState
@@ -241,9 +259,9 @@ export default function DocumentListPage({
       ) : !shown.length ? (
         <EmptyState
           icon={Icon}
-          title={archived ? 'Nothing archived' : `No ${title} yet`}
+          title={hasAdvancedFilters ? 'No records match these filters' : archived ? 'Nothing archived' : `No ${title} yet`}
           text={emptyText}
-          action={!archived && !q ? createAction : null}
+          action={!hasAdvancedFilters && !archived && !q ? createAction : null}
         />
       ) : (
         <div className="inos-table-wrap">

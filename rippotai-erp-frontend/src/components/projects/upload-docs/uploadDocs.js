@@ -28,7 +28,7 @@ const at = (r) => r?.updatedAt || r?.updated_at || r?.createdAt || r?.created_at
 
 /** Active document types of an upload config (exact codes or a whole phase). */
 export function useFlowTypes(cfg) {
-  const { data, isLoading } = useGetDocumentTypesQuery({ isActive: true });
+  const { data, isLoading, isError } = useGetDocumentTypesQuery({ isActive: true });
   const types = useMemo(() => {
     const all = asList(data).filter((t) => t.isActive !== false);
     return all
@@ -42,14 +42,14 @@ export function useFlowTypes(cfg) {
       )
       .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
   }, [data, cfg]);
-  return { types, isLoading };
+  return { types, isLoading, isError };
 }
 
 export function useProjectsList() {
-  const { data, isLoading } = useGetProjectsQuery({});
+  const { data, isLoading, isError } = useGetProjectsQuery({});
   const projects = useMemo(() => asList(data), [data]);
   const byId = useMemo(() => Object.fromEntries(projects.map((p) => [p.id, p])), [projects]);
-  return { projects, byId, isLoading };
+  return { projects, byId, isLoading, isError };
 }
 
 /**
@@ -150,7 +150,7 @@ export async function saveBlob(path, fallbackName, options) {
 export async function downloadRow(row) {
   try {
     if (row.kind === 'drawing') {
-      const rev = latestRevision(row.record);
+      const rev = row.revision || latestRevision(row.record);
       if (!rev) throw new Error('No file uploaded yet.');
       const path =
         !rev.storageFilename && rev.url
@@ -225,6 +225,7 @@ export function backLabel(back) {
   const hit = Object.values(UPLOAD_DOCUMENTS).find((c) => c.listPath === path);
   if (hit) return hit.name;
   if (path.startsWith('/projects/')) return 'Project';
+  if (path === '/design/dock' || path === '/design-studio/all') return 'Drawing register';
   return 'Back';
 }
 
