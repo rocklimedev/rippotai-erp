@@ -15,6 +15,7 @@ import {
 import { NotificationType } from '@/common/enums';
 import {
   assertDocumentTypeAccess,
+  hiddenDocumentTypes,
   type DocumentTypeLimits,
 } from '@/common/security/document-type-access';
 import { ApprovalPolicyService } from './approval-policy.service';
@@ -115,10 +116,24 @@ export class DocFlowService {
   }
 
   async canReview(actor: Actor, d: DocType, id?: string) {
-    return (
-      LEVEL_RANK[await this.levelOf(actor, d)] >= LEVEL_RANK.view &&
-      (await this.approvalPolicy.mayDecide(actor, d.key, id))
-    );
+    if (
+      LEVEL_RANK[await this.levelOf(actor, d)] < LEVEL_RANK.view ||
+      !(await this.approvalPolicy.mayDecide(actor, d.key, id))
+    ) return false;
+    if (
+      id && ['document', 'drawing'].includes(d.key) &&
+      (hiddenDocumentTypes(actor).length || projectAccessContext.getStore()?.projectIds.length)
+    ) {
+      try {
+        const row = await this.row(d, id);
+        if (!row || row[d.deletedCol ?? 'deleted_at']) return false;
+        assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+      } catch (error) {
+        if (error instanceof ForbiddenException) return false;
+        throw error;
+      }
+    }
+    return true;
   }
 
   async submitForReview(actor: Actor, type: string, id: string) {

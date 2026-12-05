@@ -120,7 +120,9 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
 
   return (
     <tr className="planner-new-row">
-      <td><Plus size={15} aria-label="New row" /></td>
+      <td>
+        <Plus size={15} aria-label="New row" />
+      </td>
       <td>
         {isProc ? (
           <>
@@ -147,7 +149,9 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
             >
               {!phases.length && <option value="">Choose a phase</option>}
               {phases.map((phase) => (
-                <option key={phase.id} value={phase.id}>{phase.title}</option>
+                <option key={phase.id} value={phase.id}>
+                  {phase.title}
+                </option>
               ))}
               <option value={NEW_PHASE}>+ New phase…</option>
             </select>
@@ -167,22 +171,66 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
       </td>
       <td>{(!isProc || type === 'MATERIAL') && nameInput(cols.b)}</td>
       <td>
-        <Input form={formId} aria-label={cols.c} placeholder={cols.c} value={details} disabled={busy} onChange={(e) => setDetails(e.target.value)} />
+        <Input
+          form={formId}
+          aria-label={cols.c}
+          placeholder={cols.c}
+          value={details}
+          disabled={busy}
+          onChange={(e) => setDetails(e.target.value)}
+        />
       </td>
-      <td><PlannerFloorSelect floors={floors} value={floorId} onChange={setFloorId} disabled={busy} form={formId} label="New row area or space" /></td>
       <td>
-        <Input form={formId} type="date" aria-label="Start date" value={start} disabled={busy} onChange={(e) => setStart(e.target.value)} />
+        <PlannerFloorSelect
+          floors={floors}
+          value={floorId}
+          onChange={setFloorId}
+          disabled={busy}
+          form={formId}
+          label="New row area"
+        />
       </td>
       <td>
-        <Input form={formId} type="date" aria-label="End date" min={start || undefined} value={date} disabled={busy} onChange={(e) => setDate(e.target.value)} />
+        <Input
+          form={formId}
+          type="date"
+          aria-label="Start date"
+          value={start}
+          disabled={busy}
+          onChange={(e) => setStart(e.target.value)}
+        />
+      </td>
+      <td>
+        <Input
+          form={formId}
+          type="date"
+          aria-label="End date"
+          min={start || undefined}
+          value={date}
+          disabled={busy}
+          onChange={(e) => setDate(e.target.value)}
+        />
       </td>
       <td />
       <td>
-        <Input form={formId} aria-label="Remarks" placeholder="Remarks" value={remarks} disabled={busy} onChange={(e) => setRemarks(e.target.value)} />
+        <Input
+          form={formId}
+          aria-label="Remarks"
+          placeholder="Remarks"
+          value={remarks}
+          disabled={busy}
+          onChange={(e) => setRemarks(e.target.value)}
+        />
       </td>
       <td>
         <form id={formId} onSubmit={handleCreate}>
-          <Button type="submit" size="sm" variant="soft" icon={Plus} disabled={busy || !name.trim()}>
+          <Button
+            type="submit"
+            size="sm"
+            variant="soft"
+            icon={Plus}
+            disabled={busy || !name.trim()}
+          >
             {busy ? 'Adding…' : 'Add row'}
           </Button>
         </form>

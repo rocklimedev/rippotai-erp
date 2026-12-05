@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
-import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import {
   useGetScopeOfWorkByIdQuery,
   useDeleteScopeOfWorkMutation,
@@ -85,7 +85,7 @@ export function ScopeOfWorkView() {
         }
       />
       <RecordContext type="scope-of-work" id={id} />
-      <ServerPdfPreview pdf={pdf} title="Scope of Work" />
+      <DocumentPdfPreview pdf={pdf} title="Scope of Work" />
       <VersionHistory type="scope-of-work" id={id} />
     </Page>
   );

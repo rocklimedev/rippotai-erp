@@ -24,7 +24,7 @@ import {
   Toolbar,
 } from '@/components/inos';
 import { useDocumentAccess } from '@/hooks/use-permission';
-import { useAuth } from '@/context/AuthContext';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import { useApproveDocumentMutation } from '@/api/documents/document.api';
 import { useApproveDrawingMutation } from '@/api/documents/drawing.api';
 import { latestRevision } from '@/pages/design-studio/drawingUtils';
@@ -142,14 +142,16 @@ export function PreDesignList() {
 
 function SlotCard({ slot, row, types, rows, onUpload, onRevisions }) {
   const nav = useNavigate();
-  const { user } = useAuth();
   const access = useDocumentAccess(slot.target === 'DRAWING' ? 'drawings' : 'documents');
   const [approveDocument, documentApproval] = useApproveDocumentMutation();
   const [approveDrawing, drawingApproval] = useApproveDrawingMutation();
   const isDrawing = row?.kind === 'drawing';
   const file = isDrawing ? latestRevision(row.record) : row?.record;
-  const canApprove = user?.permissions?.includes('documents:approve') &&
-    (file?.storageFilename || file?.url) && !row.record.isLocked &&
+  const hasApprovalAccess = useCanApproveUpload(isDrawing ? 'drawing' : 'document', row?.id);
+  const canApprove =
+    hasApprovalAccess &&
+    (file?.storageFilename || file?.url) &&
+    !row.record.isLocked &&
     !['approved', 'archived', 'superseded'].includes(row.status.toLowerCase());
   const approving = documentApproval.isLoading || drawingApproval.isLoading;
 
@@ -186,18 +188,33 @@ function SlotCard({ slot, row, types, rows, onUpload, onRevisions }) {
         {row && (
           <>
             {canApprove && (
-              <Button size="sm" variant="soft" icon={CheckCircle2} loading={approving} onClick={approve}>
+              <Button
+                size="sm"
+                variant="soft"
+                icon={CheckCircle2}
+                loading={approving}
+                onClick={approve}
+              >
                 Approve
               </Button>
             )}
-            <Button size="sm" variant="ghost" icon={Eye} onClick={() => nav(viewPathFor(row, `/design/pre-design/${row.projectId}`))}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Eye}
+              onClick={() => nav(viewPathFor(row, `/design/pre-design/${row.projectId}`))}
+            >
               View
             </Button>
             <Button
               size="sm"
               variant="ghost"
               icon={History}
-              onClick={() => (row.kind === 'drawing' ? nav(viewPathFor(row, `/design/pre-design/${row.projectId}`)) : onRevisions(row))}
+              onClick={() =>
+                row.kind === 'drawing'
+                  ? nav(viewPathFor(row, `/design/pre-design/${row.projectId}`))
+                  : onRevisions(row)
+              }
             >
               Revisions
             </Button>
@@ -264,7 +281,9 @@ export function PreDesignProject() {
           onClose={() => setUpload(null)}
         />
       )}
-      {revisions && <RevisionsModal row={revisions} versionTerm="Revision" onClose={() => setRevisions(null)} />}
+      {revisions && (
+        <RevisionsModal row={revisions} versionTerm="Revision" onClose={() => setRevisions(null)} />
+      )}
     </Page>
   );
 }

@@ -1,16 +1,11 @@
 import { Button } from '@/components/inos';
+import PdfPreview from './PdfPreview';
 
-export default function ServerPdfPreview({ pdf, title }) {
+export default function DocumentPdfPreview({ pdf, title }) {
   return (
     <div style={{ padding: '8px 0 32px' }}>
-      {pdf.url && navigator.pdfViewerEnabled === false ? (
-        <p className="inos-card">Download the PDF to view it on this device.</p>
-      ) : pdf.url ? (
-        <iframe
-          title={title + ' PDF'}
-          src={pdf.url}
-          style={{ width: '100%', minHeight: '75vh', border: 0 }}
-        />
+      {pdf.bytes ? (
+        <PdfPreview bytes={pdf.bytes} title={title} />
       ) : (
         <div className="inos-card">
           <p role="status">{pdf.error || 'Generating ' + title + ' PDF…'}</p>

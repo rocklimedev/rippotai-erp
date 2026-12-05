@@ -28,7 +28,7 @@ import {
   Pill,
 } from '@/components/inos';
 import { ACCESS_LEVELS, appForPath, hasPermission, routeRequirement } from '@/lib/permissions';
-import { getFrontendRoutePatterns } from '@/lib/frontend-route-access';
+import { groupFrontendRoutes } from '@/lib/frontend-route-access';
 import FrontendRouteRestrictions from './FrontendRouteRestrictions';
 import {
   AdminAccessDenied,
@@ -58,15 +58,14 @@ const ROUTE_GROUPS = [
   [/^\/console\/activity(\/|$)/, 'admin.activity'],
   [/^\/tasks\/notes(\/|$)/, 'tasks.notes'],
   [/^\/tasks(\/|$)/, 'tasks.tasks'],
-  [/^\/projects\/(file-manager|project-files)$/, 'projects.documents'],
+  [/^\/projects\/(file-manager|templates)$/, 'project-libraries'],
+  [/^\/projects\/project-files$/, 'projects.documents'],
   [/^\/projects(?:\/(?:new|:[^/]+)(?:\/|$)|$)/, 'projects.register'],
 ];
 
-function routesByPermissionGroup(app, parts, restrictions) {
+function routesByPermissionGroup(parts, paths) {
   const groups = new Map();
-  const paths = [...new Set([...getFrontendRoutePatterns(), ...restrictions])].sort();
   for (const path of paths) {
-    if ((appForPath(path) ?? 'dashboard') !== app.code) continue;
     const explicit = ROUTE_GROUPS.find(([pattern]) => pattern.test(path))?.[1];
     const resource = routeRequirement(path)?.resource;
     const part = parts.find(({ key }) => key === explicit)
@@ -74,7 +73,7 @@ function routesByPermissionGroup(app, parts, restrictions) {
         resource && permissions.some(({ name }) => name.startsWith(`${resource}:`)),
       )
       ?? (parts.length === 1 ? parts[0] : null);
-    const key = part?.key ?? 'other';
+    const key = explicit === 'project-libraries' ? explicit : part?.key ?? 'other';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(path);
   }
@@ -175,6 +174,12 @@ export default function RolesPermissions() {
       .includes(q),
   );
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
+  const catalogueApps = catalogue?.apps ?? [];
+  const frontendRoutes = groupFrontendRoutes(
+    catalogueApps.map(({ code }) => code),
+    appForPath,
+    access?.role?.frontend_route_restrictions,
+  );
   const isProtected = Boolean(access?.protected);
   const canEditSelectedRole = canEditRole && !isProtected
     && !['ADMIN', 'SUPERADMIN'].includes(selectedRole?.name);
@@ -479,12 +484,12 @@ export default function RolesPermissions() {
                   <span>App / document</span>
                   <span>Module access level</span>
                 </div>
-                {(catalogue?.apps || []).map((app) => {
+                {catalogueApps.map((app) => {
                   const a = accessByApp[app.code];
                   const expanded = Boolean(open[app.code]);
                   const meaningful = app.parts.filter((p) => p.permissions.length);
                   const groupedRoutes = expanded
-                    ? routesByPermissionGroup(app, meaningful, access?.role.frontend_route_restrictions ?? [])
+                    ? routesByPermissionGroup(meaningful, frontendRoutes.apps.get(app.code))
                     : null;
                   return (
                     <div key={app.code} className="rp-app" data-testid={`rp-app-${app.code}`}>
@@ -532,6 +537,19 @@ export default function RolesPermissions() {
                       </div>
                       {expanded && (
                         <div role="group" aria-label={`${app.name} documents and frontend routes`}>
+                          {groupedRoutes.has('project-libraries') && (
+                            <section className="px-4 py-2" aria-label="File Manager and Templates">
+                              <h3 className="rp-name">File Manager &amp; Templates</h3>
+                              <FrontendRouteRestrictions
+                                key={selectedRoleId}
+                                groupName="File Manager and Templates"
+                                paths={groupedRoutes.get('project-libraries')}
+                                access={access}
+                                canAssign={canAssign}
+                                loading={loadingAccess}
+                              />
+                            </section>
+                          )}
                           {meaningful.map((part) => {
                             const pa = a?.parts.find((x) => x.key === part.key);
                             const paths = groupedRoutes.get(part.key);
@@ -651,6 +669,22 @@ export default function RolesPermissions() {
                     </div>
                   );
                 })}
+                {catalogue?.apps && frontendRoutes.miscellaneous.length > 0 && (
+                  <details className="rp-app px-4 py-3">
+                    <summary data-testid="rp-miscellaneous-routes">
+                      <strong>Miscellaneous routes</strong>
+                      {' · '}{plural(frontendRoutes.miscellaneous.length, 'route')}
+                    </summary>
+                    <FrontendRouteRestrictions
+                      key={selectedRoleId}
+                      groupName="Miscellaneous"
+                      paths={frontendRoutes.miscellaneous}
+                      access={access}
+                      canAssign={canAssign}
+                      loading={loadingAccess}
+                    />
+                  </details>
+                )}
               </div>
             </Card>
           </div>

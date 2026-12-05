@@ -65,7 +65,7 @@ import {
 } from '../../api/documents/document.api';
 
 import { useGetProjectsQuery } from '../../api/projects/project.api';
-import { useAuth } from '@/context/AuthContext';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import { useApproveDocumentMutation } from '../../api/documents/document.api';
 
 const ALL_PROJECTS = '__all__';
@@ -157,7 +157,6 @@ function Stat({ label, value, warn }) {
 ============================================================ */
 
 function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
-  const { user } = useAuth();
   const [approveDocument, { isLoading: approving }] = useApproveDocumentMutation();
   const uploadCount = getUploadCount(documentType);
   const documentIds = getDocumentIds(documentType);
@@ -170,7 +169,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
   const isRequired = isRequiredDocument(documentType);
   const allowsMultiple = Boolean(documentType?.allowsMultiple);
   const latestDocumentId = getLatestDocumentId(documentType);
-  const canApprove = user?.permissions?.includes('documents:approve');
+  const canApprove = useCanApproveUpload('document', !isNative && !isDrawing ? latestDocumentId : undefined);
   const approve = async () => {
     try {
       await approveDocument(latestDocumentId).unwrap();

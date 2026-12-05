@@ -1,20 +1,44 @@
-import { workbookRows } from './plannerWorkbookFormat';
+import { workbookRows } from './plannerWorkbookFormat.js';
 
 export const PLANNER_VIEWS = ['Design', 'Build', 'Procurement'];
 export const ALL_FLOORS = 'all';
 export const UNASSIGNED_FLOOR = 'unassigned';
 
-export function projectFloors(locations = []) {
-  return locations.flatMap((location) => [
-    ...(['FLOOR', 'AREA', 'ROOM'].includes(location.type) ? [location] : []),
-    ...projectFloors(location.children ?? []),
-  ]);
+export function projectFloors(locations = [], ancestorIds = [], parentFloorId = null) {
+  return locations.flatMap((location) => {
+    const { id, type, children } = location;
+    return [
+      ...(['FLOOR', 'AREA', 'ROOM'].includes(type)
+        ? [{ ...location, ancestorIds, parentFloorId }]
+        : []),
+      ...projectFloors(children ?? [], [...ancestorIds, id], type === 'FLOOR' ? id : parentFloorId),
+    ];
+  });
+}
+
+export function plannerLocationGroups(locations) {
+  const areas = [];
+  const unplacedSpaces = [];
+  const floors = new Map(
+    locations
+      .filter(({ type }) => type === 'FLOOR')
+      .map((floor) => [floor.id, { ...floor, spaces: [] }]),
+  );
+  for (const location of locations) {
+    if (location.type === 'FLOOR') continue;
+    const floor = floors.get(location.parentFloorId);
+    if (floor) floor.spaces.push(location);
+    else if (location.type === 'AREA') areas.push(location);
+    else unplacedSpaces.push(location);
+  }
+  return { areas, floors: [...floors.values()], unplacedSpaces };
 }
 
 export function matchesPlannerFloor(floorId, filter, floors) {
   if (filter === ALL_FLOORS) return true;
-  if (filter === UNASSIGNED_FLOOR) return !floors.some(({ id }) => id === floorId);
-  return floorId === filter;
+  const location = floors.find(({ id }) => id === floorId);
+  if (filter === UNASSIGNED_FLOOR) return !location;
+  return floorId === filter || Boolean(location?.ancestorIds?.includes(filter));
 }
 
 /** Old sheet names (links, saved URLs) → new planners. */

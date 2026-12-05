@@ -8,18 +8,20 @@ import {
 import { DocumentType } from '../documents/models/document-type.model';
 import { canReadTemplateType } from './template-type-access';
 
-export function assertLibraryAccess(actor: CurrentUserPayload) {
+type LibraryRoute = '/projects/templates' | '/projects/file-manager';
+
+export function assertLibraryAccess(actor: CurrentUserPayload, route: LibraryRoute = '/projects/templates') {
   if (
     actor.roleName?.trim().toUpperCase() === 'CLIENT' ||
-    !canOpenProjectDocumentRoute(actor, '/projects/file-manager') ||
+    !canOpenProjectDocumentRoute(actor, route) ||
     !canOpenProjectDocumentRoute(actor, '/command-center/file-manager')
   ) {
     throw new ForbiddenException('File library is unavailable');
   }
 }
 
-export async function visibleLibraryTypes(actor: CurrentUserPayload) {
-  assertLibraryAccess(actor);
+export async function visibleLibraryTypes(actor: CurrentUserPayload, route?: LibraryRoute) {
+  assertLibraryAccess(actor, route);
   const hidden = new Set(hiddenDocumentTypes(actor));
   const types = (
     await DocumentType.findAll({

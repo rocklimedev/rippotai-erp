@@ -3,6 +3,8 @@ import type { Sequelize } from 'sequelize-typescript';
 import { PERMISSION_KEY } from '@/common/decorator/require-permission.decorator';
 import { ApprovalDecisionGuard } from './approval-decision.guard';
 import { ApprovalPolicyService } from './approval-policy.service';
+import { DocFlowService } from './doc-flow.service';
+import { docType } from './doc-registry';
 
 const alice = { id: 'alice', roleId: 'lead' };
 const bob = { id: 'bob', roleId: 'lead' };
@@ -80,5 +82,22 @@ describe('approval assignments', () => {
         ),
       ),
     ).resolves.toBe(true);
+  });
+
+  it.each(['document', 'drawing'])('denies review of a restricted %s even with an assignment', async (type) => {
+    const recordQuery = jest.fn().mockResolvedValue([{ document_type_id: 'restricted-type' }]);
+    const assigned = { mayDecide: jest.fn().mockResolvedValue(true) };
+    const flow = new DocFlowService(
+      { query: recordQuery } as unknown as Sequelize,
+      null!,
+      assigned as unknown as ApprovalPolicyService,
+      null!,
+      null!,
+      null!,
+    );
+    const restricted = { ...admin, document_type_access: { 'restricted-type': 'none' as const } };
+
+    await expect(flow.canReview(restricted, docType(type)!, 'record')).resolves.toBe(false);
+    await expect(flow.canReview(admin, docType(type)!, 'record')).resolves.toBe(true);
   });
 });

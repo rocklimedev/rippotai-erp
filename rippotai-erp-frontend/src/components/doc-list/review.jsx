@@ -38,13 +38,12 @@ function useOutside(refs, onOut, active) {
 
 /**
  * Review button with the four decisions and the history entry.
- * Non-reviewers see the decisions disabled and can still open the history.
+ * Decisions require approval access for the specific record.
  */
 export function ReviewMenu({
   type,
   id,
   name,
-  canReview,
   canSubmit,
   count = 0,
   onOpenHistory,
@@ -53,12 +52,12 @@ export function ReviewMenu({
 }) {
   const [submit, { isLoading: submitting }] = useSubmitDocumentMutation();
   const [open, setOpen] = useState(false);
-  const { currentData: exact } = useGetDocCapabilitiesQuery(
-    { type, id },
-    { skip: !open || !type || !id },
-  );
-  const mayReview = exact?.canReview ?? (canReview && !open);
   const [action, setAction] = useState(null);
+  const { currentData: exact, isError, isFetching } = useGetDocCapabilitiesQuery(
+    { type, id },
+    { skip: (!open && !action) || !type || !id, refetchOnMountOrArgChange: true },
+  );
+  const mayReview = !isFetching && !isError && exact?.canReview === true;
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
   const menu = useRef(null);
@@ -123,14 +122,12 @@ export function ReviewMenu({
                 Submit for approval
               </button>
             )}
-            {REVIEW_ACTIONS.map((a) => (
+            {mayReview && REVIEW_ACTIONS.map((a) => (
               <button
                 key={a.key}
                 type="button"
                 role="menuitem"
                 className={cx('dl-menu__item', `dl-menu__item--${a.tone}`)}
-                disabled={!mayReview}
-                title={mayReview ? undefined : 'Only the assigned approver can decide'}
                 onClick={() => {
                   setOpen(false);
                   setAction(a.key);
@@ -140,7 +137,7 @@ export function ReviewMenu({
                 {a.label}
               </button>
             ))}
-            <div className="dl-menu__sep" />
+            {(canSubmit || mayReview) && <div className="dl-menu__sep" />}
             <button
               type="button"
               role="menuitem"
@@ -156,7 +153,7 @@ export function ReviewMenu({
           </div>,
           document.body,
         )}
-      {action && (
+      {action && mayReview && (
         <ReviewDialog
           type={type}
           id={id}
@@ -306,14 +303,17 @@ export function HistoryDrawer({
   name,
   version,
   versionTerm = 'Version',
-  canReview,
   onClose,
   earlier = [],
   onViewEarlier,
   initialTab = 'reviews',
 }) {
   const [tab, setTab] = useState(initialTab);
-  const { data, isFetching } = useGetDocReviewsQuery({ type, id }, { skip: !id });
+  const { currentData: data, isFetching, isError } = useGetDocReviewsQuery(
+    { type, id },
+    { skip: !id, refetchOnMountOrArgChange: true },
+  );
+  const canReview = !isFetching && !isError && data?.canReview === true;
   const [action, setAction] = useState(null);
   const [viewing, setViewing] = useState(null);
   const revisions = data?.revisions ?? [];
@@ -420,7 +420,7 @@ export function HistoryDrawer({
           onRestored={() => window.location.reload()}
         />
       )}
-      {action && (
+      {action && canReview && (
         <ReviewDialog
           type={type}
           id={id}
@@ -476,7 +476,6 @@ export function DocumentReviewBar({ type, id, name, status, version: versionProp
         type={type}
         id={id}
         name={name}
-        canReview={!!data?.canReview}
         count={data?.reviews?.length || 0}
         onOpenHistory={() => setOpen('reviews')}
       />
@@ -486,7 +485,6 @@ export function DocumentReviewBar({ type, id, name, status, version: versionProp
           id={id}
           name={name}
           version={version}
-          canReview={!!data?.canReview}
           initialTab={open}
           onClose={() => setOpen(null)}
         />

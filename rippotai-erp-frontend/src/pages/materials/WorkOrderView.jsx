@@ -21,10 +21,10 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import WorkOrderPrintDocument from '../../components/commerce-documents/WorkOrderPrintDocument';
-import { DocumentPreview } from '@/components/print-document';
+import WorkOrderPrintDocument, { workOrderFileName } from '../../components/commerce-documents/WorkOrderPrintDocument';
+import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
+import { usePrintPdf } from '@/hooks/use-print-pdf';
 import { Page, PageHeader, EmptyState, Button as InosButton } from '@/components/inos';
-import { downloadWorkOrderPdf } from '../../components/work-orders/workOrderPdf';
 import { getWorkOrderNumber } from '../../components/work-orders/workOrderFormat';
 
 import {
@@ -153,16 +153,13 @@ export default function WorkOrderView() {
   const navigate = useNavigate();
   const { id } = useParams();
   const recordInfo = useRecordInfo('work-order', id);
-
   const documentRef = useRef(null);
-
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const [statusDialog, setStatusDialog] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const {
-    data: response,
+    currentData: response,
     isLoading,
     isError,
     refetch,
@@ -175,6 +172,12 @@ export default function WorkOrderView() {
   const [updateStatus, { isLoading: isUpdatingStatus }] = useUpdateWorkOrderStatusMutation();
 
   const workOrder = response?.data || response?.workOrder || response;
+  const pdf = usePrintPdf(
+    documentRef,
+    workOrder,
+    workOrder ? workOrderFileName(workOrder) : '',
+    workOrder ? `Work Order ${getWorkOrderNumber(workOrder) || ''}`.trim() : 'Work Order',
+  );
 
   const status = workOrder?.status || 'DRAFT';
 
@@ -182,32 +185,6 @@ export default function WorkOrderView() {
   const statusAction = STATUS_ACTIONS[status];
 
   const canCancel = CANCELLABLE_STATUSES.includes(status);
-
-  const handleDownloadPdf = async () => {
-    if (!documentRef.current || isGeneratingPdf) return;
-
-    try {
-      setIsGeneratingPdf(true);
-
-      toast.loading('Preparing PDF...', {
-        id: 'work-order-pdf',
-      });
-
-      await downloadWorkOrderPdf(documentRef.current, workOrder, getWorkOrderNumber(workOrder));
-
-      toast.success('PDF downloaded', {
-        id: 'work-order-pdf',
-      });
-    } catch (error) {
-      console.error(error);
-
-      toast.error('Unable to generate PDF. Please try again.', {
-        id: 'work-order-pdf',
-      });
-    } finally {
-      setIsGeneratingPdf(false);
-    }
-  };
 
   /**
    * Real status update:
@@ -365,8 +342,8 @@ export default function WorkOrderView() {
               <InosButton
                 variant="primary"
                 icon={Download}
-                loading={isGeneratingPdf}
-                onClick={handleDownloadPdf}
+                disabled={!pdf.url}
+                onClick={pdf.download}
               >
                 Download PDF
               </InosButton>
@@ -375,11 +352,9 @@ export default function WorkOrderView() {
         />
         <RecordContext type="work-order" id={id} />
 
-        <DocumentPreview>
-          <div ref={documentRef}>
-            <WorkOrderPrintDocument workOrder={workOrder} />
-          </div>
-        </DocumentPreview>
+        <PrintPdfPreview pdf={pdf} title="Work Order">
+          <WorkOrderPrintDocument ref={documentRef} workOrder={workOrder} />
+        </PrintPdfPreview>
         <VersionHistory type="work-order" id={id} />
       </Page>
 

@@ -1,28 +1,50 @@
 // Project › Drawings: every drawing of the project with Upload, View, Download, Approve.
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
-import { ArrowUpRight, CheckCircle2, CloudUpload, Eye, LayoutGrid } from "lucide-react";
-import { Button, Card, EmptyState, Pill, SearchInput } from "@/components/inos";
-import { useApproveDrawingMutation, useGetDrawingsQuery, useUpdateDrawingMutation } from "@/api/documents/drawing.api";
-import { useAccess } from "@/hooks/use-permission";
-import { latestRevision, phaseLabel, statusTone } from "@/pages/design-studio/drawingUtils";
-import { formatDay, openRow } from "./upload-docs/uploadDocs";
-import PlannerFloorSelect from "./PlannerFloorSelect";
-import { matchesPlannerFloor } from "./plannerModel";
-import DrawingAreaFilter from "./upload-docs/DrawingAreaFilter";
-import "./projects-ui.css";
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { ArrowUpRight, CheckCircle2, CloudUpload, Eye, LayoutGrid } from 'lucide-react';
+import { Button, Card, EmptyState, Pill, SearchInput } from '@/components/inos';
+import {
+  useApproveDrawingMutation,
+  useGetDrawingsQuery,
+  useUpdateDrawingMutation,
+} from '@/api/documents/drawing.api';
+import { useAccess } from '@/hooks/use-permission';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
+import { latestRevision, phaseLabel, statusTone } from '@/pages/design-studio/drawingUtils';
+import { formatDay, openRow } from './upload-docs/uploadDocs';
+import PlannerFloorSelect from './PlannerFloorSelect';
+import { matchesPlannerFloor } from './plannerModel';
+import DrawingAreaFilter from './upload-docs/DrawingAreaFilter';
+import './projects-ui.css';
+
+function DrawingApproveButton({ drawing, revision, approving, onApprove }) {
+  const canApprove = useCanApproveUpload('drawing', drawing.id);
+  if (!canApprove || !revision || /approved|for construction/i.test(drawing.status || '')) {
+    return null;
+  }
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={CheckCircle2}
+      disabled={approving}
+      onClick={() => onApprove(drawing)}
+    >
+      Approve
+    </Button>
+  );
+}
 
 export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onFloorChange }) {
   const nav = useNavigate();
   const access = useAccess();
-  const [search, setSearch] = useState("");
-  const [area, setArea] = useState("");
+  const [search, setSearch] = useState('');
+  const [area, setArea] = useState('');
   const { data = [], isLoading } = useGetDrawingsQuery({ projectId }, { skip: !projectId });
   const [approve, { isLoading: approving }] = useApproveDrawingMutation();
   const [updateDrawing, { isLoading: assigning }] = useUpdateDrawingMutation();
-  const canUpload = access.can("drawings", "create");
-  const canApprove = access.can("documents", "approve");
+  const canUpload = access.can('drawings', 'create');
 
   const rows = useMemo(() => {
     const t = search.trim().toLowerCase();
@@ -30,8 +52,18 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       .map((d) => ({ d, rev: latestRevision(d) }))
       .filter(({ d }) => !floors || matchesPlannerFloor(d.floorId, floorFilter, floors))
       .filter(({ d }) => !area || (d.area?.name || '__unassigned__') === area)
-      .filter(({ d }) => !t || `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status} ${d.area?.name || ''}`.toLowerCase().includes(t))
-      .sort((a, b) => new Date(b.rev?.created_at || b.d.updated_at || 0) - new Date(a.rev?.created_at || a.d.updated_at || 0));
+      .filter(
+        ({ d }) =>
+          !t ||
+          `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status} ${d.area?.name || ''}`
+            .toLowerCase()
+            .includes(t),
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.rev?.created_at || b.d.updated_at || 0) -
+          new Date(a.rev?.created_at || a.d.updated_at || 0),
+      );
   }, [data, search, floors, floorFilter, area]);
 
   const assignFloor = async (id, floorId) => {
@@ -39,7 +71,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       await updateDrawing({ id, data: { floorId: floorId || null } }).unwrap();
       await onFloorChange?.();
     } catch (error) {
-      toast.error(error?.data?.message || "Could not save the drawing area or space");
+      toast.error(error?.data?.message || 'Could not save the drawing area');
     }
   };
 
@@ -51,7 +83,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       await approve(d.id).unwrap();
       toast.success(`${d.drawingNumber || d.title} approved`);
     } catch (e) {
-      toast.error(e?.data?.message || "Could not approve");
+      toast.error(e?.data?.message || 'Could not approve');
     }
   };
 
@@ -62,9 +94,21 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       actions={
         <>
           <SearchInput value={search} onChange={setSearch} placeholder="Search drawings…" />
-          {!floors && <DrawingAreaFilter names={data.map((drawing) => drawing.area?.name)} value={area} onChange={setArea} />}
+          {!floors && (
+            <DrawingAreaFilter
+              names={data.map((drawing) => drawing.area?.name)}
+              value={area}
+              onChange={setArea}
+            />
+          )}
           {canUpload && (
-            <Button variant="primary" size="sm" icon={CloudUpload} onClick={() => nav(`/design-studio/upload?${uploadParams}`)} data-testid="drawings-upload-btn">
+            <Button
+              variant="primary"
+              size="sm"
+              icon={CloudUpload}
+              onClick={() => nav(`/design-studio/upload?${uploadParams}`)}
+              data-testid="drawings-upload-btn"
+            >
               Upload
             </Button>
           )}
@@ -88,12 +132,11 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                 <th>Rev</th>
                 <th>Status</th>
                 <th>Date</th>
-                <th style={{ textAlign: "right" }}>Actions</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(({ d, rev }) => {
-                const approved = /approved|for construction/i.test(d.status || "");
                 return (
                   <tr key={d.id}>
                     <td>
@@ -104,37 +147,52 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                     </td>
                     <td className="muted">{phaseLabel(d.phaseCode)}</td>
                     <td>
-                        {floors && access.can('drawings', 'update') ? (
-                          <PlannerFloorSelect floors={floors} value={d.floorId} disabled={assigning}
-                            label={`Area or space — ${d.title}`} onChange={(id) => assignFloor(d.id, id)} />
-                        ) : d.area?.name || 'Unassigned'}
+                      {floors && access.can('drawings', 'update') ? (
+                        <PlannerFloorSelect
+                          floors={floors}
+                          value={d.floorId}
+                          disabled={assigning}
+                          label={`Area — ${d.title}`}
+                          onChange={(id) => assignFloor(d.id, id)}
+                        />
+                      ) : (
+                        d.area?.name || 'Unassigned'
+                      )}
                     </td>
-                    <td className="tabular">{rev?.revision || "—"}</td>
+                    <td className="tabular">{rev?.revision || '—'}</td>
                     <td>
                       <Pill tone={statusTone(d.status)} size="sm">
-                        {d.status || "Draft"}
+                        {d.status || 'Draft'}
                       </Pill>
                     </td>
                     <td className="muted">{formatDay(rev?.created_at || d.updated_at)}</td>
                     <td>
                       <div className="pj-hub-actions">
-                        <Button variant="ghost" size="sm" icon={Eye} title="View" aria-label="View" onClick={() => nav(`/design-studio/${d.id}`)} />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={Eye}
+                          title="View"
+                          aria-label="View"
+                          onClick={() => nav(`/design-studio/${d.id}`)}
+                        />
                         <Button
                           variant="ghost"
                           size="sm"
                           iconRight={ArrowUpRight}
                           title="Open file in a new tab"
                           disabled={!rev}
-                          onClick={() => openRow({ kind: "drawing", id: d.id, record: d })}
+                          onClick={() => openRow({ kind: 'drawing', id: d.id, record: d })}
                           data-testid="drawing-open-file"
                         >
                           Open
                         </Button>
-                        {canApprove && !approved && (
-                          <Button variant="secondary" size="sm" icon={CheckCircle2} disabled={approving || !rev} onClick={() => doApprove(d)}>
-                            Approve
-                          </Button>
-                        )}
+                        <DrawingApproveButton
+                          drawing={d}
+                          revision={rev}
+                          approving={approving}
+                          onApprove={doApprove}
+                        />
                       </div>
                     </td>
                   </tr>

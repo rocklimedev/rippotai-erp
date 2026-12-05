@@ -13,7 +13,15 @@ import {
   useUpdatePlannerItemMutation,
   useUpdateProcurementItemMutation,
 } from '../../api/documents/project-planner.api';
-import { ALL_FLOORS, STATUS_OPTIONS, VIEW_COLUMNS, mainPlanner, matchesPlannerFloor, rowState, viewRows } from './plannerModel';
+import {
+  ALL_FLOORS,
+  STATUS_OPTIONS,
+  VIEW_COLUMNS,
+  mainPlanner,
+  matchesPlannerFloor,
+  rowState,
+  viewRows,
+} from './plannerModel';
 import PlannerFloorSelect from './PlannerFloorSelect';
 import { PlannerNewRow } from './PlannerNewRow';
 import './PlannerWorkbook.css';
@@ -68,15 +76,25 @@ function EditCell({ value, type = 'text', title, save, className }) {
   );
 }
 
-export function PlannerWorkbook({ overview, view, refresh, editable = true, floors = [], floorFilter = ALL_FLOORS }) {
+export function PlannerWorkbook({
+  overview,
+  view,
+  refresh,
+  editable = true,
+  floors = [],
+  floorFilter = ALL_FLOORS,
+}) {
   const [updateItem] = useUpdatePlannerItemMutation();
   const [updateProcurement] = useUpdateProcurementItemMutation();
   const [deleteItem, { isLoading: deletingItem }] = useDeletePlannerItemMutation();
-  const [deleteProcurement, { isLoading: deletingProcurement }] = useDeleteProcurementItemMutation();
+  const [deleteProcurement, { isLoading: deletingProcurement }] =
+    useDeleteProcurementItemMutation();
   const [saving, setSaving] = useState('');
   const isProc = view === 'Procurement';
   const cols = VIEW_COLUMNS[view] || VIEW_COLUMNS.Design;
-  const rows = viewRows(overview, view).filter((item) => matchesPlannerFloor(item.floor_id, floorFilter, floors));
+  const rows = viewRows(overview, view).filter((item) =>
+    matchesPlannerFloor(item.floor_id, floorFilter, floors),
+  );
   const showRowActions = editable && Boolean(mainPlanner(overview));
 
   const remove = async (item) => {
@@ -91,20 +109,21 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
     }
   };
 
-  const rowActions = (item, index) => showRowActions && (
-    <td className="planner-row-action">
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        icon={Trash2}
-        disabled={deletingItem || deletingProcurement}
-        aria-label={`Remove row ${index + 1}`}
-        title="Remove row"
-        onClick={() => void remove(item)}
-      />
-    </td>
-  );
+  const rowActions = (item, index) =>
+    showRowActions && (
+      <td className="planner-row-action">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          icon={Trash2}
+          disabled={deletingItem || deletingProcurement}
+          aria-label={`Remove row ${index + 1}`}
+          title="Remove row"
+          onClick={() => void remove(item)}
+        />
+      </td>
+    );
 
   const save = async (item, data) => {
     await (isProc ? updateProcurement : updateItem)({ id: item.id, data }).unwrap();
@@ -156,7 +175,9 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
     }
   };
 
-  const startCell = (item) => <div className="planner-date">{field(item, 'planned_start_date', 'date')}</div>;
+  const startCell = (item) => (
+    <div className="planner-date">{field(item, 'planned_start_date', 'date')}</div>
+  );
 
   const floorCell = (item) => (
     <td>
@@ -164,20 +185,22 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
         <PlannerFloorSelect
           floors={floors}
           value={item.floor_id}
-          label={`Area or space — ${item.work_name || item.category_name || 'planner item'}`}
+          label={`Area — ${item.work_name || item.category_name || 'planner item'}`}
           disabled={saving === item.id}
           onChange={async (id) => {
             setSaving(item.id);
             try {
               await save(item, { floor_id: id || null });
             } catch (error) {
-              toast.error(error?.data?.message || 'Could not save the area or space');
+              toast.error(error?.data?.message || 'Could not save the area');
             } finally {
               setSaving('');
             }
           }}
         />
-      ) : floors.find(({ id }) => id === item.floor_id)?.name || 'Unassigned'}
+      ) : (
+        floors.find(({ id }) => id === item.floor_id)?.name || 'Unassigned'
+      )}
     </td>
   );
 
@@ -241,7 +264,11 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
 
   return (
     <div className="planner-sheet-scroll">
-      <section className="planner-sheet" style={{ minWidth: showRowActions ? 1380 : 1280 }} data-sheet={view}>
+      <section
+        className="planner-sheet"
+        style={{ minWidth: showRowActions ? 1380 : 1280 }}
+        data-sheet={view}
+      >
         <header>
           <strong>RIPPŌTAI</strong>
           <h2>{`${view.toUpperCase()} — PROJECT PLANNER`}</h2>
@@ -261,12 +288,16 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
               <th>{cols.a}</th>
               <th>{cols.b}</th>
               <th>{cols.c}</th>
-              <th>AREA / SPACE</th>
+              <th>AREAS</th>
               <th>START</th>
               <th>END</th>
               <th>STATUS</th>
               <th>REMARKS</th>
-              {showRowActions && <th className="planner-row-action" scope="col">ROW</th>}
+              {showRowActions && (
+                <th className="planner-row-action" scope="col">
+                  ROW
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -311,18 +342,20 @@ export function PlannerWorkbook({ overview, view, refresh, editable = true, floo
               );
             })}
             {showRowActions && (
-              <PlannerNewRow key={`${view}:${floorFilter}`} overview={overview} view={view} refresh={refresh}
-                floors={floors} initialFloor={floors.some(({ id }) => id === floorFilter) ? floorFilter : ''} />
+              <PlannerNewRow
+                key={`${view}:${floorFilter}`}
+                overview={overview}
+                view={view}
+                refresh={refresh}
+                floors={floors}
+                initialFloor={floors.some(({ id }) => id === floorFilter) ? floorFilter : ''}
+              />
             )}
           </tbody>
         </table>
 
         {!rows.length && !showRowActions && (
-          <p className="planner-empty">
-            {isProc
-              ? 'No procurement rows yet.'
-              : 'No rows yet.'}
-          </p>
+          <p className="planner-empty">{isProc ? 'No procurement rows yet.' : 'No rows yet.'}</p>
         )}
       </section>
     </div>

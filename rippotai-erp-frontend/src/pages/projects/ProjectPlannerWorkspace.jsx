@@ -12,6 +12,7 @@ import { Page, PageHeader, Card, Button, Field, Tabs, EmptyState, SelectInput, T
 import { Modal, Skeleton } from '@/components/projects/_projects-ui';
 import { useAccess } from '@/hooks/use-permission';
 import ProjectDrawingsTab from '@/components/projects/ProjectDrawingsTab';
+import PlannerFloorSelect from '@/components/projects/PlannerFloorSelect';
 
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 
@@ -22,6 +23,7 @@ import {
   useGeneratePlannerFromTemplateMutation,
   useDownloadPlannerWorkbookMutation,
   useCreateLocationMutation,
+  useUpdateLocationMutation,
 } from '../../api/documents/project-planner.api';
 
 import { PlannerWorkbook } from '../../components/projects/PlannerWorkbook';
@@ -30,6 +32,7 @@ import {
   ALL_FLOORS,
   UNASSIGNED_FLOOR,
   projectFloors,
+  plannerLocationGroups,
   normalizeView,
   viewCounts,
   viewRows,
@@ -45,58 +48,119 @@ const array = (response) => (Array.isArray(response) ? response : response?.data
 function FloorWorkbook({ overview, view, refresh }) {
   const { can } = useAccess();
   const [filter, setFilter] = useState(ALL_FLOORS);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(null);
   const [name, setName] = useState('');
-  const [createFloor, { isLoading: creating }] = useCreateLocationMutation();
+  const [parentId, setParentId] = useState('');
+  const [createLocation, { isLoading: creating }] = useCreateLocationMutation();
+  const [updateLocation, { isLoading: moving }] = useUpdateLocationMutation();
   const floors = projectFloors(overview.locations);
-  const floorFilter = floors.some(({ id }) => id === filter) || filter === UNASSIGNED_FLOOR
+  const groups = plannerLocationGroups(floors);
+  const selected = floors.find(({ id }) => id === filter);
+  const floorFilter = selected || filter === UNASSIGNED_FLOOR
     ? filter : ALL_FLOORS;
   const options = [
-    { value: ALL_FLOORS, label: 'All areas and spaces' },
-    ...floors.map(({ id, name }) => ({ value: id, label: name })),
+    { value: ALL_FLOORS, label: 'All areas' },
+    ...groups.areas.map(({ id, name }) => ({ value: id, label: name })),
     { value: UNASSIGNED_FLOOR, label: 'Unassigned' },
   ];
+  const activeFloorId = selected?.type === 'FLOOR' ? selected.id : selected?.parentFloorId;
+  const unplacedSpace = groups.unplacedSpaces.find(({ id }) => id === filter);
+  const locationName = { AREA: 'area', FLOOR: 'floor', ROOM: 'space' }[adding];
 
-  async function addFloor(event) {
+  function openAdd(type) {
+    setName('');
+    setParentId(activeFloorId || groups.floors[0]?.id || '');
+    setAdding(type);
+  }
+
+  async function addLocation(event) {
     event.preventDefault();
-    if (!name.trim() || creating) return;
-    if (floors.some((floor) => floor.name.toLowerCase() === name.trim().toLowerCase())) {
-      toast.error('An area or space with this name already exists');
+    const newName = name.trim();
+    if (!newName || creating || (adding === 'ROOM' && !parentId)) return;
+    const parent = adding === 'ROOM' ? parentId : null;
+    if (floors.some((location) =>
+      location.type === adding &&
+      (location.parent_id || null) === parent &&
+      location.name.toLowerCase() === newName.toLowerCase()
+    )) {
+      toast.error(`A ${locationName} with this name already exists here`);
       return;
     }
     try {
-      const response = await createFloor({
+      const response = await createLocation({
         projectId: overview.project.id,
-        data: { type: 'AREA', name: name.trim() },
+        data: { type: adding, name: newName, ...(parent ? { parent_id: parent } : {}) },
       }).unwrap();
       await refresh();
       setFilter((response?.data ?? response).id);
-      setAdding(false);
-      setName('');
+      setAdding(null);
     } catch (error) {
-      toast.error(error?.data?.message || 'Could not add the area or space');
+      toast.error(error?.data?.message || `Could not add the ${locationName}`);
+    }
+  }
+
+  async function moveSpace(floorId) {
+    if (!floorId || !unplacedSpace || moving) return;
+    try {
+      await updateLocation({ id: unplacedSpace.id, data: { parent_id: floorId } }).unwrap();
+      await refresh();
+    } catch (error) {
+      toast.error(error?.data?.message || 'Could not move the space to the floor');
     }
   }
 
   return (
     <>
-      <Card title="Areas and spaces" actions={can('project-planners', 'create') && (
-        <Button icon={Layers} onClick={() => setAdding(true)}>Add area or space</Button>
+      <Card title="Areas" actions={can('project-planners', 'create') && (
+        <Button icon={Layers} onClick={() => openAdd('AREA')}>Add area</Button>
       )}>
         <Tabs value={floorFilter} onChange={setFilter} options={options} />
+      </Card>
+      <Card title="Floors" actions={can('project-planners', 'create') && (
+        <>
+          <Button variant="secondary" onClick={() => openAdd('FLOOR')}>Add floor</Button>
+          <Button variant="secondary" onClick={() => openAdd('ROOM')} disabled={!groups.floors.length}>Add space</Button>
+        </>
+      )}>
+        <PlannerFloorSelect
+          floors={floors}
+          value={floorFilter}
+          onChange={(id) => setFilter(id || ALL_FLOORS)}
+          label="Filter by floor or space"
+          emptyLabel="Select a floor or space"
+          floorsOnly
+        />
+        {unplacedSpace && groups.floors.length > 0 && can('project-planners', 'update') && (
+          <Field label={`Move ${unplacedSpace.name} to a floor`} htmlFor="planner-move-space">
+            <SelectInput id="planner-move-space" value="" placeholder="Choose a floor" disabled={moving}
+              onChange={(event) => moveSpace(event.target.value)}>
+              {groups.floors.map((floor) => <option key={floor.id} value={floor.id}>{floor.name}</option>)}
+            </SelectInput>
+          </Field>
+        )}
       </Card>
       <PlannerWorkbook overview={overview} view={view} refresh={refresh} floors={floors} floorFilter={floorFilter} />
       {view !== 'Procurement' && can('drawings', 'read') && (
         <ProjectDrawingsTab projectId={overview.project.id} floors={floors} floorFilter={floorFilter} onFloorChange={refresh} />
       )}
       {adding && (
-        <Modal open title="Add area or space" onClose={() => { if (!creating) setAdding(false); }}>
-          <form onSubmit={addFloor}>
-            <Field label="Area or space name" htmlFor="planner-floor-name">
+        <Modal open title={`Add ${locationName}`} onClose={() => { if (!creating) setAdding(null); }}>
+          <form onSubmit={addLocation}>
+            {adding === 'ROOM' && (
+              <Field label="Floor" required htmlFor="planner-space-floor">
+                <SelectInput id="planner-space-floor" value={parentId} required disabled={creating}
+                  onChange={(event) => setParentId(event.target.value)}>
+                  {groups.floors.map((floor) => <option key={floor.id} value={floor.id}>{floor.name}</option>)}
+                </SelectInput>
+              </Field>
+            )}
+            <Field label="Name" htmlFor="planner-floor-name">
               <TextInput id="planner-floor-name" value={name} maxLength={255} required disabled={creating}
                 onChange={(event) => setName(event.target.value)} />
             </Field>
-            <Button type="submit" variant="primary" disabled={!name.trim() || creating}>Add area or space</Button>
+            <Button type="submit" variant="primary" disabled={!name.trim() || creating || (adding === 'ROOM' && !parentId)}>
+              Add {locationName}
+            </Button>
           </form>
         </Modal>
       )}

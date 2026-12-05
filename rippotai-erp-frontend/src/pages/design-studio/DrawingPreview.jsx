@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, EmptyState } from "@/components/inos";
 import { authenticatedFetch } from "@/lib/http-client";
 import { API_URL } from "@/lib/config";
-import DrawingPdfPreview from "./DrawingPdfPreview";
+import PdfPreview from "@/components/print-document/PdfPreview";
 
 // Fetch authorized bytes instead of framing the CDN's protected response.
 export default function DrawingPreview({ drawingId, revision, kind, title, downloadPath }) {
@@ -45,5 +45,5 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
   }
   return kind === "image"
     ? <img src={preview.url} alt={title} />
-    : <DrawingPdfPreview key={identity} bytes={preview.bytes} title={title} />;
+    : <PdfPreview key={identity} bytes={preview.bytes} title={title} />;
 }

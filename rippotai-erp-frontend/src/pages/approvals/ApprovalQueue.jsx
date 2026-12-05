@@ -281,7 +281,6 @@ export default function ApprovalQueue() {
                                   type={row.type}
                                   id={row.id}
                                   name={code}
-                                  canReview
                                   onOpenHistory={() => setHistory(row)}
                                   onDone={refetch}
                                 />
@@ -306,7 +305,6 @@ export default function ApprovalQueue() {
           id={history.id}
           name={history.name || history.type_label}
           version={history.version}
-          canReview
           onClose={() => {
             setHistory(null);
             refetch();

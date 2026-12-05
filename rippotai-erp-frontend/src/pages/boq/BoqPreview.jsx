@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
@@ -7,7 +7,8 @@ import { Download, Edit3, FileText } from 'lucide-react';
 
 import { useGetBoqByIdQuery } from '@/api/boq/boq.api';
 import { Page, PageHeader, Button, EmptyState, Segmented } from '@/components/inos';
-import { DocumentPreview, usePdfDownload } from '@/components/print-document';
+import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
+import { usePrintPdf } from '@/hooks/use-print-pdf';
 import BoqDocument, {
   BOQ_VARIANTS,
   boqFileName,
@@ -21,10 +22,14 @@ export default function BoqPreview() {
   const { pathname } = useLocation();
   const base = pathname.startsWith('/ledger') ? '/ledger/boq' : '/boq';
   const [variant, setVariant] = useState('client');
-  const docRef = useRef(null);
-  const { download, downloading } = usePdfDownload(docRef);
-
-  const { data: boq, isLoading, isError } = useGetBoqByIdQuery(id);
+  const documentRef = useRef(null);
+  const { currentData: boq, isLoading, isError } = useGetBoqByIdQuery(id);
+  const pdf = usePrintPdf(
+    documentRef,
+    boq,
+    boq ? boqFileName(boq, variant) : '',
+    `BOQ — ${boq?.project?.name || boq?.title || ''} (${BOQ_VARIANTS[variant]})`,
+  );
 
   const crumbs = [
     { label: 'BOQ', to: base === '/boq' ? '/boq' : '/ledger/boq' },
@@ -69,13 +74,8 @@ export default function BoqPreview() {
             <Button
               variant="primary"
               icon={Download}
-              loading={downloading}
-              onClick={() =>
-                download(boqFileName(boq, variant), {
-                  title: `BOQ — ${boq.project?.name || boq.title} (${BOQ_VARIANTS[variant]})`,
-                  label: 'BOQ',
-                })
-              }
+              disabled={!pdf.url}
+              onClick={pdf.download}
             >
               Download PDF
             </Button>
@@ -92,9 +92,9 @@ export default function BoqPreview() {
         />
       </div>
 
-      <DocumentPreview>
-        <BoqDocument key={variant} ref={docRef} boq={boq} variant={variant} />
-      </DocumentPreview>
+      <PrintPdfPreview pdf={pdf} title="BOQ">
+        <BoqDocument key={variant} ref={documentRef} boq={boq} variant={variant} />
+      </PrintPdfPreview>
       <VersionHistory type="boq" id={id} />
     </Page>
   );

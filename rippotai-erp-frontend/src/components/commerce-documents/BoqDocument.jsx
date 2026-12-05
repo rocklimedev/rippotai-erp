@@ -45,7 +45,7 @@ const BoqDocument = forwardRef(function BoqDocument(
   ref,
 ) {
   const termsId = !template && !has(boq?.terms_html) ? boq?.terms_template_id : null;
-  const { data: termsTpl } = useGetTermsTemplateQuery(termsId, { skip: !termsId });
+  const { currentData: termsTpl, isFetching: fetchingTerms } = useGetTermsTemplateQuery(termsId, { skip: !termsId });
   const terms = has(boq?.terms_html)
     ? boq.terms_html
     : termsTpl?.content_html || termsTpl?.data?.content_html || '';
@@ -82,7 +82,12 @@ const BoqDocument = forwardRef(function BoqDocument(
   return (
     <>
       <style>{BUDGET_CSS + SCREEN_CSS}</style>
-      <div ref={setRef} className="bb-doc bb-doc--screen" data-page-height="297" />
+      <div
+        ref={setRef}
+        className="bb-doc bb-doc--screen"
+        data-page-height="297"
+        aria-busy={fetchingTerms || undefined}
+      />
     </>
   );
 });

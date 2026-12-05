@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { hiddenDocumentTypes } from '@/common/security/document-type-access';
 import { projectAccessContext } from '@/common/security/project-access';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -111,7 +112,7 @@ export class ApprovalsService {
     return set;
   }
 
-  private async pendingOf(d: DocType): Promise<PendingApproval[]> {
+  private async pendingOf(d: DocType, hiddenTypes: string[]): Promise<PendingApproval[]> {
     const cfg = PENDING[d.key] ?? { prefix: d.label };
     const cols = await this.columns(d.table);
     const has = (c?: string) => !!c && SAFE.test(c) && cols.has(c);
@@ -152,10 +153,11 @@ export class ApprovalsService {
           ${has(d.deletedCol ?? 'deleted_at') ? `AND t.${q(d.deletedCol ?? 'deleted_at')} IS NULL` : ''}
           ${d.rowsWhere ? `AND t.id IN (SELECT id FROM ${q(d.table)} WHERE ${d.rowsWhere})` : ''}
           ${scope && restrictedProjects.length ? `AND (${scope} IS NULL OR ${scope} NOT IN (:restrictedProjects))` : ''}
+          ${has('document_type_id') && hiddenTypes.length ? 'AND (t.document_type_id IS NULL OR LOWER(t.document_type_id) NOT IN (:hiddenTypes))' : ''}
         ORDER BY since ASC
         LIMIT 500`,
       {
-        replacements: { states, type: d.key, restrictedProjects },
+        replacements: { states, type: d.key, restrictedProjects, hiddenTypes },
         type: QueryTypes.SELECT,
       },
     );
@@ -187,6 +189,7 @@ export class ApprovalsService {
   /** Documents waiting for this user's review, oldest first. */
   async pending(actor: Actor, manage = false) {
     const rules = await this.policy.rules();
+    const hiddenTypes = hiddenDocumentTypes(actor);
     const byDocument = new Map(
       rules.map((rule) => [`${rule.entity_type}:${rule.entity_id}`, rule]),
     );
@@ -202,7 +205,7 @@ export class ApprovalsService {
             eligibleTypes.has(d.key) &&
             LEVEL_RANK[await this.flow.levelOf(actor, d)] >= LEVEL_RANK.view;
           if (!manage && !canDecide) return [];
-          return (await this.pendingOf(d)).flatMap((row) => {
+          return (await this.pendingOf(d, hiddenTypes)).flatMap((row) => {
             const rule =
               byDocument.get(`${d.key}:${row.id}`) ??
               byDocument.get(`${d.key}:`);

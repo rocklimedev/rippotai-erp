@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drawing docket preview · INOS</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #182820;
+        --muted: #607068;
+        --line: #e1e8e2;
+        --brand: #19543b;
+        --tint: #eef6ef;
+        --panel: #fff;
+        --bg: #f5f7f4;
+        --danger: #a23838;
+        font:
+          14px/1.45 Inter,
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      a,
+      input,
+      select {
+        outline-offset: 4px;
+      }
+      a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button svg,
+      .button svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 218px minmax(0, 1fr);
+        grid-template-rows: 60px 1fr;
+        min-height: 100vh;
+      }
+      .topbar {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 25px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: #174b36;
+        color: white;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+      .topright,
+      .heading-actions,
+      .actions,
+      .section-head,
+      .toolbar,
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: var(--brand);
+        background: var(--tint);
+        font-size: 11px;
+        font-weight: 750;
+      }
+      .sidebar {
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 24px 13px;
+      }
+      .sidebar h2 {
+        font-size: 16px;
+        padding: 0 12px 21px;
+      }
+      .side-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        padding: 0 12px 8px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .sidebar a[aria-current] {
+        background: var(--tint);
+        color: var(--brand);
+        font-weight: 750;
+      }
+      .sidebar .icon {
+        width: 17px;
+        height: 17px;
+      }
+      main {
+        width: min(100%, 1530px);
+        margin: auto;
+        padding: 25px 28px 64px;
+        align-self: start;
+        min-width: 0;
+      }
+      .crumbs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 13px;
+      }
+      .crumbs span {
+        color: var(--ink);
+        font-weight: 650;
+      }
+      .heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+      }
+      h2 {
+        font-size: 16px;
+        letter-spacing: -0.015em;
+      }
+      h3 {
+        font-size: 13px;
+      }
+      .muted,
+      .sub {
+        color: var(--muted);
+      }
+      .sub {
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .heading .sub {
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        width: max-content;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--tint);
+        color: var(--brand);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .chip.neutral {
+        background: #edf1ee;
+        color: #4e6258;
+      }
+      .chip.pdf {
+        background: #faeee6;
+        color: #914b30;
+      }
+      .chip.history {
+        background: #f1edf7;
+        color: #684d79;
+      }
+      .prototype {
+        margin-right: 5px;
+      }
+      .button,
+      button:not(.row-btn, .icon-btn, .tab) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 35px;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .button:hover,
+      button:hover:not(.row-btn, .icon-btn, .tab) {
+        background: var(--tint);
+      }
+      button.primary {
+        background: var(--brand);
+        color: #fff;
+        border-color: var(--brand);
+      }
+      button.primary:hover {
+        background: #10432d;
+      }
+      button.danger {
+        color: var(--danger);
+      }
+      button.small {
+        min-height: 30px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        width: 31px;
+        height: 31px;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+      }
+      .icon-btn:hover {
+        background: var(--tint);
+        color: var(--brand);
+      }
+      .icon-btn.danger:hover {
+        background: #fdf0ef;
+        color: var(--danger);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(315px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .stack {
+        display: grid;
+        gap: 15px;
+        min-width: 0;
+      }
+      aside.inspector {
+        position: sticky;
+        top: 16px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fff;
+        min-width: 0;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 14px 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      .card-body {
+        padding: 14px 15px;
+      }
+      .scope {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #eef6ef;
+        color: var(--brand);
+        border: 1px solid #dfece0;
+        border-radius: 9px;
+        padding: 11px 12px;
+        margin-bottom: 14px;
+      }
+      .scope strong {
+        display: block;
+      }
+      .scope small {
+        display: block;
+        margin-top: 2px;
+      }
+      .tabs {
+        gap: 2px;
+        background: #f0f3f0;
+        padding: 3px;
+        border-radius: 8px;
+      }
+      .tab {
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 9px;
+      }
+      .tab[aria-pressed='true'] {
+        background: #fff;
+        color: var(--brand);
+        box-shadow: 0 1px 3px #11251b13;
+      }
+      .toolbar {
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: #f8faf8;
+        border-bottom: 1px solid var(--line);
+      }
+      .toolbar .actions {
+        gap: 3px;
+      }
+      .toolbar small {
+        color: var(--muted);
+      }
+      .preview {
+        height: clamp(330px, 52vh, 680px);
+        overflow: auto;
+        background: #e8ede8;
+        padding: 12px;
+        overscroll-behavior: contain;
+      }
+      .preview:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: -2px;
+      }
+      .sheet {
+        width: min(100%, 1030px);
+        margin: 0 auto 12px;
+        scroll-margin: 12px;
+        background: white;
+        box-shadow: 0 2px 10px #17261b14;
+      }
+      .sheet canvas,
+      .sheet img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .sheet img {
+        max-height: 700px;
+        object-fit: contain;
+      }
+      .zoomed .sheet {
+        width: 135%;
+        max-width: none;
+      }
+      .sheet-message {
+        padding: 28px;
+        color: var(--muted);
+        min-height: 140px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      .index {
+        padding: clamp(15px, 3vw, 34px);
+        min-height: 265px;
+      }
+      .index h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+      .index-line {
+        display: grid;
+        grid-template-columns: 72px 1fr auto;
+        gap: 9px;
+        align-items: center;
+        padding: 7px 0;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .index-line:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .index-line button {
+        justify-content: flex-start !important;
+        white-space: normal !important;
+        text-align: left;
+      }
+      .drop {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px dashed #abc4b1;
+        border-radius: 11px;
+        padding: 13px;
+        background: #fff;
+      }
+      .drop.is-over {
+        background: var(--tint);
+        border-color: var(--brand);
+      }
+      .drop .grow,
+      .row-btn,
+      .revision-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .drop-icon,
+      .file-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: var(--tint);
+        color: var(--brand);
+      }
+      .file-icon {
+        background: #faeee6;
+        color: #914b30;
+      }
+      .file-icon .icon {
+        width: 17px;
+        height: 17px;
+      }
+      .queue {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .row {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        padding: 9px 12px;
+        border-top: 1px solid var(--line);
+      }
+      .row:first-child {
+        border-top: 0;
+      }
+      .row.active {
+        background: #eff7ef;
+        box-shadow: inset 3px 0 var(--brand);
+      }
+      .row-btn {
+        text-align: left;
+        border: 0;
+        padding: 2px;
+        background: transparent;
+        color: var(--ink);
+      }
+      .row-btn strong,
+      .revision-main strong {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .row-btn small,
+      .revision-main small {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .row input[type='checkbox'] {
+        accent-color: var(--brand);
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .row .chip {
+        flex: none;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .field input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #d6e0d8;
+        border-radius: 8px;
+        padding: 8px 10px;
+        min-height: 36px;
+        color: var(--ink);
+        background: #fff;
+      }
+      .field input[readonly] {
+        background: #f5f7f5;
+        color: #53665b;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .section-head {
+        justify-content: space-between;
+        margin: 16px 0 5px;
+      }
+      .revision {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+      }
+      .revision.selected {
+        color: var(--brand);
+      }
+      .revision .row-btn {
+        flex: 1;
+      }
+      .revision .chip {
+        font-size: 10px;
+      }
+      .fileline {
+        word-break: break-all;
+      }
+      .bottom-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 13px;
+      }
+      .notice {
+        font-size: 12px;
+        padding: 9px 12px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 2;
+        max-width: min(400px, calc(100% - 36px));
+        background: #163f2e;
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 9px;
+        box-shadow: 0 6px 18px #112a1c29;
+      }
+      .toast:empty {
+        display: none;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        max-width: min(420px, calc(100% - 28px));
+        padding: 18px;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #0c221b66;
+      }
+      dialog .actions {
+        justify-content: flex-end;
+        margin-top: 15px;
+      }
+      @media (max-width: 1120px) {
+        .shell {
+          grid-template-columns: 174px minmax(0, 1fr);
+        }
+        main {
+          padding-inline: 18px;
+        }
+      }
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: 52px 1fr;
+        }
+        .sidebar {
+          display: none;
+        }
+      }
+      @media (max-width: 690px) {
+        main {
+          padding: 15px 10px 40px;
+        }
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        aside.inspector {
+          position: static;
+        }
+        .topbar {
+          padding: 0 12px;
+        }
+        .topright > .muted {
+          display: none;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        .heading-actions {
+          width: 100%;
+        }
+        .heading-actions > * {
+          flex: 1;
+        }
+        .drop {
+          flex-wrap: wrap;
+        }
+        .preview {
+          height: 43vh;
+          min-height: 260px;
+        }
+        .row {
+          gap: 6px;
+        }
+        .row .file-icon {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3 7v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1z" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M8 16H6a4 4 0 1 1 .5-8A6 6 0 0 1 18 8a4 4 0 0 1 0 8h-2m-4-5v10m-4-6 4-4 4 4" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M6 3h8l4 4v14H6zM14 3v5h5M9 13h6m-6 4h6" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7" />
+      </symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
+      <symbol id="i-zoom" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="6" />
+        <path d="m15 15 5 5M7 10h6m-3-3v6" />
+      </symbol>
+    </svg>
+    <div class="shell">
+      <header class="topbar">
+        <a class="wordmark" href="http://localhost:5173/dashboard"
+          ><span class="mark">IN</span> INOS</a
+        >
+        <div class="topright">
+          <span class="muted">Design</span
+          ><span class="chip neutral prototype">Prototype · sample data</span
+          ><span class="avatar" aria-label="Design team">DT</span>
+        </div>
+      </header>
+      <nav class="sidebar" aria-label="Design">
+        <h2>Design</h2>
+        <p class="side-label">DESIGN STUDIO</p>
+        <a href="http://localhost:5173/design/design"
+          ><svg class="icon"><use href="#i-folder" /></svg>Design</a
+        ><a href="http://localhost:5173/design/tender-drawings"
+          ><svg class="icon"><use href="#i-file" /></svg>Tender Drawings</a
+        ><a href="http://localhost:5173/design/working-drawings"
+          ><svg class="icon"><use href="#i-file" /></svg>Working Drawings</a
+        ><a href="http://localhost:5173/design/dock" aria-current="location"
+          ><svg class="icon"><use href="#i-folder" /></svg>Drawing Register</a
+        >
+      </nav>
+      <main>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="http://localhost:5173/dashboard">Home</a> ›
+          <a href="http://localhost:5173/design">Design</a> ›
+          <a href="http://localhost:5173/design/dock">Drawing Register</a> ›
+          <span>Docket preview</span>
+        </nav>
+        <header class="heading">
+          <div>
+            <h1>Drawing docket preview</h1>
+            <p class="sub">Working Drawings · Electrical · Studio Residence</p>
+          </div>
+          <div class="heading-actions">
+            <a
+              class="button"
+              href="http://localhost:5173/design-studio/upload?project=38dd0c32-6e6c-4222-b61d-4f8710630984&amp;documentTypeId=48a8e262-ac0a-4081-b427-be4c9d633e59&amp;phase=07_WORKING"
+              ><svg class="icon"><use href="#i-upload" /></svg>Upload page</a
+            >
+            <button class="primary" id="download">
+              <svg class="icon"><use href="#i-download" /></svg>Download docket
+            </button>
+          </div>
+        </header>
+        <div class="layout">
+          <div class="stack">
+            <section class="card" aria-labelledby="preview-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="preview-title">Docket preview</h2>
+                  <p class="sub" id="preview-summary"></p>
+                </div>
+                <div class="tabs" aria-label="Preview mode">
+                  <button type="button" class="tab" id="combined">Combined docket</button
+                  ><button type="button" class="tab" id="single">Selected drawing</button>
+                </div>
+              </div>
+              <div class="toolbar">
+                <small id="sheet-label"></small>
+                <div class="actions">
+                  <button class="icon-btn" id="previous" aria-label="Previous drawing">
+                    <svg class="icon"><use href="#i-left" /></svg></button
+                  ><button class="icon-btn" id="next" aria-label="Next drawing">
+                    <svg class="icon"><use href="#i-right" /></svg></button
+                  ><button
+                    class="icon-btn"
+                    id="zoom"
+                    aria-label="Zoom preview"
+                    aria-pressed="false"
+                  >
+                    <svg class="icon"><use href="#i-zoom" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="preview"
+                id="preview"
+                role="region"
+                aria-label="Scrollable drawing preview"
+                tabindex="0"
+              ></div>
+            </section>
+            <section class="drop" id="drop" aria-label="Add drawings to the docket">
+              <span class="drop-icon"
+                ><svg class="icon"><use href="#i-upload" /></svg
+              ></span>
+              <div class="grow">
+                <h3>Drop drawings here or browse files</h3>
+                <p class="sub">
+                  New drawings are included in the docket. Use the details panel to upload a
+                  revision.
+                </p>
+              </div>
+              <button id="add-files">Choose files</button>
+            </section>
+            <section class="card" aria-labelledby="queue-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="queue-title">Drawing queue</h2>
+                  <p class="sub" id="queue-summary"></p>
+                </div>
+                <span class="chip neutral">PDF · PNG · JPG · DWG · DXF</span>
+              </div>
+              <ul class="queue" id="queue"></ul>
+            </section>
+          </div>
+          <aside class="inspector card" aria-labelledby="details-title">
+            <div class="card-head">
+              <div>
+                <h2 id="details-title">Drawing details</h2>
+                <p class="sub">Edit the selected drawing and its revisions.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="scope">
+                <svg class="icon"><use href="#i-folder" /></svg>
+                <div>
+                  <strong>Electrical</strong><small>Studio Residence · Working Drawings</small>
+                </div>
+              </div>
+              <div id="details"></div>
+            </div>
+            <div class="notice">Changes stay in this prototype session.</div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <input id="files" type="file" accept=".pdf,.png,.jpg,.jpeg,.dwg,.dxf" hidden />
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2 id="confirm-title">Delete revision?</h2>
+        <p class="sub" id="confirm-text"></p>
+        <div class="actions">
+          <button value="cancel">Cancel</button
+          ><button value="delete" class="danger">Delete revision</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="announcement" class="toast" role="status" aria-live="polite"></div>
+    <script>
+      (() => {
+        'use strict';
+        const get = (id) => document.getElementById(id);
+        const view = get('preview');
+        const icon = (name) =>
+          '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+        const esc = (value) =>
+          String(value ?? '').replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+          );
+        const sample = (number, name, versions) => ({
+          id: number,
+          number,
+          name,
+          included: true,
+          next: versions,
+          revisions: Array.from({ length: versions }, (_, index) => {
+            const version = versions - index - 1;
+            return {
+              id: number + '-' + version,
+              version: 'V' + version,
+              name: number + '_' + name.replaceAll(' ', '_') + '_V' + version + '.pdf',
+              date: '2026-12-0' + (5 - index),
+              sample: true,
+            };
+          }),
+        });
+        const drawings = [
+          sample('EL-101', 'Lighting layout', 3),
+          sample('EL-102', 'Power and socket layout', 2),
+          sample('EL-103', 'Electrical single-line diagram', 1),
+        ];
+        for (const drawing of drawings) drawing.pinned = null;
+        let selectedId = drawings[0].id;
+        let revisionId = drawings[0].revisions[0].id;
+        let mode = 'combined';
+        let previewRun = 0;
+        let pendingUpload = null;
+        let pendingDelete = null;
+        let toastTimer;
+        let sequence = 104;
+        let fileCounter = 0;
+        let pdfjsPromise;
+        let exporting = false;
+        const current = () => drawings.find((drawing) => drawing.id === selectedId);
+        const findRevision = (drawing) =>
+          drawing?.revisions.find((revision) => revision.id === revisionId);
+        const packetRevision = (drawing) =>
+          drawing.revisions.find((revision) => revision.id === drawing.pinned) ||
+          drawing.revisions[0];
+        const packet = () =>
+          drawings.filter((drawing) => drawing.included && packetRevision(drawing));
+        const extension = (name) => name.split('.').pop().toLowerCase();
+        const date = (value) =>
+          new Date(value.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          });
+        const today = () => new Date().toISOString().slice(0, 10);
+        const sessionId = () => 'session-' + ++fileCounter;
+
+        function announce(message) {
+          clearTimeout(toastTimer);
+          get('announcement').textContent = message;
+          toastTimer = setTimeout(() => {
+            get('announcement').textContent = '';
+          }, 4200);
+        }
+
+        function select(
+          drawing,
+          { revision = packetRevision(drawing), combined = mode === 'combined' } = {},
+        ) {
+          selectedId = drawing.id;
+          revisionId = revision?.id;
+          mode = combined ? 'combined' : 'single';
+          render(true);
+        }
+
+        function render(scroll = false) {
+          const drawing = current();
+          const included = packet();
+          get('preview-summary').textContent =
+            included.length + ' included of ' + drawings.length + ' drawings';
+          get('queue-summary').textContent = 'Choose the drawings to include and set their order.';
+          get('download').disabled = !included.length || exporting;
+          get('combined').setAttribute('aria-pressed', mode === 'combined');
+          get('single').setAttribute('aria-pressed', mode === 'single');
+          get('single').disabled = !drawing;
+          const position = included.indexOf(drawing);
+          get('previous').disabled = !included.length || position <= 0;
+          get('next').disabled = !included.length || position === included.length - 1;
+          get('sheet-label').textContent =
+            mode === 'single' && drawing
+              ? drawing.number + ' · ' + (findRevision(drawing)?.version || 'No revisions')
+              : 'Docket index and included drawings';
+          get('queue').innerHTML = drawings
+            .map((item, index) => {
+              const rev = packetRevision(item);
+              return (
+                '<li class="row' +
+                (item === drawing ? ' active' : '') +
+                '">' +
+                '<input type="checkbox" data-include="' +
+                esc(item.id) +
+                '" aria-label="Include ' +
+                esc(item.name) +
+                '"' +
+                (item.included ? ' checked' : '') +
+                '>' +
+                '<span class="file-icon">' +
+                icon('file') +
+                '</span><button class="row-btn" data-select="' +
+                esc(item.id) +
+                '"><strong>' +
+                esc(item.name) +
+                '</strong><small>' +
+                esc(item.number) +
+                ' · ' +
+                item.revisions.length +
+                ' saved ' +
+                (item.revisions.length === 1 ? 'revision' : 'revisions') +
+                '</small></button>' +
+                '<span class="chip neutral">' +
+                esc(rev?.version || 'No file') +
+                '</span>' +
+                '<button class="icon-btn" aria-label="Move ' +
+                esc(item.name) +
+                ' up" data-move="-1" data-id="' +
+                esc(item.id) +
+                '"' +
+                (index === 0 ? ' disabled' : '') +
+                '>' +
+                icon('up') +
+                '</button>' +
+                '<button class="icon-btn" aria-label="Move ' +
+                esc(item.name) +
+                ' down" data-move="1" data-id="' +
+                esc(item.id) +
+                '"' +
+                (index === drawings.length - 1 ? ' disabled' : '') +
+                '>' +
+                icon('down') +
+                '</button></li>'
+              );
+            })
+            .join('');
+          renderDetails(drawing);
+          renderPreview(scroll);
+        }
+
+        function renderDetails(drawing) {
+          if (!drawing) {
+            get('details').textContent = 'Select a drawing to manage its revisions.';
+            return;
+          }
+          const revision = findRevision(drawing);
+          const docket = packetRevision(drawing);
+          get('details').innerHTML =
+            '<form id="rename"><label class="field">Drawing name<input name="name" maxlength="120" required value="' +
+            esc(drawing.name) +
+            '"></label>' +
+            '<div class="two"><label class="field">Drawing number<input readonly value="' +
+            esc(drawing.number) +
+            '"></label><label class="field">Docket revision<input readonly value="' +
+            esc(docket?.version || 'No file') +
+            '"></label></div>' +
+            '<button class="small">Save name</button></form>' +
+            '<div class="section-head"><h3>Revision history</h3><button class="small" data-upload="new">' +
+            icon('upload') +
+            ' New revision</button></div>' +
+            (drawing.revisions.length
+              ? drawing.revisions
+                  .map(
+                    (item, index) =>
+                      '<div class="revision' +
+                      (item === revision ? ' selected' : '') +
+                      '"><button class="row-btn revision-main" data-revision="' +
+                      esc(item.id) +
+                      '"><strong>' +
+                      esc(item.version) +
+                      (index === 0 ? ' · Latest' : '') +
+                      '</strong><small class="fileline">' +
+                      esc(item.name) +
+                      ' · ' +
+                      esc(date(item.date)) +
+                      '</small></button>' +
+                      (item === docket ? '<span class="chip">In docket</span>' : '') +
+                      '<button class="icon-btn danger" data-delete="' +
+                      esc(item.id) +
+                      '" aria-label="Delete ' +
+                      esc(item.version) +
+                      '">' +
+                      icon('trash') +
+                      '</button></div>',
+                  )
+                  .join('')
+              : '<p class="sub">Upload a new revision to add this drawing back to the docket.</p>') +
+            (revision
+              ? '<div class="bottom-actions"><button class="small" data-upload="replace">' +
+                icon('upload') +
+                ' Replace ' +
+                esc(revision.version) +
+                ' file</button>' +
+                (revision === docket
+                  ? drawing.pinned
+                    ? '<button class="small" data-latest>Use latest</button>'
+                    : ''
+                  : '<button class="small" data-pin>Use ' +
+                    esc(revision.version) +
+                    ' in docket</button>') +
+                '</div>'
+              : '');
+        }
+
+        function sheetCanvas(drawing, revision) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1400;
+          canvas.height = 890;
+          canvas.setAttribute('role', 'img');
+          canvas.setAttribute('aria-label', drawing.name + ', ' + revision.version);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, 1400, 890);
+          const rect = (x, y, w, h, stroke = '#415a53', width = 2) => {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = width;
+            ctx.strokeRect(x, y, w, h);
+          };
+          const line = (x, y, a, b, color = '#415a53', width = 2) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(a, b);
+            ctx.stroke();
+          };
+          const text = (value, x, y, size = 15, color = '#2b4540', weight = 400) => {
+            ctx.fillStyle = color;
+            ctx.font = weight + ' ' + size + 'px Arial';
+            ctx.fillText(value, x, y);
+          };
+          const room = (label, x, y, w, h) => {
+            rect(x, y, w, h, '#344d47', 7);
+            text(label, x + 17, y + 27, 13);
+          };
+          const dot = (x, y) => {
+            ctx.strokeStyle = '#2b817b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, 7);
+            ctx.stroke();
+            line(x - 5, y, x + 5, y, '#2b817b');
+            line(x, y - 5, x, y + 5, '#2b817b');
+          };
+          rect(24, 24, 1352, 842, '#334c45', 2);
+          ctx.fillStyle = '#f3f7f5';
+          ctx.fillRect(25, 25, 1350, 64);
+          text('STUDIO RESIDENCE  /  WORKING DRAWINGS', 53, 65, 18, '#194f3c', 700);
+          text('ELECTRICAL', 1225, 65, 15, '#194f3c', 700);
+          for (let x = 68; x < 1080; x += 22) line(x, 115, x, 739, '#edf2ef', 1);
+          for (let y = 115; y < 740; y += 22) line(68, y, 1076, y, '#edf2ef', 1);
+          if (drawing.number === 'EL-103') {
+            line(540, 190, 540, 400, '#2b817b', 4);
+            line(260, 400, 820, 400, '#2b817b', 4);
+            [
+              [260, 'LIGHTING'],
+              [540, 'SOCKETS'],
+              [820, 'SERVICES'],
+            ].forEach(([x, label]) => {
+              line(x, 400, x, 545, '#2b817b', 4);
+              rect(x - 70, 545, 140, 75);
+              text(label, x - 45, 589, 14);
+            });
+            rect(450, 132, 180, 60);
+            text('DISTRIBUTION BOARD', 468, 167, 15, '#194f3c', 700);
+          } else {
+            room('LIVING / DINING', 160, 220, 348, 267);
+            room('KITCHEN', 508, 220, 205, 174);
+            room('UTILITY', 508, 394, 205, 93);
+            room('ENTRY', 160, 487, 192, 128);
+            room('PASSAGE', 352, 487, 361, 128);
+            room('BEDROOM', 713, 220, 250, 240);
+            room('BATH', 713, 460, 250, 155);
+            [
+              [265, 305],
+              [395, 305],
+              [265, 420],
+              [395, 420],
+              [575, 290],
+              [655, 290],
+              [600, 444],
+              [250, 552],
+              [505, 552],
+              [770, 550],
+              [795, 305],
+              [885, 305],
+              [845, 405],
+            ].forEach(([x, y]) => dot(x, y));
+            ctx.setLineDash([8, 5]);
+            [
+              [265, 305, 395, 305],
+              [265, 305, 265, 420],
+              [265, 420, 395, 420],
+              [575, 290, 655, 290],
+              [250, 552, 505, 552],
+              [505, 552, 770, 550],
+              [795, 305, 885, 305],
+              [795, 305, 845, 405],
+              [885, 305, 845, 405],
+            ].forEach((p) => line(...p, '#2b817b', 2));
+            ctx.setLineDash([]);
+            line(160, 176, 963, 176, '#7d9288');
+            line(160, 167, 160, 185, '#7d9288');
+            line(963, 167, 963, 185, '#7d9288');
+            text('12 450', 540, 167, 13);
+            line(113, 220, 113, 615, '#7d9288');
+            line(105, 220, 121, 220, '#7d9288');
+            line(105, 615, 121, 615, '#7d9288');
+            text('6 200', 68, 422, 13);
+          }
+          rect(1100, 115, 245, 624, '#82948a');
+          text('SHEET NOTES', 1121, 149, 14, '#194f3c', 700);
+          [
+            '01   Verify dimensions on site.',
+            '02   Coordinate before installation.',
+            '03   Read with services drawings.',
+          ].forEach((note, i) => text(note, 1121, 181 + i * 29, 12));
+          line(1100, 282, 1345, 282, '#82948a');
+          text('LEGEND', 1121, 316, 14, '#194f3c', 700);
+          dot(1132, 350);
+          text('Electrical point', 1154, 354, 12);
+          line(1121, 382, 1142, 382, '#2b817b');
+          text('Circuit route', 1154, 386, 12);
+          text('N', 1217, 550, 16, '#194f3c', 700);
+          line(1222, 566, 1222, 631, '#194f3c', 3);
+          line(1222, 566, 1209, 589, '#194f3c', 3);
+          line(1222, 566, 1235, 589, '#194f3c', 3);
+          line(24, 760, 1376, 760, '#334c45', 2);
+          line(1050, 760, 1050, 866, '#334c45', 2);
+          line(1230, 760, 1230, 866, '#334c45', 2);
+          text(drawing.name.slice(0, 64), 51, 815, 26, '#194f3c', 700);
+          text('ELECTRICAL  •  DEMONSTRATION SHEET  •  SCALE 1:50', 51, 844, 13);
+          text('DRAWING NO.', 1070, 791, 12);
+          text(drawing.number, 1070, 831, 23, '#194f3c', 700);
+          text('REVISION', 1250, 791, 12);
+          text(revision.version, 1250, 831, 23, '#194f3c', 700);
+          return canvas;
+        }
+
+        async function pdfEngine() {
+          if (!pdfjsPromise) {
+            pdfjsPromise = (async () => {
+              const paths = [
+                new URL('./node_modules/pdfjs-dist/legacy/build/', location.href).href,
+                'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/',
+              ];
+              for (const base of paths) {
+                try {
+                  const pdfjs = await import(base + 'pdf.mjs');
+                  pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+                  return pdfjs;
+                } catch {
+                  /* Try the packaged browser library. */
+                }
+              }
+              throw new Error(
+                'PDF rendering is unavailable. Open this prototype through the dev server or check your connection.',
+              );
+            })().catch((error) => {
+              pdfjsPromise = null;
+              throw error;
+            });
+          }
+          return pdfjsPromise;
+        }
+
+        async function renderSheet(host, drawing, revision, run) {
+          if (revision.sample) {
+            host.append(sheetCanvas(drawing, revision));
+            return;
+          }
+          const ext = extension(revision.name);
+          if (['png', 'jpg', 'jpeg'].includes(ext)) {
+            const image = new Image();
+            image.src = revision.url;
+            image.alt = drawing.name + ', ' + revision.version;
+            host.append(image);
+            return;
+          }
+          if (ext !== 'pdf') {
+            host.innerHTML =
+              '<p class="sheet-message">CAD file · ' +
+              esc(revision.name) +
+              '<br>The docket includes a reference page for this file.</p>';
+            return;
+          }
+          host.innerHTML = '<p class="sheet-message">Loading ' + esc(revision.name) + '…</p>';
+          let task;
+          try {
+            const engine = await pdfEngine();
+            const data = await revision.file.arrayBuffer();
+            if (run !== previewRun) return;
+            task = engine.getDocument({ data, isEvalSupported: false });
+            const pdf = await task.promise;
+            if (run !== previewRun) return;
+            host.replaceChildren();
+            for (let number = 1; number <= pdf.numPages && run === previewRun; number++) {
+              const page = await pdf.getPage(number);
+              if (run !== previewRun) break;
+              const canvas = document.createElement('canvas');
+              const natural = page.getViewport({ scale: 1 });
+              const viewport = page.getViewport({
+                scale: Math.min(2, 1600 / Math.max(natural.width, natural.height)),
+              });
+              canvas.width = Math.ceil(viewport.width);
+              canvas.height = Math.ceil(viewport.height);
+              canvas.setAttribute('aria-label', drawing.name + ', page ' + number);
+              canvas.setAttribute('role', 'img');
+              await page.render({ canvas, viewport }).promise;
+              if (run === previewRun) host.append(canvas);
+            }
+          } catch (error) {
+            if (run === previewRun) {
+              const message = document.createElement('p');
+              message.className = 'sheet-message';
+              message.textContent = error.message;
+              host.replaceChildren(message);
+            }
+          } finally {
+            await task?.destroy().catch(() => {});
+          }
+        }
+
+        function renderPreview(scroll) {
+          const run = ++previewRun;
+          const drawing = current();
+          const included = packet();
+          const position = view.scrollTop;
+          view.replaceChildren();
+          const single = mode === 'single';
+          if (!single) {
+            const index = document.createElement('section');
+            index.className = 'sheet index';
+            index.innerHTML =
+              '<span class="chip">Working Drawings</span><h3>Electrical drawing docket</h3><p class="sub">Studio Residence</p><br>' +
+              (included.length
+                ? included
+                    .map(
+                      (item) =>
+                        '<div class="index-line"><span>' +
+                        esc(item.number) +
+                        '</span><button class="small" data-jump="' +
+                        esc(item.id) +
+                        '">' +
+                        esc(item.name) +
+                        '</button><span class="chip neutral">' +
+                        esc(packetRevision(item).version) +
+                        '</span></div>',
+                    )
+                    .join('')
+                : '<p>Include a drawing to build the docket.</p>');
+            view.append(index);
+          }
+          const entries = single ? (drawing ? [drawing] : []) : included;
+          for (const item of entries) {
+            const host = document.createElement('section');
+            host.className = 'sheet';
+            host.dataset.sheet = item.id;
+            const revision = single ? findRevision(item) : packetRevision(item);
+            if (revision) renderSheet(host, item, revision, run);
+            else
+              host.innerHTML = '<p class="sheet-message">No revision saved for this drawing.</p>';
+            view.append(host);
+          }
+          view.scrollTop = single && scroll ? 0 : position;
+          if (scroll && !single) jumpTo(selectedId);
+        }
+
+        function jumpTo(id) {
+          const sheet = [...view.querySelectorAll('[data-sheet]')].find(
+            (element) => element.dataset.sheet === id,
+          );
+          if (sheet)
+            view.scrollTop +=
+              sheet.getBoundingClientRect().top - view.getBoundingClientRect().top - 10;
+        }
+
+        function chooseFiles(kind) {
+          pendingUpload = { kind, drawing: current(), revision: findRevision(current()) };
+          const input = get('files');
+          input.multiple = kind === 'drawing';
+          input.value = '';
+          input.click();
+        }
+
+        function upload(files, target) {
+          const fresh = [...files].filter((file) =>
+            ['pdf', 'png', 'jpg', 'jpeg', 'dwg', 'dxf'].includes(extension(file.name)),
+          );
+          if (!fresh.length) {
+            announce('Choose a PDF, image, DWG, or DXF file.');
+            return;
+          }
+          const record = (file, version, id = sessionId()) => ({
+            id,
+            version,
+            name: file.name,
+            date: today(),
+            file,
+            url: URL.createObjectURL(file),
+          });
+          if (target.kind === 'drawing') {
+            let first;
+            for (const file of fresh) {
+              const item = {
+                id: sessionId(),
+                number: 'EL-' + sequence++,
+                name: file.name.replace(/\.[^.]+$/, '').replaceAll('_', ' '),
+                included: true,
+                pinned: null,
+                next: 1,
+                revisions: [record(file, 'V0')],
+              };
+              drawings.push(item);
+              first ||= item;
+            }
+            select(first, { combined: true });
+            announce(fresh.length + (fresh.length === 1 ? ' drawing added' : ' drawings added'));
+          } else {
+            const drawing = target.drawing;
+            if (!drawing) return;
+            if (target.kind === 'replace' && target.revision) {
+              const index = drawing.revisions.indexOf(target.revision);
+              if (index < 0) return;
+              if (target.revision.url) URL.revokeObjectURL(target.revision.url);
+              const replacement = record(fresh[0], target.revision.version, target.revision.id);
+              drawing.revisions[index] = replacement;
+              select(drawing, { revision: replacement, combined: false });
+              announce(replacement.version + ' file replaced');
+            } else {
+              const revision = record(fresh[0], 'V' + drawing.next++);
+              drawing.revisions.unshift(revision);
+              select(drawing, { revision, combined: false });
+              announce(
+                revision.version +
+                  ' uploaded' +
+                  (drawing.pinned ? ' · pinned docket revision kept' : ''),
+              );
+            }
+          }
+        }
+
+        get('queue').addEventListener('click', (event) => {
+          const selectButton = event.target.closest('[data-select]');
+          if (selectButton) {
+            select(drawings.find((drawing) => drawing.id === selectButton.dataset.select));
+            return;
+          }
+          const move = event.target.closest('[data-move]');
+          if (!move) return;
+          const index = drawings.findIndex((drawing) => drawing.id === move.dataset.id);
+          const next = index + Number(move.dataset.move);
+          if (next < 0 || next >= drawings.length) return;
+          [drawings[next], drawings[index]] = [drawings[index], drawings[next]];
+          render();
+        });
+        get('queue').addEventListener('change', (event) => {
+          if (!event.target.matches('[data-include]')) return;
+          drawings.find((drawing) => drawing.id === event.target.dataset.include).included =
+            event.target.checked;
+          render();
+        });
+        get('details').addEventListener('submit', (event) => {
+          event.preventDefault();
+          const name = new FormData(event.target).get('name').trim();
+          if (!name) {
+            announce('Enter a drawing name.');
+            return;
+          }
+          current().name = name;
+          render();
+          announce('Drawing renamed');
+        });
+        get('details').addEventListener('click', (event) => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          const drawing = current();
+          if (button.dataset.revision)
+            select(drawing, {
+              revision: drawing.revisions.find((item) => item.id === button.dataset.revision),
+              combined: false,
+            });
+          if (button.dataset.upload) chooseFiles(button.dataset.upload);
+          if (button.hasAttribute('data-pin') || button.hasAttribute('data-latest')) {
+            drawing.pinned = button.hasAttribute('data-pin') ? revisionId : null;
+            render();
+            announce('Docket revision updated');
+          }
+          if (button.dataset.delete) {
+            pendingDelete = { drawing, id: button.dataset.delete };
+            const revision = drawing.revisions.find((item) => item.id === pendingDelete.id);
+            get('confirm-text').textContent =
+              'Delete ' +
+              revision.version +
+              ' of ' +
+              drawing.name +
+              '? If it is in the docket, the latest remaining revision will take its place.';
+            get('confirm').returnValue = '';
+            get('confirm').showModal();
+          }
+        });
+        get('confirm').addEventListener('close', () => {
+          if (get('confirm').returnValue !== 'delete' || !pendingDelete) {
+            pendingDelete = null;
+            return;
+          }
+          const { drawing, id } = pendingDelete;
+          pendingDelete = null;
+          const revision = drawing.revisions.find((item) => item.id === id);
+          if (revision?.url) URL.revokeObjectURL(revision.url);
+          drawing.revisions = drawing.revisions.filter((item) => item.id !== id);
+          if (drawing.pinned === id) drawing.pinned = null;
+          if (revisionId === id) revisionId = packetRevision(drawing)?.id;
+          render();
+          announce(revision.version + ' deleted');
+        });
+        get('add-files').onclick = () => chooseFiles('drawing');
+        get('files').onchange = (event) => {
+          if (pendingUpload && event.target.files.length) upload(event.target.files, pendingUpload);
+          pendingUpload = null;
+        };
+        get('drop').ondragover = (event) => {
+          event.preventDefault();
+          get('drop').classList.add('is-over');
+        };
+        get('drop').ondragleave = () => get('drop').classList.remove('is-over');
+        get('drop').ondrop = (event) => {
+          event.preventDefault();
+          get('drop').classList.remove('is-over');
+          upload(event.dataTransfer.files, { kind: 'drawing' });
+        };
+        get('combined').onclick = () => {
+          mode = 'combined';
+          view.scrollTop = 0;
+          render();
+        };
+        get('single').onclick = () =>
+          select(current(), { revision: findRevision(current()), combined: false });
+        get('previous').onclick = () => {
+          const list = packet();
+          const item = list[list.indexOf(current()) - 1];
+          if (item) select(item);
+        };
+        get('next').onclick = () => {
+          const list = packet();
+          const item = list[list.indexOf(current()) + 1];
+          if (item) select(item);
+        };
+        get('zoom').onclick = () =>
+          get('zoom').setAttribute('aria-pressed', view.classList.toggle('zoomed'));
+        view.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-jump]');
+          if (button)
+            select(
+              drawings.find((drawing) => drawing.id === button.dataset.jump),
+              { combined: true },
+            );
+        });
+
+        get('download').onclick = async () => {
+          const included = packet().map((drawing) => ({
+            ...drawing,
+            revision: packetRevision(drawing),
+          }));
+          if (!included.length || exporting) return;
+          exporting = true;
+          get('download').disabled = true;
+          announce('Building the docket PDF…');
+          try {
+            const { PDFDocument, StandardFonts, rgb } =
+              await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+            const pdf = await PDFDocument.create();
+            const font = await pdf.embedFont(StandardFonts.Helvetica);
+            const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+            const green = rgb(0.09, 0.33, 0.23);
+            const safe = (value) => String(value).replace(/[^\x20-\x7e]/g, '-');
+            const titlePage = () => {
+              const page = pdf.addPage([595, 842]);
+              page.drawText('Electrical drawing docket', {
+                x: 36,
+                y: 778,
+                size: 23,
+                font: bold,
+                color: green,
+              });
+              page.drawText('Studio Residence | Working Drawings', {
+                x: 36,
+                y: 750,
+                size: 12,
+                font,
+                color: green,
+              });
+              return page;
+            };
+            let indexPage = titlePage();
+            let y = 714;
+            for (const drawing of included) {
+              if (y < 54) {
+                indexPage = titlePage();
+                y = 714;
+              }
+              indexPage.drawText(safe(drawing.number + '  ' + drawing.name).slice(0, 83), {
+                x: 36,
+                y,
+                size: 11,
+                font,
+              });
+              indexPage.drawText(drawing.revision.version, {
+                x: 518,
+                y,
+                size: 11,
+                font: bold,
+                color: green,
+              });
+              indexPage.drawLine({
+                start: { x: 36, y: y - 8 },
+                end: { x: 559, y: y - 8 },
+                thickness: 0.5,
+                color: rgb(0.85, 0.89, 0.86),
+              });
+              y -= 23;
+            }
+            for (const drawing of included) {
+              const revision = drawing.revision;
+              const ext = extension(revision.name);
+              if (!revision.sample && ext === 'pdf') {
+                const source = await PDFDocument.load(await revision.file.arrayBuffer());
+                const pages = await pdf.copyPages(source, source.getPageIndices());
+                pages.forEach((page) => pdf.addPage(page));
+              } else if (revision.sample || ['jpg', 'jpeg', 'png'].includes(ext)) {
+                const image = revision.sample
+                  ? await pdf.embedPng(sheetCanvas(drawing, revision).toDataURL('image/png'))
+                  : await pdf[ext === 'png' ? 'embedPng' : 'embedJpg'](
+                      await revision.file.arrayBuffer(),
+                    );
+                const page = pdf.addPage([842, 595]);
+                const scale = Math.min(806 / image.width, 559 / image.height);
+                page.drawImage(image, {
+                  x: (842 - image.width * scale) / 2,
+                  y: (595 - image.height * scale) / 2,
+                  width: image.width * scale,
+                  height: image.height * scale,
+                });
+              } else {
+                const page = pdf.addPage([595, 842]);
+                page.drawText('CAD reference', {
+                  x: 36,
+                  y: 776,
+                  size: 20,
+                  font: bold,
+                  color: green,
+                });
+                page.drawText(safe(drawing.number + ' ' + drawing.name).slice(0, 80), {
+                  x: 36,
+                  y: 742,
+                  size: 13,
+                  font,
+                });
+                page.drawText(safe(revision.version + ' | ' + revision.name).slice(0, 85), {
+                  x: 36,
+                  y: 715,
+                  size: 11,
+                  font,
+                });
+              }
+            }
+            const url = URL.createObjectURL(
+              new Blob([await pdf.save()], { type: 'application/pdf' }),
+            );
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Studio Residence - Working Drawings Docket.pdf';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            announce('Docket downloaded');
+          } catch (error) {
+            announce('Could not build the docket PDF. ' + error.message);
+          } finally {
+            exporting = false;
+            get('download').disabled = !packet().length;
+          }
+        };
+        render();
+      })();
+    </script>
+  </body>
+</html>

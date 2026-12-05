@@ -1,5 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { DocumentPreview, usePdfDownload } from '@/components/print-document';
+import { useMemo, useRef, useState } from 'react';
+import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
+import { usePrintPdf } from '@/hooks/use-print-pdf';
 import DeliveryChallanDocument, {
   deliveryChallanFileName,
 } from '@/components/commerce-documents/DeliveryChallanDocument';
@@ -93,7 +94,7 @@ export default function DeliveryChallanView() {
   const [completeRemarks, setCompleteRemarks] = useState('');
 
   const {
-    data: response,
+    currentData: response,
     isLoading,
     isFetching,
     isError,
@@ -125,18 +126,28 @@ export default function DeliveryChallanView() {
   const items = challan?.items || [];
 
   // Linked records for the printed challan (project, supplier, PO number).
-  const docRef = useRef(null);
-  const { download: downloadDoc, downloading } = usePdfDownload(docRef);
-  const { data: projectRes } = useGetProjectByIdQuery(challan?.project_id, {
+  const documentRef = useRef(null);
+  const { currentData: projectRes, isFetching: fetchingProject } = useGetProjectByIdQuery(challan?.project_id, {
     skip: !challan?.project_id,
   });
-  const { data: vendorRes } = useGetVendorByIdQuery(challan?.vendor_id, {
+  const { currentData: vendorRes, isFetching: fetchingVendor } = useGetVendorByIdQuery(challan?.vendor_id, {
     skip: !challan?.vendor_id,
   });
-  const { data: poRes } = useGetPurchaseOrderQuery(challan?.purchase_order_id, {
+  const { currentData: poRes, isFetching: fetchingPurchaseOrder } = useGetPurchaseOrderQuery(challan?.purchase_order_id, {
     skip: !challan?.purchase_order_id,
   });
   const unwrap = (r) => (r?.data && !Array.isArray(r.data) ? r.data : r);
+  const waitingForLinks = (!projectRes && fetchingProject) || (!vendorRes && fetchingVendor) || (!poRes && fetchingPurchaseOrder);
+  const pdfSource = useMemo(
+    () => challan && !waitingForLinks ? { challan, projectRes, vendorRes, poRes } : null,
+    [challan, projectRes, vendorRes, poRes, waitingForLinks],
+  );
+  const pdf = usePrintPdf(
+    documentRef,
+    pdfSource,
+    challan ? deliveryChallanFileName(challan, unwrap(projectRes)) : '',
+    `Delivery Challan ${challan?.challan_number || ''}`.trim(),
+  );
 
   /**
    * -------------------------------------------------------------
@@ -345,19 +356,6 @@ export default function DeliveryChallanView() {
 
   /**
    * -------------------------------------------------------------
-   * DOWNLOAD A4 PDF
-   *
-   * Captures the A4 pages rendered below (shared Rippotai print kit).
-   */
-
-  const downloadPdf = () =>
-    downloadDoc(deliveryChallanFileName(challan, unwrap(projectRes)), {
-      title: `Delivery Challan ${challan?.challan_number || ''}`,
-      label: 'delivery challan',
-    });
-
-  /**
-   * -------------------------------------------------------------
    * LOADING
    * -------------------------------------------------------------
    */
@@ -453,9 +451,9 @@ export default function DeliveryChallanView() {
                 <RefreshCcw size={15} className="animate-spin text-muted-foreground" />
               )}
 
-              <Button variant="outline" onClick={downloadPdf} disabled={downloading}>
+              <Button variant="outline" onClick={pdf.download} disabled={!pdf.url}>
                 <Download size={16} />
-                {downloading ? 'Preparing PDF…' : 'Download PDF'}
+                Download PDF
               </Button>
 
               <Button
@@ -554,22 +552,22 @@ export default function DeliveryChallanView() {
                   <CardDescription>A4 document preview</CardDescription>
                 </div>
 
-                <Button variant="outline" size="sm" onClick={downloadPdf}>
+                <Button variant="outline" size="sm" onClick={pdf.download} disabled={!pdf.url}>
                   <Download size={15} />
                   Download
                 </Button>
               </CardHeader>
 
               <CardContent className="p-6 bg-[#EEF1F0]">
-                <DocumentPreview>
+                <PrintPdfPreview pdf={pdf} title="Delivery Challan">
                   <DeliveryChallanDocument
-                    ref={docRef}
+                    ref={documentRef}
                     challan={challan}
                     project={unwrap(projectRes)}
                     vendor={unwrap(vendorRes)}
                     purchaseOrder={unwrap(poRes)}
                   />
-                </DocumentPreview>
+                </PrintPdfPreview>
               </CardContent>
             </Card>
 

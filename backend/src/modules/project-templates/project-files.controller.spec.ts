@@ -84,7 +84,7 @@ describe('Project file manager', () => {
     );
   });
 
-  it('checks the template route restriction on direct downloads', async () => {
+  it('checks the File Manager route restriction on direct downloads', async () => {
     await expect(
       controller.download(
         project,

@@ -3,8 +3,45 @@ import test from 'node:test';
 import {
   canOpenFrontendRoute,
   getFrontendRoutePatterns,
+  groupFrontendRoutes,
   setFrontendRouteCatalogue,
 } from './frontend-route-access.js';
+
+test('lists protected routes without an available app under Miscellaneous', (t) => {
+  const handle = { restrictable: true };
+  setFrontendRouteCatalogue([
+    { path: '/dashboard', handle },
+    { path: '/projects/file-manager', handle },
+    { path: '/chats', handle },
+    { path: '/internal/*', handle },
+    { path: '/login' },
+  ]);
+  t.after(() => setFrontendRouteCatalogue([]));
+  const grouped = groupFrontendRoutes(
+    ['dashboard', 'projects'],
+    (path) => path === '/chats' || path === '/legacy' ? null : path.split('/')[1],
+    ['/chats', '/legacy'],
+  );
+  assert.deepEqual(grouped.apps.get('dashboard'), ['/dashboard']);
+  assert.deepEqual(grouped.apps.get('projects'), ['/projects/file-manager']);
+  assert.deepEqual(grouped.miscellaneous, ['/chats', '/internal/*', '/legacy']);
+  assert.equal(
+    canOpenFrontendRoute({ frontend_route_restrictions: ['/internal/*'] }, '/internal/example'),
+    false,
+  );
+});
+
+test('keeps the route catalogue visible with null or legacy restriction values', (t) => {
+  setFrontendRouteCatalogue([{ path: '/chats', handle: { restrictable: true } }]);
+  t.after(() => setFrontendRouteCatalogue([]));
+  for (const value of [undefined, null, {}, 'not JSON']) {
+    assert.deepEqual(groupFrontendRoutes([], () => null, value).miscellaneous, ['/chats']);
+    assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: value }, '/chats'), true);
+  }
+  const saved = '["/chats","/legacy",null]';
+  assert.deepEqual(groupFrontendRoutes([], () => null, saved).miscellaneous, ['/chats', '/legacy']);
+  assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: saved }, '/chats'), false);
+});
 
 const supervisor = {
   role: 'site_supervisor',
@@ -56,21 +93,32 @@ test('catalogues protected pages and blocks only the route React Router matched'
   assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: ['/tasks/*'] }, '/tasks/new'), false);
 });
 
-test('File Manager keeps existing route restrictions after moving to Projects', (t) => {
+test('File Manager and Templates have separate route restrictions and respect historical aliases', (t) => {
   setFrontendRouteCatalogue([
     { path: '/projects', children: [
       { path: 'file-manager', handle: { restrictable: true } },
-      { path: 'project-files', handle: { restrictable: true } },
+      { path: 'templates', handle: { restrictable: true } },
+      { path: 'project-files' },
+      { path: ':id', handle: { restrictable: true } },
     ] },
   ]);
   t.after(() => setFrontendRouteCatalogue([]));
 
-  for (const pattern of ['/command-center/file-manager', '/command-center/*', '/projects/file-manager']) {
+  for (const pattern of ['/command-center/file-manager', '/command-center/*']) {
     const user = { frontend_route_restrictions: [pattern] };
     assert.equal(canOpenFrontendRoute(user, '/projects/file-manager'), false);
-    assert.equal(canOpenFrontendRoute(user, '/projects/project-files'), false);
+    assert.equal(canOpenFrontendRoute(user, '/projects/templates'), false);
     assert.equal(canOpenFrontendRoute(user, '/projects'), true);
   }
-  assert.equal(canOpenFrontendRoute({}, '/projects/file-manager'), true);
-  assert.equal(canOpenFrontendRoute({}, '/projects/project-files'), true);
+  for (const pattern of ['/projects/file-manager', '/projects/project-files']) {
+    const user = { frontend_route_restrictions: [pattern] };
+    assert.equal(canOpenFrontendRoute(user, '/projects/file-manager'), false);
+    assert.equal(canOpenFrontendRoute(user, '/projects/templates'), true);
+  }
+  const templatesBlocked = { frontend_route_restrictions: ['/projects/templates'] };
+  assert.equal(canOpenFrontendRoute(templatesBlocked, '/projects/templates'), false);
+  assert.equal(canOpenFrontendRoute(templatesBlocked, '/projects/file-manager'), true);
+  const projectBlocked = { frontend_route_restrictions: ['/projects/:id'] };
+  assert.equal(canOpenFrontendRoute(projectBlocked, '/projects/templates'), true);
+  assert.equal(canOpenFrontendRoute(projectBlocked, '/projects/file-manager'), true);
 });

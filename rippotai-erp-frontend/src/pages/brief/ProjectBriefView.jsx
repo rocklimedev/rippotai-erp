@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { Edit3, Trash2, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
-import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import {
   useGetProjectBriefQuery,
   useDeleteProjectBriefMutation,
@@ -154,7 +154,7 @@ export function ProjectBriefView() {
       />
       <RecordContext type="client-brief" id={id} />
 
-      <ServerPdfPreview pdf={pdf} title="Client Brief" />
+      <DocumentPdfPreview pdf={pdf} title="Client Brief" />
       <VersionHistory type="client-brief" id={id} />
     </Page>
   );
