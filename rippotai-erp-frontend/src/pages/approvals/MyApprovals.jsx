@@ -46,7 +46,7 @@ export default function MyApprovals() {
   const [q, setQ] = useState('');
   const [type, setType] = useState('');
   const [history, setHistory] = useState(null);
-  const rows = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const rows = useMemo(() => (Array.isArray(data) ? data.filter((row) => row.can_decide) : []), [data]);
   const types = useMemo(
     () => [...new Map(rows.map((r) => [r.type, r.type_label])).entries()],
     [rows],
@@ -173,7 +173,6 @@ export default function MyApprovals() {
                           type={r.type}
                           id={r.id}
                           name={`${label} · ${r.type_label}`}
-                          canReview
                           onOpenHistory={() => setHistory(r)}
                           onDone={done}
                         />
@@ -192,7 +191,6 @@ export default function MyApprovals() {
           id={history.id}
           name={[recordCode(history), history.type_label].filter(Boolean).join(' · ')}
           version={history.version}
-          canReview
           onClose={() => {
             setHistory(null);
             done();

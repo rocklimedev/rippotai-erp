@@ -1,0 +1,46 @@
+.pdf-preview {
+  width: 100%;
+  min-width: 0;
+  height: 72vh;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.pdf-preview__page {
+  position: relative;
+  background: #fff;
+  color: #222;
+  margin: 0 auto 12px;
+}
+.pdf-preview__page:last-child {
+  margin-bottom: 0;
+}
+.pdf-preview__page canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdf-preview__page p {
+  margin: 0;
+  padding: 12px;
+}
+
+.pdf-preview__source {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  width: 210mm;
+  pointer-events: none;
+}
+
+.pdf-preview__fallback {
+  overflow-x: auto;
+  padding-bottom: 24px;
+}
+.pdf-preview__fallback > :is(.pd-doc, .bb-doc) {
+  min-width: 210mm;
+}

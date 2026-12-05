@@ -28,7 +28,7 @@ export const docFlowApi = baseApi
           url: '/document-reviews',
           params: { entity_type: type, entity_id: id },
         }),
-        providesTags: (r, e, { type, id }) => [{ type: 'DocReviews', id: `${type}:${id}` }],
+        providesTags: (r, e, { type, id }) => ['ApprovalQueue', { type: 'DocReviews', id: `${type}:${id}` }],
       }),
       getDocRevision: builder.query({
         query: ({ type, snapshotId }) => ({

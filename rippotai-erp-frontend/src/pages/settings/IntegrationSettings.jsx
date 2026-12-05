@@ -336,50 +336,6 @@ export default function IntegrationSettings() {
 
       disconnectState: zohoDisconnecting,
     },
-
-    {
-      key: 'google',
-
-      name: 'Google',
-
-      description: 'Bring your calendar and tasks in from Google Workspace and keep them current.',
-
-      icon: <GoogleLogo size={22} />,
-
-      iconClass: 'bg-[#EEF4FF]',
-
-      features: ['Calendar', 'Tasks'],
-
-      status: google,
-
-      onConnect: () => connectProvider('google'),
-
-      onDisconnect: () => disconnectGoogle(),
-
-      disconnectState: googleDisconnecting,
-    },
-
-    {
-      key: 'microsoft',
-
-      name: 'Microsoft',
-
-      description: 'Link Microsoft 365 to work with files stored in OneDrive.',
-
-      icon: <MicrosoftLogo size={20} />,
-
-      iconClass: 'bg-[#EEF4FF]',
-
-      features: ['OneDrive'],
-
-      status: microsoft,
-
-      onConnect: () => connectProvider('microsoft'),
-
-      onDisconnect: () => disconnectMicrosoft(),
-
-      disconnectState: microsoftDisconnecting,
-    },
   ];
 
   /* ------------------------------------------------------------------ */
@@ -399,11 +355,6 @@ export default function IntegrationSettings() {
       <div className="flex items-end justify-between border-b border-[#E4EAE7] pb-6">
         <div>
           <h2 className="text-[22px] font-semibold text-[#22302D]">Connectors</h2>
-
-          <p className="mt-1.5 max-w-lg text-[14px] text-[#6B7B7C]">
-            Connect your business tools to sync CRM data, emails, calendars, and files with your
-            workspace.
-          </p>
         </div>
 
         <p className="shrink-0 pl-4 text-[13px] text-[#9AA6A3]">

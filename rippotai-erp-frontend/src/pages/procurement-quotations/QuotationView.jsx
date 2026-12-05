@@ -17,8 +17,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button, Card, EmptyState, Page, PageHeader, Pill } from '@/components/inos';
-import { useDocumentDownload } from '@/hooks/use-document-download';
-import QuotationPreview from '@/components/quotation-documents/QuotationPreview';
+import { useDocumentPdf } from '@/hooks/use-document-pdf';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import { useSavedSignature } from '@/components/print-document/SavedSignature';
 import {
   quotationFileName,
@@ -71,8 +71,11 @@ export default function QuotationView() {
   const shown = older ? versionRow?.snapshot : q;
   const model = useMemo(() => (shown ? quotationSheetModel(shown) : null), [shown]);
   const signature = useSavedSignature(model?.approvedBy?.id ?? null);
-  const { download, downloading } = useDocumentDownload();
   const pdfVersion = shownVersion ?? q?.version;
+  const pdf = useDocumentPdf(
+    '/procurement-quotations', id, q, 'Quotation', pdfVersion,
+    shown ? quotationFileName(shown, 'pdf') : undefined,
+  );
   const [excelBusy, setExcelBusy] = useState(false);
 
   if (isLoading)
@@ -196,11 +199,8 @@ export default function QuotationView() {
             <Button
               variant="secondary"
               icon={Download}
-              disabled={!shown}
-              loading={downloading}
-              onClick={() =>
-                download('/procurement-quotations', id, quotationFileName(shown, 'pdf'), pdfVersion)
-              }
+              disabled={!shown || !pdf.url}
+              onClick={pdf.download}
               data-testid="quotation-pdf"
             >
               PDF
@@ -324,7 +324,7 @@ export default function QuotationView() {
         </div>
       </Card>
 
-      <QuotationPreview id={id} version={pdfVersion} />
+      <DocumentPdfPreview pdf={pdf} title="Quotation" />
       <VersionHistory
         type="quotation"
         id={id}

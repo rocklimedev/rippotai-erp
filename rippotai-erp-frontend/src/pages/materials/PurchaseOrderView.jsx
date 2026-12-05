@@ -1,5 +1,5 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
-import React, { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
@@ -8,7 +8,8 @@ import { Ban, Check, ChevronDown, Download, Edit3, FileText, XCircle } from 'luc
 import { toast } from 'sonner';
 
 import { Page, PageHeader, Button, EmptyState, TextArea } from '@/components/inos';
-import { DocumentPreview, usePdfDownload } from '@/components/print-document';
+import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
+import { usePrintPdf } from '@/hooks/use-print-pdf';
 import PurchaseOrderDocument, {
   purchaseOrderFileName,
 } from '@/components/commerce-documents/PurchaseOrderDocument';
@@ -58,23 +59,32 @@ export default function PurchaseOrderView() {
   const { id } = useParams();
   const recordInfo = useRecordInfo('purchase-order', id);
   const nav = useNavigate();
-  const docRef = useRef(null);
-  const { download, downloading } = usePdfDownload(docRef);
+  const documentRef = useRef(null);
 
   const [dialog, setDialog] = useState(null); // "APPROVE" | "REJECT" | "CANCEL"
   const [reason, setReason] = useState('');
 
   const {
-    data: poResponse,
+    currentData: poResponse,
     isLoading,
     isError,
     refetch,
   } = useGetPurchaseOrderQuery(id, { skip: !id });
   const po = poResponse?.data && !Array.isArray(poResponse.data) ? poResponse.data : poResponse;
-  const { data: projectResponse } = useGetProjectByIdQuery(po?.project_id, {
+  const { currentData: projectResponse, isFetching: fetchingProject } = useGetProjectByIdQuery(po?.project_id, {
     skip: !po?.project_id,
   });
   const project = projectResponse?.data || projectResponse;
+  const pdfSource = useMemo(
+    () => po && (project || !fetchingProject) ? { po, project } : null,
+    [po, project, fetchingProject],
+  );
+  const pdf = usePrintPdf(
+    documentRef,
+    pdfSource,
+    po ? purchaseOrderFileName(po, project) : '',
+    `Purchase Order ${po?.po_number || ''}`.trim(),
+  );
 
   const [updatePurchaseOrder, { isLoading: updating }] = useUpdatePurchaseOrderMutation();
   const [approvePurchaseOrder, { isLoading: approving }] = useApprovePurchaseOrderMutation();
@@ -262,13 +272,8 @@ export default function PurchaseOrderView() {
             <Button
               variant="primary"
               icon={Download}
-              loading={downloading}
-              onClick={() =>
-                download(purchaseOrderFileName(po, project), {
-                  title: `Purchase Order ${po.po_number || ''}`,
-                  label: 'purchase order',
-                })
-              }
+              disabled={!pdf.url}
+              onClick={pdf.download}
             >
               Download PDF
             </Button>
@@ -277,9 +282,9 @@ export default function PurchaseOrderView() {
       />
       <RecordContext type="purchase-order" id={id} />
 
-      <DocumentPreview>
-        <PurchaseOrderDocument ref={docRef} po={po} project={project} />
-      </DocumentPreview>
+      <PrintPdfPreview pdf={pdf} title="Purchase Order">
+        <PurchaseOrderDocument ref={documentRef} po={po} project={project} />
+      </PrintPdfPreview>
 
       <Dialog open={!!dialog} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent className="sm:max-w-[440px]">

@@ -7,7 +7,9 @@ import { toast } from 'sonner';
 import { ImageOff } from 'lucide-react';
 import { API_URL } from '@/lib/config';
 
-import { Page, PageHeader, Card, Button, EmptyState, SelectInput } from '@/components/inos';
+import { Page, PageHeader, Card, Button, EmptyState, Pill, SelectInput } from '@/components/inos';
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
+import { usePermission } from '@/hooks/use-permission';
 import { useGetDrawingByIdQuery, useUpdateDrawingMutation } from '../../api/documents/drawing.api';
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 import { useGetUsersQuery } from '../../api/users/user.api';
@@ -18,6 +20,7 @@ import {
   errMessage,
   fileKind,
   sortedRevisions,
+  statusTone,
 } from '../design-studio/drawingUtils';
 import '../design-studio/drawings.css';
 import RecordContext from '@/components/record-context/RecordContext';
@@ -25,6 +28,8 @@ import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import OpenFileLink from '@/components/record-context/OpenFileLink';
 import RecordEditDelete from '@/components/record-context/RecordEditDelete';
+
+const DECISION_STATUSES = new Set(['Approved', 'Rejected']);
 
 export default function DrawingsView() {
   const { id } = useParams();
@@ -35,6 +40,12 @@ export default function DrawingsView() {
   const { data: projects = [] } = useGetProjectsQuery({});
   const { data: users = [] } = useGetUsersQuery({});
   const [updateDrawing, { isLoading: saving }] = useUpdateDrawingMutation();
+  const canUpdate = usePermission('drawings', 'update');
+  const { currentData: capabilities, isError: capabilitiesError, isFetching: checkingApproval } = useGetDocCapabilitiesQuery(
+    { type: 'drawing', id },
+    { skip: !id || !canUpdate, refetchOnMountOrArgChange: true },
+  );
+  const mayDecide = !capabilitiesError && !checkingApproval && capabilities?.canReview === true;
 
   const revisions = useMemo(() => sortedRevisions(drawing), [drawing]);
   const revisionId = params.get('revision');
@@ -81,9 +92,10 @@ export default function DrawingsView() {
     : revision?.url ? new URL(revision.url, API_URL).href : null;
   const kind = fileKind({ name: revision?.filename, mime: revision?.mime });
   const status = drawing.status || 'Draft';
+  const statusOptions = STATUSES.filter((option) => mayDecide || !DECISION_STATUSES.has(option));
 
   const setStatus = async (nextStatus) => {
-    if (!nextStatus || nextStatus === status) return;
+    if (!canUpdate || !statusOptions.includes(nextStatus) || nextStatus === status) return;
     try {
       await updateDrawing({ id: drawing.id, data: { status: nextStatus } }).unwrap();
       toast.success(`Marked ${nextStatus.toLowerCase()}`);
@@ -133,7 +145,7 @@ export default function DrawingsView() {
         id={drawing.id}
         listTo={back || `/projects/${drawing.projectId}?tab=drawings`}
         listLabel="Project drawings"
-        actions={
+        actions={canUpdate ? (
           <SelectInput
             className="ds-status-select"
             aria-label="Drawing status"
@@ -142,12 +154,12 @@ export default function DrawingsView() {
             onChange={(event) => setStatus(event.target.value)}
             disabled={saving}
           >
-            {!STATUSES.includes(status) && <option value={status}>{status}</option>}
-            {STATUSES.map((option) => (
+            {!statusOptions.includes(status) && <option value={status} disabled>{status}</option>}
+            {statusOptions.map((option) => (
               <option key={option} value={option}>{option}</option>
             ))}
           </SelectInput>
-        }
+        ) : <Pill tone={statusTone(status)}>{status}</Pill>}
       />
 
       <div className="ds-view">

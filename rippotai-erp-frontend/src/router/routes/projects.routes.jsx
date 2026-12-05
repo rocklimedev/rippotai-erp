@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom';
+import LocationRedirect from '../LocationRedirect';
 import AppLayout from '@/layouts/AppLayout';
 import ProjectsDashboard from '@/pages/projects/ProjectsDashboard';
 import ProjectNew from '@/pages/projects/ProjectNew';
@@ -13,7 +14,7 @@ import { DocumentUpload } from '@/pages/documents/DocumentUpload';
 import SnapshotView from '@/pages/records/SnapshotView';
 
 export const projectsRoutes = [
-  { type: 'redirect', path: '/command-center/file-manager', to: '/projects/file-manager' },
+  { type: 'raw', path: '/command-center/file-manager', element: <LocationRedirect to="/projects/templates" /> },
   {
     type: 'layout',
     path: '/document',
@@ -35,9 +36,9 @@ export const projectsRoutes = [
       // "/projects/all" is the projects list (the index page), not a project id.
       { path: 'all', element: <Navigate to="/projects" replace /> },
       { path: 'new', element: <ProjectNew /> },
-      { path: 'file-manager', element: <FileManager /> },
-      { path: 'project-files', element: <FileManager projectFiles /> },
-      { path: 'templates', element: <Navigate to="/projects/file-manager" replace /> },
+      { path: 'file-manager', element: <FileManager key="project-files" projectFiles /> },
+      { path: 'templates', element: <FileManager key="templates" /> },
+      { path: 'project-files', restrictable: false, element: <LocationRedirect to="/projects/file-manager" /> },
       { path: ':id/handover', element: <ProjectHandover /> },
       { path: ':id/edit', element: <ProjectNew /> },
       { path: 'planner/list', element: <ProjectPlannerList /> },

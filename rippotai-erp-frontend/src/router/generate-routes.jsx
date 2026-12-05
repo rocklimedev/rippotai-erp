@@ -8,7 +8,7 @@ function resolveChildren(children = [], dynamicSections, basePath) {
       key={child.path ?? "index"}
       index={child.index}
       path={child.path}
-      handle={{ restrictable: true }}
+      handle={{ restrictable: child.restrictable !== false }}
       element={<RouteAccessGate>{child.element}</RouteAccessGate>}
     />
   ));

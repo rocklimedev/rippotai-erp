@@ -37,11 +37,12 @@ describe('project document access', () => {
 
   it('keeps Templates available when only the project detail route is restricted', () => {
     const user = { ...actor, frontend_route_restrictions: ['/projects/:id'] };
+    expect(canOpenProjectDocumentRoute(user, '/projects/templates')).toBe(true);
     expect(canOpenProjectDocumentRoute(user, '/projects/file-manager')).toBe(true);
     expect(canOpenProjectDocumentRoute(user, '/projects/42')).toBe(false);
     expect(canOpenProjectDocumentRoute({
       ...user,
-      frontend_route_restrictions: ['/projects/file-manager'],
-    }, '/projects/file-manager')).toBe(false);
+      frontend_route_restrictions: ['/projects/templates'],
+    }, '/projects/templates')).toBe(false);
   });
 });

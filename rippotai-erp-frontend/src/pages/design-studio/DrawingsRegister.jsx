@@ -3,11 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CloudUpload, FileStack, Folder } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Card, EmptyState, Page, PageHeader, Pill, SearchInput, SelectInput } from '@/components/inos';
-import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useGetDocumentTypesQuery } from '@/api/documents/document.api';
 import { useApproveDrawingMutation, useGetDrawingsQuery } from '@/api/documents/drawing.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
-import { useAuth } from '@/context/AuthContext';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
 import { drawingFilterData, EMPTY_DRAWING_FILTERS, matchesDrawingFilters } from '@/components/projects/upload-docs/drawingFilters';
 import { asList } from '@/components/projects/upload-docs/uploadDocs';
@@ -20,12 +19,10 @@ const UNCATEGORIZED = 'uncategorized';
 const EMPTY = [];
 
 function ApproveDrawingButton({ drawing, latest }) {
-  const { data: approval } = useGetDocCapabilitiesQuery({ type: 'drawing', id: drawing.id });
-  const { user } = useAuth();
+  const canApprove = useCanApproveUpload('drawing', drawing.id);
   const [approveDrawing, { isLoading }] = useApproveDrawingMutation();
   if (
-    !approval?.canReview ||
-    !user?.permissions?.includes('documents:approve') ||
+    !canApprove ||
     ['Approved', 'Superseded'].includes(drawing.status) ||
     (!latest?.url && !latest?.storageFilename)
   ) return null;

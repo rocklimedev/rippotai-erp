@@ -12,9 +12,12 @@ import { downloadName } from '@/lib/download-name';
 export async function downloadDocumentPdf(
   rootEl,
   fileName = 'Document.pdf',
-  { title, author = 'Rippotai Architecture', subject, output } = {},
+  { title, author = 'Rippotai Architecture', subject, output, signal } = {},
 ) {
   if (!rootEl) throw new Error('downloadDocumentPdf: rootEl is required');
+  const checkCancelled = () => {
+    if (signal?.aborted) throw new DOMException('PDF generation cancelled', 'AbortError');
+  };
   rootEl.classList.add('is-capturing');
   // Tailwind's preflight sets img { display: block }, which breaks html2canvas' font-baseline
   // probe (a 1×1 gif it measures in this document) and draws every line of text ~1 mm too low
@@ -32,23 +35,27 @@ export async function downloadDocumentPdf(
     let previousLayout = '';
     let stable = 0;
     while (stable < 3) {
+      checkCancelled();
       if (rootEl.querySelector('[data-image-error]')) {
         throw new Error('A report image failed to load. Refresh the report and try again.');
       }
       const imgs = Array.from(rootEl.querySelectorAll('img'));
-      const pending = imgs.some((img) => img.getAttribute('aria-busy') === 'true' || !img.complete);
+      const pending = rootEl.getAttribute('aria-busy') === 'true' ||
+        !!rootEl.querySelector('[aria-busy="true"]') ||
+        imgs.some((img) => !img.complete);
       const broken = imgs.some(
         (img) => img.getAttribute('src') && img.complete && !img.naturalWidth,
       );
       if (broken)
         throw new Error('A report image failed to load. Refresh the report and try again.');
+      const pages = rootEl.querySelectorAll('.pd-page');
       const layout = Array.from(rootEl.querySelectorAll('.pd-page, .pd-block'))
         .map((el) => {
           const rect = el.getBoundingClientRect();
           return `${rect.top}:${rect.height}`;
         })
         .join('|');
-      stable = !pending && layout === previousLayout ? stable + 1 : 0;
+      stable = !pending && pages.length && layout === previousLayout ? stable + 1 : 0;
       previousLayout = layout;
       if (Date.now() >= deadline)
         throw new Error('Report images are still loading. Try again shortly.');
@@ -65,6 +72,7 @@ export async function downloadDocumentPdf(
       compress: true,
     });
     for (let i = 0; i < pageEls.length; i++) {
+      checkCancelled();
       const canvas = await html2canvas(pageEls[i], {
         scale: 2.5,
         useCORS: true,
@@ -73,17 +81,23 @@ export async function downloadDocumentPdf(
         scrollX: 0,
         scrollY: -window.scrollY,
       });
-      if (i > 0) pdf.addPage();
-      pdf.addImage(
-        canvas.toDataURL('image/jpeg', 0.95),
-        'JPEG',
-        0,
-        0,
-        210,
-        pageHeight,
-        undefined,
-        'FAST',
-      );
+      try {
+        checkCancelled();
+        if (i > 0) pdf.addPage();
+        pdf.addImage(
+          canvas.toDataURL('image/jpeg', 0.95),
+          'JPEG',
+          0,
+          0,
+          210,
+          pageHeight,
+          undefined,
+          'FAST',
+        );
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
     pdf.setProperties({
       title: title || fileName.replace(/\.pdf$/i, ''),

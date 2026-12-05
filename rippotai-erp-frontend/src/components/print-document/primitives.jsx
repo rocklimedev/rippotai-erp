@@ -244,7 +244,7 @@ export function SignOff({ left, right, note, before }) {
     </div>
   );
   return (
-    <div>
+    <div aria-busy={leftSignature.loading || rightSignature.loading || undefined}>
       {before}
       {note && (
         <p className="pd-note" style={{ marginBottom: '4mm' }}>

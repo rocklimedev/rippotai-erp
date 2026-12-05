@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSetFrontendRouteRestrictionMutation } from '@/api/users/rbac.api';
 import { useAuth } from '@/context/AuthContext';
+import { normalizeFrontendRouteRestrictions } from '@/lib/frontend-route-access';
 import { Field, TextInput } from '@/components/inos';
 
 export default function FrontendRouteRestrictions({ groupName, paths, access, canAssign, loading }) {
@@ -11,8 +12,8 @@ export default function FrontendRouteRestrictions({ groupName, paths, access, ca
   const hintId = useId();
   const [search, setSearch] = useState('');
   const [save, { isLoading: saving }] = useSetFrontendRouteRestrictionMutation();
-  const roleId = access?.role.id;
-  const restrictions = new Set(access?.role.frontend_route_restrictions ?? []);
+  const roleId = access?.role?.id;
+  const restrictions = new Set(normalizeFrontendRouteRestrictions(access?.role?.frontend_route_restrictions));
   const editable = canAssign && Boolean(roleId) && !access.protected;
   const busy = saving || loading;
   const query = search.trim().toLowerCase();

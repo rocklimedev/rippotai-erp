@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/inos';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
-import './drawings.css';
+import './pdf-preview.css';
 
-export default function DrawingPdfPreview({ bytes, title }) {
+export default function PdfPreview({ bytes, title }) {
   const viewerRef = useRef(null);
-  const [pdf, setPdf] = useState(null);
-  const [error, setError] = useState(false);
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -21,10 +20,10 @@ export default function DrawingPdfPreview({ bytes, title }) {
         if (!active) return;
         GlobalWorkerOptions.workerSrc = workerUrl;
         loadingTask = getDocument({ data, isEvalSupported: false });
-        const document = await loadingTask.promise;
-        if (active) setPdf(document);
+        const pdf = await loadingTask.promise;
+        if (active) setResult({ bytes, pdf });
       } catch {
-        if (active) setError(true);
+        if (active) setResult({ bytes, error: true });
       }
     }
 
@@ -35,15 +34,22 @@ export default function DrawingPdfPreview({ bytes, title }) {
     };
   }, [bytes]);
 
-  if (error) {
-    return <EmptyState title="Preview unavailable" text="Could not display this PDF. Download the file to open it." />;
+  const current = result?.bytes === bytes ? result : null;
+  if (current?.error) {
+    return (
+      <EmptyState
+        title="Preview unavailable"
+        text="Could not display this PDF. Download the file to open it."
+      />
+    );
   }
 
-  if (!pdf) return <p role="status">Loading PDF preview…</p>;
+  if (!current) return <p role="status">Loading PDF preview…</p>;
+  const { pdf } = current;
 
   return (
     <div
-      className="ds-pdf-preview"
+      className="pdf-preview"
       ref={viewerRef}
       role="region"
       aria-label={`${title || 'PDF preview'}, ${pdf.numPages} pages`}
@@ -64,10 +70,10 @@ function PdfPage({ pdf, pageNumber, viewerRef }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setNearViewport(entry.isIntersecting),
-      { root: viewerRef.current, rootMargin: '300px 0px' },
-    );
+    const observer = new IntersectionObserver(([entry]) => setNearViewport(entry.isIntersecting), {
+      root: viewerRef.current,
+      rootMargin: '300px 0px',
+    });
     observer.observe(pageRef.current);
     return () => observer.disconnect();
   }, [viewerRef]);
@@ -75,10 +81,16 @@ function PdfPage({ pdf, pageNumber, viewerRef }) {
   useEffect(() => {
     let active = true;
     pdf.getPage(pageNumber).then(
-      (result) => { if (active) setPage(result); },
-      () => { if (active) setError(true); },
+      (result) => {
+        if (active) setPage(result);
+      },
+      () => {
+        if (active) setError(true);
+      },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [pdf, pageNumber]);
 
   useEffect(() => {
@@ -118,7 +130,7 @@ function PdfPage({ pdf, pageNumber, viewerRef }) {
   return (
     <div
       ref={pageRef}
-      className="ds-pdf-page"
+      className="pdf-preview__page"
       style={{ aspectRatio: viewport ? `${viewport.width} / ${viewport.height}` : '1 / 1' }}
     >
       {error && <p>Could not display page {pageNumber}.</p>}

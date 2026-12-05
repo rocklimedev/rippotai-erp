@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { Edit3, Trash2, Download, CheckCircle2, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
-import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import {
   useGetPlanOfActionQuery,
   useDeletePlanOfActionMutation,
@@ -112,7 +112,7 @@ export function PlanOfActionView() {
         }
       />
       <RecordContext type="plan-of-action" id={id} />
-      <ServerPdfPreview pdf={pdf} title="Plan of Action" />
+      <DocumentPdfPreview pdf={pdf} title="Plan of Action" />
       <VersionHistory type="plan-of-action" id={id} />
     </Page>
   );

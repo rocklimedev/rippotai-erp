@@ -84,7 +84,6 @@ export default function DocumentListPage({
     return m;
   }, [projectList]);
   const level = RANK[caps?.level ?? 'view'] ?? 1;
-  const canReview = !!caps?.canReview;
   const canCreate = canCreateProp ?? level >= RANK.create;
   // Edit / Delete moved to the document page (DocActions); kept as props so callers need no change.
   void [canEditProp, canDeleteProp, editTo, onEdit, onDelete];
@@ -323,7 +322,6 @@ export default function DocumentListPage({
                         type={type}
                         id={r.id}
                         name={r.name}
-                        canReview={canReview}
                         canSubmit={!!caps?.canSubmit}
                         count={r.meta?.reviews || 0}
                         onOpenHistory={() => setHistory({ row: r, tab: 'reviews' })}
@@ -346,7 +344,6 @@ export default function DocumentListPage({
       name={history.row.name}
       version={history.row.version}
       versionTerm={versionTerm}
-      canReview={canReview}
       initialTab={history.tab}
       earlier={history.row.earlier?.map((e) => ({
         id: e.id,

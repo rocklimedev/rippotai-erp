@@ -50,7 +50,7 @@ export class ProjectFilesController {
   ) {}
 
   private assertAccess(user: CurrentUserPayload) {
-    assertLibraryAccess(user);
+    assertLibraryAccess(user, '/projects/file-manager');
     if (!canOpenProjectDocumentRoute(user, '/projects/project-files')) {
       throw new ForbiddenException('Project file manager is unavailable');
     }
@@ -58,7 +58,7 @@ export class ProjectFilesController {
 
   private async visibleFolders(user: CurrentUserPayload) {
     this.assertAccess(user);
-    const types = (await visibleLibraryTypes(user)).map((type) => ({
+    const types = (await visibleLibraryTypes(user, '/projects/file-manager')).map((type) => ({
       id: type.id,
       name: type.name,
       ...libraryFolder(type),

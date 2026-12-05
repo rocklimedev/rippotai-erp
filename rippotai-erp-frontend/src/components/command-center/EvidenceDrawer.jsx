@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/sheet';
 import { Button, Field, SelectInput, Segmented, Pill, EmptyState } from '@/components/inos';
 import { useAuth } from '@/context/AuthContext';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import { useGetDocumentsQuery, useApproveDocumentMutation } from '@/api/documents/document.api';
 import { useGetDrawingsQuery, useApproveDrawingMutation } from '@/api/documents/drawing.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
@@ -76,7 +77,11 @@ export default function EvidenceDrawer({ target, onClose }) {
   const hasFile = !!(selected?.file.storageFilename || selected?.file.url);
   const mime = selected && previewType(selected.file);
   const canPreview = hasFile && mime && Number(selected?.file.size || 0) <= 25 * 1024 * 1024;
-  const canApprove = canApproveEvidence(selected, user?.permissions);
+  const hasApprovalAccess = useCanApproveUpload(
+    kind === 'DRAWING' ? 'drawing' : 'document',
+    selected?.record.id,
+  );
+  const canApprove = hasApprovalAccess && canApproveEvidence(selected, user?.permissions);
 
   useEffect(() => {
     setPreview(null);

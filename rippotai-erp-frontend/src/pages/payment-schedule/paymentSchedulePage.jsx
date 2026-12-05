@@ -5,7 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Edit3, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
-import ServerPdfPreview from '@/components/print-document/ServerPdfPreview';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import { useGetPaymentScheduleQuery } from '../../api/documents/payment-schedules.api';
 
 // Payment schedule viewer: shows exactly what the client receives (A4 pages) and downloads it as a PDF.
@@ -69,7 +69,7 @@ function PaymentSchedulePage() {
         }
       />
       <RecordContext type="payment-schedule" id={scheduleId} />
-      <ServerPdfPreview pdf={pdf} title="Payment Schedule" />
+      <DocumentPdfPreview pdf={pdf} title="Payment Schedule" />
       <VersionHistory type="payment-schedule" id={scheduleId} />
     </Page>
   );
