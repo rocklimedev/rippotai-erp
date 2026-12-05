@@ -22,7 +22,7 @@ export default function ProjectDrawingsPanel({ projectId, limit }) {
       subtitle={`${rows.length} drawing${rows.length === 1 ? "" : "s"} in the register`}
       actions={
         <>
-          <Button variant="ghost" size="sm" icon={FolderOpen} onClick={() => nav(`/design-studio/all?project=${projectId}`)}>
+          <Button variant="ghost" size="sm" icon={FolderOpen} onClick={() => nav(`/design/dock?project=${projectId}`)}>
             Register
           </Button>
           <Button variant="soft" size="sm" icon={CloudUpload} onClick={() => nav(`/design-studio/upload?project=${projectId}`)}>

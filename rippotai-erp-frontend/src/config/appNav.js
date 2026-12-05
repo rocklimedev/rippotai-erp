@@ -189,8 +189,8 @@ export const APP_MENUS = {
         I('Approval Queue', 'approval-queue'),
         I('Project Phases', 'project-phases'),
         I('Document Types', 'document-types'),
+        I('Drawing Categories', 'drawing-categories'),
         I('Project Structure', 'project-structure'),
-        I('Estimate Signature', 'estimate-signature'),
         I('BOQ Categories', 'boq-categories'),
         I('Vendor List', 'vendor-database'),
       ],
@@ -200,7 +200,6 @@ export const APP_MENUS = {
       items: [
         I('Company Profile', 'company-profile'),
         I('Terms & Conditions', 'terms-and-conditions'),
-        I('Super Admin', 'super-admin'),
       ],
     },
     // ------------------------------------------------------------
@@ -254,6 +253,7 @@ export const APP_MENUS = {
       items: [
         I('Edit Profile', '/settings'),
         I('My Approvals', 'my-approvals'),
+        I('Estimate Signature', 'my-approvals/estimate-signature'),
         I('Security', 'security'),
         I('Connectors', 'connectors'),
       ],

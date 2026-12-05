@@ -67,7 +67,7 @@ export const DesignPendingApprovals = () => {
   return (
     <WidgetShell
       title="Pending Approvals"
-      onClick={() => nav("/design-studio/all")}
+      onClick={() => nav("/design/dock")}
     >
       <Stat
         value={d?.overview?.pending_approvals ?? "—"}
@@ -158,7 +158,7 @@ export const DesignApprovalsList = () => {
     <WidgetShell title="Pending Approvals">
       <RowList
         rows={rows}
-        onClick={() => nav("/design-studio/all")}
+        onClick={() => nav("/design/dock")}
         empty="No approvals pending review"
       />
     </WidgetShell>

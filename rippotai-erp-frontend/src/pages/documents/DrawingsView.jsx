@@ -1,24 +1,22 @@
-// Design Studio → single drawing: large preview, details, status and full revision history.
+// Design Studio → single drawing: large preview, status and full revision history.
 import { useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { backLabel } from '@/components/projects/upload-docs/uploadDocs';
 import DownloadFileButton from '@/components/projects/upload-docs/DownloadFileButton';
 import { toast } from 'sonner';
 import { ImageOff } from 'lucide-react';
+import { API_URL } from '@/lib/config';
 
-import { Page, PageHeader, Card, Button, EmptyState } from '@/components/inos';
+import { Page, PageHeader, Card, Button, EmptyState, SelectInput } from '@/components/inos';
 import { useGetDrawingByIdQuery, useUpdateDrawingMutation } from '../../api/documents/drawing.api';
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 import { useGetUsersQuery } from '../../api/users/user.api';
-import { FileThumb, Chips } from '../design-studio/DrawingBits';
+import { FileThumb } from '../design-studio/DrawingBits';
 import DrawingPreview from '../design-studio/DrawingPreview';
 import {
   STATUSES,
   errMessage,
   fileKind,
-  formatDate,
-  createdAt,
-  phaseLabel,
   sortedRevisions,
 } from '../design-studio/drawingUtils';
 import '../design-studio/drawings.css';
@@ -39,14 +37,14 @@ export default function DrawingsView() {
   const [updateDrawing, { isLoading: saving }] = useUpdateDrawingMutation();
 
   const revisions = useMemo(() => sortedRevisions(drawing), [drawing]);
-  const latest = revisions[0] || null;
+  const revisionId = params.get('revision');
+  const revision = revisionId ? revisions.find((item) => item.id === revisionId) : revisions[0];
   const userList = Array.isArray(users) ? users : users?.data || [];
-  const userName = (uid) => userList.find((u) => u.id === uid)?.name || null;
   const project = projects.find((p) => p.id === drawing?.projectId);
 
   const back = params.get('back');
   const crumbs = [
-    back ? { label: backLabel(back), to: back } : { label: 'Drawings', to: '/design-studio/all' },
+    back ? { label: backLabel(back), to: back } : { label: 'Drawings', to: '/design/dock' },
     { label: drawing?.title || drawing?.drawingNumber || 'Drawing' },
   ];
 
@@ -67,7 +65,7 @@ export default function DrawingsView() {
             title="Drawing not found"
             text="It may have been deleted, or you don't have access to it."
             action={
-              <Button variant="soft" onClick={() => nav('/design-studio/all')}>
+              <Button variant="soft" onClick={() => nav('/design/dock')}>
                 Back to register
               </Button>
             }
@@ -77,65 +75,55 @@ export default function DrawingsView() {
     );
   }
 
-  const fileUrl = latest?.url || null;
-  const hasFile = !!(latest?.storageFilename || fileUrl);
-  const kind = fileKind({ name: latest?.filename, mime: latest?.mime });
+  const hasFile = !!(revision?.storageFilename || revision?.url);
+  const filePath = revision?.storageFilename
+    ? `/drawings/${drawing.id}/revisions/${revision.id}/download`
+    : revision?.url ? new URL(revision.url, API_URL).href : null;
+  const kind = fileKind({ name: revision?.filename, mime: revision?.mime });
+  const status = drawing.status || 'Draft';
 
-  const setStatus = async (status) => {
-    if (!status || status === drawing.status) return;
+  const setStatus = async (nextStatus) => {
+    if (!nextStatus || nextStatus === status) return;
     try {
-      await updateDrawing({ id: drawing.id, data: { status } }).unwrap();
-      toast.success(`Marked ${status.toLowerCase()}`);
+      await updateDrawing({ id: drawing.id, data: { status: nextStatus } }).unwrap();
+      toast.success(`Marked ${nextStatus.toLowerCase()}`);
     } catch (e) {
       toast.error(errMessage(e, "Couldn't update status"));
     }
   };
 
-  const kv = [
-    [
-      'Project',
-      project ? (
-        <button
-          type="button"
-          onClick={() => nav(`/projects/${project.id}`)}
-          style={{ color: 'var(--brand)', fontWeight: 600, textAlign: 'left' }}
-        >
-          {project.name}
-        </button>
-      ) : (
-        '—'
-      ),
-    ],
-    ['Phase', phaseLabel(drawing.phaseCode)],
-    ['Discipline', drawing.discipline || '—'],
-    ['Sheet no.', drawing.sheetNumber || '—'],
-    ['Scale', drawing.scale || '—'],
-    ['Sheet size', drawing.sheetSize || '—'],
-    ['Drawn by', userName(drawing.drawnBy) || latest?.uploadedByName || '—'],
-    ['Checked by', userName(drawing.checkedBy) || '—'],
-    ['Issue purpose', latest?.issuePurpose || drawing.issuePurpose || '—'],
-    ['Issued', formatDate(latest?.issueDate || createdAt(latest))],
-  ];
+  const drawnBy = userList.find((user) => user.id === drawing.drawnBy)?.name || '—';
+  const headingInfo = recordInfo || [project?.name, drawing.drawingNumber].filter(Boolean).join(' · ');
 
   return (
     <Page>
       <PageHeader
         crumbs={crumbs}
         title={drawing.title || 'Untitled drawing'}
-        info={recordInfo || [drawing.drawingNumber, project?.name].filter(Boolean).join(' · ')}
+        info={
+          <>
+            {headingInfo && (
+              <>
+                {headingInfo}
+                <br />
+              </>
+            )}
+            Drawn by {drawnBy}
+          </>
+        }
         actions={
           <>
-            {latest?.id && (
+            {hasFile && (
               <OpenFileLink
                 button
-                source={`/drawings/${drawing.id}/revisions/${latest.id}/download`}
-                title={latest.filename}
+                source={filePath}
+                title={revision.filename}
                 testId="drawing-open"
               >
                 Open in new tab
               </OpenFileLink>
             )}
-            {hasFile && <DownloadFileButton kind="drawing" record={drawing} />}
+            {hasFile && <DownloadFileButton kind="drawing" record={drawing} revision={revision} />}
             <RecordEditDelete kind="drawing" record={drawing} backTo={back} />
           </>
         }
@@ -145,24 +133,45 @@ export default function DrawingsView() {
         id={drawing.id}
         listTo={back || `/projects/${drawing.projectId}?tab=drawings`}
         listLabel="Project drawings"
+        actions={
+          <SelectInput
+            className="ds-status-select"
+            aria-label="Drawing status"
+            aria-busy={saving}
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+            disabled={saving}
+          >
+            {!STATUSES.includes(status) && <option value={status}>{status}</option>}
+            {STATUSES.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </SelectInput>
+        }
       />
 
       <div className="ds-view">
         <Card flush>
+          {revisionId && revision && (
+            <div className="ds-register-revision-label">
+              {[revision.revision && `Rev ${revision.revision}`, revision.filename].filter(Boolean).join(' · ')}
+            </div>
+          )}
           <div className="ds-preview">
             {!hasFile ? (
               <EmptyState
                 icon={ImageOff}
-                title="No file yet"
-                text="Upload a revision to see the drawing here."
+                title={revisionId ? 'Revision file unavailable' : 'No file yet'}
+                text={revisionId ? undefined : 'Upload a revision to see the drawing here.'}
               />
             ) : kind === 'image' || kind === 'pdf' ? (
               <DrawingPreview
-                key={`${drawing.id}:${latest.id}:${latest.storageFilename || latest.updatedAt || ''}`}
+                key={`${drawing.id}:${revision.id}:${revision.storageFilename || revision.updatedAt || ''}`}
                 drawingId={drawing.id}
-                revision={latest}
+                revision={revision}
                 kind={kind}
                 title={drawing.title}
+                downloadPath={filePath}
               />
             ) : (
               <div
@@ -174,14 +183,14 @@ export default function DrawingsView() {
                   width: 260,
                 }}
               >
-                <FileThumb name={latest?.filename} mime={latest?.mime} size="lg" />
+                <FileThumb name={revision.filename} mime={revision.mime} size="lg" />
                 <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 13, textAlign: 'center' }}>
                   CAD files can't be previewed in the browser. Download to open in AutoCAD.
                 </p>
                 <OpenFileLink
                   button
-                  source={`/drawings/${drawing.id}/revisions/${latest.id}/download`}
-                  title={latest.filename}
+                  source={filePath}
+                  title={revision.filename}
                 >
                   Open file
                 </OpenFileLink>
@@ -189,33 +198,6 @@ export default function DrawingsView() {
             )}
           </div>
         </Card>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-          <Card title="Status" subtitle="Headline status of this drawing">
-            <Chips value={drawing.status || 'Draft'} onChange={setStatus} options={STATUSES} />
-            {saving && (
-              <p className="inos-hint" style={{ margin: '8px 0 0' }}>
-                Saving…
-              </p>
-            )}
-          </Card>
-          <Card title="Details">
-            <dl className="ds-kv" style={{ margin: 0 }}>
-              {kv.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-              {(drawing.remarks || latest?.remarks) && (
-                <div className="span-full">
-                  <dt>Notes</dt>
-                  <dd style={{ color: 'var(--text-2)' }}>{latest?.remarks || drawing.remarks}</dd>
-                </div>
-              )}
-            </dl>
-          </Card>
-        </div>
       </div>
 
       <VersionHistory type="drawing" id={drawing.id} />

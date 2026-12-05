@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, QueryTypes } from 'sequelize';
-import { DOCUMENT_TYPE_LEVELS, DocumentTypeLimits } from '@/common/security/document-type-access';
+import { isUUID } from 'class-validator';
+import {
+  DOCUMENT_TYPE_LEVELS,
+  DocumentTypeLimits,
+} from '@/common/security/document-type-access';
 import { Sequelize } from 'sequelize-typescript';
 
 import { Role } from './models/role.model';
@@ -61,6 +65,7 @@ export function aggregateLevel(
 export interface SetAccessDto {
   apps?: Record<string, AccessLevel>;
   parts?: Record<string, AccessLevel>;
+  source_role_id?: string;
 }
 
 @Injectable()
@@ -139,7 +144,14 @@ export class AccessMatrixService {
 
   async getForRole(roleId: string) {
     const role = await this.roleModel.findByPk(roleId, {
-      attributes: ['id', 'name', 'description', 'scope', 'frontend_route_restrictions', 'document_type_access'],
+      attributes: [
+        'id',
+        'name',
+        'description',
+        'scope',
+        'frontend_route_restrictions',
+        'document_type_access',
+      ],
     });
     if (!role) throw new NotFoundException('Role not found');
     const [{ byPart }, grants, appRows] = await Promise.all([
@@ -193,15 +205,23 @@ export class AccessMatrixService {
     };
   }
 
-  async setFrontendRoute(roleId: string, pattern: unknown, restricted: unknown, actor: any) {
+  async setFrontendRoute(
+    roleId: string,
+    pattern: unknown,
+    restricted: unknown,
+    actor: any,
+  ) {
     requireActor(actor, 'role-permissions:assign');
-    const route = typeof pattern === 'string' ? pattern.trim().toLowerCase() : '';
+    const route =
+      typeof pattern === 'string' ? pattern.trim().toLowerCase() : '';
     if (
       typeof restricted !== 'boolean' ||
       route.length > 250 ||
       !/^\/[a-z0-9_-]+(?:\/(?:[a-z0-9_-]+|:[a-z0-9_-]+))*(?:\/\*)?$/.test(route)
     ) {
-      throw new BadRequestException('Enter an absolute route such as /tasks/:id/edit.');
+      throw new BadRequestException(
+        'Enter an absolute route such as /tasks/:id/edit.',
+      );
     }
     return this.sequelize.transaction(async (transaction) => {
       const role = await this.roleModel.findByPk(roleId, {
@@ -210,17 +230,24 @@ export class AccessMatrixService {
       });
       if (!role) throw new NotFoundException('Role not found');
       if (PROTECTED_ROLES.includes(role.name)) {
-        throw new ForbiddenException('Administrator roles keep their frontend route access.');
+        throw new ForbiddenException(
+          'Administrator roles keep their frontend route access.',
+        );
       }
       const routes = new Set(role.frontend_route_restrictions ?? []);
       if (routes.has(route) === restricted) return [...routes];
       if (restricted && routes.size >= 500) {
-        throw new BadRequestException('This role already has 500 route restrictions.');
+        throw new BadRequestException(
+          'This role already has 500 route restrictions.',
+        );
       }
       if (restricted) routes.add(route);
       else routes.delete(route);
       const restrictions = [...routes].sort();
-      await role.update({ frontend_route_restrictions: restrictions }, { transaction });
+      await role.update(
+        { frontend_route_restrictions: restrictions },
+        { transaction },
+      );
       await this.activity.create(
         {
           user_id: actor.id,
@@ -229,7 +256,11 @@ export class AccessMatrixService {
           action: ActivityAction.USER_PERMISSION_UPDATED,
           entity_type: 'Role',
           entity_id: roleId,
-          changes: { operation: 'frontend_route_restriction', route, restricted },
+          changes: {
+            operation: 'frontend_route_restriction',
+            route,
+            restricted,
+          },
         } as any,
         { transaction },
       );
@@ -237,11 +268,19 @@ export class AccessMatrixService {
     });
   }
 
-  async setLauncherApp(roleId: string, code: string, enabled: unknown, actor: any) {
+  async setLauncherApp(
+    roleId: string,
+    code: string,
+    enabled: unknown,
+    actor: any,
+  ) {
     requireActor(actor, 'role-apps:update');
-    const app = ACCESS_CATALOGUE.find((item) => item.code === code && item.launcher);
+    const app = ACCESS_CATALOGUE.find(
+      (item) => item.code === code && item.launcher,
+    );
     if (!app) throw new NotFoundException('Unknown launcher app');
-    if (typeof enabled !== 'boolean') throw new BadRequestException('Expected enabled to be a boolean');
+    if (typeof enabled !== 'boolean')
+      throw new BadRequestException('Expected enabled to be a boolean');
 
     return this.sequelize.transaction(async (transaction) => {
       const role = await this.roleModel.findByPk(roleId, {
@@ -266,20 +305,28 @@ export class AccessMatrixService {
       } else {
         await this.roleAppModel.destroy({ where, transaction });
       }
-      await this.activity.create({
-        user_id: actor.id,
-        user_email: actor.email,
-        user_role: actor.roleName,
-        action: ActivityAction.USER_PERMISSION_UPDATED,
-        entity_type: 'Role',
-        entity_id: roleId,
-        changes: { operation: 'launcher_app', app_code: code, enabled },
-      } as any, { transaction });
+      await this.activity.create(
+        {
+          user_id: actor.id,
+          user_email: actor.email,
+          user_role: actor.roleName,
+          action: ActivityAction.USER_PERMISSION_UPDATED,
+          entity_type: 'Role',
+          entity_id: roleId,
+          changes: { operation: 'launcher_app', app_code: code, enabled },
+        } as any,
+        { transaction },
+      );
       return { on_launcher: enabled };
     });
   }
 
-  async setDocumentTypeAccess(roleId: string, typeId: string, level: unknown, actor: any) {
+  async setDocumentTypeAccess(
+    roleId: string,
+    typeId: string,
+    level: unknown,
+    actor: any,
+  ) {
     requireActor(actor, 'role-permissions:assign');
     if (!DOCUMENT_TYPE_LEVELS.some((option) => option === level)) {
       throw new BadRequestException('Invalid document type access level');
@@ -300,21 +347,32 @@ export class AccessMatrixService {
       const key = type.id.toLowerCase();
       const previous = limits[key] ?? 'inherit';
       if (previous === level) return limits;
-      if (DOCUMENT_TYPE_LEVELS.indexOf(level as any) < DOCUMENT_TYPE_LEVELS.indexOf(previous)) {
+      if (
+        DOCUMENT_TYPE_LEVELS.indexOf(level as any) <
+        DOCUMENT_TYPE_LEVELS.indexOf(previous)
+      ) {
         requireActor(actor, 'role-permissions:revoke');
       }
       if (level === 'inherit') delete limits[key];
       else limits[key] = level as DocumentTypeLimits[string];
       await role.update({ document_type_access: limits }, { transaction });
-      await this.activity.create({
-        user_id: actor.id,
-        user_email: actor.email,
-        user_role: actor.roleName,
-        action: ActivityAction.USER_PERMISSION_UPDATED,
-        entity_type: 'Role',
-        entity_id: roleId,
-        changes: { operation: 'document_type_access', document_type_id: typeId, previous, level },
-      } as any, { transaction });
+      await this.activity.create(
+        {
+          user_id: actor.id,
+          user_email: actor.email,
+          user_role: actor.roleName,
+          action: ActivityAction.USER_PERMISSION_UPDATED,
+          entity_type: 'Role',
+          entity_id: roleId,
+          changes: {
+            operation: 'document_type_access',
+            document_type_id: typeId,
+            previous,
+            level,
+          },
+        } as any,
+        { transaction },
+      );
       return limits;
     });
   }
@@ -364,6 +422,13 @@ export class AccessMatrixService {
 
   async setForRole(roleId: string, dto: SetAccessDto, actor: any) {
     requireActor(actor, 'role-permissions:assign');
+    if (dto?.source_role_id !== undefined) {
+      if (dto.apps !== undefined || dto.parts !== undefined)
+        throw new BadRequestException(
+          'Import permissions separately from access level edits',
+        );
+      return this.importFromRole(roleId, dto.source_role_id, actor);
+    }
     const valid = new Set(Object.keys(LEVEL_RANK));
     const targets = new Map<string, AccessLevel>();
     for (const [code, level] of Object.entries(dto?.apps ?? {})) {
@@ -385,7 +450,10 @@ export class AccessMatrixService {
     if (!targets.size) throw new BadRequestException('Nothing to change');
 
     const result = await this.sequelize.transaction(async (transaction) => {
-      const role = await this.roleModel.findByPk(roleId, { transaction });
+      const role = await this.roleModel.findByPk(roleId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
       if (!role) throw new NotFoundException('Role not found');
       assertProtectedRole(actor, role.name);
       if (PROTECTED_ROLES.includes(role.name)) {
@@ -475,5 +543,155 @@ export class AccessMatrixService {
     });
     this.permissionCache.invalidate(roleId);
     return { ...result, access: await this.getForRole(roleId) };
+  }
+
+  private async importFromRole(roleId: string, sourceId: string, actor: any) {
+    if (
+      !isUUID(roleId) ||
+      !isUUID(sourceId) ||
+      roleId.toLowerCase() === sourceId.toLowerCase()
+    )
+      throw new BadRequestException('Choose a different source role');
+    requireActor(actor, 'role-permissions:read');
+    const targetId = roleId.toLowerCase();
+    sourceId = sourceId.toLowerCase();
+
+    const result = await this.sequelize.transaction(async (transaction) => {
+      const roles = await this.roleModel.findAll({
+        where: { id: { [Op.in]: [targetId, sourceId] } },
+        order: [['id', 'ASC']],
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      const target = roles.find((role) => role.id === targetId);
+      const source = roles.find((role) => role.id === sourceId);
+      if (!source || !target)
+        throw new NotFoundException('Source or target role not found');
+      if ([source, target].some((role) => PROTECTED_ROLES.includes(role.name)))
+        throw new ForbiddenException(
+          'Administrator roles cannot be used for permission imports',
+        );
+
+      const grants = await this.rolePermissionModel.findAll({
+        where: { role_id: { [Op.in]: [targetId, sourceId] } },
+        include: [
+          {
+            model: Permission,
+            attributes: ['resource', 'action'],
+            required: true,
+          },
+        ],
+        transaction,
+      });
+      const sourceGrants = new Map(
+        grants
+          .filter((grant) => grant.role_id === sourceId)
+          .map((grant) => [grant.permission_id, grant]),
+      );
+      const targetGrants = new Map(
+        grants
+          .filter((grant) => grant.role_id === targetId)
+          .map((grant) => [grant.permission_id, grant]),
+      );
+      const added = [...sourceGrants.values()].filter(
+        (grant) => !targetGrants.has(grant.permission_id),
+      );
+      const removed = [...targetGrants.values()].filter(
+        (grant) => !sourceGrants.has(grant.permission_id),
+      );
+      const name = (grant: RolePermission) =>
+        `${grant.permission.resource}:${grant.permission.action}`;
+      const missing = added
+        .map(name)
+        .filter((permission) => !actor.permissions.includes(permission));
+      if (missing.length)
+        throw new ForbiddenException({
+          message: 'Cannot grant permissions you do not hold',
+          missing,
+        });
+      if (
+        actor.roleId === targetId &&
+        removed.some((grant) =>
+          ['role-permissions:assign', 'role-permissions:read'].includes(
+            name(grant),
+          ),
+        )
+      )
+        throw new ForbiddenException(
+          'You cannot remove your own access to roles & permissions',
+        );
+
+      const restrictions = source.frontend_route_restrictions ?? [];
+      const limits = source.document_type_access ?? {};
+      const currentRoutes = target.frontend_route_restrictions ?? [];
+      const currentLimits = target.document_type_access ?? {};
+      const routesChanged =
+        JSON.stringify([...restrictions].sort()) !==
+        JSON.stringify([...currentRoutes].sort());
+      const documentTypesChanged = [
+        ...new Set([...Object.keys(limits), ...Object.keys(currentLimits)]),
+      ].some(
+        (id) => (limits[id] ?? 'inherit') !== (currentLimits[id] ?? 'inherit'),
+      );
+      if (removed.length || routesChanged || documentTypesChanged)
+        requireActor(actor, 'role-permissions:revoke');
+      if (
+        !added.length &&
+        !removed.length &&
+        !routesChanged &&
+        !documentTypesChanged
+      )
+        return { added: 0, removed: 0, changed: false };
+
+      if (removed.length)
+        await this.rolePermissionModel.destroy({
+          where: {
+            role_id: targetId,
+            permission_id: {
+              [Op.in]: removed.map((grant) => grant.permission_id),
+            },
+          },
+          transaction,
+        });
+      if (added.length)
+        await this.rolePermissionModel.bulkCreate(
+          added.map((grant) => ({
+            role_id: targetId,
+            permission_id: grant.permission_id,
+            granted_by: actor.id,
+          })) as any,
+          { transaction },
+        );
+      if (routesChanged || documentTypesChanged)
+        await target.update(
+          {
+            frontend_route_restrictions: restrictions,
+            document_type_access: limits,
+          },
+          { transaction },
+        );
+      await this.activity.create(
+        {
+          user_id: actor.id,
+          user_email: actor.email,
+          user_role: actor.roleName,
+          action: ActivityAction.USER_PERMISSION_UPDATED,
+          entity_type: 'Role',
+          entity_id: targetId,
+          changes: {
+            operation: 'import_role_permissions',
+            source_role_id: sourceId,
+            added: added.map(name),
+            removed: removed.map(name),
+            routesChanged,
+            documentTypesChanged,
+          },
+        } as any,
+        { transaction },
+      );
+      return { added: added.length, removed: removed.length, changed: true };
+    });
+    if (result.changed) this.permissionCache.invalidate(targetId);
+    return result;
   }
 }

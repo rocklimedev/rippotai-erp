@@ -60,7 +60,7 @@ export class RolePermissionsService {
     transaction: Transaction,
   ) {
     requireActor(actor, permission);
-    const role = await this.roleModel.findByPk(roleId, { transaction });
+    const role = await this.roleModel.findByPk(roleId, { transaction, lock: transaction?.LOCK?.UPDATE });
     if (!role) throw new NotFoundException('Role not found');
     assertProtectedRole(actor, role.name);
     const permissions = ids.length

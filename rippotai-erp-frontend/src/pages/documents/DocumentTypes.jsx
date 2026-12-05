@@ -1,5 +1,5 @@
 import { appConfirm } from '@/lib/app-dialog';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, FileText, RefreshCw, SearchX, PenTool } from 'lucide-react';
 
@@ -34,7 +34,6 @@ import {
   ToggleRow,
   adminCrumbs,
   humanize,
-  plural,
 } from '../settings/_admin-ui';
 
 const EMPTY_FORM = {
@@ -59,7 +58,12 @@ const toCode = (s) =>
     .replace(/[^A-Z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 
-const DocumentTypes = () => {
+const DocumentTypes = ({ drawingCategories = false }) => {
+  const title = drawingCategories ? 'Drawing Categories' : 'Document types';
+  const itemLabel = drawingCategories ? 'drawing category' : 'document type';
+  const addLabel = `Add ${itemLabel}`;
+  const ItemIcon = drawingCategories ? PenTool : FileText;
+  const columns = drawingCategories ? 5 : 6;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showModal, setShowModal] = useState(false);
@@ -74,10 +78,13 @@ const DocumentTypes = () => {
     isFetching,
     isError,
     refetch,
-  } = useGetDocumentTypesQuery({});
+  } = useGetDocumentTypesQuery(drawingCategories ? { targetType: 'DRAWING' } : {});
 
   const { data: phasesData = [] } = useGetProjectPhasesQuery({});
-  const phases = Array.isArray(phasesData) ? phasesData : [];
+  const phases = useMemo(
+    () => (Array.isArray(phasesData) ? phasesData.filter((phase) => !phase.module || phase.module === 'DOCUMENTS') : []),
+    [phasesData],
+  );
   const phaseById = useMemo(() => Object.fromEntries(phases.map((p) => [p.id, p])), [phases]);
 
   const [createDocumentType, { isLoading: isCreating }] = useCreateDocumentTypeMutation();
@@ -106,7 +113,7 @@ const DocumentTypes = () => {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm(drawingCategories ? { ...EMPTY_FORM, targetType: 'DRAWING' } : EMPTY_FORM);
     setCodeTouched(false);
     setErrors({});
     setShowModal(true);
@@ -120,7 +127,7 @@ const DocumentTypes = () => {
       code: item.code || '',
       description: item.description || '',
       phaseCode: item.phaseCode || '',
-      projectPhaseId: item.projectPhaseId || '',
+      projectPhaseId: item.projectPhaseId || phases.find((phase) => phase.phase_code === item.phaseCode)?.id || '',
       targetType: item.targetType || 'DOCUMENT',
       isActive:
         item.isActive === undefined || item.isActive === null ? true : Boolean(item.isActive),
@@ -156,9 +163,10 @@ const DocumentTypes = () => {
     event.preventDefault();
 
     const next = {};
-    if (!form.name.trim()) next.name = 'Document type name is required.';
-    if (!form.code.trim()) next.code = 'A short code is required.';
-    if (!form.projectPhaseId) next.projectPhaseId = 'Choose the phase this document belongs to.';
+    const code = toCode(form.code);
+    if (!form.name.trim()) next.name = 'Enter a name.';
+    if (!code || code.length > 100) next.code = 'Enter a code of up to 100 letters, numbers, or underscores.';
+    if (!phaseById[form.projectPhaseId]) next.projectPhaseId = 'Choose a project phase.';
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -167,12 +175,12 @@ const DocumentTypes = () => {
     try {
       const payload = {
         name: form.name.trim(),
-        code: toCode(form.code) || undefined,
+        code,
         description: form.description.trim() || undefined,
         phaseCode: form.phaseCode.trim() || phase?.phase_code || undefined,
         phaseName: phase?.title || phase?.name || undefined,
         projectPhaseId: form.projectPhaseId || undefined,
-        targetType: form.targetType || undefined,
+        targetType: drawingCategories ? 'DRAWING' : form.targetType,
         isActive: form.isActive,
       };
 
@@ -182,11 +190,11 @@ const DocumentTypes = () => {
           data: payload,
         }).unwrap();
 
-        toast.success('Document type updated successfully');
+        toast.success(`${itemLabel} updated`);
       } else {
         await createDocumentType(payload).unwrap();
 
-        toast.success('Document type created successfully');
+        toast.success(`${itemLabel} created`);
       }
 
       setShowModal(false);
@@ -197,23 +205,23 @@ const DocumentTypes = () => {
       toast.error(
         (Array.isArray(msg) ? msg.join(' ') : msg) ||
           error?.message ||
-          'Unable to save document type',
+          `Unable to save ${itemLabel}`,
       );
     }
   };
 
   const handleDelete = async (item) => {
     const confirmed = await appConfirm(
-      `Delete document type "${item.name}"? This action cannot be undone.`,
+      `Delete ${itemLabel} "${item.name}"? This action cannot be undone.`,
     );
 
     if (!confirmed) return;
 
     try {
       await deleteDocumentType(item.id).unwrap();
-      toast.success('Document type deleted successfully');
+      toast.success(`${itemLabel} deleted`);
     } catch (error) {
-      toast.error(error?.data?.message || error?.message || 'Unable to delete document type');
+      toast.error(error?.data?.message || error?.message || `Unable to delete ${itemLabel}`);
     }
   };
 
@@ -222,12 +230,12 @@ const DocumentTypes = () => {
   return (
     <Page>
       <PageHeader
-        crumbs={adminCrumbs('Document types')}
-        title="Document types"
-        subtitle="The kinds of documents and drawings each project phase expects — briefs, recce reports, GFC drawings and more."
+        crumbs={adminCrumbs(title)}
+        title={title}
+        subtitle={drawingCategories ? undefined : 'The kinds of documents and drawings each project phase expects — briefs, recce reports, GFC drawings and more.'}
         actions={
-          <Button variant="primary" icon={Plus} onClick={openCreate} data-testid="add-doc-type-btn">
-            Add document type
+          <Button variant="primary" icon={Plus} onClick={openCreate} data-testid={drawingCategories ? 'add-drawing-category-btn' : 'add-doc-type-btn'}>
+            {addLabel}
           </Button>
         }
       />
@@ -254,10 +262,10 @@ const DocumentTypes = () => {
           <table className="inos-table">
             <thead>
               <tr>
-                <th>Document type</th>
+                <th>{drawingCategories ? 'Category' : 'Document type'}</th>
                 <th>Code</th>
                 <th className="adm-hide-sm">Phase</th>
-                <th className="adm-hide-sm">Kind</th>
+                {!drawingCategories && <th className="adm-hide-sm">Kind</th>}
                 <th>Status</th>
                 <th className="actions" aria-label="Actions" />
               </tr>
@@ -265,30 +273,25 @@ const DocumentTypes = () => {
 
             <tbody>
               {isLoading ? (
-                <SkeletonRows cols={6} rows={3} />
+                <SkeletonRows cols={columns} rows={3} />
               ) : allTypes.length === 0 ? (
                 <TableEmpty
-                  cols={6}
-                  icon={FileText}
-                  title={isError ? "Couldn't load document types" : 'No document types yet'}
-                  text={
-                    isError
-                      ? "The documents service didn't respond. Try refreshing."
-                      : 'Define what each phase should produce — e.g. Site recce report under 02 Recce — and projects will track them automatically.'
-                  }
+                  cols={columns}
+                  icon={ItemIcon}
+                  title={isError ? `Couldn't load ${title.toLowerCase()}` : `No ${title.toLowerCase()} yet`}
                   action={
                     !isError && (
                       <Button variant="soft" icon={Plus} onClick={openCreate}>
-                        Add document type
+                        {addLabel}
                       </Button>
                     )
                   }
                 />
               ) : filteredDocumentTypes.length === 0 ? (
                 <TableEmpty
-                  cols={6}
+                  cols={columns}
                   icon={SearchX}
-                  title="No matching document types"
+                  title={`No matching ${title.toLowerCase()}`}
                   text="Try a different search or filter."
                 />
               ) : (
@@ -323,15 +326,17 @@ const DocumentTypes = () => {
                           <span className="muted">—</span>
                         )}
                       </td>
-                      <td className="adm-hide-sm">
-                        {item.targetType ? (
-                          <Pill tone={item.targetType === 'DRAWING' ? 'lilac' : 'info'} dot={false}>
-                            {humanize(item.targetType)}
-                          </Pill>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
-                      </td>
+                      {!drawingCategories && (
+                        <td className="adm-hide-sm">
+                          {item.targetType ? (
+                            <Pill tone={item.targetType === 'DRAWING' ? 'lilac' : 'info'} dot={false}>
+                              {humanize(item.targetType)}
+                            </Pill>
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                      )}
                       <td>
                         <Pill tone={active ? 'ok' : 'mute'}>{active ? 'Active' : 'Inactive'}</Pill>
                       </td>
@@ -365,7 +370,7 @@ const DocumentTypes = () => {
         </div>
         {allTypes.length > 0 && (
           <div className="adm-table-foot">
-            {plural(filteredDocumentTypes.length, 'document type')} shown
+            {filteredDocumentTypes.length} of {allTypes.length} shown
           </div>
         )}
       </Card>
@@ -376,16 +381,16 @@ const DocumentTypes = () => {
         onSubmit={handleSubmit}
         onClose={closeModal}
         busy={saving}
-        icon={FileText}
-        title={editingId ? 'Edit document type' : 'Add document type'}
-        subtitle="Document types sit under a project phase and appear in every project's checklist."
+        icon={ItemIcon}
+        title={editingId ? `Edit ${itemLabel}` : addLabel}
+        subtitle={drawingCategories ? undefined : "Document types sit under a project phase and appear in every project's checklist."}
         width={620}
-        testId="doc-type-modal"
+        testId={drawingCategories ? 'drawing-category-modal' : 'doc-type-modal'}
         footer={
           <ModalActions
             onCancel={closeModal}
             submitting={saving}
-            submitLabel={editingId ? 'Save changes' : 'Add document type'}
+            submitLabel={editingId ? 'Save changes' : addLabel}
           />
         }
       >
@@ -398,7 +403,8 @@ const DocumentTypes = () => {
               value={form.name}
               invalid={!!errors.name}
               onChange={handleChange}
-              placeholder="e.g. Site recce report"
+              placeholder={drawingCategories ? 'e.g. Tender Electrical' : 'e.g. Site recce report'}
+              maxLength={255}
             />
           </Field>
 
@@ -432,24 +438,27 @@ const DocumentTypes = () => {
               value={form.code}
               invalid={!!errors.code}
               onChange={handleChange}
-              placeholder="e.g. SITE_RECCE_REPORT"
+              placeholder={drawingCategories ? 'e.g. TENDER_ELECTRICAL' : 'e.g. SITE_RECCE_REPORT'}
+              maxLength={100}
               className="adm-upper"
             />
           </Field>
 
-          <Field label="Kind" full>
-            <ChoiceGroup
-              name="Kind"
-              value={form.targetType}
-              onChange={(v) => setField('targetType', v)}
-              options={TARGETS}
-            />
-          </Field>
+          {!drawingCategories && (
+            <Field label="Kind" full>
+              <ChoiceGroup
+                name="Kind"
+                value={form.targetType}
+                onChange={(v) => setField('targetType', v)}
+                options={TARGETS}
+              />
+            </Field>
+          )}
 
           <div className="span-full">
             <ToggleRow
               label="Active"
-              hint="Inactive types stay on record but aren't offered for new projects."
+              hint={drawingCategories ? 'Deactivate a category to remove it from new uploads while keeping existing drawings in their folder.' : "Inactive types stay on record but aren't offered for new projects."}
               checked={form.isActive}
               onChange={(v) => setField('isActive', v)}
             />

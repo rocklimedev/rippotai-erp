@@ -16,6 +16,10 @@ export class CreateDocumentDto {
 
   @IsOptional()
   @IsUUID()
+  floorId?: string | null;
+
+  @IsOptional()
+  @IsUUID()
   documentTypeId?: string;
 
   @IsOptional()

@@ -5262,6 +5262,16 @@
   {
     "module": "projects",
     "controller": "ProjectPlannerController",
+    "handler": "getDocumentAreas",
+    "method": "GET",
+    "path": "/documents/projects/:projectId/areas",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/projects/project-planner.controller.ts"
+  },
+  {
+    "module": "projects",
+    "controller": "ProjectPlannerController",
     "handler": "getDrawingAreas",
     "method": "GET",
     "path": "/drawings/projects/:projectId/areas",

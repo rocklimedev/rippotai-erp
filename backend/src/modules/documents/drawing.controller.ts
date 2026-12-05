@@ -5,6 +5,7 @@ import {
   projectDownloadName,
 } from '@/common/download-name';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -56,19 +57,23 @@ export class DrawingsController {
     });
   }
 
-  /** Docket PDF: latest version of every drawing in a project's drawing category. */
+  /** Docket PDF: latest version of each drawing in a project category or drawing phase. */
   @RequirePermission('drawings:read')
   @Get('docket')
   async docket(
     @Query('projectId', ParseUUIDPipe) projectId: string,
-    @Query('documentTypeId', ParseUUIDPipe) documentTypeId: string,
+    @Query('documentTypeId', new ParseUUIDPipe({ optional: true }))
+    documentTypeId: string | undefined,
+    @Query('phaseCode') phaseCode: string | undefined,
     @Query('inline') inline: string | undefined,
     @Res() res: Response,
   ) {
-    const { buffer, filename } = await this.drawingsService.buildDocket(
-      projectId,
-      documentTypeId,
-    );
+    if (Boolean(documentTypeId) === Boolean(phaseCode)) {
+      throw new BadRequestException('Choose one drawing category or phase');
+    }
+    const { buffer, filename } = phaseCode
+      ? await this.drawingsService.buildPhaseDocket(projectId, phaseCode)
+      : await this.drawingsService.buildDocket(projectId, documentTypeId!);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
@@ -122,7 +127,9 @@ export class DrawingsController {
       String(dto.status).toLowerCase() === 'rejected'
     )
       await this.approvalPolicy.assertDecision(req.user, 'drawing', id);
-    return this.drawingsService.addRevision(id, dto, file);
+    return this.drawingsService.addRevision(id, req.user?.id
+      ? { ...dto, uploadedBy: req.user.id, uploadedByName: req.user.name }
+      : dto, file);
   }
 
   @RequirePermission('drawings:read')

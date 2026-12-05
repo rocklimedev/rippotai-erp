@@ -1,4 +1,4 @@
-import { NasService } from './nas.service';
+import { NasService, projectArchiveRoot } from './nas.service';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -52,6 +52,18 @@ describe('NAS storage integration', () => {
   });
   afterEach(() => {
     process.env = { ...env };
+  });
+
+  it.each([
+    ['development', '/ROCKLIME_DEV', '/ROCKLIME_DEV'],
+    ['development', '/RIPPOTAI_INOS', undefined],
+    ['production', '/ROCKLIME_DEV', undefined],
+    ['production', '/RIPPOTAI_INOS', '/RIPPOTAI_INOS'],
+    ['production', '/RIPPTOAI_INOS', '/RIPPTOAI_INOS'],
+  ])('validates the archive share in %s for %s', (mode, share, expected) => {
+    process.env.NODE_ENV = mode;
+    process.env.NAS_PROJECT_FILES_PATH = share;
+    expect(projectArchiveRoot()).toBe(expected);
   });
 
   it('distinguishes disabled, invalid, connected and unavailable without exposing errors', async () => {
@@ -148,6 +160,7 @@ describe('NAS storage integration', () => {
     const nas = new NasService();
     const local = await mkdtemp(join(tmpdir(), 'inos-nas-test-'));
     const source = join(local, 'file');
+    process.env.NODE_ENV = 'production';
     process.env.NAS_PROJECT_FILES_PATH = '/RIPPOTAI_INOS';
     client.createReadStream.mockImplementation(() =>
       Readable.from(['approved']),

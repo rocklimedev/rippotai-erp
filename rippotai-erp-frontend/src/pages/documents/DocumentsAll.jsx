@@ -885,7 +885,7 @@ export function DocumentsAll() {
       return;
     }
     if (documentType?.targetType === 'DRAWING') {
-      nav(`/design-studio/all?project=${encodeURIComponent(resolvedProjectId)}`);
+      nav(`/design/dock?project=${encodeURIComponent(resolvedProjectId)}`);
       return;
     }
     const documentTypeId = getDocumentTypeId(documentType);

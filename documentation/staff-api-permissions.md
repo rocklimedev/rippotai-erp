@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 998 routes, 959 staff routes and 381 assignable staff capabilities.
+There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -43,7 +43,7 @@ There are 998 routes, 959 staff routes and 381 assignable staff capabilities.
 | plan-of-action | `plan-of-actions:create`, `plan-of-actions:delete`, `plan-of-actions:publish`, `plan-of-actions:read`, `plan-of-actions:update` |
 | process-workflow | `gates:create`, `gates:read`, `workflow-library:assign`, `workflow-library:create`, `workflow-library:delete`, `workflow-library:deliver`, `workflow-library:read`, `workflow-library:update`, `workflow-progress:create`, `workflow-progress:read`, `workflow-progress:sign-off`, `workflow-progress:update`, `workflow-timeline:read`, `workflow:create`, `workflow:read`, `workflow:update` |
 | procurement-quotations | `procurement-quotations:create`, `procurement-quotations:delete`, `procurement-quotations:read`, `procurement-quotations:update`, `purchase-orders:create`, `work-orders:create` |
-| projects | `command-center:approve`, `command-center:authority`, `command-center:complete`, `command-center:read`, `command-center:refresh`, `command-center:review`, `command-center:upload`, `dashboard:read`, `drawings:read`, `project-dashboard:read`, `project-planners:create`, `project-planners:delete`, `project-planners:generate`, `project-planners:read`, `project-planners:update`, `project-types:create`, `project-types:delete`, `project-types:read`, `project-types:update`, `projects-phases:create`, `projects-phases:delete`, `projects-phases:read`, `projects-phases:update`, `projects:create`, `projects:delete`, `projects:read`, `projects:restore`, `projects:update` |
+| projects | `command-center:approve`, `command-center:authority`, `command-center:complete`, `command-center:read`, `command-center:refresh`, `command-center:review`, `command-center:upload`, `dashboard:read`, `documents:read`, `drawings:read`, `project-dashboard:read`, `project-planners:create`, `project-planners:delete`, `project-planners:generate`, `project-planners:read`, `project-planners:update`, `project-types:create`, `project-types:delete`, `project-types:read`, `project-types:update`, `projects-phases:create`, `projects-phases:delete`, `projects-phases:read`, `projects-phases:update`, `projects:create`, `projects:delete`, `projects:read`, `projects:restore`, `projects:update` |
 | rbac | `apps:create`, `apps:delete`, `apps:read`, `apps:update`, `permissions:create`, `permissions:delete`, `permissions:read`, `permissions:update`, `rbac:create`, `rbac:delete`, `rbac:read`, `rbac:update`, `role-apps:assign`, `role-apps:grant`, `role-apps:read`, `role-apps:revoke`, `role-apps:update`, `role-permissions:assign`, `role-permissions:grant`, `role-permissions:read`, `role-permissions:revoke` |
 | reki | `site-recces:create`, `site-recces:delete`, `site-recces:read`, `site-recces:restore`, `site-recces:update`, `site-recces:upload` |
 | scope-of-work | `scope-of-work:create`, `scope-of-work:delete`, `scope-of-work:read`, `scope-of-work:update` |
@@ -588,6 +588,7 @@ There are 998 routes, 959 staff routes and 381 assignable staff capabilities.
 | projects | `DELETE /procurement-items/:itemId` | ProjectPlannerController.deleteProcurementItem | `project-planners:delete` | staff |
 | projects | `GET /projects/:projectId/planners/workbook.xlsx` | ProjectPlannerController.downloadWorkbook | `project-planners:read` | staff |
 | projects | `POST /planners/:plannerId/generate-template` | ProjectPlannerController.generatePlannerFromTemplate | `project-planners:generate` | staff |
+| projects | `GET /documents/projects/:projectId/areas` | ProjectPlannerController.getDocumentAreas | `documents:read` | staff |
 | projects | `GET /drawings/projects/:projectId/areas` | ProjectPlannerController.getDrawingAreas | `drawings:read` | staff |
 | projects | `GET /planners/:plannerId` | ProjectPlannerController.getPlannerById | `project-planners:read` | staff |
 | projects | `GET /planner-items/:itemId` | ProjectPlannerController.getPlannerItem | `project-planners:read` | staff |

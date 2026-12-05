@@ -5,7 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { UniqueConstraintError } from 'sequelize';
+import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
 
 import { DocumentType } from './models/document-type.model';
 import { ProjectPhase } from '../projects/models/project-phase.model';
@@ -161,7 +161,18 @@ export class DocumentTypesService {
 
   async remove(id: string): Promise<void> {
     const documentType = await this.findOne(id);
+    const inUse = () =>
+      new ConflictException(
+        'This drawing category is in use. Deactivate it to keep existing drawings and checklist entries.',
+      );
+    const isDrawing = documentType.targetType === 'DRAWING';
 
-    await documentType.destroy();
+    if (isDrawing && (await documentType.$count('drawings'))) throw inUse();
+    try {
+      await documentType.destroy();
+    } catch (error) {
+      if (isDrawing && error instanceof ForeignKeyConstraintError) throw inUse();
+      throw error;
+    }
   }
 }

@@ -3,7 +3,8 @@
 // Archive dialog with comments.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, PenLine } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import {
   Card,
   EmptyState,
@@ -36,6 +37,8 @@ const recordCode = ({ code, project_code }) => {
 };
 
 export default function MyApprovals() {
+  const { user } = useAuth();
+  const canManageSignature = ['ADMIN', 'SUPERADMIN'].includes(user?.role);
   const { data, isLoading, isFetching, error, refetch } = useGetMyApprovalsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -73,6 +76,11 @@ export default function MyApprovals() {
         title="My Approvals"
         trail={false}
         info={isLoading ? null : `${rows.length} waiting for your decision`}
+        actions={canManageSignature && (
+          <Link className="inos-btn inos-btn--secondary" to="/settings/my-approvals/estimate-signature">
+            <PenLine size={16} aria-hidden="true" /> Estimate Signature
+          </Link>
+        )}
       />
       <Card flush className="dl-card">
         <div className="dl-filters">

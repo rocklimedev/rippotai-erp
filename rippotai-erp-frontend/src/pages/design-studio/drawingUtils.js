@@ -46,6 +46,10 @@ export const PHASES = [
 ];
 export const phaseLabel = (code) => PHASES.find((p) => p.value === code)?.label || code || "—";
 
+export function drawingPhaseCode(drawing) {
+  return drawing.documentType?.phaseCode || drawing.phaseCode || drawing.phase_code;
+}
+
 export const SHEET_SIZES = ["A0", "A1", "A2", "A3", "A4"];
 export const SCALES = ["1:1", "1:5", "1:10", "1:20", "1:25", "1:50", "1:75", "1:100", "1:200", "1:500", "NTS"];
 

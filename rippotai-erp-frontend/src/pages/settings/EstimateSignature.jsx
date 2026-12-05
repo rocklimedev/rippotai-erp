@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
-import api from '@/lib/api';
 import { ImageUp, PenLine, RefreshCw, X } from 'lucide-react';
 import {
   Page,
@@ -16,11 +15,12 @@ import {
 } from '@/components/inos';
 import { useLazyMeQuery } from '../../api/auth/auth.api';
 import { useUploadSignatureMutation } from '../../api/users/user-signatures.api';
-import { AdminAccessDenied, adminCrumbs } from './_admin-ui';
+import './_admin-ui.css';
 
 export default function EstimateSignature() {
   const { user } = useAuth();
   const nav = useNavigate();
+  const isAdmin = ['ADMIN', 'SUPERADMIN'].includes(user?.role);
 
   const [fetchMe] = useLazyMeQuery();
 
@@ -39,7 +39,7 @@ export default function EstimateSignature() {
   const [sigSaving, setSigSaving] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!isAdmin) return;
 
     fetchMe()
       .unwrap()
@@ -60,21 +60,7 @@ export default function EstimateSignature() {
         setLoadFailed(true);
         toast.error('Failed to load user information.');
       });
-  }, [user, fetchMe]);
-
-  const readFile = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = () =>
-        resolve({
-          mime: file.type,
-          b64: String(reader.result).split(',')[1] || '',
-        });
-
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+  }, [isAdmin, user, fetchMe]);
 
   const onSigPick = (e) => {
     const file = e.target.files?.[0];
@@ -136,14 +122,37 @@ export default function EstimateSignature() {
     }
   };
 
-  const isAdmin = ['ADMIN', 'SUPERADMIN'].includes(user?.role);
   const header = (
     <PageHeader
-      crumbs={adminCrumbs('Estimate signature')}
+      breadcrumbTrail={[
+        { label: 'Home', to: '/dashboard' },
+        { label: 'Settings', to: '/settings' },
+        { label: 'My Approvals', to: '/settings/my-approvals' },
+        { label: 'Estimate signature' },
+      ]}
       title="Estimate signature"
       subtitle="The signature and name printed on every estimate you approve."
     />
   );
+
+  if (!isAdmin) {
+    return (
+      <Page width="narrow">
+        {header}
+        <Card>
+          <EmptyState
+            title="Admins only"
+            text="The estimate approval signature can only be managed by administrators."
+            action={
+              <Button variant="soft" onClick={() => nav('/settings/my-approvals')}>
+                Back to My Approvals
+              </Button>
+            }
+          />
+        </Card>
+      </Page>
+    );
+  }
 
   // Wait until user details are loaded
   if (!me) {
@@ -170,21 +179,6 @@ export default function EstimateSignature() {
           )}
         </Card>
       </Page>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <AdminAccessDenied
-        crumb="Estimate signature"
-        title="Admins only"
-        text="The estimate approval signature can only be managed by administrators."
-        action={
-          <Button variant="soft" onClick={() => nav('/dashboard')}>
-            Back to dashboard
-          </Button>
-        }
-      />
     );
   }
 

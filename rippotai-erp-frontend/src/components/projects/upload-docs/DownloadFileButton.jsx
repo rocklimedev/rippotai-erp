@@ -3,13 +3,13 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/inos';
 import { downloadRow } from './uploadDocs';
 
-export default function DownloadFileButton({ kind, record }) {
+export default function DownloadFileButton({ kind, record, revision }) {
   const [downloading, setDownloading] = useState(false);
 
   async function download() {
     setDownloading(true);
     try {
-      await downloadRow({ kind, id: record.id, record, title: record.title });
+      await downloadRow({ kind, id: record.id, record, title: record.title, revision });
     } finally {
       setDownloading(false);
     }

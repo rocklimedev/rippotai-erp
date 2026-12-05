@@ -47,6 +47,7 @@ const isInfoLike = (s) =>
  */
 export function PageHeader({
   crumbs,
+  breadcrumbTrail,
   trail = true,
   eyebrow,
   title,
@@ -62,7 +63,9 @@ export function PageHeader({
   const titleText = typeof title === 'string' ? title : null;
   usePageTitle(auto ? null : titleText, typeof line === 'string' ? line : null);
   useHeaderPresence(!auto);
-  const list = ctx
+  const list = breadcrumbTrail
+    ? breadcrumbTrail.map((c, i) => (i === breadcrumbTrail.length - 1 ? { label: c.label, current: true } : c))
+    : ctx
     ? buildCrumbs({
         app: ctx.app,
         active: ctx.active,

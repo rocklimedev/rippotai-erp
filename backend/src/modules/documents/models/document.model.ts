@@ -11,6 +11,7 @@ import {
 } from 'sequelize-typescript';
 
 import { Project } from '../../projects/models/projects.model';
+import { ProjectLocation } from '../../projects/models/project_locations.model';
 import { DocumentType } from './document-type.model';
 import { DocumentRequirement } from './document-requirement.model';
 import { DocumentVersion } from './document-version.model';
@@ -64,6 +65,13 @@ export class Document extends Model<Document> {
     as: 'project',
   })
   declare project: Project;
+
+  @ForeignKey(() => ProjectLocation)
+  @Column({ field: 'floor_id', type: DataType.CHAR(36), allowNull: true })
+  declare floorId: string | null;
+
+  @BelongsTo(() => ProjectLocation, { foreignKey: 'floorId', as: 'area' })
+  declare area: ProjectLocation | null;
 
   // ============================================================
   // DOCUMENT TYPE

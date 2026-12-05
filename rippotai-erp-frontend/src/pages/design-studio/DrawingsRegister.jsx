@@ -1,409 +1,281 @@
-import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
-// Design Studio → Drawings register: thumbnail grid or table, filtered by project / discipline / status.
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  CheckCircle2,
-  CloudUpload,
-  Eye,
-  FileStack,
-  HardHat,
-  LayoutGrid,
-  List,
-  Layers,
-} from 'lucide-react';
-
-import {
-  Page,
-  PageHeader,
-  Card,
-  Button,
-  Stats,
-  StatTile,
-  SearchInput,
-  Segmented,
-  Pill,
-  EmptyState,
-  SelectInput,
-} from '@/components/inos';
-import { useGetDrawingsQuery, useApproveDrawingMutation } from '@/api/documents/drawing.api';
-import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
-import { useAuth } from '@/context/AuthContext';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, CloudUpload, FileStack, Folder } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button, Card, EmptyState, Page, PageHeader, Pill, SearchInput, SelectInput } from '@/components/inos';
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
+import { useGetDocumentTypesQuery } from '@/api/documents/document.api';
+import { useApproveDrawingMutation, useGetDrawingsQuery } from '@/api/documents/drawing.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
-
+import { useAuth } from '@/context/AuthContext';
+import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
+import { drawingFilterData, EMPTY_DRAWING_FILTERS, matchesDrawingFilters } from '@/components/projects/upload-docs/drawingFilters';
+import { asList } from '@/components/projects/upload-docs/uploadDocs';
 import { FileThumb } from './DrawingBits';
-import {
-  DISCIPLINES,
-  STATUSES,
-  formatBytes,
-  formatDate,
-  latestRevision,
-  phaseLabel,
-  statusTone,
-  updatedAt,
-} from './drawingUtils';
+import { createdAt, drawingPhaseCode, formatDate, PHASES, sortedRevisions, STATUSES, statusTone, updatedAt } from './drawingUtils';
 import './drawings.css';
 
-function ApproveDrawingButton({ drawing }) {
+const REGISTER_PATH = '/design/dock';
+const UNCATEGORIZED = 'uncategorized';
+const EMPTY = [];
+
+function ApproveDrawingButton({ drawing, latest }) {
   const { data: approval } = useGetDocCapabilitiesQuery({ type: 'drawing', id: drawing.id });
   const { user } = useAuth();
   const [approveDrawing, { isLoading }] = useApproveDrawingMutation();
-  const revision = latestRevision(drawing);
   if (
     !approval?.canReview ||
     !user?.permissions?.includes('documents:approve') ||
     ['Approved', 'Superseded'].includes(drawing.status) ||
-    (!revision?.url && !revision?.storageFilename)
-  )
-    return null;
+    (!latest?.url && !latest?.storageFilename)
+  ) return null;
+
+  async function approve() {
+    try {
+      await approveDrawing(drawing.id).unwrap();
+      toast.success('Drawing approved. Command Center checks updated.');
+    } catch (error) {
+      toast.error(error?.data?.message || 'Could not approve drawing');
+    }
+  }
+
   return (
-    <Button
-      size="sm"
-      variant="soft"
-      icon={CheckCircle2}
-      disabled={isLoading}
-      onKeyDown={(event) => event.stopPropagation()}
-      onClick={async (event) => {
-        event.stopPropagation();
-        try {
-          await approveDrawing(drawing.id).unwrap();
-          toast.success('Drawing approved. Command Center checks updated.');
-        } catch (error) {
-          toast.error(error?.data?.message || 'Could not approve drawing');
-        }
-      }}
-    >
+    <Button size="sm" variant="soft" icon={CheckCircle2} disabled={isLoading} onClick={approve}>
       {isLoading ? 'Approving…' : 'Approve drawing'}
     </Button>
   );
 }
 
 export default function DrawingsRegister() {
-  const nav = useNavigate();
-  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const projectId = params.get('project') || '';
-  const [q, setQ] = useState('');
-  const [discipline, setDiscipline] = useState('');
-  const [area, setArea] = useState('');
+  const phase = params.get('phase') || '';
+  const folderId = params.get('folder');
+  const drawingId = params.get('drawing');
+  const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const [view, setView] = useState('grid');
+  const [advancedFilters, setAdvancedFilters] = useState(EMPTY_DRAWING_FILTERS);
   const [shown, setShown] = useState(30);
 
-  const {
-    data: rows = [],
-    isLoading,
-    isError,
-  } = useGetDrawingsQuery(projectId ? { projectId } : {});
-  const { data: projects = [] } = useGetProjectsQuery({});
-  const projectName = (id) => projects.find((p) => p.id === id)?.name || '—';
+  const drawings = useGetDrawingsQuery(projectId ? { projectId } : {});
+  const { data: typeData } = useGetDocumentTypesQuery({ targetType: 'DRAWING', isActive: true });
+  const { data: projectData } = useGetProjectsQuery({});
+  const allDrawings = drawings.currentData ?? EMPTY;
+  const rows = useMemo(
+    () => phase ? allDrawings.filter((drawing) => drawingPhaseCode(drawing) === phase) : allDrawings,
+    [allDrawings, phase],
+  );
+  const projects = useMemo(() => asList(projectData), [projectData]);
+  const projectNames = useMemo(() => new Map(projects.map((project) => [project.id, project.name])), [projects]);
+  const types = useMemo(() => new Map(asList(typeData).map((type) => [type.id, type])), [typeData]);
+  const filterRows = useMemo(() => new Map(rows.map((drawing) => [
+    drawing.id,
+    drawingFilterData(drawing, {
+      categoryName: types.get(drawing.documentTypeId || drawing.document_type_id)?.name,
+    }),
+  ])), [rows, types]);
 
-  const setProject = (id) => {
-    const next = new URLSearchParams(params);
-    if (id) next.set('project', id);
-    else next.delete('project');
-    setParams(next, { replace: true });
-    setArea('');
-  };
+  const { folders, foldersById } = useMemo(() => {
+    const byId = new Map([...types.values()].filter((type) => !phase || type.phaseCode === phase).map((type) => [
+      type.id,
+      { id: type.id, name: type.name, documentType: type, drawings: [], matching: [] },
+    ]));
+    const search = query.trim().toLowerCase();
+    const sorted = [...rows].sort((a, b) => new Date(updatedAt(b) || 0) - new Date(updatedAt(a) || 0));
 
-  const filtered = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return [...rows]
-      .filter((d) => !discipline || d.discipline === discipline)
-      .filter((d) => !area || (d.area?.name || '__unassigned__') === area)
-      .filter((d) => !status || (d.status || 'Draft') === status)
-      .filter(
-        (d) =>
-          !s ||
-          [d.drawingNumber, d.title, d.discipline, d.roomName, d.area?.name, projectName(d.projectId)]
-            .filter(Boolean)
-            .some((t) => String(t).toLowerCase().includes(s)),
-      )
-      .sort((a, b) => new Date(updatedAt(b) || 0) - new Date(updatedAt(a) || 0));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, q, discipline, status, projects, area]);
+    for (const drawing of sorted) {
+      const data = filterRows.get(drawing.id);
+      const type = drawing.documentType;
+      const category = data.category;
+      const id = drawing.documentTypeId || drawing.document_type_id || type?.id || category?.id || UNCATEGORIZED;
+      if (!byId.has(id)) {
+        byId.set(id, {
+          id,
+          name: category?.name || (id === UNCATEGORIZED ? 'Uncategorized' : 'Unnamed category'),
+          documentType: type,
+          drawings: [],
+          matching: [],
+        });
+      }
+      const folder = byId.get(id);
+      folder.drawings.push(drawing);
+      if (
+        (!status || (drawing.status || 'Draft') === status) &&
+        matchesDrawingFilters(data, advancedFilters) &&
+        (!search || [
+          drawing.drawingNumber, drawing.title, drawing.discipline, drawing.roomName,
+          drawing.area?.name, projectNames.get(drawing.projectId), folder.name,
+        ].some((value) => String(value ?? '').toLowerCase().includes(search)))
+      ) folder.matching.push(drawing);
+    }
 
-  const count = (st) => rows.filter((d) => (d.status || 'Draft') === st).length;
-  const revisions = rows.reduce((n, d) => n + (d.revisions?.length || 0), 0);
-  const uploadHref = projectId
-    ? `/design-studio/upload?project=${projectId}`
-    : '/design-studio/upload';
+    return { folders: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name)), foldersById: byId };
+  }, [advancedFilters, filterRows, phase, projectNames, query, rows, status, types]);
+
+  const folder = foldersById.get(folderId);
+  const drawing = folder?.drawings.find(({ id }) => id === drawingId);
+  const revisions = sortedRevisions(drawing);
+  const filtersActive = Boolean(query.trim() || status || Object.values(advancedFilters).some(Boolean));
+  const visibleFolders = filtersActive ? folders.filter((item) => item.matching.length) : folders;
+  const drawingName = drawing?.title || drawing?.drawingNumber || 'Untitled drawing';
+
+  function registerHref(nextFolder, nextDrawing, nextProject = projectId, nextPhase = phase) {
+    const next = new URLSearchParams();
+    if (nextProject) next.set('project', nextProject);
+    if (nextPhase) next.set('phase', nextPhase);
+    if (nextFolder) next.set('folder', nextFolder);
+    if (nextDrawing) next.set('drawing', nextDrawing);
+    return next.toString() ? `${REGISTER_PATH}?${next}` : REGISTER_PATH;
+  }
+
+  function detailsHref(revision) {
+    const next = new URLSearchParams({ back: registerHref(folder.id, drawing.id) });
+    if (revision) next.set('revision', revision.id);
+    return `/design-studio/${drawing.id}?${next}`;
+  }
+
+  function openFolder(nextFolder, nextDrawing) {
+    setShown(30);
+    navigate(registerHref(nextFolder, nextDrawing));
+  }
+
+  const uploadParams = new URLSearchParams();
+  if (projectId) uploadParams.set('project', projectId);
+  if (folder && types.has(folder.id)) uploadParams.set('documentTypeId', folder.id);
+  const uploadPhase = folder?.documentType?.phaseCode || phase;
+  if (uploadPhase) uploadParams.set('phase', uploadPhase);
+  const uploadHref = `/design-studio/upload${uploadParams.toString() ? `?${uploadParams}` : ''}`;
+  const breadcrumbTrail = [
+    { label: 'Home', to: '/dashboard' },
+    { label: 'Design', to: '/design' },
+    { label: 'Drawing register', to: registerHref() },
+  ];
+  if (folder) breadcrumbTrail.push({ label: folder.name, to: registerHref(folder.id) });
+  if (drawing) breadcrumbTrail.push({ label: drawingName });
 
   return (
     <Page>
       <PageHeader
-        crumbs={[{ label: 'Design Studio', to: '/design-studio' }, { label: 'Drawings' }]}
+        breadcrumbTrail={breadcrumbTrail}
         title="Drawing register"
-        subtitle={`${rows.length} drawing${rows.length === 1 ? '' : 's'}${projectId ? ` in ${projectName(projectId)}` : ' across all projects'} · every revision preserved`}
-        actions={
-          <Button variant="primary" icon={CloudUpload} onClick={() => nav(uploadHref)}>
-            Upload drawings
-          </Button>
-        }
+        actions={<Button variant="primary" icon={CloudUpload} onClick={() => navigate(uploadHref)}>Upload drawings</Button>}
       />
 
-      <Stats>
-        <StatTile
-          label="Drawings"
-          value={rows.length}
-          meta={`${revisions} revision${revisions === 1 ? '' : 's'}`}
-          icon={<FileStack />}
-          active={!status}
-          onClick={() => setStatus('')}
-        />
-        <StatTile
-          label="For review"
-          value={count('For Review')}
-          icon={<Eye />}
-          tone="lilac"
-          active={status === 'For Review'}
-          onClick={() => setStatus(status === 'For Review' ? '' : 'For Review')}
-        />
-        <StatTile
-          label="Approved"
-          value={count('Approved')}
-          icon={<CheckCircle2 />}
-          tone="ok"
-          active={status === 'Approved'}
-          onClick={() => setStatus(status === 'Approved' ? '' : 'Approved')}
-        />
-        <StatTile
-          label="For construction"
-          value={count('For Construction')}
-          icon={<HardHat />}
-          tone="info"
-          active={status === 'For Construction'}
-          onClick={() => setStatus(status === 'For Construction' ? '' : 'For Construction')}
-        />
-        <StatTile
-          label="Superseded"
-          value={count('Superseded')}
-          icon={<Layers />}
-          active={status === 'Superseded'}
-          onClick={() => setStatus(status === 'Superseded' ? '' : 'Superseded')}
-        />
-      </Stats>
-
-      <div className="ds-filters">
-        <SearchInput value={q} onChange={setQ} placeholder="Search number, title, project…" />
-        <SelectInput
-          value={projectId}
-          onChange={(e) => setProject(e.target.value)}
-          aria-label="Project"
-          placeholder="All projects"
-        >
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </SelectInput>
-        <DrawingAreaFilter names={rows.map((drawing) => drawing.area?.name)} value={area} onChange={setArea} />
-        <SelectInput
-          value={discipline}
-          onChange={(e) => setDiscipline(e.target.value)}
-          aria-label="Discipline"
-          placeholder="All disciplines"
-        >
-          {DISCIPLINES.map((d) => (
-            <option key={d.value} value={d.value}>
-              {d.value}
-            </option>
-          ))}
-        </SelectInput>
-        <SelectInput
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          aria-label="Status"
-          placeholder="All statuses"
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </SelectInput>
-        <div style={{ flex: 1 }} />
-        <Segmented
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'grid', label: 'Grid', icon: LayoutGrid },
-            { value: 'list', label: 'List', icon: List },
-          ]}
-        />
-      </div>
-
-      {isLoading ? (
-        <Card>
-          <div style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading drawings…</div>
-        </Card>
-      ) : isError ? (
-        <Card>
-          <EmptyState
-            title="Couldn't load drawings"
-            text="The server didn't respond. Try again in a moment."
-          />
-        </Card>
-      ) : !filtered.length ? (
-        <Card>
-          <EmptyState
-            icon={FileStack}
-            title={rows.length ? 'No drawings match these filters' : 'No drawings yet'}
-            text={
-              rows.length
-                ? 'Clear a filter or search for something else.'
-                : 'Upload PDFs, DWG/DXF files or images to start the register.'
-            }
-            action={
-              rows.length ? (
-                <Button
-                  variant="soft"
-                  onClick={() => {
-                    setQ('');
-                    setDiscipline('');
-                    setArea('');
-                    setStatus('');
-                  }}
-                >
-                  Clear filters
-                </Button>
-              ) : (
-                <Button variant="soft" icon={CloudUpload} onClick={() => nav(uploadHref)}>
-                  Upload drawings
-                </Button>
-              )
-            }
-          />
-        </Card>
-      ) : view === 'grid' ? (
-        <div className="ds-cards">
-          {filtered.slice(0, shown).map((d) => {
-            const rev = latestRevision(d);
-            return (
-              <div
-                role="link"
-                tabIndex={0}
-                key={d.id}
-                className="ds-dcard"
-                onClick={() => nav(`/design-studio/${d.id}`)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') nav(`/design-studio/${d.id}`);
-                }}
-                data-testid={`drawing-card-${d.id}`}
-              >
-                <FileThumb
-                  name={rev?.filename || d.drawingNumber}
-                  mime={rev?.mime}
-                  src={rev?.url}
-                  size="lg"
-                />
-                <div className="ds-dcard__body">
-                  <span className="ds-dcard__num">{d.drawingNumber}</span>
-                  <span className="ds-dcard__title">
-                    {[d.title, d.roomName].filter(Boolean).join(' · ')}
-                  </span>
-                  <span className="ds-dcard__sub">
-                    {projectId ? phaseLabel(d.phaseCode) : projectName(d.projectId)} ·{' '}
-                    {d.discipline || '—'}
-                    {d.area?.name ? ` · ${d.area.name}` : ''}
-                  </span>
-                  <div className="ds-dcard__foot">
-                    <span className="ds-rev">
-                      Rev {rev?.revision || '—'}
-                      {d.revisions?.length > 1 ? ` · ${d.revisions.length}` : ''}
-                    </span>
-                    <Pill tone={statusTone(d.status)} size="sm">
-                      {d.status || 'Draft'}
-                    </Pill>
-                  </div>
-                </div>
-                <ApproveDrawingButton drawing={d} />
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <Card flush>
-          <div className="inos-table-wrap">
-            <table className="inos-table">
-              <thead>
-                <tr>
-                  <th />
-                  <th>Drawing no.</th>
-                  <th>Title</th>
-                  <th>Project</th>
-                  <th>Area Name</th>
-                  <th>Discipline</th>
-                  <th>Rev</th>
-                  <th>Status</th>
-                  <th>Sheet</th>
-                  <th className="num">Size</th>
-                  <th>Updated</th>
-                  <th>Approval</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.slice(0, shown).map((d) => {
-                  const rev = latestRevision(d);
-                  return (
-                    <tr
-                      key={d.id}
-                      className="is-clickable"
-                      onClick={() => nav(`/design-studio/${d.id}`)}
-                      data-testid={`drawing-row-${d.id}`}
-                    >
-                      <td style={{ width: 56 }}>
-                        <FileThumb
-                          name={rev?.filename || d.drawingNumber}
-                          mime={rev?.mime}
-                          src={rev?.url}
-                          size="sm"
-                        />
-                      </td>
-                      <td className="ds-mono" style={{ fontWeight: 650, fontSize: 13 }}>
-                        {d.drawingNumber}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>
-                        {[d.title, d.roomName].filter(Boolean).join(' · ')}
-                      </td>
-                      <td className="muted">{projectName(d.projectId)}</td>
-                      <td>{d.area?.name || '—'}</td>
-                      <td>{d.discipline || '—'}</td>
-                      <td>
-                        <span className="ds-rev">{rev?.revision || '—'}</span>
-                      </td>
-                      <td>
-                        <Pill tone={statusTone(d.status)} size="sm">
-                          {d.status || 'Draft'}
-                        </Pill>
-                      </td>
-                      <td className="muted">
-                        {[d.sheetSize, d.scale].filter(Boolean).join(' · ') || '—'}
-                      </td>
-                      <td className="num muted">{formatBytes(rev?.size)}</td>
-                      <td className="muted">{formatDate(updatedAt(d))}</td>
-                      <td>
-                        <ApproveDrawingButton drawing={d} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {!drawing && (
+        <>
+          <div className="ds-filters">
+            <SearchInput value={query} onChange={setQuery} placeholder="Search drawings…" />
+            <SelectInput
+              value={projectId}
+              aria-label="Project"
+              placeholder="All projects"
+              onChange={(event) => {
+                setShown(30);
+                navigate(registerHref(folder?.id, undefined, event.target.value), { replace: true });
+                setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
+              }}
+            >
+              {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+            </SelectInput>
+            <SelectInput
+              value={phase}
+              aria-label="Drawing phase"
+              placeholder="All phases"
+              onChange={(event) => {
+                setShown(30);
+                navigate(registerHref(undefined, undefined, projectId, event.target.value), { replace: true });
+                setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
+              }}
+            >
+              {PHASES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </SelectInput>
+            <SelectInput value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Status" placeholder="All statuses">
+              {STATUSES.map((value) => <option key={value} value={value}>{value}</option>)}
+            </SelectInput>
           </div>
-        </Card>
+          <DrawingAdvancedFilters
+            rows={[...filterRows.values()]}
+            categoryOptions={folders.filter((item) => item.id !== UNCATEGORIZED)}
+            filters={advancedFilters}
+            onChange={setAdvancedFilters}
+          />
+        </>
       )}
 
-      {!isLoading && filtered.length > shown && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-3)' }}>
-            Showing {shown} of {filtered.length}
-          </span>
-          <Button variant="secondary" onClick={() => setShown((n) => n + 30)}>
-            Show more
-          </Button>
+      {drawings.isLoading || (drawings.isFetching && !drawings.currentData) ? (
+        <Card><p role="status">Loading drawings…</p></Card>
+      ) : drawings.isError ? (
+        <Card><EmptyState title="Couldn't load drawings" action={<Button onClick={drawings.refetch}>Retry</Button>} /></Card>
+      ) : drawing ? (
+        <Card
+          title={drawingName}
+          subtitle={[drawing.drawingNumber, projectNames.get(drawing.projectId)].filter(Boolean).join(' · ')}
+          actions={<Button variant="secondary" onClick={() => navigate(detailsHref())}>Drawing details</Button>}
+        >
+          {revisions.length ? (
+            <ul className="ds-register-files" aria-label="Saved revisions">
+              {revisions.map((revision, index) => (
+                <li key={revision.id}>
+                  <FileThumb name={revision.filename} mime={revision.mime} size="sm" />
+                  <div className="ds-register-entry-text">
+                    <Link to={detailsHref(revision)}>{revision.filename || 'Drawing file'}</Link>
+                    <span>{[revision.revision && `Rev ${revision.revision}`, formatDate(createdAt(revision))].filter(Boolean).join(' · ')}</span>
+                  </div>
+                  {index === 0 && <Pill tone="info" size="sm">Latest</Pill>}
+                </li>
+              ))}
+            </ul>
+          ) : <EmptyState icon={FileStack} title="No revisions saved" />}
+        </Card>
+      ) : folder?.matching.length ? (
+        <Card flush>
+          <ul className="ds-register-files" aria-label="Drawings in this category">
+            {folder.matching.slice(0, shown).map((item) => {
+              const versions = sortedRevisions(item);
+              return (
+                <li key={item.id} data-testid={`drawing-row-${item.id}`}>
+                  <Folder className="ds-register-folder-icon" size={22} aria-hidden="true" />
+                  <div className="ds-register-entry-text">
+                    <Link to={registerHref(folder.id, item.id)}>{item.title || item.drawingNumber || 'Untitled drawing'}</Link>
+                    <span>{[item.drawingNumber, projectNames.get(item.projectId), `${versions.length} ${versions.length === 1 ? 'revision' : 'revisions'}`].filter(Boolean).join(' · ')}</span>
+                  </div>
+                  <Pill tone={statusTone(item.status)} size="sm">{item.status || 'Draft'}</Pill>
+                  <ApproveDrawingButton drawing={item} latest={versions[0]} />
+                </li>
+              );
+            })}
+          </ul>
+          {folder.matching.length > shown && (
+            <div className="ds-register-more"><Button variant="secondary" onClick={() => setShown(shown + 30)}>Show more</Button></div>
+          )}
+        </Card>
+      ) : !folder && visibleFolders.length ? (
+        <div className="ds-register-folders">
+          {visibleFolders.map((item) => (
+            <button type="button" className="ds-register-folder" key={item.id} onClick={() => openFolder(item.id)}>
+              <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />
+              <span className="ds-register-entry-text">
+                <strong>{item.name}</strong>
+                <span>{item.matching.length} {item.matching.length === 1 ? 'drawing' : 'drawings'}</span>
+              </span>
+            </button>
+          ))}
         </div>
+      ) : (
+        <Card>
+          <EmptyState
+            icon={Folder}
+            title={filtersActive ? 'No drawings match these filters' : folder ? 'This folder is empty' : 'No drawing categories yet'}
+            action={filtersActive && (
+              <Button variant="soft" onClick={() => {
+                setQuery('');
+                setStatus('');
+                setAdvancedFilters(EMPTY_DRAWING_FILTERS);
+              }}>Clear filters</Button>
+            )}
+          />
+        </Card>
       )}
     </Page>
   );

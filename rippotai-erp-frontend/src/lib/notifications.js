@@ -89,7 +89,7 @@ export function notificationDestination(notification) {
     project_phase: "/console/project-phases",
     project_type: "/console/project-structure",
     terms_template: "/console/terms-and-conditions",
-    unit: "/console/super-admin",
+    unit: "/console/activity",
     workflow_library: "/console/project-structure",
     role: "/console/roles-permissions",
     company_setting: "/console/company-profile",
