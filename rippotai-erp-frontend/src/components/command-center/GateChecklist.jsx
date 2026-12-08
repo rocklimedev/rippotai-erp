@@ -1,28 +1,28 @@
-import { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { Button, TextArea } from "@/components/inos";
+import { useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { Button, TextArea } from '@/components/inos';
 import {
   useGetCommandCenterGateReadinessQuery,
   useClearCommandCenterGateMutation,
   useReopenCommandCenterGateMutation,
   useTickCommandCenterConditionMutation,
-} from "@/api/projects/command-center.api";
+} from '@/api/projects/command-center.api';
 
 const message = (error) => {
   const value = error?.data?.message;
   return Array.isArray(value)
-    ? value.join("; ")
-    : value || "The gate could not be updated. Please retry.";
+    ? value.join('; ')
+    : value || 'The gate could not be updated. Please retry.';
 };
 
 export default function GateChecklist({ projectId, gate, onFlash }) {
   const { user } = useAuth();
   const permissions = user?.permissions ?? [];
-  const canRead = permissions.includes("gates:read");
-  const canClear = permissions.includes("gates:clear");
-  const [remarks, setRemarks] = useState("");
+  const canRead = permissions.includes('gates:read');
+  const canClear = permissions.includes('gates:clear');
+  const [remarks, setRemarks] = useState('');
   const [override, setOverride] = useState(false);
-  const [actionError, setActionError] = useState("");
+  const [actionError, setActionError] = useState('');
   const {
     currentData: readiness,
     isFetching,
@@ -38,16 +38,10 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
   const [clear, clearState] = useClearCommandCenterGateMutation();
   const [reopen, reopenState] = useReopenCommandCenterGateMutation();
   const [tick, tickState] = useTickCommandCenterConditionMutation();
-  const busy =
-    isFetching ||
-    clearState.isLoading ||
-    reopenState.isLoading ||
-    tickState.isLoading;
-  const cleared = (readiness?.status ?? gate.status) === "CLEARED";
+  const busy = isFetching || clearState.isLoading || reopenState.isLoading || tickState.isLoading;
+  const cleared = (readiness?.status ?? gate.status) === 'CLEARED';
   const canOverride =
-    canClear &&
-    permissions.includes("gates:override") &&
-    gate.allowsOverride === true;
+    canClear && permissions.includes('gates:override') && gate.allowsOverride === true;
   const readyToClear =
     readiness &&
     !error &&
@@ -56,7 +50,7 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
     (readiness.isReady || (canOverride && override && remarks.trim()));
 
   async function act(mutation, body, conditionId) {
-    setActionError("");
+    setActionError('');
     try {
       await mutation({
         projectId,
@@ -64,24 +58,22 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
         conditionId,
         body,
       }).unwrap();
-      setRemarks("");
+      setRemarks('');
       setOverride(false);
-      onFlash?.("Gate updated.");
+      onFlash?.('Gate updated.');
     } catch (failure) {
       setActionError(message(failure));
     }
   }
 
-  const canReopen = cleared && permissions.includes("gates:reopen");
+  const canReopen = cleared && permissions.includes('gates:reopen');
   const canSignOff = !cleared && canClear;
 
   return (
     <section className="cc-gate" aria-label={gate.gateName}>
       <h4 className="cc-gate__title">{gate.gateName}</h4>
       {!canRead ? (
-        <p className="cc-gate__note">
-          Gate read permission is required to use gate actions.
-        </p>
+        <p className="cc-gate__note">Gate read permission is required to use gate actions.</p>
       ) : (
         <>
           {isFetching && !readiness && <p role="status">Checking gate…</p>}
@@ -93,30 +85,24 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
           {readiness && !error && (
             <>
               {!readiness.unlockedByPreviousGate && (
-                <p className="cc-gate__warn">
-                  Clear {readiness.previousGateCode} first.
-                </p>
+                <p className="cc-gate__warn">Clear {readiness.previousGateCode} first.</p>
               )}
               {canSignOff && (
                 <div className="cc-gate__actions">
                   {readiness.conditions
-                    .filter((condition) => condition.type === "MANUAL_APPROVAL")
+                    .filter((condition) => condition.type === 'MANUAL_APPROVAL')
                     .map((condition) => (
                       <Button
                         key={condition.conditionId}
-                        variant={condition.passed ? "ghost" : "secondary"}
+                        variant={condition.passed ? 'ghost' : 'secondary'}
                         size="sm"
                         disabled={busy || !readiness.unlockedByPreviousGate}
                         onClick={() =>
-                          act(
-                            tick,
-                            { ticked: !condition.passed, remarks },
-                            condition.conditionId,
-                          )
+                          act(tick, { ticked: !condition.passed, remarks }, condition.conditionId)
                         }
                       >
-                        {condition.passed ? "Remove confirmation for" : "Confirm"}{" "}
-                        {condition.label.replace(/^Approved:\s*/i, "")}
+                        {condition.passed ? 'Remove confirmation for' : 'Confirm'}{' '}
+                        {condition.label.replace(/^Approved:\s*/i, '')}
                       </Button>
                     ))}
                 </div>
@@ -176,9 +162,7 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
                   </Button>
                 )}
                 {!canSignOff && !canReopen && (
-                  <p className="cc-gate__note">
-                    No gate actions available.
-                  </p>
+                  <p className="cc-gate__note">No gate actions available.</p>
                 )}
               </div>
             </>

@@ -271,12 +271,6 @@ export class UsersService {
       }
       const updatedUser = await this.findOne(id);
 
-      // === Activity Log & Notification ===
-      await this.notificationForUserService.notifyUserUpdated(
-        updatedUser,
-        actor?.id,
-      );
-
       return updatedUser;
     } catch (err) {
       if (err instanceof UniqueConstraintError) {
@@ -313,12 +307,8 @@ export class UsersService {
 
       const updatedUser = await this.findOne(id);
 
-      // === Activity Log & Notification ===
+      // === Activity Log ===
       await this.activityLogForUserService.logUserProfileUpdated(
-        updatedUser,
-        actorId,
-      );
-      await this.notificationForUserService.notifyUserProfileUpdated(
         updatedUser,
         actorId,
       );
@@ -372,12 +362,8 @@ export class UsersService {
 
     const updatedUser = await this.findOne(id);
 
-    // === Activity Log & Notification ===
+    // === Activity Log ===
     await this.activityLogForUserService.logAvatarUpdated(updatedUser, actorId);
-    await this.notificationForUserService.notifyAvatarUpdated(
-      updatedUser,
-      actorId,
-    );
 
     return updatedUser;
   }

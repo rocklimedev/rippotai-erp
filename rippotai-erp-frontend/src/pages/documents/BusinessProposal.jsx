@@ -322,12 +322,13 @@ export function BusinessProposalAll() {
                               </button>
                               <button
                                 onClick={() => deleteDoc(r)}
-                                disabled={r.isLocked}
+                                disabled={r.isLocked || r.status === 'approved' ||
+                                  r.versions?.some((version) => version.status === 'approved')}
                                 className="p-1.5 rounded hover:bg-[#F4E1D6] text-[#B04D26] disabled:opacity-40 disabled:cursor-not-allowed"
                                 title={
-                                  r.isLocked
-                                    ? "Approved — unapprove to delete."
-                                    : "Delete"
+                                  r.status === 'approved' || r.versions?.some((version) => version.status === 'approved')
+                                    ? 'Approved documents cannot be deleted'
+                                    : 'Delete'
                                 }
                                 data-testid={`doc-delete-${r.id}`}
                               >

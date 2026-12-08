@@ -5,6 +5,8 @@ export const DOCUMENT_PREFILL_SEQUENCE = [
   { id: 'site-recce', model: 'SiteRecce' },
   { id: 'scope-of-work', model: 'ScopeOfWork' },
   { id: 'business-proposal', model: 'BudgetEstimate' },
+  { id: 'payment-schedule', model: 'PaymentSchedule' },
+  { id: 'plan-of-action', model: 'PlanOfAction' },
   { id: 'planner-consultancy', model: 'ProjectPlanner', type: 'CONSULTANCY' },
   { id: 'planner-pmc', model: 'ProjectPlanner', type: 'PMC' },
   {
@@ -12,8 +14,6 @@ export const DOCUMENT_PREFILL_SEQUENCE = [
     model: 'ProjectPlanner',
     type: 'VENDOR_PROCUREMENT',
   },
-  { id: 'payment-schedule', model: 'PaymentSchedule' },
-  { id: 'plan-of-action', model: 'PlanOfAction' },
   { id: 'material-procurement-sheet', model: 'MaterialProcurement' },
   { id: 'boq-vendor-comparison', model: '' },
   { id: 'boq', model: 'Boq' },

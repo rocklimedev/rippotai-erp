@@ -1,25 +1,20 @@
-import React from "react";
+import React from 'react';
 
 /* INOS module icons — "frosted duotone".
    A solid ink-green back shape sits behind a pale sage glass shape; where they
    overlap, the green shows through blurred, like frosted glass. White or green
    glyph details sit on top. viewBox 80×80, artwork kept inside 8–72.        */
 
-const P = "#1F453B"; // brand ink green
-const GLASS = "#B8CCBF"; // sage glass
-const W = "#FFFFFF";
+const P = '#1F453B'; // brand ink green
+const GLASS = '#B8CCBF'; // sage glass
+const W = '#FFFFFF';
 
 function Glass({ id, back, front, glyph }) {
   const f = `inos-blur-${id}`;
   const c = `inos-clip-${id}`;
   const g = `inos-sheen-${id}`;
   return (
-    <svg
-      viewBox="0 0 80 80"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
       <defs>
         <filter id={f} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="4" />
@@ -54,27 +49,16 @@ const make = (id, parts) => {
 
 /* ---------------------------------------------------------------- apps */
 
-export const IconProjects = make("projects", {
+export const IconProjects = make('projects', {
   back: <path d="M24 14h14l5 5h19a5 5 0 0 1 5 5v22H24z" />,
   front: (
     <path d="M13 29a6 6 0 0 1 6-6h13l5 5h23a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H19a6 6 0 0 1-6-6z" />
   ),
-  glyph: (
-    <path d="M24 53h18" stroke={W} strokeWidth="3.5" strokeLinecap="round" />
-  ),
+  glyph: <path d="M24 53h18" stroke={W} strokeWidth="3.5" strokeLinecap="round" />,
 });
 
-export const IconDesignStudio = make("design", {
-  back: (
-    <rect
-      x="44"
-      y="8"
-      width="11"
-      height="44"
-      rx="3"
-      transform="rotate(35 49.5 30)"
-    />
-  ),
+export const IconDesignStudio = make('design', {
+  back: <rect x="44" y="8" width="11" height="44" rx="3" transform="rotate(35 49.5 30)" />,
   front: <rect x="12" y="24" width="46" height="44" rx="7" />,
   glyph: (
     <g stroke={W} strokeWidth="2.5" strokeLinecap="round">
@@ -83,7 +67,7 @@ export const IconDesignStudio = make("design", {
   ),
 });
 
-export const IconCRM = make("crm", {
+export const IconCRM = make('crm', {
   back: (
     <>
       <circle cx="56" cy="22" r="10" />
@@ -100,17 +84,8 @@ export const IconCRM = make("crm", {
   ),
 });
 
-export const IconLedger = make("ledger", {
-  back: (
-    <rect
-      x="20"
-      y="10"
-      width="38"
-      height="26"
-      rx="5"
-      transform="rotate(-8 39 23)"
-    />
-  ),
+export const IconLedger = make('ledger', {
+  back: <rect x="20" y="10" width="38" height="26" rx="5" transform="rotate(-8 39 23)" />,
   front: (
     <path d="M12 30a7 7 0 0 1 7-7h9a6 6 0 0 0 12 0h21a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H19a7 7 0 0 1-7-7z" />
   ),
@@ -121,15 +96,13 @@ export const IconLedger = make("ledger", {
   ),
 });
 
-export const IconSiteOperations = make("siteops", {
+export const IconSiteOperations = make('siteops', {
   back: <path d="M16 52h48l7 17H9z" />,
-  front: (
-    <path d="M40 8c11 0 19 8 19 19 0 13-15 27-19 31-4-4-19-18-19-31 0-11 8-19 19-19z" />
-  ),
+  front: <path d="M40 8c11 0 19 8 19 19 0 13-15 27-19 31-4-4-19-18-19-31 0-11 8-19 19-19z" />,
   glyph: <circle cx="40" cy="27" r="6.5" fill={W} />,
 });
 
-export const IconMaterials = make("procure", {
+export const IconMaterials = make('procure', {
   back: <path d="M28 30v-6a12 12 0 0 1 24 0v6h-6v-6a6 6 0 0 0-12 0v6z" />,
   front: <rect x="14" y="26" width="52" height="42" rx="9" />,
   glyph: (
@@ -140,7 +113,7 @@ export const IconMaterials = make("procure", {
   ),
 });
 
-export const IconInventory = make("inventory", {
+export const IconInventory = make('inventory', {
   back: <rect x="30" y="8" width="36" height="30" rx="5" />,
   front: <rect x="12" y="26" width="46" height="42" rx="7" />,
   glyph: (
@@ -151,7 +124,7 @@ export const IconInventory = make("inventory", {
   ),
 });
 
-export const IconTasks = make("tasks", {
+export const IconTasks = make('tasks', {
   back: (
     <path
       d="M24 38l12 12 26-28"
@@ -166,7 +139,7 @@ export const IconTasks = make("tasks", {
   glyph: null,
 });
 
-export const IconCalendar = make("calendar", {
+export const IconCalendar = make('calendar', {
   back: (
     <>
       <rect x="23" y="8" width="8" height="18" rx="4" />
@@ -188,7 +161,7 @@ export const IconCalendar = make("calendar", {
     </text>
   ),
 });
-export const IconDesign = make("design-app", {
+export const IconDesign = make('design-app', {
   back: <path d="M50 10l20 20-22 22-20-20z" />,
   front: <rect x="12" y="30" width="48" height="40" rx="8" />,
   glyph: (
@@ -198,7 +171,7 @@ export const IconDesign = make("design-app", {
     </g>
   ),
 });
-export const IconCommandCenter = make("command", {
+export const IconCommandCenter = make('command', {
   back: <circle cx="50" cy="40" r="22" />,
   front: <circle cx="30" cy="40" r="22" />,
   glyph: (
@@ -209,7 +182,7 @@ export const IconCommandCenter = make("command", {
   ),
 });
 
-export const IconAdminConsole = make("admin", {
+export const IconAdminConsole = make('admin', {
   back: (
     <>
       <circle cx="56" cy="20" r="9" />
@@ -225,13 +198,13 @@ export const IconAdminConsole = make("admin", {
   ),
 });
 
-export const IconAutomation = make("automation", {
+export const IconAutomation = make('automation', {
   back: <circle cx="52" cy="30" r="15" />,
   front: <rect x="8" y="30" width="54" height="28" rx="14" />,
   glyph: <circle cx="22" cy="44" r="9" fill={W} />,
 });
 
-export const IconDashboard = make("dashboard", {
+export const IconDashboard = make('dashboard', {
   back: (
     <>
       <rect x="40" y="10" width="28" height="28" rx="7" />
@@ -247,7 +220,7 @@ export const IconDashboard = make("dashboard", {
   glyph: null,
 });
 
-export const IconSettings = make("settings", {
+export const IconSettings = make('settings', {
   back: (
     <>
       <circle cx="54" cy="26" r="9" />
@@ -263,7 +236,7 @@ export const IconSettings = make("settings", {
   glyph: null,
 });
 
-export const IconBuild = make("build", {
+export const IconBuild = make('build', {
   back: (
     <>
       {/* Rear building structure */}
@@ -287,13 +260,7 @@ export const IconBuild = make("build", {
     </>
   ),
   glyph: (
-    <g
-      stroke={W}
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    >
+    <g stroke={W} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
       <path d="M22 39h7M22 47h7" />
       <path d="M53 44h7M53 52h7" />
     </g>
@@ -302,7 +269,7 @@ export const IconBuild = make("build", {
 
 /* ---------------------------------------------------------------- extra keys still referenced */
 
-export const IconBoq = make("boq", {
+export const IconBoq = make('boq', {
   back: <rect x="40" y="18" width="30" height="44" rx="10" />,
   front: <rect x="10" y="12" width="46" height="56" rx="10" />,
   glyph: (
@@ -312,7 +279,7 @@ export const IconBoq = make("boq", {
   ),
 });
 
-export const IconVendors = make("vendors", {
+export const IconVendors = make('vendors', {
   back: (
     <>
       <circle cx="54" cy="24" r="10" />
@@ -328,7 +295,7 @@ export const IconVendors = make("vendors", {
   glyph: null,
 });
 
-export const IconClients = make("clients", {
+export const IconClients = make('clients', {
   back: <circle cx="54" cy="22" r="12" />,
   front: <rect x="10" y="26" width="52" height="40" rx="8" />,
   glyph: (
@@ -339,7 +306,7 @@ export const IconClients = make("clients", {
   ),
 });
 
-export const IconLeads = make("leads", {
+export const IconLeads = make('leads', {
   back: (
     <>
       <circle cx="58" cy="18" r="9" />
@@ -352,26 +319,15 @@ export const IconLeads = make("leads", {
   glyph: <path d="M24 30c-4-4-10 1-5 6l5 5 5-5c5-5-1-10-5-6z" fill={W} />,
 });
 
-export const IconDocuments = make("documents", {
-  back: (
-    <rect
-      x="26"
-      y="10"
-      width="36"
-      height="44"
-      rx="6"
-      transform="rotate(8 44 32)"
-    />
-  ),
+export const IconDocuments = make('documents', {
+  back: <rect x="26" y="10" width="36" height="44" rx="6" transform="rotate(8 44 32)" />,
   front: (
     <path d="M10 32a6 6 0 0 1 6-6h14l5 5h29a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" />
   ),
-  glyph: (
-    <path d="M22 54h20" stroke={W} strokeWidth="3.5" strokeLinecap="round" />
-  ),
+  glyph: <path d="M22 54h20" stroke={W} strokeWidth="3.5" strokeLinecap="round" />,
 });
 
-export const IconNotes = make("notes", {
+export const IconNotes = make('notes', {
   back: <rect x="34" y="10" width="34" height="40" rx="6" />,
   front: <rect x="12" y="22" width="40" height="48" rx="7" />,
   glyph: (

@@ -1,9 +1,5 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
-import { ApprovalPolicyService } from '../doc-flow/approval-policy.service';
-import {
-  downloadDisposition,
-  projectDownloadName,
-} from '@/common/download-name';
+import { downloadDisposition } from '@/common/download-name';
 import {
   BadRequestException,
   Body,
@@ -33,7 +29,6 @@ import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 export class DrawingsController {
   constructor(
     private readonly drawingsService: DrawingsService,
-    private readonly approvalPolicy: ApprovalPolicyService,
   ) {}
 
   @RequirePermission('drawings:create')
@@ -122,14 +117,13 @@ export class DrawingsController {
     @UploadedFile() file: Express.Multer.File,
     @Req() req: any,
   ) {
-    if (
-      String(dto.status).toLowerCase() === 'approved' ||
-      String(dto.status).toLowerCase() === 'rejected'
-    )
-      await this.approvalPolicy.assertDecision(req.user, 'drawing', id);
-    return this.drawingsService.addRevision(id, req.user?.id
-      ? { ...dto, uploadedBy: req.user.id, uploadedByName: req.user.name }
-      : dto, file);
+    return this.drawingsService.addRevision(
+      id,
+      req.user?.id
+        ? { ...dto, uploadedBy: req.user.id, uploadedByName: req.user.name }
+        : dto,
+      file,
+    );
   }
 
   @RequirePermission('drawings:read')
@@ -153,19 +147,9 @@ export class DrawingsController {
     }
 
     if (res.destroyed || res.writableEnded) return;
-    const project = await this.drawingsService.projectName(drawing.projectId);
-    if (res.destroyed || res.writableEnded) return;
     res.setHeader(
       'Content-Disposition',
-      downloadDisposition(
-        projectDownloadName({
-          project,
-          document: drawing.title || revision.filename || drawing.drawingNumber,
-          date: revision.issueDate || revision.createdAt,
-          version: revision.revision,
-          source: revision.filename || revision.storageFilename,
-        }),
-      ),
+      downloadDisposition(revision.filename || drawing.title || 'Drawing'),
     );
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('Content-Type', revision.mime ?? 'application/octet-stream');

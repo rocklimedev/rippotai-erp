@@ -1,19 +1,24 @@
-import { baseApi } from "../../store/baseApi";
-import { documentUploadTags } from "./document.api";
+import { baseApi } from '../../store/baseApi';
+import { documentUploadTags } from './document.api';
 
 export const drawingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDrawingAreas: builder.query({
       query: (projectId) => `/drawings/projects/${projectId}/areas`,
-      providesTags: (_result, _error, projectId) => [{ type: 'ProjectLocation', id: `PROJECT-${projectId}` }],
+      providesTags: (_result, _error, projectId) => [
+        { type: 'ProjectLocation', id: `PROJECT-${projectId}` },
+      ],
     }),
     getDocumentAreas: builder.query({
       query: (projectId) => `/documents/projects/${projectId}/areas`,
-      providesTags: (_result, _error, projectId) => [{ type: 'ProjectLocation', id: `PROJECT-${projectId}` }],
+      providesTags: (_result, _error, projectId) => [
+        { type: 'ProjectLocation', id: `PROJECT-${projectId}` },
+      ],
     }),
     approveDrawing: builder.mutation({
-      query: (id) => ({ url: `/drawings/${id}/approve`, method: "POST" }),
-      invalidatesTags: (result, error) => error ? [] : ["Drawing", "DrawingRevision", ...documentUploadTags],
+      query: (id) => ({ url: `/drawings/${id}/approve`, method: 'POST' }),
+      invalidatesTags: (result, error) =>
+        error ? [] : ['Drawing', 'DrawingRevision', ...documentUploadTags],
     }),
     // =========================================================
     // Get all drawings (optionally filtered by projectId,
@@ -25,7 +30,7 @@ export const drawingApi = baseApi.injectEndpoints({
         const { projectId, discipline, status, phaseCode } = params || {};
 
         return {
-          url: "/drawings",
+          url: '/drawings',
           params: {
             ...(projectId ? { projectId } : {}),
             ...(discipline ? { discipline } : {}),
@@ -38,12 +43,12 @@ export const drawingApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map(({ id }) => ({
-                type: "Drawing",
+                type: 'Drawing',
                 id,
               })),
-              { type: "Drawing", id: "LIST" },
+              { type: 'Drawing', id: 'LIST' },
             ]
-          : [{ type: "Drawing", id: "LIST" }],
+          : [{ type: 'Drawing', id: 'LIST' }],
     }),
 
     // =========================================================
@@ -51,8 +56,8 @@ export const drawingApi = baseApi.injectEndpoints({
     // GET /drawings/:id
     // =========================================================
     getDrawingById: builder.query({
-      query: (id) => `/drawings/${id}`,
-      providesTags: (result, error, id) => [{ type: "Drawing", id }],
+      query: (id) => ({ url: `/drawings/${id}`, cache: 'no-store' }),
+      providesTags: (result, error, id) => [{ type: 'Drawing', id }],
     }),
 
     // =========================================================
@@ -61,11 +66,11 @@ export const drawingApi = baseApi.injectEndpoints({
     // =========================================================
     createDrawing: builder.mutation({
       query: (data) => ({
-        url: "/drawings",
-        method: "POST",
+        url: '/drawings',
+        method: 'POST',
         body: data,
       }),
-      invalidatesTags: [{ type: "Drawing", id: "LIST" }],
+      invalidatesTags: [{ type: 'Drawing', id: 'LIST' }],
     }),
 
     // =========================================================
@@ -75,13 +80,13 @@ export const drawingApi = baseApi.injectEndpoints({
     updateDrawing: builder.mutation({
       query: ({ id, data }) => ({
         url: `/drawings/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body: data,
       }),
       invalidatesTags: (result, error, { id }) => [
         ...documentUploadTags,
-        { type: "Drawing", id },
-        { type: "Drawing", id: "LIST" },
+        { type: 'Drawing', id },
+        { type: 'Drawing', id: 'LIST' },
       ],
     }),
 
@@ -92,11 +97,11 @@ export const drawingApi = baseApi.injectEndpoints({
     deleteDrawing: builder.mutation({
       query: (id) => ({
         url: `/drawings/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
       invalidatesTags: (result, error, id) => [
-        { type: "Drawing", id },
-        { type: "Drawing", id: "LIST" },
+        { type: 'Drawing', id },
+        { type: 'Drawing', id: 'LIST' },
       ],
     }),
 
@@ -117,20 +122,22 @@ export const drawingApi = baseApi.injectEndpoints({
         });
 
         if (file) {
-          formData.append("file", file);
+          formData.append('file', file);
         }
 
         return {
           url: `/drawings/${id}/revisions`,
-          method: "POST",
+          method: 'POST',
           body: formData,
         };
       },
       invalidatesTags: (result, error, { id }) => [
         ...documentUploadTags,
-        { type: "Drawing", id },
-        { type: "Drawing", id: "LIST" },
-        { type: "DrawingRevision", id: `DRAWING-${id}` },
+        { type: 'Drawing', id },
+        { type: 'Drawing', id: 'LIST' },
+        { type: 'DrawingRevision', id: `DRAWING-${id}` },
+        { type: 'RecordContext', id: `drawing:${id}` },
+        { type: 'DocReviews', id: `drawing:${id}` },
       ],
     }),
 
@@ -144,17 +151,17 @@ export const drawingApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map(({ id }) => ({
-                type: "DrawingRevision",
+                type: 'DrawingRevision',
                 id,
               })),
               {
-                type: "DrawingRevision",
+                type: 'DrawingRevision',
                 id: `DRAWING-${drawingId}`,
               },
             ]
           : [
               {
-                type: "DrawingRevision",
+                type: 'DrawingRevision',
                 id: `DRAWING-${drawingId}`,
               },
             ],
@@ -178,16 +185,16 @@ export const drawingApi = baseApi.injectEndpoints({
     deleteDrawingRevision: builder.mutation({
       query: ({ drawingId, revisionId }) => ({
         url: `/drawings/${drawingId}/revisions/${revisionId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
       invalidatesTags: (result, error, { drawingId, revisionId }) => [
-        { type: "Drawing", id: drawingId },
+        { type: 'Drawing', id: drawingId },
         {
-          type: "DrawingRevision",
+          type: 'DrawingRevision',
           id: revisionId,
         },
         {
-          type: "DrawingRevision",
+          type: 'DrawingRevision',
           id: `DRAWING-${drawingId}`,
         },
       ],

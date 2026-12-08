@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
-import api from '@/lib/api';
+import { dashboardRefreshOptions, useGetAppBadgesQuery } from '@/api/reports/dashboard.api';
 import { useAuth } from '@/context/AuthContext';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { APP_META, LANDING_ORDER } from '@/config/appNav';
@@ -12,7 +12,7 @@ import { useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
 import '../components/shell/shell.css';
 
 const BADGE_MAP = {
-  ledger: 'boq',
+  build: 'boq',
   calendar: 'calendar',
 };
 
@@ -87,27 +87,22 @@ function ContinueWorking() {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [badges, setBadges] = useState({});
+  const { data: badges = {} } = useGetAppBadgesQuery(user?.id, {
+    ...dashboardRefreshOptions,
+    skip: !user?.id,
+  });
 
   useEffect(() => {
     document.title = 'Home · INOS';
-    api
-      .get('/v1/dashboard/app-badges')
-      .then((r) => setBadges(r.data || {}))
-      .catch(() => {});
   }, []);
 
   const firstName = (user?.name || '').split(' ')[0];
-  const today = useMemo(
-    () =>
-      new Date().toLocaleDateString('en-IN', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
-    [],
-  );
+  const today = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <div className="inos-launcher" data-testid="landing-page">

@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const cdnApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,24 +14,29 @@ export const cdnApi = baseApi.injectEndpoints({
       query: (url) => ({ url: '/nas/test/copy', method: 'POST', body: { url } }),
     }),
     nasStatus: builder.query({
-      query: () => "/nas/status",
+      query: () => '/nas/status',
       keepUnusedDataFor: 0,
     }),
     uploadFileToCdn: builder.mutation({
       query: (file) => {
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
-          url: "/cdn/upload",
-          method: "POST",
+          url: '/cdn/upload',
+          method: 'POST',
           body: formData,
         };
       },
-      invalidatesTags: ["Cdn"],
+      invalidatesTags: ['Cdn'],
     }),
   }),
   overrideExisting: false,
 });
 
-export const { useUploadFileToCdnMutation, useNasStatusQuery, useNasTestUploadMutation, useNasTestCopyMutation } = cdnApi;
+export const {
+  useUploadFileToCdnMutation,
+  useNasStatusQuery,
+  useNasTestUploadMutation,
+  useNasTestCopyMutation,
+} = cdnApi;

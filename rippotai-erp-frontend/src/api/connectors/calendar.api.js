@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 /* -------------------------------------------------------------------------- */
 /* Owner helpers                                                              */
@@ -6,7 +6,7 @@ import { baseApi } from "../../store/baseApi";
 
 const getOwnerKey = () => {
   try {
-    const raw = sessionStorage.getItem("bc_user");
+    const raw = sessionStorage.getItem('bc_user');
 
     if (!raw) {
       return null;
@@ -22,7 +22,7 @@ const getOwnerKey = () => {
 
 const encode = (value) => encodeURIComponent(String(value));
 
-const getErrorMessage = (error, fallback = "Something went wrong") => {
+const getErrorMessage = (error, fallback = 'Something went wrong') => {
   return (
     error?.data?.message ||
     error?.data?.zohoResponse?.message ||
@@ -47,7 +47,7 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         return {
@@ -55,7 +55,7 @@ export const calendarApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CalendarEvents"],
+      providesTags: ['CalendarEvents'],
     }),
 
     getCalendar: builder.query({
@@ -63,21 +63,19 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         return {
-          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(
-            calendarUid,
-          )}`,
+          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(calendarUid)}`,
         };
       },
 
-      providesTags: ["CalendarEvents"],
+      providesTags: ['CalendarEvents'],
     }),
 
     /* ---------------------------------------------------------------------- */
@@ -90,22 +88,20 @@ export const calendarApi = baseApi.injectEndpoints({
         calendarUid,
         range,
         byinstance = true,
-        timezone = "Asia/Kolkata",
+        timezone = 'Asia/Kolkata',
       }) => {
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         return {
-          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(
-            calendarUid,
-          )}/events`,
+          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(calendarUid)}/events`,
 
           params: {
             ...(range ? { range: JSON.stringify(range) } : {}),
@@ -115,7 +111,7 @@ export const calendarApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CalendarEvents"],
+      providesTags: ['CalendarEvents'],
     }),
 
     getCalendarEvent: builder.query({
@@ -123,15 +119,15 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         if (!eventUid) {
-          throw new Error("Event UID is required");
+          throw new Error('Event UID is required');
         }
 
         return {
@@ -141,7 +137,7 @@ export const calendarApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CalendarEvents"],
+      providesTags: ['CalendarEvents'],
     }),
 
     /* ---------------------------------------------------------------------- */
@@ -153,24 +149,22 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         return {
-          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(
-            calendarUid,
-          )}/events`,
-          method: "POST",
+          url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(calendarUid)}/events`,
+          method: 'POST',
 
           body,
         };
       },
 
-      invalidatesTags: ["CalendarEvents"],
+      invalidatesTags: ['CalendarEvents'],
     }),
 
     /* ---------------------------------------------------------------------- */
@@ -182,28 +176,28 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         if (!eventUid) {
-          throw new Error("Event UID is required");
+          throw new Error('Event UID is required');
         }
 
         return {
           url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(
             calendarUid,
           )}/events/${encode(eventUid)}`,
-          method: "PUT",
+          method: 'PUT',
 
           body,
         };
       },
 
-      invalidatesTags: ["CalendarEvents"],
+      invalidatesTags: ['CalendarEvents'],
     }),
 
     /* ---------------------------------------------------------------------- */
@@ -215,28 +209,28 @@ export const calendarApi = baseApi.injectEndpoints({
         const ownerKey = suppliedOwnerKey ?? getOwnerKey();
 
         if (!ownerKey) {
-          throw new Error("Unable to identify the current user");
+          throw new Error('Unable to identify the current user');
         }
 
         if (!calendarUid) {
-          throw new Error("Calendar UID is required");
+          throw new Error('Calendar UID is required');
         }
 
         if (!eventUid) {
-          throw new Error("Event UID is required");
+          throw new Error('Event UID is required');
         }
 
         return {
           url: `/zoho/calendar/${encode(ownerKey)}/calendars/${encode(
             calendarUid,
           )}/events/${encode(eventUid)}`,
-          method: "DELETE",
+          method: 'DELETE',
 
           ...(body ? { body } : {}),
         };
       },
 
-      invalidatesTags: ["CalendarEvents"],
+      invalidatesTags: ['CalendarEvents'],
     }),
   }),
 

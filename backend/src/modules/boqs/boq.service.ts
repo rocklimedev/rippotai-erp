@@ -43,7 +43,7 @@ import { User } from '../users/models/user.model';
 import { TermsService } from '../metas/terms.service';
 import { ApplyTermsDto } from '../metas/dto/apply-terms.dto';
 import { Client } from '../clients/models/client.model';
-const LOCKED_STATUSES = [
+export const LOCKED_STATUSES = [
   BoqStatus.APPROVED,
   BoqStatus.FINAL,
   BoqStatus.AWAITING_APPROVAL,
@@ -419,11 +419,13 @@ export class BoqService {
     return this.findOne(boqId);
   }
   async update(id: string, dto: UpdateBoqDto, actorId?: string) {
-    const boq = await this.getOrThrow(id);
-    this.assertEditable(boq);
-    const statusChanged = dto.status && dto.status !== boq.status;
-
-    await boq.update({ ...dto, updated_by: actorId ?? null });
+    const { boq, statusChanged } = await this.sequelize.transaction(async (transaction) => {
+      const boq = await this.getOrThrow(id, transaction);
+      this.assertEditable(boq);
+      const statusChanged = dto.status && dto.status !== boq.status;
+      await boq.update({ ...dto, updated_by: actorId ?? null }, { transaction });
+      return { boq, statusChanged };
+    });
 
     await this.activity.log({
       boq_id: boq.id,
@@ -438,8 +440,12 @@ export class BoqService {
   }
 
   async remove(id: string, actorId?: string) {
-    const boq = await this.getOrThrow(id);
-    await boq.destroy();
+    const boq = await this.sequelize.transaction(async (transaction) => {
+      const current = await this.getOrThrow(id, transaction);
+      this.assertEditable(current);
+      await current.destroy({ transaction });
+      return current;
+    });
 
     await this.activity.log({
       boq_id: id,
@@ -543,17 +549,18 @@ export class BoqService {
     if (!actorId?.trim()) {
       throw new UnauthorizedException('An authenticated BOQ actor is required');
     }
-    const boq = await this.getOrThrow(id);
-    if (boq.status !== BoqStatus.AWAITING_APPROVAL) {
-      throw new BadRequestException(
-        'Only BOQs awaiting approval can be approved',
-      );
-    }
-    await boq.update({
-      status: BoqStatus.APPROVED,
-      locked: true,
-      approved_at: new Date(),
-      approved_by: actorId,
+    const boq = await this.sequelize.transaction(async (transaction) => {
+      const current = await this.getOrThrow(id, transaction);
+      if (current.status !== BoqStatus.AWAITING_APPROVAL) {
+        throw new BadRequestException('Only BOQs awaiting approval can be approved');
+      }
+      await current.update({
+        status: BoqStatus.APPROVED,
+        locked: true,
+        approved_at: new Date(),
+        approved_by: actorId,
+      }, { transaction });
+      return current;
     });
 
     await this.activity.log({
@@ -1210,12 +1217,9 @@ export class BoqService {
     const boq = await this.getOrThrow(boqId);
     const item = await this.getItemOrThrow(boqId, itemId);
 
-    // Visibility toggling is explicitly allowed even on a locked BOQ —
-    // it doesn't change priced content, only what's included in the
-    // client PDF export.
+    this.assertEditable(boq);
     const onlyTogglingVisibility =
-      Object.keys(dto).every((k) => k === 'hidden') && dto.hidden !== undefined;
-    if (!onlyTogglingVisibility) this.assertEditable(boq);
+      Object.keys(dto).every((key) => key === 'hidden') && dto.hidden !== undefined;
 
     if (dto.boq_category_id && dto.boq_category_id !== item.boq_category_id) {
       await this.getCategoryOrThrow(boqId, dto.boq_category_id);
@@ -1578,18 +1582,17 @@ export class BoqService {
     }
   }
 
-  private async getOrThrow(id: string) {
-    const boq = await this.boqModel.findByPk(id);
+  private async getOrThrow(id: string, transaction?: Transaction) {
+    const boq = await this.boqModel.findByPk(
+      id,
+      transaction ? { transaction, lock: transaction.LOCK.UPDATE } : undefined,
+    );
     if (!boq) throw new NotFoundException('BOQ not found');
     return boq;
   }
 
   private async lockEditableBoq(id: string, transaction: Transaction) {
-    const boq = await this.boqModel.findByPk(id, {
-      transaction,
-      lock: transaction.LOCK.UPDATE,
-    });
-    if (!boq) throw new NotFoundException('BOQ not found');
+    const boq = await this.getOrThrow(id, transaction);
     this.assertEditable(boq);
   }
 

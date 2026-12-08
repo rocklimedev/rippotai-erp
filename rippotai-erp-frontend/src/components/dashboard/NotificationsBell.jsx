@@ -1,13 +1,9 @@
-import React from "react";
-import { toast } from "sonner";
-import {
-  notificationDestination,
-  notificationGroup,
-} from "@/lib/notifications";
-import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
-import { useNavigate } from "react-router-dom";
-import { Bell, Trash2 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { toast } from 'sonner';
+import { notificationDestination, notificationGroup, notificationMessage } from '@/lib/notifications';
+import { useNotificationPreferences } from '@/hooks/use-notification-preferences';
+import { useNavigate } from 'react-router-dom';
+import { Bell, Trash2 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 
 import {
@@ -17,7 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
 import {
   useGetUserNotificationsQuery,
@@ -25,9 +21,9 @@ import {
   useMarkAllAsReadMutation,
   useDeleteNotificationMutation,
   useDeleteUserNotificationsMutation,
-} from "../../api/engagement/notification.api";
+} from '../../api/engagement/notification.api';
 
-export default function NotificationsBell({ side = "bottom", align = "end" } = {}) {
+export default function NotificationsBell({ side = 'bottom', align = 'end' } = {}) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const pollingInterval = usePollingInterval(60_000);
@@ -49,9 +45,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
       refetchOnMountOrArgChange: true,
     },
   );
-  const notifications = inbox.filter(
-    (n) => preferences[notificationGroup(n)] !== false,
-  );
+  const notifications = inbox.filter((n) => preferences[notificationGroup(n)] !== false);
 
   const [markAsRead] = useMarkAsReadMutation();
   const [markAllAsRead] = useMarkAllAsReadMutation();
@@ -64,7 +58,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
     try {
       if (!notification.is_read) await markAsRead(notification.id).unwrap();
     } catch {
-      toast.error("Could not mark notification as read");
+      toast.error('Could not mark notification as read');
     }
     const destination = notificationDestination(notification);
     if (destination) navigate(destination);
@@ -77,7 +71,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
     try {
       await deleteNotification(id).unwrap();
     } catch {
-      toast.error("Could not delete notification");
+      toast.error('Could not delete notification');
     }
   };
 
@@ -87,7 +81,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
     try {
       await deleteUserNotifications(user.id).unwrap();
     } catch {
-      toast.error("Could not clear notifications");
+      toast.error('Could not clear notifications');
     }
   };
 
@@ -106,7 +100,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
           <Bell
             size={20}
             style={{
-              color: "#1F453B",
+              color: '#1F453B',
             }}
           />
 
@@ -114,8 +108,8 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
             <span
               className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold flex items-center justify-center"
               style={{
-                background: "#1F453B",
-                color: "#fff",
+                background: '#1F453B',
+                color: '#fff',
               }}
             >
               {unreadCount}
@@ -132,7 +126,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
         <DropdownMenuLabel className="flex items-center justify-between px-3 py-2">
           <span
             style={{
-              fontFamily: "Poppins",
+              fontFamily: 'Poppins',
               fontWeight: 600,
               fontSize: 15,
             }}
@@ -144,7 +138,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
             <span
               className="text-[12px]"
               style={{
-                color: "#6B7B7C",
+                color: '#6B7B7C',
               }}
             >
               {unreadCount} unread
@@ -154,13 +148,13 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
               <button
                 className="text-[11px] font-semibold"
                 style={{
-                  color: "#1F453B",
+                  color: '#1F453B',
                 }}
                 onClick={async () => {
                   try {
                     await markAllAsRead(user.id).unwrap();
                   } catch {
-                    toast.error("Could not mark notifications as read");
+                    toast.error('Could not mark notifications as read');
                   }
                 }}
               >
@@ -169,10 +163,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
             )}
 
             {notifications.length > 0 && (
-              <button
-                className="text-[11px] font-semibold text-red-600"
-                onClick={handleClearAll}
-              >
+              <button className="text-[11px] font-semibold text-red-600" onClick={handleClearAll}>
                 Clear all
               </button>
             )}
@@ -184,12 +175,10 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
         <div
           style={{
             maxHeight: 480,
-            overflowY: "auto",
+            overflowY: 'auto',
           }}
         >
-          {isLoading && (
-            <div className="p-4 text-sm">Loading notifications…</div>
-          )}
+          {isLoading && <div className="p-4 text-sm">Loading notifications…</div>}
           {isError && (
             <button className="p-4 text-sm" onClick={() => refetch()}>
               Could not load notifications. Retry
@@ -199,7 +188,7 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
             <div
               className="py-6 text-center text-[13px]"
               style={{
-                color: "#6B7B7C",
+                color: '#6B7B7C',
               }}
             >
               No notifications
@@ -217,14 +206,14 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
                 <div
                   className="flex items-center gap-2 font-semibold text-[14px]"
                   style={{
-                    color: "#333",
+                    color: '#333',
                   }}
                 >
                   {!notification.is_read && (
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
-                        background: "#1F453B",
+                        background: '#1F453B',
                       }}
                     />
                   )}
@@ -235,10 +224,10 @@ export default function NotificationsBell({ side = "bottom", align = "end" } = {
                 <div
                   className="text-[13px] mt-1 line-clamp-2"
                   style={{
-                    color: "#6B7B7C",
+                    color: '#6B7B7C',
                   }}
                 >
-                  {notification.message}
+                  {notificationMessage(notification)}
                 </div>
                 {notification.created_at && (
                   <time

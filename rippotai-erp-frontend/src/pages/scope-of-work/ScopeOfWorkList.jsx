@@ -7,16 +7,19 @@ import {
 } from '../../api/documents/scope-of-work.api';
 
 export default function ScopeOfWorkList() {
-  const { data: rows = [], isLoading, error } = useGetScopeOfWorkQuery();
+  const { data, isFetching, error, refetch } = useGetScopeOfWorkQuery(undefined, {
+    refetchOnReconnect: true,
+  });
   const [deleteScopeOfWork] = useDeleteScopeOfWorkMutation();
   return (
     <DocumentListPage
       type="scope-of-work"
       title="Scope of Work"
       icon={ClipboardList}
-      rows={rows}
-      loading={isLoading}
-      error={error}
+      rows={data}
+      loading={isFetching && !data}
+      error={!data && !isFetching ? error : undefined}
+      onRetry={refetch}
       getRow={(r) => ({
         id: r.id,
         name: 'Scope of Work',

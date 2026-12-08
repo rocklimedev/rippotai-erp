@@ -1,34 +1,34 @@
-import { baseApi } from "../../store/baseApi";
-import { applySavedShortlistEntry } from "./shortlist-grid";
+import { baseApi } from '../../store/baseApi';
+import { applySavedShortlistEntry } from './shortlist-grid';
 
 export const vendorShortlistApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getShortlistPackages: builder.query({
-      query: () => "/shortlist-packages",
-      providesTags: ["ShortlistPackages"],
+      query: () => '/shortlist-packages',
+      providesTags: ['ShortlistPackages'],
     }),
     createShortlistPackage: builder.mutation({
-      query: (body) => ({ url: "/shortlist-packages", method: "POST", body }),
-      invalidatesTags: ["ShortlistPackages"],
+      query: (body) => ({ url: '/shortlist-packages', method: 'POST', body }),
+      invalidatesTags: ['ShortlistPackages'],
     }),
     previewShortlistPackage: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/shortlist-packages/${id}/preview`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
     }),
     applyShortlistPackage: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/shortlist-packages/${id}/apply`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Shortlists", "ShortlistEntries", "ShortlistGrid"],
+      invalidatesTags: ['Shortlists', 'ShortlistEntries', 'ShortlistGrid'],
     }),
     deleteShortlistPackage: builder.mutation({
-      query: (id) => ({ url: `/shortlist-packages/${id}`, method: "DELETE" }),
-      invalidatesTags: ["ShortlistPackages"],
+      query: (id) => ({ url: `/shortlist-packages/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['ShortlistPackages'],
     }),
     // ============================================================
     // PROJECT SHORTLISTS
@@ -46,19 +46,19 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
         const params = new URLSearchParams();
 
         if (project_id) {
-          params.append("project_id", project_id);
+          params.append('project_id', project_id);
         }
 
         if (shortlist_type) {
-          params.append("shortlist_type", shortlist_type);
+          params.append('shortlist_type', shortlist_type);
         }
 
         const query = params.toString();
 
-        return query ? `/project-shortlists?${query}` : "/project-shortlists";
+        return query ? `/project-shortlists?${query}` : '/project-shortlists';
       },
 
-      providesTags: ["Shortlists"],
+      providesTags: ['Shortlists'],
     }),
 
     /**
@@ -67,7 +67,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     getProjectShortlistById: builder.query({
       query: (id) => `/project-shortlists/${id}`,
 
-      providesTags: (result, error, id) => [{ type: "Shortlists", id }],
+      providesTags: (result, error, id) => [{ type: 'Shortlists', id }],
     }),
 
     /**
@@ -77,11 +77,10 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
      * /project-shortlists/by-project/PROJECT_ID/VENDOR
      */
     getProjectShortlistByProjectAndType: builder.query({
-      query: ({ projectId, type }) =>
-        `/project-shortlists/by-project/${projectId}/${type}`,
+      query: ({ projectId, type }) => `/project-shortlists/by-project/${projectId}/${type}`,
 
       providesTags: (result, error, { projectId, type }) => [
-        { type: "Shortlists", id: `${projectId}-${type}` },
+        { type: 'Shortlists', id: `${projectId}-${type}` },
       ],
     }),
 
@@ -93,13 +92,13 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     getProjectShortlistGrid: builder.query({
       query: (id) => `/project-shortlists/${id}/workspace`,
 
-      providesTags: (result, error, id) => [{ type: "ShortlistGrid", id }],
+      providesTags: (result, error, id) => [{ type: 'ShortlistGrid', id }],
     }),
 
     saveShortlistWorkspaceRow: builder.mutation({
       query: ({ shortlistId, ...body }) => ({
         url: `/project-shortlists/${shortlistId}/workspace/row`,
-        method: "PUT",
+        method: 'PUT',
         body,
       }),
       async onQueryStarted({ shortlistId }, { dispatch, queryFulfilled }) {
@@ -107,7 +106,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
           const { data: grid } = await queryFulfilled;
           dispatch(
             vendorShortlistApi.util.updateQueryData(
-              "getProjectShortlistGrid",
+              'getProjectShortlistGrid',
               shortlistId,
               () => grid,
             ),
@@ -116,7 +115,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
           /* Keep the confirmed workspace on failed saves. */
         }
       },
-      invalidatesTags: ["ShortlistEntries", "Shortlists"],
+      invalidatesTags: ['ShortlistEntries', 'Shortlists'],
     }),
 
     /**
@@ -126,12 +125,12 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
      */
     createProjectShortlist: builder.mutation({
       query: (body) => ({
-        url: "/project-shortlists",
-        method: "POST",
+        url: '/project-shortlists',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Shortlists", "ShortlistEntries", "ShortlistGrid"],
+      invalidatesTags: ['Shortlists', 'ShortlistEntries', 'ShortlistGrid'],
     }),
 
     /**
@@ -140,14 +139,14 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     updateProjectShortlist: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/project-shortlists/${id}`,
-        method: "PUT",
+        method: 'PUT',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "Shortlists",
-        { type: "Shortlists", id },
-        { type: "ShortlistGrid", id },
+        'Shortlists',
+        { type: 'Shortlists', id },
+        { type: 'ShortlistGrid', id },
       ],
     }),
 
@@ -157,10 +156,10 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     deleteProjectShortlist: builder.mutation({
       query: (id) => ({
         url: `/project-shortlists/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
 
-      invalidatesTags: ["Shortlists", "ShortlistEntries", "ShortlistGrid"],
+      invalidatesTags: ['Shortlists', 'ShortlistEntries', 'ShortlistGrid'],
     }),
 
     // ============================================================
@@ -205,17 +204,17 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
         const searchParams = new URLSearchParams();
 
         Object.entries(params).forEach(([key, value]) => {
-          if (value !== undefined && value !== null && value !== "") {
+          if (value !== undefined && value !== null && value !== '') {
             searchParams.append(key, value);
           }
         });
 
         const query = searchParams.toString();
 
-        return query ? `/shortlist-entries?${query}` : "/shortlist-entries";
+        return query ? `/shortlist-entries?${query}` : '/shortlist-entries';
       },
 
-      providesTags: ["ShortlistEntries"],
+      providesTags: ['ShortlistEntries'],
     }),
 
     /**
@@ -224,7 +223,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     getShortlistEntryById: builder.query({
       query: (id) => `/shortlist-entries/${id}`,
 
-      providesTags: (result, error, id) => [{ type: "ShortlistEntries", id }],
+      providesTags: (result, error, id) => [{ type: 'ShortlistEntries', id }],
     }),
 
     /**
@@ -232,8 +231,8 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
      */
     createShortlistEntry: builder.mutation({
       query: (body) => ({
-        url: "/shortlist-entries",
-        method: "POST",
+        url: '/shortlist-entries',
+        method: 'POST',
         body,
       }),
 
@@ -242,7 +241,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
           const { data: saved } = await queryFulfilled;
           dispatch(
             vendorShortlistApi.util.updateQueryData(
-              "getProjectShortlistGrid",
+              'getProjectShortlistGrid',
               saved.project_shortlist_id,
               (grid) => applySavedShortlistEntry(grid, saved),
             ),
@@ -251,7 +250,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
           // A failed creation must not replace confirmed values in the grid.
         }
       },
-      invalidatesTags: ["ShortlistEntries", "Shortlists"],
+      invalidatesTags: ['ShortlistEntries', 'Shortlists'],
     }),
 
     /**
@@ -259,12 +258,12 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
      */
     bulkCreateShortlistEntries: builder.mutation({
       query: (body) => ({
-        url: "/shortlist-entries/bulk",
-        method: "POST",
+        url: '/shortlist-entries/bulk',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["ShortlistEntries", "Shortlists", "ShortlistGrid"],
+      invalidatesTags: ['ShortlistEntries', 'Shortlists', 'ShortlistGrid'],
     }),
 
     /**
@@ -273,7 +272,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     updateShortlistEntry: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/shortlist-entries/${id}`,
-        method: "PUT",
+        method: 'PUT',
         body,
       }),
 
@@ -282,7 +281,7 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
           const { data: saved } = await queryFulfilled;
           dispatch(
             vendorShortlistApi.util.updateQueryData(
-              "getProjectShortlistGrid",
+              'getProjectShortlistGrid',
               saved.project_shortlist_id,
               (grid) => {
                 applySavedShortlistEntry(grid, saved);
@@ -295,9 +294,9 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
       },
 
       invalidatesTags: (result, error, { id }) => [
-        "ShortlistEntries",
-        { type: "ShortlistEntries", id },
-        "Shortlists",
+        'ShortlistEntries',
+        { type: 'ShortlistEntries', id },
+        'Shortlists',
       ],
     }),
 
@@ -309,10 +308,10 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     selectShortlistEntry: builder.mutation({
       query: (id) => ({
         url: `/shortlist-entries/${id}/select`,
-        method: "POST",
+        method: 'POST',
       }),
 
-      invalidatesTags: ["ShortlistEntries", "Shortlists", "ShortlistGrid"],
+      invalidatesTags: ['ShortlistEntries', 'Shortlists', 'ShortlistGrid'],
     }),
 
     /**
@@ -321,10 +320,10 @@ export const vendorShortlistApi = baseApi.injectEndpoints({
     deleteShortlistEntry: builder.mutation({
       query: (id) => ({
         url: `/shortlist-entries/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
 
-      invalidatesTags: ["ShortlistEntries", "Shortlists", "ShortlistGrid"],
+      invalidatesTags: ['ShortlistEntries', 'Shortlists', 'ShortlistGrid'],
     }),
   }),
 

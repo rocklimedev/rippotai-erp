@@ -21,8 +21,12 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth-guard';
 import type { RequestWithUser } from '@/common/interfaces/request-with-user-interfaces';
 import { PROJECT_FINANCIAL_VALUES_PERMISSION } from '@/common/security/project-financial-values';
 
-function visibleLeadFilters(req: RequestWithUser, filters: LeadFilters): LeadFilters {
-  if (req.user.permissions?.includes(PROJECT_FINANCIAL_VALUES_PERMISSION)) return filters;
+function visibleLeadFilters(
+  req: RequestWithUser,
+  filters: LeadFilters,
+): LeadFilters {
+  if (req.user.permissions?.includes(PROJECT_FINANCIAL_VALUES_PERMISSION))
+    return filters;
   const { minValue, maxValue, sort, ...rest } = filters;
   return {
     ...rest,
@@ -48,7 +52,10 @@ export class LeadsController {
   @RequirePermission('leads:read')
   @Get('board')
   getBoard(@Req() req: RequestWithUser, @Query() filters: LeadFilters) {
-    return this.leadsService.getBoard(req.user.id, visibleLeadFilters(req, filters));
+    return this.leadsService.getBoard(
+      req.user.id,
+      visibleLeadFilters(req, filters),
+    );
   }
 
   // GET /api/v1/leads/meta — stages, owners, sources, zoho status

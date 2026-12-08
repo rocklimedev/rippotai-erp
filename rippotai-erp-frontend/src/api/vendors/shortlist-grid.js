@@ -11,7 +11,7 @@ export function applySavedShortlistEntry(grid, saved) {
   }
   if (saved.id) row.entry_id = saved.id;
   const linkedName = saved.vendor?.name || saved.material?.name;
-  if (linkedName || "name_of_vendor" in saved) {
+  if (linkedName || 'name_of_vendor' in saved) {
     row.name_of_vendor = saved.name_of_vendor?.trim() || linkedName || null;
   }
 }
@@ -36,7 +36,7 @@ export function reconcileConfirmedShortlistRows(confirmed, grid, shortlistId) {
       const saved = confirmed[key];
       if (!saved) continue;
       const matches = Object.keys(saved).every((field) => {
-        if (field === "estimate_value" || field === "quotation_value") {
+        if (field === 'estimate_value' || field === 'quotation_value') {
           return saved[field] == null
             ? row[field] == null
             : row[field] != null && Number(row[field]) === Number(saved[field]);

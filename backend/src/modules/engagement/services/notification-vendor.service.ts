@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { NotificationBroadcastService } from '../notification-broadcast.service';
+import { notificationStatusLabel } from '../notification-labels';
 import { NotificationType } from '@/common/enums';
 import { VendorStatus } from '@/common/enums';
 import { Vendor } from '@/modules/vendors/models/vendors.model';
@@ -21,17 +22,6 @@ export class NotificationForVendorService {
     });
   }
 
-  async notifyVendorUpdated(vendor: Vendor, actorId?: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'vendor',
-      entity_id: vendor.id,
-      excludedUserId: actorId,
-      type: NotificationType.VENDOR_UPDATED,
-      title: 'Vendor Updated',
-      message: `Vendor "${vendor.name || vendor.company_name}" has been updated.`,
-    });
-  }
-
   async notifyVendorStatusChanged(
     vendor: Vendor,
     oldStatus: VendorStatus,
@@ -44,7 +34,7 @@ export class NotificationForVendorService {
       excludedUserId: actorId,
       type: NotificationType.VENDOR_STATUS_CHANGED,
       title: 'Vendor Status Changed',
-      message: `Vendor "${vendor.name || vendor.company_name}" status changed from ${oldStatus} to ${newStatus}.`,
+      message: `Vendor "${vendor.name || vendor.company_name}" status changed from ${notificationStatusLabel(oldStatus)} to ${notificationStatusLabel(newStatus)}.`,
     });
   }
 

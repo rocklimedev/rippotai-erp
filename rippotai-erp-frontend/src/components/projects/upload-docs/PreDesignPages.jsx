@@ -35,6 +35,11 @@ import RevisionsModal from './RevisionsModal';
 import '@/components/projects/projects-ui.css';
 
 const UPLOAD_SLOTS = PRE_DESIGN_SLOTS.filter((s) => s.kind === 'upload');
+const PRE_DESIGN_TRAIL = [
+  { label: 'Home', to: '/dashboard' },
+  { label: 'Design', to: '/design' },
+  { label: 'Pre Design', to: '/design/pre-design' },
+];
 
 /** Latest record per slot for one project, or for every project when projectId is empty. */
 function usePreDesign(projectId) {
@@ -65,7 +70,7 @@ export function PreDesignList() {
 
   return (
     <Page>
-      <PageHeader title="Pre Design" />
+      <PageHeader title="Pre Design" breadcrumbTrail={PRE_DESIGN_TRAIL} />
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search projects…" />
       </Toolbar>
@@ -247,9 +252,9 @@ export function PreDesignProject() {
   return (
     <Page>
       <PageHeader
-        crumbs={[
-          { label: 'Pre Design', to: '/design/pre-design' },
-          { label: project?.name || 'Project' },
+        breadcrumbTrail={[
+          ...PRE_DESIGN_TRAIL,
+          { label: project?.name?.trim() || 'Project' },
         ]}
         title="Pre Design"
         actions={

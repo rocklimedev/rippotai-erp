@@ -1,25 +1,19 @@
-import React, { useMemo, useState } from "react";
-import { ListChecks, Save, CheckCircle2 } from "lucide-react";
+import React, { useMemo, useState } from 'react';
+import { ListChecks, Save, CheckCircle2 } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { Input } from "@/components/ui/input";
+import { Input } from '@/components/ui/input';
 
-import { Textarea } from "@/components/ui/textarea";
+import { Textarea } from '@/components/ui/textarea';
 
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from '@/components/ui/checkbox';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 
-import { Label } from "@/components/ui/label";
+import { Label } from '@/components/ui/label';
 
-import { saveNextSteps } from "../../lib/mockApi";
+import { saveNextSteps } from '../../lib/mockApi';
 
 /* ============================================================
    ACTUAL PROPOSAL CONTENT
@@ -27,71 +21,66 @@ import { saveNextSteps } from "../../lib/mockApi";
 
 const DEFAULT_STEPS = [
   {
-    id: "review-proposal",
-    title: "Review this proposal",
-    detail:
-      "Take a week. Mark anything unclear. We will walk it through with you.",
+    id: 'review-proposal',
+    title: 'Review this proposal',
+    detail: 'Take a week. Mark anything unclear. We will walk it through with you.',
     done: false,
   },
   {
-    id: "confirm-scope",
-    title: "Confirm the scope",
-    detail:
-      "Tick the engagement and optional items. We revise the BOQ against your ticks.",
+    id: 'confirm-scope',
+    title: 'Confirm the scope',
+    detail: 'Tick the engagement and optional items. We revise the BOQ against your ticks.',
     done: false,
   },
   {
-    id: "freeze-cost",
-    title: "Freeze cost at Gate 02",
-    detail:
-      "BOQ priced line by line and signed. The estimate becomes a firm number.",
+    id: 'freeze-cost',
+    title: 'Freeze cost at Gate 02',
+    detail: 'BOQ priced line by line and signed. The estimate becomes a firm number.',
     done: false,
   },
   {
-    id: "sign-agreement",
-    title: "Sign the Agreement",
-    detail:
-      "Scope of Work, Payment Schedule, Plan of Action issued together for signature.",
+    id: 'sign-agreement',
+    title: 'Sign the Agreement',
+    detail: 'Scope of Work, Payment Schedule, Plan of Action issued together for signature.',
     done: false,
   },
   {
-    id: "release-m1",
-    title: "Release M1 and mobilise",
-    detail:
-      "15% booking and mobilisation. Site team on the ground within five days.",
+    id: 'release-m1',
+    title: 'Release M1 and mobilise',
+    detail: '15% booking and mobilisation. Site team on the ground within five days.',
     done: false,
   },
 ];
 
 const DEFAULT_CHECKLIST = [
   {
-    id: "signed-agreement",
-    label: "Signed Scope of Work and Agreement",
+    id: 'signed-agreement',
+    label: 'Signed Scope of Work and Agreement',
     done: false,
   },
   {
-    id: "booking-payment",
-    label: "Booking and mobilisation payment",
+    id: 'booking-payment',
+    label: 'Booking and mobilisation payment',
     done: false,
   },
   {
-    id: "society-permission",
-    label: "Society permission for work and material lift",
+    id: 'society-permission',
+    label: 'Society permission for work and material lift',
     done: false,
   },
   {
-    id: "site-access",
-    label: "Access, keys and a point of contact at site",
+    id: 'site-access',
+    label: 'Access, keys and a point of contact at site',
     done: false,
   },
   {
-    id: "water-power",
-    label: "Water and power connection at the unit",
+    id: 'water-power',
+    label: 'Water and power connection at the unit',
     done: false,
   },
   {
-    id: "client-material",
-    label: "Any client-supplied material schedule",
+    id: 'client-material',
+    label: 'Any client-supplied material schedule',
     done: false,
   },
 ];
@@ -250,12 +239,12 @@ export default function NextStepsSection({ data, onChange, projectId }) {
       if (res?.ok) {
         setSavedAt(res.savedAt || new Date().toISOString());
       } else {
-        setSaveError(res?.message || "Unable to save next-step progress.");
+        setSaveError(res?.message || 'Unable to save next-step progress.');
       }
     } catch (error) {
-      console.error("Failed to save next steps:", error);
+      console.error('Failed to save next steps:', error);
 
-      setSaveError(error?.message || "Unable to save next-step progress.");
+      setSaveError(error?.message || 'Unable to save next-step progress.');
     } finally {
       setSaving(false);
     }
@@ -274,9 +263,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
   const completedProgressItems = completedSteps + completedChecklist;
 
   const progress =
-    totalProgressItems > 0
-      ? Math.round((completedProgressItems / totalProgressItems) * 100)
-      : 0;
+    totalProgressItems > 0 ? Math.round((completedProgressItems / totalProgressItems) * 100) : 0;
 
   /* ============================================================
      RENDER
@@ -298,8 +285,8 @@ export default function NextStepsSection({ data, onChange, projectId }) {
             <CardTitle className="text-base sm:text-lg">Next steps</CardTitle>
 
             <CardDescription className="mt-1 max-w-2xl text-xs sm:text-sm">
-              Five things stand between this proposal and a live site. Most
-              clients clear them inside a fortnight.
+              Five things stand between this proposal and a live site. Most clients clear them
+              inside a fortnight.
             </CardDescription>
           </div>
         </div>
@@ -313,7 +300,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
         >
           <Save className="h-4 w-4" />
 
-          {saving ? "Saving..." : "Save progress"}
+          {saving ? 'Saving...' : 'Save progress'}
         </Button>
       </CardHeader>
 
@@ -369,9 +356,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
             />
           </div>
 
-          <p className="mt-1.5 text-right text-[11px] text-[var(--muted)]">
-            {progress}% complete
-          </p>
+          <p className="mt-1.5 text-right text-[11px] text-[var(--muted)]">{progress}% complete</p>
         </div>
 
         {/* ======================================================
@@ -398,24 +383,24 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                 <div
                   key={step.id}
                   className={[
-                    "rounded-xl border p-4 transition-colors",
+                    'rounded-xl border p-4 transition-colors',
                     step.done
-                      ? "border-[var(--ink-green)]/20 bg-[var(--mist-soft)]"
-                      : "border-[var(--stroke)]",
-                  ].join(" ")}
+                      ? 'border-[var(--ink-green)]/20 bg-[var(--mist-soft)]'
+                      : 'border-[var(--stroke)]',
+                  ].join(' ')}
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     {/* NUMBER */}
 
                     <div
                       className={[
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
+                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
                         step.done
-                          ? "border-[var(--ink-green)] bg-[var(--ink-green)] text-white"
-                          : "border-[var(--stroke)] text-[var(--sage)]",
-                      ].join(" ")}
+                          ? 'border-[var(--ink-green)] bg-[var(--ink-green)] text-white'
+                          : 'border-[var(--stroke)] text-[var(--sage)]',
+                      ].join(' ')}
                     >
-                      {String(index + 1).padStart(2, "0")}
+                      {String(index + 1).padStart(2, '0')}
                     </div>
 
                     {/* CONTENT */}
@@ -430,7 +415,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                             checked={step.done}
                             onCheckedChange={() => toggleStep(step.id)}
                             aria-label={`Mark "${step.title}" as ${
-                              step.done ? "incomplete" : "complete"
+                              step.done ? 'incomplete' : 'complete'
                             }`}
                           />
                         </div>
@@ -447,16 +432,12 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                               id={titleId}
                               value={step.title}
                               onChange={(event) =>
-                                updateStepField(
-                                  step.id,
-                                  "title",
-                                  event.target.value,
-                                )
+                                updateStepField(step.id, 'title', event.target.value)
                               }
                               className={[
-                                "font-semibold",
-                                step.done ? "line-through opacity-60" : "",
-                              ].join(" ")}
+                                'font-semibold',
+                                step.done ? 'line-through opacity-60' : '',
+                              ].join(' ')}
                             />
                           </div>
 
@@ -470,13 +451,9 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                               rows={2}
                               value={step.detail}
                               onChange={(event) =>
-                                updateStepField(
-                                  step.id,
-                                  "detail",
-                                  event.target.value,
-                                )
+                                updateStepField(step.id, 'detail', event.target.value)
                               }
-                              className={step.done ? "opacity-60" : ""}
+                              className={step.done ? 'opacity-60' : ''}
                             />
                           </div>
                         </div>
@@ -513,11 +490,11 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                   key={item.id}
                   htmlFor={checkboxId}
                   className={[
-                    "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
+                    'flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors',
                     item.done
-                      ? "border-[var(--ink-green)]/20 bg-[var(--mist-soft)]"
-                      : "border-[var(--stroke)] hover:bg-[var(--mist-soft)]",
-                  ].join(" ")}
+                      ? 'border-[var(--ink-green)]/20 bg-[var(--mist-soft)]'
+                      : 'border-[var(--stroke)] hover:bg-[var(--mist-soft)]',
+                  ].join(' ')}
                 >
                   <Checkbox
                     id={checkboxId}
@@ -528,11 +505,9 @@ export default function NextStepsSection({ data, onChange, projectId }) {
 
                   <span
                     className={[
-                      "text-sm leading-5",
-                      item.done
-                        ? "text-[var(--muted)] line-through"
-                        : "text-foreground",
-                    ].join(" ")}
+                      'text-sm leading-5',
+                      item.done ? 'text-[var(--muted)] line-through' : 'text-foreground',
+                    ].join(' ')}
                   >
                     {item.label}
                   </span>
@@ -551,9 +526,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
             Release M1 and mobilise
           </p>
 
-          <p className="mt-1 text-sm font-semibold">
-            15% booking and mobilisation
-          </p>
+          <p className="mt-1 text-sm font-semibold">15% booking and mobilisation</p>
 
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
             Site team on the ground within five days.

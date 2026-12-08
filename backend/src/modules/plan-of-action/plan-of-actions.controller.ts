@@ -34,12 +34,12 @@ export class PlanOfActionsController {
 
   @RequirePermission('plan-of-actions:read')
   @Get()
-  findAll(@Query('project_id') projectId?: string) {
+  findAll(@Query('project_id') projectId?: string, @Query('view') view?: string) {
     if (projectId) {
       return this.planOfActionsService.findByProject(projectId);
     }
 
-    return this.planOfActionsService.findAll();
+    return this.planOfActionsService.findAll(view === 'list');
   }
 
   @RequirePermission('plan-of-actions:create')

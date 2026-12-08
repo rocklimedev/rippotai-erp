@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/AppLayout';
+import DocumentSequenceNavigation from '@/components/documents/DocumentSequenceNavigation';
 import { Navigate } from 'react-router-dom';
 import PaymentSchedulePage from '../../pages/payment-schedule/paymentSchedulePage';
 import PaymentScheduleList from '@/pages/payment-schedule/PaymentScheduleList';
@@ -102,7 +103,7 @@ export const ledgerRoutes = [
     ],
   },
   // These live outside the AppLayout shell (full-bleed workspace views)
-  { path: '/ledger/boq/:id', element: <BoqWorkspace /> },
+  { path: '/ledger/boq/:id', element: <DocumentSequenceNavigation><BoqWorkspace /></DocumentSequenceNavigation> },
 ];
 
 export default ledgerRoutes;

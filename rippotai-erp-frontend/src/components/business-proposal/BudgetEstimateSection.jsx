@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo } from 'react';
 import {
   Wallet,
   Trash2,
@@ -7,25 +7,24 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/ui/form-field";
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { FormField } from '@/components/ui/form-field';
 
-import EditableList from "./EditableList";
+import EditableList from './EditableList';
 
 /* ============================================================
    FORMATTERS
 ============================================================ */
 
-const fmt = (n, currency = "₹") =>
-  `${currency} ${Number(n || 0).toLocaleString("en-IN")}`;
+const fmt = (n, currency = '₹') => `${currency} ${Number(n || 0).toLocaleString('en-IN')}`;
 
 const numberOrZero = (value) => {
-  if (value == null || value === "") return 0;
+  if (value == null || value === '') return 0;
 
   const n = Number(value);
 
@@ -37,11 +36,11 @@ const numberOrZero = (value) => {
 ============================================================ */
 
 const DEFAULT_ASSUMES = [
-  "Finish level as discussed at the site visit",
-  "Standard ceiling height, no structural change",
-  "Material lead times within four weeks",
-  "Uninterrupted site access and services",
-  "Decisions returned within forty-eight hours",
+  'Finish level as discussed at the site visit',
+  'Standard ceiling height, no structural change',
+  'Material lead times within four weeks',
+  'Uninterrupted site access and services',
+  'Decisions returned within forty-eight hours',
 ];
 
 /* ============================================================
@@ -49,11 +48,11 @@ const DEFAULT_ASSUMES = [
 ============================================================ */
 
 const DEFAULT_EXCLUDES = [
-  "GST and statutory levies",
-  "Society charges, permissions and deposits",
-  "Appliances and loose furniture unless ticked",
-  "Client-supplied material and its handling",
-  "Variations raised after the BOQ is frozen",
+  'GST and statutory levies',
+  'Society charges, permissions and deposits',
+  'Appliances and loose furniture unless ticked',
+  'Client-supplied material and its handling',
+  'Variations raised after the BOQ is frozen',
 ];
 
 /* ============================================================
@@ -87,17 +86,15 @@ function normalizeCategory(category, index) {
 
       id: item.id || null,
 
-      description: item.description || item.name || item.item_description || "",
+      description: item.description || item.name || item.item_description || '',
 
       quantity: numberOrZero(item.quantity ?? item.qty),
 
       rate: numberOrZero(item.rate ?? item.unit_rate ?? item.unitRate),
 
-      amount: numberOrZero(
-        item.amount ?? item.total_amount ?? item.totalAmount,
-      ),
+      amount: numberOrZero(item.amount ?? item.total_amount ?? item.totalAmount),
 
-      unit: item.unit || item.unit_name || item.unitName || "",
+      unit: item.unit || item.unit_name || item.unitName || '',
 
       sortOrder: item.sortOrder ?? item.sort_order ?? itemIndex + 1,
     })),
@@ -122,17 +119,17 @@ function normalizeBudgetEstimate(data) {
 
     id: data.id || null,
 
-    currency: data.currency || "₹",
+    currency: data.currency || '₹',
 
-    estimateNumber: data.estimateNumber || data.estimate_number || "",
+    estimateNumber: data.estimateNumber || data.estimate_number || '',
 
-    title: data.title || "",
+    title: data.title || '',
 
-    status: data.status || "draft",
+    status: data.status || 'draft',
 
-    clientName: data.clientName || data.client_name || "",
+    clientName: data.clientName || data.client_name || '',
 
-    location: data.location || "",
+    location: data.location || '',
 
     gstRate: numberOrZero(data.gstRate ?? data.gst_rate),
 
@@ -141,24 +138,15 @@ function normalizeBudgetEstimate(data) {
     gstAmount: numberOrZero(data.gstAmount ?? data.gst_amount),
 
     totalAmount: numberOrZero(
-      data.totalAmount ??
-        data.total_amount ??
-        data.grandTotal ??
-        data.grand_total ??
-        data.total,
+      data.totalAmount ?? data.total_amount ?? data.grandTotal ?? data.grand_total ?? data.total,
     ),
 
     categories: rawCategories.map(normalizeCategory),
 
-    assumes:
-      Array.isArray(data.assumes) && data.assumes.length
-        ? data.assumes
-        : DEFAULT_ASSUMES,
+    assumes: Array.isArray(data.assumes) && data.assumes.length ? data.assumes : DEFAULT_ASSUMES,
 
     excludes:
-      Array.isArray(data.excludes) && data.excludes.length
-        ? data.excludes
-        : DEFAULT_EXCLUDES,
+      Array.isArray(data.excludes) && data.excludes.length ? data.excludes : DEFAULT_EXCLUDES,
   };
 }
 
@@ -183,8 +171,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
           const rate = numberOrZero(item.rate);
 
-          const amount =
-            item.amount > 0 ? numberOrZero(item.amount) : quantity * rate;
+          const amount = item.amount > 0 ? numberOrZero(item.amount) : quantity * rate;
 
           return itemTotal + amount;
         }, 0)
@@ -194,8 +181,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
   if (!normalizedData) return null;
 
-  const subtotal =
-    normalizedData.subtotal > 0 ? normalizedData.subtotal : calculatedSubtotal;
+  const subtotal = normalizedData.subtotal > 0 ? normalizedData.subtotal : calculatedSubtotal;
 
   const gstAmount =
     normalizedData.gstAmount > 0
@@ -203,9 +189,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
       : Math.round((subtotal * normalizedData.gstRate) / 100);
 
   const totalAmount =
-    normalizedData.totalAmount > 0
-      ? normalizedData.totalAmount
-      : subtotal + gstAmount;
+    normalizedData.totalAmount > 0 ? normalizedData.totalAmount : subtotal + gstAmount;
 
   /* ============================================================
      UPDATE DATA
@@ -249,13 +233,10 @@ export default function BudgetEstimateSection({ data, onChange }) {
     items[itemIndex] = {
       ...items[itemIndex],
 
-      [key]:
-        key === "quantity" || key === "rate" || key === "amount"
-          ? numberOrZero(value)
-          : value,
+      [key]: key === 'quantity' || key === 'rate' || key === 'amount' ? numberOrZero(value) : value,
     };
 
-    if (key === "quantity" || key === "rate") {
+    if (key === 'quantity' || key === 'rate') {
       const quantity = numberOrZero(items[itemIndex].quantity);
 
       const rate = numberOrZero(items[itemIndex].rate);
@@ -286,9 +267,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
     categories[categoryIndex] = {
       ...categories[categoryIndex],
 
-      items: categories[categoryIndex].items.filter(
-        (_, index) => index !== itemIndex,
-      ),
+      items: categories[categoryIndex].items.filter((_, index) => index !== itemIndex),
     };
 
     updateData({
@@ -315,11 +294,11 @@ export default function BudgetEstimateSection({ data, onChange }) {
         ...category.items,
         {
           id: null,
-          description: "",
+          description: '',
           quantity: 1,
           rate: 0,
           amount: 0,
-          unit: "",
+          unit: '',
           sortOrder: category.items.length + 1,
         },
       ],
@@ -340,7 +319,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
         ...normalizedData.categories,
         {
           id: null,
-          name: "",
+          name: '',
           items: [],
         },
       ],
@@ -353,9 +332,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
   const removeCategory = (categoryIndex) => {
     updateData({
-      categories: normalizedData.categories.filter(
-        (_, index) => index !== categoryIndex,
-      ),
+      categories: normalizedData.categories.filter((_, index) => index !== categoryIndex),
     });
   };
 
@@ -376,13 +353,11 @@ export default function BudgetEstimateSection({ data, onChange }) {
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-semibold leading-none tracking-tight">
-              Budget estimate
-            </h3>
+            <h3 className="text-base font-semibold leading-none tracking-tight">Budget estimate</h3>
 
             <p className="text-sm text-muted-foreground">
-              Indicative proposal-stage estimate. The final amount is confirmed
-              when the BOQ is priced and frozen at Gate 02.
+              Indicative proposal-stage estimate. The final amount is confirmed when the BOQ is
+              priced and frozen at Gate 02.
             </p>
           </div>
         </CardHeader>
@@ -448,13 +423,9 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border bg-muted/40 px-4 py-3">
-              <p className="text-xs font-medium text-muted-foreground">
-                Base estimate
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Base estimate</p>
 
-              <p className="mt-1 text-lg font-semibold">
-                {fmt(subtotal, normalizedData.currency)}
-              </p>
+              <p className="mt-1 text-lg font-semibold">{fmt(subtotal, normalizedData.currency)}</p>
             </div>
 
             <div className="rounded-xl border bg-muted/40 px-4 py-3">
@@ -466,9 +437,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
             </div>
 
             <div className="rounded-xl border bg-primary/5 px-4 py-3">
-              <p className="text-xs font-medium text-primary">
-                Estimated total
-              </p>
+              <p className="text-xs font-medium text-primary">Estimated total</p>
 
               <p className="mt-1 text-lg font-semibold text-primary">
                 {fmt(totalAmount, normalizedData.currency)}
@@ -490,10 +459,8 @@ export default function BudgetEstimateSection({ data, onChange }) {
             </div>
 
             <span className="hidden rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground sm:inline-flex">
-              {normalizedData.categories.length}{" "}
-              {normalizedData.categories.length === 1
-                ? "category"
-                : "categories"}
+              {normalizedData.categories.length}{' '}
+              {normalizedData.categories.length === 1 ? 'category' : 'categories'}
             </span>
           </div>
 
@@ -509,9 +476,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                   <Input
                     value={category.name}
                     placeholder="Category name"
-                    onChange={(e) =>
-                      updateCategory(categoryIndex, "name", e.target.value)
-                    }
+                    onChange={(e) => updateCategory(categoryIndex, 'name', e.target.value)}
                     className="font-semibold"
                   />
 
@@ -553,12 +518,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                           value={item.description}
                           placeholder="Item description"
                           onChange={(e) =>
-                            updateItem(
-                              categoryIndex,
-                              itemIndex,
-                              "description",
-                              e.target.value,
-                            )
+                            updateItem(categoryIndex, itemIndex, 'description', e.target.value)
                           }
                         />
                       </FormField>
@@ -571,12 +531,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                           min="0"
                           value={item.quantity}
                           onChange={(e) =>
-                            updateItem(
-                              categoryIndex,
-                              itemIndex,
-                              "quantity",
-                              e.target.value,
-                            )
+                            updateItem(categoryIndex, itemIndex, 'quantity', e.target.value)
                           }
                         />
                       </FormField>
@@ -589,12 +544,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                           min="0"
                           value={item.rate}
                           onChange={(e) =>
-                            updateItem(
-                              categoryIndex,
-                              itemIndex,
-                              "rate",
-                              e.target.value,
-                            )
+                            updateItem(categoryIndex, itemIndex, 'rate', e.target.value)
                           }
                         />
                       </FormField>
@@ -607,12 +557,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                           min="0"
                           value={item.amount}
                           onChange={(e) =>
-                            updateItem(
-                              categoryIndex,
-                              itemIndex,
-                              "amount",
-                              e.target.value,
-                            )
+                            updateItem(categoryIndex, itemIndex, 'amount', e.target.value)
                           }
                           className="text-right font-medium"
                         />
@@ -643,9 +588,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                   <div className="px-6 py-8 text-center">
                     <Wallet className="mx-auto h-7 w-7 text-muted-foreground" />
 
-                    <p className="mt-2 text-sm font-medium">
-                      No items in this category
-                    </p>
+                    <p className="mt-2 text-sm font-medium">No items in this category</p>
 
                     <p className="mt-1 text-xs text-muted-foreground">
                       Add an estimate item to this category.
@@ -694,9 +637,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Subtotal</span>
 
-                  <span className="font-medium">
-                    {fmt(subtotal, normalizedData.currency)}
-                  </span>
+                  <span className="font-medium">{fmt(subtotal, normalizedData.currency)}</span>
                 </div>
 
                 {/* GST */}
@@ -722,10 +663,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                         value={normalizedData.gstRate}
                         onChange={(e) =>
                           updateData({
-                            gstRate: Math.min(
-                              100,
-                              Math.max(0, numberOrZero(e.target.value)),
-                            ),
+                            gstRate: Math.min(100, Math.max(0, numberOrZero(e.target.value))),
                             gstAmount: 0,
                             totalAmount: 0,
                           })
@@ -738,13 +676,9 @@ export default function BudgetEstimateSection({ data, onChange }) {
                   </div>
 
                   <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      Applicable GST
-                    </span>
+                    <span className="text-muted-foreground">Applicable GST</span>
 
-                    <span className="font-medium">
-                      {fmt(gstAmount, normalizedData.currency)}
-                    </span>
+                    <span className="font-medium">{fmt(gstAmount, normalizedData.currency)}</span>
                   </div>
                 </div>
 
@@ -755,9 +689,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                     <div>
                       <p className="text-sm font-semibold">Estimated total</p>
 
-                      <p className="mt-0.5 text-[11px] opacity-70">
-                        Including GST
-                      </p>
+                      <p className="mt-0.5 text-[11px] opacity-70">Including GST</p>
                     </div>
 
                     <p className="text-xl font-semibold">
@@ -816,9 +748,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-base font-semibold leading-none tracking-tight">
-                Exclusions
-              </h3>
+              <h3 className="text-base font-semibold leading-none tracking-tight">Exclusions</h3>
 
               <p className="text-sm text-muted-foreground">
                 Items that are outside the current estimate.
@@ -855,8 +785,8 @@ export default function BudgetEstimateSection({ data, onChange }) {
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              The estimate becomes progressively more precise as the project
-              moves through the commercial process.
+              The estimate becomes progressively more precise as the project moves through the
+              commercial process.
             </p>
           </div>
         </CardHeader>
@@ -865,30 +795,27 @@ export default function BudgetEstimateSection({ data, onChange }) {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             {[
               {
-                no: "01",
-                title: "Estimate",
-                text: "This document — an indicative estimate, not a final quote.",
+                no: '01',
+                title: 'Estimate',
+                text: 'This document — an indicative estimate, not a final quote.',
               },
               {
-                no: "02",
-                title: "Detailed BOQ",
-                text: "Every item is priced with quantities, specifications and brands.",
+                no: '02',
+                title: 'Detailed BOQ',
+                text: 'Every item is priced with quantities, specifications and brands.',
               },
               {
-                no: "03",
-                title: "Freeze at Gate 02",
-                text: "Scope and cost are signed off and the agreement is issued.",
+                no: '03',
+                title: 'Freeze at Gate 02',
+                text: 'Scope and cost are signed off and the agreement is issued.',
               },
               {
-                no: "04",
-                title: "Variations only",
-                text: "Any change is quoted in writing before it is executed.",
+                no: '04',
+                title: 'Variations only',
+                text: 'Any change is quoted in writing before it is executed.',
               },
             ].map((item, index, items) => (
-              <div
-                key={item.no}
-                className="relative rounded-xl border bg-card p-4"
-              >
+              <div key={item.no} className="relative rounded-xl border bg-card p-4">
                 {index < items.length - 1 && (
                   <div className="absolute right-[-13px] top-1/2 z-10 hidden -translate-y-1/2 md:block">
                     <div className="flex h-6 w-6 items-center justify-center rounded-full border bg-background">
@@ -903,9 +830,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
                 <h3 className="mt-4 text-sm font-semibold">{item.title}</h3>
 
-                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                  {item.text}
-                </p>
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{item.text}</p>
               </div>
             ))}
           </div>

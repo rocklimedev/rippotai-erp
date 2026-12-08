@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const projectTypesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -6,14 +6,14 @@ export const projectTypesApi = baseApi.injectEndpoints({
     // Get All Project Types
     // =========================
     getProjectTypes: builder.query({
-      query: () => "/project-types",
+      query: () => '/project-types',
       providesTags: (result) =>
         result
           ? [
-              ...result.map((t) => ({ type: "ProjectTypes", id: t.id })),
-              { type: "ProjectTypes", id: "LIST" },
+              ...result.map((t) => ({ type: 'ProjectTypes', id: t.id })),
+              { type: 'ProjectTypes', id: 'LIST' },
             ]
-          : [{ type: "ProjectTypes", id: "LIST" }],
+          : [{ type: 'ProjectTypes', id: 'LIST' }],
     }),
 
     // =========================
@@ -21,7 +21,7 @@ export const projectTypesApi = baseApi.injectEndpoints({
     // =========================
     getProjectTypeById: builder.query({
       query: (id) => `/project-types/${id}`,
-      providesTags: (result, error, id) => [{ type: "ProjectTypes", id }],
+      providesTags: (result, error, id) => [{ type: 'ProjectTypes', id }],
     }),
 
     // =========================
@@ -29,11 +29,11 @@ export const projectTypesApi = baseApi.injectEndpoints({
     // =========================
     createProjectType: builder.mutation({
       query: (body) => ({
-        url: "/project-types",
-        method: "POST",
+        url: '/project-types',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: [{ type: "ProjectTypes", id: "LIST" }],
+      invalidatesTags: [{ type: 'ProjectTypes', id: 'LIST' }],
     }),
 
     // =========================
@@ -42,12 +42,12 @@ export const projectTypesApi = baseApi.injectEndpoints({
     updateProjectType: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/project-types/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        { type: "ProjectTypes", id },
-        { type: "ProjectTypes", id: "LIST" },
+        { type: 'ProjectTypes', id },
+        { type: 'ProjectTypes', id: 'LIST' },
       ],
     }),
 
@@ -57,9 +57,9 @@ export const projectTypesApi = baseApi.injectEndpoints({
     deleteProjectType: builder.mutation({
       query: (id) => ({
         url: `/project-types/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: [{ type: "ProjectTypes", id: "LIST" }],
+      invalidatesTags: [{ type: 'ProjectTypes', id: 'LIST' }],
     }),
   }),
   overrideExisting: false,

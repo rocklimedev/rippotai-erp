@@ -65,6 +65,7 @@ const PENDING: Record<
   },
   checklist: { only: ['completed'], nameCol: 'checklist_name', prefix: 'CL' },
   document: { codeCol: 'doc_no', nameCol: 'title', prefix: 'DOC' },
+  drawing: { codeCol: 'drawing_number', nameCol: 'title', prefix: 'DWG' },
 };
 
 export type PendingApproval = {
@@ -82,6 +83,12 @@ export type PendingApproval = {
   submitted_by_name: string | null;
   since: string | null;
   can_decide?: boolean;
+  preview_file?: {
+    name: string | null;
+    mime: string | null;
+    size: number | string | null;
+    revision_id?: string;
+  };
 };
 
 const SAFE = /^[a-z_]+$/;
@@ -112,7 +119,11 @@ export class ApprovalsService {
     return set;
   }
 
-  private async pendingOf(d: DocType, hiddenTypes: string[]): Promise<PendingApproval[]> {
+  private async pendingOf(
+    d: DocType,
+    hiddenTypes: string[],
+    includePreview: boolean,
+  ): Promise<PendingApproval[]> {
     const cfg = PENDING[d.key] ?? { prefix: d.label };
     const cols = await this.columns(d.table);
     const has = (c?: string) => !!c && SAFE.test(c) && cols.has(c);
@@ -134,14 +145,24 @@ export class ApprovalsService {
     const restrictedProjects =
       projectAccessContext.getStore()?.projectIds ?? [];
     const scope = d.projectLevel ? 't.id' : project;
+    const drawingFile = includePreview && d.key === 'drawing';
+    const fileFields = drawingFile
+      ? ', v.filename AS file_name, v.mime AS file_mime, v.size AS file_size, v.id AS file_revision, v.storage_filename IS NOT NULL AS file_stored'
+      : includePreview && d.key === 'document'
+        ? `, ${t('filename')} AS file_name, ${t('mime')} AS file_mime, ${t('size')} AS file_size, ${t('storage_filename')} IS NOT NULL AS file_stored`
+        : '';
     const rows: any[] = await this.sequelize.query(
       `SELECT t.id, ${t(d.statusCol)} AS status, ${t(cfg.codeCol)} AS code,
               ${t(cfg.nameCol)} AS name, ${t(d.versionCol)} AS version,
               ${project ?? 'NULL'} AS project_id, p.name AS project_name,
               ${projectCols.has('code') ? 'p.code' : 'NULL'} AS project_code,
               ${owner ?? 'NULL'} AS submitted_by, u.name AS submitted_by_name,
-              COALESCE(a.requested_at, ${updated}) AS since, a.entity_id AS requested
+              COALESCE(a.requested_at, ${updated}) AS since, a.entity_id AS requested${fileFields}
          FROM ${q(d.table)} t
+         ${drawingFile ? `LEFT JOIN drawing_revisions v ON v.id = (
+           SELECT rev.id FROM drawing_revisions rev WHERE rev.drawing_id = t.id
+            ORDER BY rev.created_at DESC, rev.id DESC LIMIT 1
+         )` : ''}
          LEFT JOIN document_approval_requests a ON a.entity_type = :type AND ${approvalText('a.entity_id')} = ${approvalText('t.id')}
            AND (${approvalText('a.source_status')} <=> ${approvalText(t(d.statusCol))})
          ${project ? `LEFT JOIN projects p ON ${approvalText('p.id')} = ${approvalText(project)}` : 'LEFT JOIN projects p ON 1 = 0'}
@@ -182,12 +203,20 @@ export class ApprovalsService {
         submitted_by: r.submitted_by,
         submitted_by_name: r.submitted_by_name,
         since: r.since,
+        ...(r.file_stored ? {
+          preview_file: {
+            name: r.file_name ?? null,
+            mime: r.file_mime ?? null,
+            size: r.file_size ?? null,
+            ...(r.file_revision ? { revision_id: r.file_revision } : {}),
+          },
+        } : {}),
       };
     });
   }
 
   /** Documents waiting for this user's review, oldest first. */
-  async pending(actor: Actor, manage = false) {
+  async pending(actor: Actor, manage = false, includePreviews = true) {
     const rules = await this.policy.rules();
     const hiddenTypes = hiddenDocumentTypes(actor);
     const byDocument = new Map(
@@ -201,11 +230,12 @@ export class ApprovalsService {
     const out = (
       await Promise.all(
         DOC_TYPES.map(async (d) => {
-          const canDecide =
-            eligibleTypes.has(d.key) &&
+          const offersPreview = includePreviews && (d.key === 'document' || d.key === 'drawing');
+          const canRead = (eligibleTypes.has(d.key) || (manage && offersPreview)) &&
             LEVEL_RANK[await this.flow.levelOf(actor, d)] >= LEVEL_RANK.view;
+          const canDecide = eligibleTypes.has(d.key) && canRead;
           if (!manage && !canDecide) return [];
-          return (await this.pendingOf(d, hiddenTypes)).flatMap((row) => {
+          return (await this.pendingOf(d, hiddenTypes, offersPreview && canRead)).flatMap((row) => {
             const rule =
               byDocument.get(`${d.key}:${row.id}`) ??
               byDocument.get(`${d.key}:`);
@@ -223,6 +253,6 @@ export class ApprovalsService {
   }
 
   async count(actor: Actor) {
-    return { count: (await this.pending(actor)).length };
+    return { count: (await this.pending(actor, false, false)).length };
   }
 }

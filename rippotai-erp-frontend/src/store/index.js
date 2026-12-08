@@ -53,3 +53,17 @@ export const store = configureStore({
 });
 
 setupListeners(store.dispatch);
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('bc:dashboard-refresh', ({ detail }) => {
+    const tags = [{ type: 'Dashboard', id: 'FEED' }, { type: 'Dashboard', id: 'BADGES' }];
+    if (detail?.manual) {
+      if (['siteOperations', 'build'].includes(detail.app)) tags.push('SiteOpsDashboard');
+      if (['inventory', 'build'].includes(detail.app)) tags.push('InventorySummary');
+      if (['boq', 'build'].includes(detail.app)) tags.push('BOQ');
+      if (['vendors', 'build'].includes(detail.app)) tags.push('Vendors', 'VendorSummary', 'VendorDashboard');
+      if (detail.app === 'leads') tags.push({ type: 'Leads', id: 'BOARD' });
+    }
+    store.dispatch(baseApi.util.invalidateTags(tags));
+  });
+}

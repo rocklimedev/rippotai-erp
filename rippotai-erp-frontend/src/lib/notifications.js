@@ -1,3 +1,26 @@
+import { STAGES } from '../hooks/stages.js';
+import { statusLabel } from './status-label.js';
+
+const leadStages = new Map(STAGES.map(({ id, label }) => [id, label]));
+const legacyStatuses = new Set(['DRAFT', 'APPROVED', 'REJECTED', 'COMPLETED', 'ARCHIVED', 'PENDING', 'OPEN', 'CLOSED']);
+
+export function notificationMessage(notification) {
+  const message = String(notification.message ?? '');
+  const display = message.replace(/(\(|\bis now )([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)(?=\)\.?$|\.$)/g,
+    (match, prefix, code) => code.includes('_') || legacyStatuses.has(code) ? prefix + statusLabel(code) : match);
+  if (notification.type !== 'lead_stage_changed') {
+    return String(notification.type).endsWith('_status_changed') ? display.replace(
+      /\bfrom (\w+) to (\w+)\.$/,
+      (_match, from, to) => `from ${statusLabel(from)} to ${statusLabel(to)}.`,
+    ) : display;
+  }
+  return display
+    .replace(/\bmoved from (\w+) → (\w+)\.$/, (_match, from, to) =>
+      `moved from ${leadStages.get(from) || statusLabel(from)} to ${leadStages.get(to) || statusLabel(to)}.`)
+    .replace(/\bmoved to (\w+)\.$/, (_match, to) =>
+      `moved to ${leadStages.get(to) || statusLabel(to)}.`);
+}
+
 export const notificationGroups = {
   tasks: "Tasks",
   projects: "Projects",

@@ -1,3 +1,5 @@
+import { statusLabel } from './status-label.js';
+
 // Indian numbering system currency formatter e.g., 3116080 -> ₹31,16,080
 export function formatINR(n, decimals = 2) {
   if (n === null || n === undefined || n === "") return "₹0.00";
@@ -114,7 +116,7 @@ export const STATUS_META = {
   selected: { l: "Selected", icon: "check", variant: "solid-ink" },
   not_selected: { l: "Not Selected", icon: "minus", variant: "muted" },
   expired: { l: "Expired", icon: "clock", variant: "muted" },
-  archived: { l: "Archived", icon: "archive", variant: "muted" },
+  archived: { l: "Archived", icon: "archive", variant: "archived" },
   completed: { l: "Completed", icon: "check", variant: "outline-ink" },
   on_track: { l: "On Track", icon: "check", variant: "outline-ink" },
   at_risk: { l: "At Risk", icon: "alert", variant: "outline-red" },
@@ -134,6 +136,7 @@ const VARIANT_CLS = {
   "dashed-ink":
     "bg-[#FFFFFF] text-[#6B7B7C] border border-dashed border-[#B5C4B6]",
   muted: "bg-[#D8E0DA] text-[#6B7B7C] border border-[#B5C4B6]/60",
+  archived: "text-[var(--text-2)]",
 };
 
 function ChipIcon({ name }) {
@@ -231,12 +234,13 @@ function ChipIcon({ name }) {
 }
 
 export function StatusChip({ status, variant }) {
-  const s = STATUS_META[status] || STATUS_META.draft;
-  const v = variant || s.variant;
+  const key = String(status ?? '').trim().toLowerCase().replace(/\s+/g, '_');
+  const s = STATUS_META[key] || { ...STATUS_META.draft, l: statusLabel(status) };
+  const v = key === "archived" ? "archived" : variant || s.variant;
   const cls = VARIANT_CLS[v] || VARIANT_CLS["outline-ink"];
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap ${v === "archived" ? "" : "px-2 py-0.5 rounded-full"} ${cls}`}
     >
       <ChipIcon name={s.icon} />
       {s.l}

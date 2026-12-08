@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { NotificationBroadcastService } from '../notification-broadcast.service';
+import { notificationStatusLabel } from '../notification-labels';
 import { NotificationType } from '@/common/enums';
 import { SiteRecce } from '@/modules/reki/models/site-recce.model';
 @Injectable()
@@ -49,7 +50,7 @@ export class NotificationForSiteRecceService {
       excludedUserId: actorId,
       type: NotificationType.SITE_RECCE_STATUS_CHANGED,
       title: 'Site Recce Status Changed',
-      message: `Site Recce for project "${recce.project?.name || 'Unknown'}" changed from ${oldStatus} to ${newStatus}.`,
+      message: `Site Recce for project "${recce.project?.name || 'Unknown'}" changed from ${notificationStatusLabel(oldStatus)} to ${notificationStatusLabel(newStatus)}.`,
     });
   }
 

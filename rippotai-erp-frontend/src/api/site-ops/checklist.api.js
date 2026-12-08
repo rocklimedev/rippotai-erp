@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const checklistApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,11 +11,11 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     createChecklistTemplate: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/checklists/templates",
-        method: "POST",
+        url: '/site-ops/checklists/templates',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ChecklistTemplates"],
+      invalidatesTags: ['ChecklistTemplates'],
     }),
 
     /**
@@ -23,11 +23,11 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     addChecklistItem: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/checklists/items",
-        method: "POST",
+        url: '/site-ops/checklists/items',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ChecklistTemplates"],
+      invalidatesTags: ['ChecklistTemplates'],
     }),
 
     /**
@@ -35,9 +35,7 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     getChecklistTemplate: builder.query({
       query: (id) => `/site-ops/checklists/templates/${id}`,
-      providesTags: (_result, _error, id) => [
-        { type: "ChecklistTemplates", id },
-      ],
+      providesTags: (_result, _error, id) => [{ type: 'ChecklistTemplates', id }],
     }),
 
     /**
@@ -48,20 +46,18 @@ export const checklistApi = baseApi.injectEndpoints({
         const params = new URLSearchParams();
 
         if (tradeTeamId !== undefined && tradeTeamId !== null) {
-          params.set("tradeTeamId", String(tradeTeamId));
+          params.set('tradeTeamId', String(tradeTeamId));
         }
 
         if (stepId !== undefined && stepId !== null) {
-          params.set("stepId", String(stepId));
+          params.set('stepId', String(stepId));
         }
 
         const queryString = params.toString();
 
-        return `/site-ops/checklists/templates${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/checklists/templates${queryString ? `?${queryString}` : ''}`;
       },
-      providesTags: ["ChecklistTemplates"],
+      providesTags: ['ChecklistTemplates'],
     }),
 
     // ============================================================
@@ -73,11 +69,11 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     recordQcSignOff: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/qc",
-        method: "POST",
+        url: '/site-ops/qc',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["QcSignOffs", "QcHandoffStatus"],
+      invalidatesTags: ['QcSignOffs', 'QcHandoffStatus'],
     }),
 
     /**
@@ -85,7 +81,7 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     getQcSignOff: builder.query({
       query: (id) => `/site-ops/qc/${id}`,
-      providesTags: (_result, _error, id) => [{ type: "QcSignOffs", id }],
+      providesTags: (_result, _error, id) => [{ type: 'QcSignOffs', id }],
     }),
 
     /**
@@ -94,7 +90,7 @@ export const checklistApi = baseApi.injectEndpoints({
     getQcProjectHistory: builder.query({
       query: (projectId) => `/site-ops/qc/projects/${projectId}/history`,
       providesTags: (_result, _error, projectId) => [
-        { type: "QcSignOffs", id: `PROJECT-${projectId}` },
+        { type: 'QcSignOffs', id: `PROJECT-${projectId}` },
       ],
     }),
 
@@ -103,9 +99,7 @@ export const checklistApi = baseApi.injectEndpoints({
      */
     getQcHandoffStatus: builder.query({
       query: (projectId) => `/site-ops/qc/projects/${projectId}/handoff-status`,
-      providesTags: (_result, _error, projectId) => [
-        { type: "QcHandoffStatus", id: projectId },
-      ],
+      providesTags: (_result, _error, projectId) => [{ type: 'QcHandoffStatus', id: projectId }],
     }),
   }),
 

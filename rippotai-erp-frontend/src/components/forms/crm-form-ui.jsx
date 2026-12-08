@@ -378,6 +378,8 @@ export function ProjectPicker({
   onChange,
   onAdd,
   loading,
+  loadError,
+  onRetry,
   required = true,
   hint,
   error,
@@ -389,7 +391,7 @@ export function ProjectPicker({
         label="Project"
         required={required}
         htmlFor="crmf-project"
-        hint={hint || 'The document is filed under this project.'}
+        hint={loadError ? 'Could not load projects.' : hint || 'The document is filed under this project.'}
         error={error}
       >
         <div style={{ display: 'flex', gap: 8 }}>
@@ -401,13 +403,21 @@ export function ProjectPicker({
               placeholder={
                 loading
                   ? 'Loading projects…'
-                  : projects.length
-                    ? 'Select a project'
-                    : 'No projects yet'
+                  : loadError
+                    ? 'Projects unavailable'
+                    : projects.length
+                      ? 'Select a project'
+                      : 'No projects yet'
               }
               invalid={Boolean(error)}
-              disabled={disabled}
+              aria-busy={loading || undefined}
+              disabled={disabled || loading || loadError}
             >
+              {value && !projects.some((p) => p.id === value) && (
+                <option value={value} disabled>
+                  {loading ? 'Loading selected project…' : 'Selected project'}
+                </option>
+              )}
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -415,6 +425,9 @@ export function ProjectPicker({
               ))}
             </SelectInput>
           </div>
+          {loadError && onRetry && (
+            <Button variant="soft" type="button" onClick={onRetry}>Retry</Button>
+          )}
           {onAdd && (
             <Button variant="soft" icon={Plus} onClick={onAdd}>
               New

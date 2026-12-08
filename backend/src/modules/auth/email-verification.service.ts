@@ -43,7 +43,10 @@ export class EmailVerificationService {
       return RESPONSE;
     const byCode = delivery === 'code';
     const raw = byCode
-      ? Array.from(randomBytes(CODE_LENGTH), (byte) => CODE_ALPHABET[byte & 31]).join('')
+      ? Array.from(
+          randomBytes(CODE_LENGTH),
+          (byte) => CODE_ALPHABET[byte & 31],
+        ).join('')
       : randomBytes(32).toString('hex');
     const expiresInMinutes = byCode ? CODE_EXPIRY_MINUTES : 24 * 60;
     const token = await this.tokens.create({
@@ -128,7 +131,9 @@ export class EmailVerificationService {
   async verify(raw: string, email?: string) {
     const byCode = raw.length === CODE_LENGTH;
     const address = email?.trim().toLowerCase();
-    const invalid = byCode ? 'Verification code is invalid or expired.' : 'Verification link is invalid or expired.';
+    const invalid = byCode
+      ? 'Verification code is invalid or expired.'
+      : 'Verification link is invalid or expired.';
     if (byCode && !address) throw new BadRequestException(invalid);
     await this.sequelize.transaction(async (transaction) => {
       const token = await this.tokens.findOne({
@@ -157,7 +162,8 @@ export class EmailVerificationService {
         !user ||
         user.is_active !== true ||
         !token.email ||
-        (!isEmailChange && (token.email !== user.email || hasVerifiedEmail(user)))
+        (!isEmailChange &&
+          (token.email !== user.email || hasVerifiedEmail(user)))
       ) {
         throw new BadRequestException(invalid);
       }
@@ -192,7 +198,11 @@ export class EmailVerificationService {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      if (!user || user.is_active !== true || user.email.toLowerCase() !== address) {
+      if (
+        !user ||
+        user.is_active !== true ||
+        user.email.toLowerCase() !== address
+      ) {
         return false;
       }
       if (hasVerifiedEmail(user)) return true;

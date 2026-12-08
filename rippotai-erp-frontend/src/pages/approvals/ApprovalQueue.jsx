@@ -8,6 +8,7 @@ import {
 } from '@/api/doc-flow/approvals.api';
 import { Button, Card, EmptyState, Page, PageHeader, Pill, prettyStatus } from '@/components/inos';
 import { fmtDate } from '@/components/doc-list/doc-utils';
+import FileThumbnail, { approvalThumbnail } from '@/pages/design-studio/FileThumbnail';
 import { HistoryDrawer, ReviewMenu } from '@/components/doc-list/review';
 import { usePermission } from '@/hooks/use-permission';
 import { useAuth } from '@/context/AuthContext';
@@ -251,14 +252,15 @@ export default function ApprovalQueue() {
                         const path = approvalPath(row);
                         const code = [row.code, row.name].filter(Boolean).join(' · ');
                         const assignment = assignee(row);
+                        const canOpen = path && canUseDocumentRoute(user, path);
+                        const file = canOpen ? approvalThumbnail(row) : null;
                         return (
                           <tr key={row.type + ':' + row.id}>
                             <td>
-                              {path && canUseDocumentRoute(user, path) ? (
-                                <Link to={path}>{code}</Link>
-                              ) : (
-                                code
-                              )}
+                              <div className="dl-name-with-thumbnail">
+                                {file && <FileThumbnail file={file} />}
+                                {canOpen ? <Link to={path}>{code}</Link> : code}
+                              </div>
                             </td>
                             <td>{row.project_name || '—'}</td>
                             <td>{row.submitted_by_name || '—'}</td>

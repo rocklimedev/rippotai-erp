@@ -3,9 +3,22 @@ import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { NotificationType } from '@/common/enums';
 import { NotificationBroadcastService } from './notification-broadcast.service';
+import { notificationLeadStageLabel, notificationStatusLabel } from './notification-labels';
 
-// These document services do not call the legacy notification helpers.
-// Observe committed records so rolled-back drafts never produce notifications.
+const WORKFLOW_STATUS = new Set([
+  'submitted',
+  'pending approval',
+  'pending review',
+  'awaiting approval',
+  'for review',
+  'approved',
+  'rejected',
+  'returned',
+  'revision requested',
+  'for construction',
+]);
+
+// Observe committed workflow transitions from services without direct alerts.
 @Injectable()
 export class NotificationEventsService implements OnModuleInit {
   private readonly logger = new Logger(NotificationEventsService.name);
@@ -20,14 +33,12 @@ export class NotificationEventsService implements OnModuleInit {
         model: 'ProjectBrief',
         entity: 'brief',
         label: 'Client Brief',
-        created: NotificationType.BRIEF_CREATED,
         updated: NotificationType.BRIEF_UPDATED,
       },
       {
         model: 'SiteRecce',
         entity: 'site_recce',
         label: 'Site Recce',
-        created: NotificationType.SITE_RECCE_CREATED,
         updated: NotificationType.SITE_RECCE_UPDATED,
       },
       {
@@ -38,45 +49,33 @@ export class NotificationEventsService implements OnModuleInit {
         updated: NotificationType.LEAD_UPDATED,
       },
       {
-        model: 'DrawingRevision',
-        entity: 'drawing',
-        label: 'Drawing revision',
-        created: NotificationType.DRAWING_UPLOADED,
-        updated: NotificationType.SYSTEM,
-      },
-      {
         model: 'Drawing',
         entity: 'drawing',
         label: 'Drawing',
-        created: NotificationType.SYSTEM,
         updated: NotificationType.SYSTEM,
       },
       {
         model: 'Document',
         entity: 'document',
         label: 'Document',
-        created: NotificationType.SYSTEM,
         updated: NotificationType.SYSTEM,
       },
       {
         model: 'BudgetEstimate',
         entity: 'business_proposal',
         label: 'Business Proposal',
-        created: NotificationType.SYSTEM,
         updated: NotificationType.SYSTEM,
       },
       {
         model: 'PlanOfAction',
         entity: 'plan_of_action',
         label: 'Plan of Action',
-        created: NotificationType.SYSTEM,
         updated: NotificationType.SYSTEM,
       },
       {
         model: 'ScopeOfWork',
         entity: 'scope_of_work',
         label: 'Scope of Work',
-        created: NotificationType.SYSTEM,
         updated: NotificationType.SYSTEM,
       },
     ];
@@ -93,15 +92,18 @@ export class NotificationEventsService implements OnModuleInit {
               source.model === 'Lead' &&
               record.changed('stage');
             const statusChanged =
-              event === 'afterUpdate' && record.changed('status');
-            // Drawing metadata is created before the file. Announce its upload
-            // from DrawingRevision and only announce approval changes here.
-            if (source.model === 'Drawing' && !statusChanged) return;
+              event === 'afterUpdate' &&
+              record.changed('status') &&
+              WORKFLOW_STATUS.has(
+                String(record.status).trim().toLowerCase().replace(/[_-]+/g, ' '),
+              );
+            if (event === 'afterUpdate' && !stageChanged && !statusChanged) return;
             const type = stageChanged
               ? NotificationType.LEAD_STAGE_CHANGED
               : event === 'afterCreate'
                 ? source.created
                 : source.updated;
+            if (!type) return;
             const name =
               record.title ||
               record.dealName ||
@@ -109,6 +111,8 @@ export class NotificationEventsService implements OnModuleInit {
               record.project_name ||
               source.label;
             const action = event === 'afterCreate' ? 'created' : 'updated';
+            const movement = stageChanged ? notificationLeadStageLabel(record.stage) : '';
+            const status = statusChanged ? notificationStatusLabel(record.status) : '';
             const payload = {
               excludedUserId:
                 record.updated_by ||
@@ -117,12 +121,9 @@ export class NotificationEventsService implements OnModuleInit {
                 undefined,
               type,
               entity_type: source.entity,
-              entity_id:
-                source.model === 'DrawingRevision'
-                  ? record.drawingId
-                  : record.id,
-              title: `${source.label} ${stageChanged || statusChanged ? 'status changed' : action}`,
-              message: `${name}${stageChanged ? ` moved to ${record.stage}` : statusChanged ? ` is now ${record.status}` : ` was ${action}`}.`,
+              entity_id: record.id,
+              title: `${source.label} ${stageChanged ? 'stage changed' : statusChanged ? 'status changed' : action}`,
+              message: `${name}${movement ? ` moved to ${movement}` : status ? ` is now ${status}` : ` was ${action}`}.`,
             };
             const send = async () => {
               try {

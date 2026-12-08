@@ -16,12 +16,14 @@ jest.mock('./boq-export.service', () => ({ BoqExportService: class {} }));
 describe('BOQ workflow authorization', () => {
   let app: any;
   const secret = 'boq-workflow-test-secret';
-  const boq = { title: 'Test', status: BoqStatus.DRAFT, update: jest.fn() };
+  const boq = { title: 'Test', status: BoqStatus.DRAFT, update: jest.fn(), destroy: jest.fn() };
+  const transaction = {};
   const service: any = Object.create(BoqService.prototype);
   Object.assign(service, {
     getOrThrow: jest.fn().mockResolvedValue(boq),
     findOne: jest.fn().mockResolvedValue({ id: 'boq' }),
     activity: { log: jest.fn() },
+    sequelize: { transaction: (callback: (tx: object) => unknown) => callback(transaction) },
   });
 
   beforeAll(async () => {
@@ -94,12 +96,20 @@ describe('BOQ workflow authorization', () => {
               }
             : { updated_by: 'actor', status: BoqStatus.AWAITING_APPROVAL },
         ),
+        ...(route === 'approve' ? [{ transaction }] : []),
       );
       expect(service.activity.log).toHaveBeenCalledWith(
         expect.objectContaining({ user_id: 'actor' }),
       );
     },
   );
+
+  it('does not delete an approved BOQ', async () => {
+    boq.status = BoqStatus.APPROVED;
+    await expect(service.remove('boq', 'actor')).rejects.toThrow('This BOQ is locked');
+    expect(boq.destroy).not.toHaveBeenCalled();
+    expect(service.activity.log).not.toHaveBeenCalled();
+  });
 
   it.each([undefined, null, '', '   '])(
     'rejects missing service actors (%s) before reading or mutating',

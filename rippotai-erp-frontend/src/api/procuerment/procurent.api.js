@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const procurementApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,48 +14,48 @@ export const procurementApi = baseApi.injectEndpoints({
 
     createSampleBoard: builder.mutation({
       query: (body) => ({
-        url: "/procurement/sample-boards",
-        method: "POST",
+        url: '/procurement/sample-boards',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SampleBoard"],
+      invalidatesTags: ['SampleBoard'],
     }),
 
     getSampleBoardsForRequirement: builder.query({
       query: (materialRequirementId) =>
         `/procurement/sample-boards/by-requirement/${materialRequirementId}`,
-      providesTags: ["SampleBoard"],
+      providesTags: ['SampleBoard'],
     }),
 
     getSampleBoard: builder.query({
       query: (id) => `/procurement/sample-boards/${id}`,
-      providesTags: ["SampleBoard"],
+      providesTags: ['SampleBoard'],
     }),
 
     approveSampleBoard: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/sample-boards/${id}/approve`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SampleBoard"],
+      invalidatesTags: ['SampleBoard'],
     }),
 
     rejectSampleBoard: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/sample-boards/${id}/reject`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SampleBoard"],
+      invalidatesTags: ['SampleBoard'],
     }),
 
     deleteSampleBoard: builder.mutation({
       query: (id) => ({
         url: `/procurement/sample-boards/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["SampleBoard"],
+      invalidatesTags: ['SampleBoard'],
     }),
 
     // =====================================================
@@ -64,48 +64,48 @@ export const procurementApi = baseApi.injectEndpoints({
 
     createMaterialRateSheet: builder.mutation({
       query: (body) => ({
-        url: "/procurement/rate-sheets",
-        method: "POST",
+        url: '/procurement/rate-sheets',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialRateSheet"],
+      invalidatesTags: ['MaterialRateSheet'],
     }),
 
     getMaterialRateSheetsForRequirement: builder.query({
       query: (materialRequirementId) =>
         `/procurement/rate-sheets/by-requirement/${materialRequirementId}`,
-      providesTags: ["MaterialRateSheet"],
+      providesTags: ['MaterialRateSheet'],
     }),
 
     getMaterialRateSheet: builder.query({
       query: (id) => `/procurement/rate-sheets/${id}`,
-      providesTags: ["MaterialRateSheet"],
+      providesTags: ['MaterialRateSheet'],
     }),
 
     approveMaterialRateSheet: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/rate-sheets/${id}/approve`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialRateSheet"],
+      invalidatesTags: ['MaterialRateSheet'],
     }),
 
     rejectMaterialRateSheet: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/rate-sheets/${id}/reject`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialRateSheet"],
+      invalidatesTags: ['MaterialRateSheet'],
     }),
 
     deleteMaterialRateSheet: builder.mutation({
       query: (id) => ({
         url: `/procurement/rate-sheets/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["MaterialRateSheet"],
+      invalidatesTags: ['MaterialRateSheet'],
     }),
 
     // =====================================================
@@ -114,40 +114,40 @@ export const procurementApi = baseApi.injectEndpoints({
 
     createMaterialEstimate: builder.mutation({
       query: (body) => ({
-        url: "/procurement/estimates",
-        method: "POST",
+        url: '/procurement/estimates',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialEstimate"],
+      invalidatesTags: ['MaterialEstimate'],
     }),
 
     getMaterialEstimate: builder.query({
       query: (id) => `/procurement/estimates/${id}`,
-      providesTags: ["MaterialEstimate"],
+      providesTags: ['MaterialEstimate'],
     }),
 
     getMaterialEstimatesForRequirement: builder.query({
       query: (materialRequirementId) =>
         `/procurement/estimates/by-requirement/${materialRequirementId}`,
-      providesTags: ["MaterialEstimate"],
+      providesTags: ['MaterialEstimate'],
     }),
 
     approveMaterialEstimate: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/estimates/${id}/approve`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialEstimate"],
+      invalidatesTags: ['MaterialEstimate'],
     }),
 
     rejectMaterialEstimate: builder.mutation({
       query: ({ id, body }) => ({
         url: `/procurement/estimates/${id}/reject`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialEstimate"],
+      invalidatesTags: ['MaterialEstimate'],
     }),
 
     // =====================================================
@@ -156,24 +156,24 @@ export const procurementApi = baseApi.injectEndpoints({
 
     getSiteInventory: builder.query({
       query: (projectId) => ({
-        url: "/procurement/site-inventory",
+        url: '/procurement/site-inventory',
         params: projectId ? { projectId } : undefined,
       }),
-      providesTags: ["SiteInventory"],
+      providesTags: ['SiteInventory'],
     }),
 
     getSiteInventoryItem: builder.query({
       query: (id) => `/procurement/site-inventory/${id}`,
-      providesTags: ["SiteInventory"],
+      providesTags: ['SiteInventory'],
     }),
 
     recordInventoryTransaction: builder.mutation({
       query: (body) => ({
-        url: "/procurement/site-inventory/transactions",
-        method: "POST",
+        url: '/procurement/site-inventory/transactions',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteInventory", "InventoryTransaction"],
+      invalidatesTags: ['SiteInventory', 'InventoryTransaction'],
     }),
 
     reconcileInventory: builder.query({
@@ -183,7 +183,7 @@ export const procurementApi = baseApi.injectEndpoints({
           poDeliveredTotal,
         },
       }),
-      providesTags: ["SiteInventory"],
+      providesTags: ['SiteInventory'],
     }),
   }),
 
@@ -194,7 +194,6 @@ export const {
   // =====================================================
   // MATERIAL REQUIREMENTS
   // =====================================================
-
 
   // =====================================================
   // SAMPLE BOARDS

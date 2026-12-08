@@ -1,52 +1,49 @@
 // src/store/apis/appApi.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const appApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getApps: builder.query({
       query: () => ({
-        url: "/apps",
-        method: "GET",
+        url: '/apps',
+        method: 'GET',
       }),
-      providesTags: ["Apps"],
+      providesTags: ['Apps'],
     }),
 
     getApp: builder.query({
       query: (code) => ({
         url: `/apps/${code}`,
-        method: "GET",
+        method: 'GET',
       }),
-      providesTags: (result, error, code) => [{ type: "Apps", id: code }],
+      providesTags: (result, error, code) => [{ type: 'Apps', id: code }],
     }),
 
     createApp: builder.mutation({
       query: (body) => ({
-        url: "/apps",
-        method: "POST",
+        url: '/apps',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Apps"],
+      invalidatesTags: ['Apps'],
     }),
 
     updateApp: builder.mutation({
       query: ({ code, ...body }) => ({
         url: `/apps/${code}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { code }) => [
-        "Apps",
-        { type: "Apps", id: code },
-      ],
+      invalidatesTags: (result, error, { code }) => ['Apps', { type: 'Apps', id: code }],
     }),
 
     deleteApp: builder.mutation({
       query: (code) => ({
         url: `/apps/${code}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Apps"],
+      invalidatesTags: ['Apps'],
     }),
   }),
 });

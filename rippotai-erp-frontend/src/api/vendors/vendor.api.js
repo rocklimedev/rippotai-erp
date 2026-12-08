@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 export const vendorsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // =====================================
@@ -6,13 +6,13 @@ export const vendorsApi = baseApi.injectEndpoints({
     // =====================================
 
     getVendorCategories: builder.query({
-      query: () => "/vendor/categories",
-      providesTags: ["VendorCategories"],
+      query: () => '/vendor/categories',
+      providesTags: ['VendorCategories'],
     }),
 
     getVendorCategoryById: builder.query({
       query: (id) => `/vendor/categories/${id}`,
-      providesTags: ["VendorCategories"],
+      providesTags: ['VendorCategories'],
     }),
 
     // =====================================
@@ -22,24 +22,24 @@ export const vendorsApi = baseApi.injectEndpoints({
     getBusinessTypes: builder.query({
       query: (category_id) => {
         const params = new URLSearchParams();
-        if (category_id) params.append("category_id", category_id);
+        if (category_id) params.append('category_id', category_id);
         return `/vendor/business-types?${params.toString()}`;
       },
-      providesTags: ["BusinessTypes"],
+      providesTags: ['BusinessTypes'],
     }),
 
     getBusinessTypeById: builder.query({
       query: (id) => `/vendor/business-types/${id}`,
-      providesTags: ["BusinessTypes"],
+      providesTags: ['BusinessTypes'],
     }),
 
     createBusinessType: builder.mutation({
       query: (body) => ({
-        url: "/vendor/business-types",
-        method: "POST",
+        url: '/vendor/business-types',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["BusinessTypes"],
+      invalidatesTags: ['BusinessTypes'],
     }),
 
     // =====================================
@@ -48,59 +48,57 @@ export const vendorsApi = baseApi.injectEndpoints({
 
     createVendor: builder.mutation({
       query: (body) => ({
-        url: "/vendors",
-        method: "POST",
+        url: '/vendors',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Vendors", "VendorSummary"],
+      invalidatesTags: ['Vendors', 'VendorSummary'],
     }),
 
     getVendors: builder.query({
       query: ({ q, status, vendor_category_id, business_type_id } = {}) => {
         const params = new URLSearchParams();
 
-        if (q) params.append("q", q);
-        if (status) params.append("status", status);
-        if (vendor_category_id)
-          params.append("vendor_category_id", vendor_category_id);
-        if (business_type_id)
-          params.append("business_type_id", business_type_id);
+        if (q) params.append('q', q);
+        if (status) params.append('status', status);
+        if (vendor_category_id) params.append('vendor_category_id', vendor_category_id);
+        if (business_type_id) params.append('business_type_id', business_type_id);
 
         const query = params.toString();
-        return query ? `/vendors?${query}` : "/vendors";
+        return query ? `/vendors?${query}` : '/vendors';
       },
-      providesTags: ["Vendors"],
+      providesTags: ['Vendors'],
     }),
 
     getVendorById: builder.query({
       query: (id) => `/vendors/${id}`,
-      providesTags: ["Vendors"],
+      providesTags: ['Vendors'],
     }),
 
     updateVendor: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/vendors/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["Vendors", "VendorSummary"],
+      invalidatesTags: ['Vendors', 'VendorSummary'],
     }),
 
     setVendorStatus: builder.mutation({
       query: ({ id, status }) => ({
         url: `/vendors/${id}/status`,
-        method: "PATCH",
+        method: 'PATCH',
         body: { status },
       }),
-      invalidatesTags: ["Vendors", "VendorSummary"],
+      invalidatesTags: ['Vendors', 'VendorSummary'],
     }),
 
     deleteVendor: builder.mutation({
       query: (id) => ({
         url: `/vendors/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Vendors", "VendorSummary"],
+      invalidatesTags: ['Vendors', 'VendorSummary'],
     }),
 
     // =====================================
@@ -108,8 +106,8 @@ export const vendorsApi = baseApi.injectEndpoints({
     // =====================================
 
     getVendorsSummary: builder.query({
-      query: () => "/vendors/dashboard/summary",
-      providesTags: ["VendorSummary"],
+      query: () => '/vendors/dashboard/summary',
+      providesTags: ['VendorSummary'],
     }),
 
     // =====================================
@@ -117,25 +115,25 @@ export const vendorsApi = baseApi.injectEndpoints({
     // =====================================
 
     getSavedSearches: builder.query({
-      query: () => "/vendors/saved-searches",
-      providesTags: ["SavedSearches"],
+      query: () => '/vendors/saved-searches',
+      providesTags: ['SavedSearches'],
     }),
 
     createSavedSearch: builder.mutation({
       query: (body) => ({
-        url: "/vendors/saved-searches",
-        method: "POST",
+        url: '/vendors/saved-searches',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SavedSearches"],
+      invalidatesTags: ['SavedSearches'],
     }),
 
     deleteSavedSearch: builder.mutation({
       query: (id) => ({
         url: `/vendors/saved-searches/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["SavedSearches"],
+      invalidatesTags: ['SavedSearches'],
     }),
 
     // =====================================
@@ -143,7 +141,7 @@ export const vendorsApi = baseApi.injectEndpoints({
     // =====================================
 
     exportVendors: builder.query({
-      query: (format = "csv") => ({
+      query: (format = 'csv') => ({
         url: `/vendors/export?format=${format}`,
         responseHandler: (response) => response.blob(),
       }),
@@ -154,34 +152,33 @@ export const vendorsApi = baseApi.injectEndpoints({
     // =====================================
 
     getVendorsByCategory: builder.query({
-      query: () => "/vendors/dashboard/by-category",
-      providesTags: ["VendorDashboard"],
+      query: () => '/vendors/dashboard/by-category',
+      providesTags: ['VendorDashboard'],
     }),
 
     getVendorsProjectWise: builder.query({
-      query: () => "/vendors/dashboard/project-wise",
-      providesTags: ["VendorDashboard"],
+      query: () => '/vendors/dashboard/project-wise',
+      providesTags: ['VendorDashboard'],
     }),
 
     getVendorsRequiringAttention: builder.query({
-      query: () => "/vendors/dashboard/requiring-attention",
-      providesTags: ["VendorDashboard"],
+      query: () => '/vendors/dashboard/requiring-attention',
+      providesTags: ['VendorDashboard'],
     }),
 
     getVendorsOnboardingTrend: builder.query({
-      query: (months = 6) =>
-        `/vendors/dashboard/onboarding-trend?months=${months}`,
-      providesTags: ["VendorDashboard"],
+      query: (months = 6) => `/vendors/dashboard/onboarding-trend?months=${months}`,
+      providesTags: ['VendorDashboard'],
     }),
 
     getVendorsAvailabilityMix: builder.query({
-      query: () => "/vendors/dashboard/availability-mix",
-      providesTags: ["VendorDashboard"],
+      query: () => '/vendors/dashboard/availability-mix',
+      providesTags: ['VendorDashboard'],
     }),
 
     getVendorsRecentlyAdded: builder.query({
       query: (limit = 5) => `/vendors/dashboard/recently-added?limit=${limit}`,
-      providesTags: ["VendorDashboard"],
+      providesTags: ['VendorDashboard'],
     }),
   }),
   overrideExisting: false,

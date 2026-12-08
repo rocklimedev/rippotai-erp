@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const authConnectorsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -21,9 +21,7 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     googleAuthorizeUrl: builder.query({
       query: (scopes) => ({
-        url: `/auth/google/authorize${
-          scopes ? `?scopes=${encodeURIComponent(scopes)}` : ""
-        }`,
+        url: `/auth/google/authorize${scopes ? `?scopes=${encodeURIComponent(scopes)}` : ''}`,
       }),
     }),
 
@@ -34,8 +32,8 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      * GET /auth/google/status
      */
     googleStatus: builder.query({
-      query: () => "/auth/google/status",
-      providesTags: ["AuthConnectors"],
+      query: () => '/auth/google/status',
+      providesTags: ['AuthConnectors'],
     }),
 
     /**
@@ -46,10 +44,10 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     googleDisconnect: builder.mutation({
       query: () => ({
-        url: "/auth/google",
-        method: "DELETE",
+        url: '/auth/google',
+        method: 'DELETE',
       }),
-      invalidatesTags: ["AuthConnectors"],
+      invalidatesTags: ['AuthConnectors'],
     }),
 
     // ============================================================
@@ -64,8 +62,8 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     microsoftAuthorize: builder.mutation({
       query: () => ({
-        url: "/auth/microsoft/authorize",
-        method: "GET",
+        url: '/auth/microsoft/authorize',
+        method: 'GET',
       }),
     }),
 
@@ -78,7 +76,7 @@ export const authConnectorsApi = baseApi.injectEndpoints({
     microsoftAuthorizeUrl: builder.query({
       query: (scopes) => ({
         url: `/auth/microsoft/authorize-url${
-          scopes ? `?scopes=${encodeURIComponent(scopes)}` : ""
+          scopes ? `?scopes=${encodeURIComponent(scopes)}` : ''
         }`,
       }),
     }),
@@ -90,8 +88,8 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      * GET /auth/microsoft/status
      */
     microsoftStatus: builder.query({
-      query: () => "/auth/microsoft/status",
-      providesTags: ["AuthConnectors"],
+      query: () => '/auth/microsoft/status',
+      providesTags: ['AuthConnectors'],
     }),
 
     /**
@@ -102,10 +100,10 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     microsoftDisconnect: builder.mutation({
       query: () => ({
-        url: "/auth/microsoft",
-        method: "DELETE",
+        url: '/auth/microsoft',
+        method: 'DELETE',
       }),
-      invalidatesTags: ["AuthConnectors"],
+      invalidatesTags: ['AuthConnectors'],
     }),
 
     // ============================================================
@@ -120,9 +118,7 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     zohoAuthorizeUrl: builder.query({
       query: (scopes) => ({
-        url: `/auth/zoho/authorize-url${
-          scopes ? `?scopes=${encodeURIComponent(scopes)}` : ""
-        }`,
+        url: `/auth/zoho/authorize-url${scopes ? `?scopes=${encodeURIComponent(scopes)}` : ''}`,
       }),
     }),
 
@@ -133,8 +129,8 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      * GET /auth/zoho/status
      */
     zohoStatus: builder.query({
-      query: () => "/auth/zoho/status",
-      providesTags: ["AuthConnectors"],
+      query: () => '/auth/zoho/status',
+      providesTags: ['AuthConnectors'],
     }),
 
     /**
@@ -145,10 +141,10 @@ export const authConnectorsApi = baseApi.injectEndpoints({
      */
     zohoDisconnect: builder.mutation({
       query: () => ({
-        url: "/auth/zoho",
-        method: "DELETE",
+        url: '/auth/zoho',
+        method: 'DELETE',
       }),
-      invalidatesTags: ["AuthConnectors"],
+      invalidatesTags: ['AuthConnectors'],
     }),
   }),
 

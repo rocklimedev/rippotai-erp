@@ -1,22 +1,22 @@
-import React from "react";
-import { Building2, Lock } from "lucide-react";
+import React from 'react';
+import { Building2, Lock } from 'lucide-react';
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 /* ============================================================
      REUSABLE FIELD WRAPPER
   ============================================================ */
 
-const FormField = ({ id, label, hint, children, className = "" }) => (
+const FormField = ({ id, label, hint, children, className = '' }) => (
   <div className={`space-y-2 ${className}`}>
     <Label htmlFor={id}>{label}</Label>
 
@@ -41,24 +41,23 @@ const FormField = ({ id, label, hint, children, className = "" }) => (
    persisted to the project record.
 ============================================================ */
 
-const READ_ONLY_FIELDS = new Set(["clientName", "projectType"]);
+const READ_ONLY_FIELDS = new Set(['clientName', 'projectType']);
 
 const LOCAL_ONLY_FIELDS = new Set([
-  "unitType",
-  "workType",
-  "totalArea",
-  "builtUpArea",
-  "carpetArea",
-  "bedrooms",
-  "bathrooms",
-  "dateOfIssue",
-  "preparedBy",
-  "reviewedBy",
-  "constraints",
+  'unitType',
+  'workType',
+  'totalArea',
+  'builtUpArea',
+  'carpetArea',
+  'bedrooms',
+  'bathrooms',
+  'dateOfIssue',
+  'preparedBy',
+  'reviewedBy',
+  'constraints',
 ]);
 
-const LOCAL_ONLY_HINT =
-  "Local to this proposal — not saved to the project record yet.";
+const LOCAL_ONLY_HINT = 'Local to this proposal — not saved to the project record yet.';
 
 export default function ProjectDetailSection({ data, onChange }) {
   if (!data) return null;
@@ -67,7 +66,7 @@ export default function ProjectDetailSection({ data, onChange }) {
      SAFE VALUE
   ============================================================ */
 
-  const value = (key) => data[key] ?? "";
+  const value = (key) => data[key] ?? '';
 
   /* ============================================================
      UPDATE FIELD
@@ -100,12 +99,12 @@ export default function ProjectDetailSection({ data, onChange }) {
   ============================================================ */
 
   const hintFor = (key, baseHint) => {
-    if (key === "clientName") {
-      return "Sourced from the linked client record — edit the client to change this.";
+    if (key === 'clientName') {
+      return 'Sourced from the linked client record — edit the client to change this.';
     }
 
-    if (key === "projectType") {
-      return "Sourced from the project record — change the project type on the project itself.";
+    if (key === 'projectType') {
+      return 'Sourced from the project record — change the project type on the project itself.';
     }
 
     if (LOCAL_ONLY_FIELDS.has(key)) {
@@ -123,9 +122,7 @@ export default function ProjectDetailSection({ data, onChange }) {
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-base font-semibold leading-none tracking-tight">
-            Project detail
-          </h3>
+          <h3 className="text-base font-semibold leading-none tracking-tight">Project detail</h3>
 
           <p className="text-sm text-muted-foreground">
             Fetched from the project record — edit before generating
@@ -142,20 +139,16 @@ export default function ProjectDetailSection({ data, onChange }) {
           <FormField id="projectName" label="Project name">
             <Input
               id="projectName"
-              value={value("projectName")}
-              onChange={set("projectName")}
+              value={value('projectName')}
+              onChange={set('projectName')}
               placeholder="Project name"
             />
           </FormField>
 
-          <FormField
-            id="clientName"
-            label="Client name"
-            hint={hintFor("clientName")}
-          >
+          <FormField id="clientName" label="Client name" hint={hintFor('clientName')}>
             <Input
               id="clientName"
-              value={value("clientName")}
+              value={value('clientName')}
               placeholder="Client full name"
               disabled
               readOnly
@@ -163,15 +156,11 @@ export default function ProjectDetailSection({ data, onChange }) {
             />
           </FormField>
 
-          <FormField
-            id="siteAddress"
-            label="Site address"
-            className="md:col-span-2"
-          >
+          <FormField id="siteAddress" label="Site address" className="md:col-span-2">
             <Input
               id="siteAddress"
-              value={value("siteAddress")}
-              onChange={set("siteAddress")}
+              value={value('siteAddress')}
+              onChange={set('siteAddress')}
               placeholder="Project site address"
             />
           </FormField>
@@ -180,29 +169,18 @@ export default function ProjectDetailSection({ data, onChange }) {
               PROPERTY DETAILS
           ==================================================== */}
 
-          <FormField id="unitType" label="Unit type" hint={hintFor("unitType")}>
+          <FormField id="unitType" label="Unit type" hint={hintFor('unitType')}>
             <Input
               id="unitType"
-              value={value("unitType")}
-              onChange={set("unitType")}
+              value={value('unitType')}
+              onChange={set('unitType')}
               placeholder="Apartment / Villa / Office / etc."
             />
           </FormField>
 
-          <FormField
-            id="projectType"
-            label="Project type"
-            hint={hintFor("projectType")}
-          >
-            <Select
-              value={value("projectType")}
-              onValueChange={setSelect("projectType")}
-              disabled
-            >
-              <SelectTrigger
-                id="projectType"
-                className="cursor-not-allowed bg-muted/50 opacity-70"
-              >
+          <FormField id="projectType" label="Project type" hint={hintFor('projectType')}>
+            <Select value={value('projectType')} onValueChange={setSelect('projectType')} disabled>
+              <SelectTrigger id="projectType" className="cursor-not-allowed bg-muted/50 opacity-70">
                 <SelectValue placeholder="Select project type" />
               </SelectTrigger>
 
@@ -220,11 +198,8 @@ export default function ProjectDetailSection({ data, onChange }) {
             </Select>
           </FormField>
 
-          <FormField id="workType" label="Work type" hint={hintFor("workType")}>
-            <Select
-              value={value("workType")}
-              onValueChange={setSelect("workType")}
-            >
+          <FormField id="workType" label="Work type" hint={hintFor('workType')}>
+            <Select value={value('workType')} onValueChange={setSelect('workType')}>
               <SelectTrigger id="workType">
                 <SelectValue placeholder="Select work type" />
               </SelectTrigger>
@@ -232,9 +207,7 @@ export default function ProjectDetailSection({ data, onChange }) {
               <SelectContent>
                 <SelectItem value="Consultancy">Consultancy</SelectItem>
 
-                <SelectItem value="Turnkey execution">
-                  Turnkey execution
-                </SelectItem>
+                <SelectItem value="Turnkey execution">Turnkey execution</SelectItem>
               </SelectContent>
             </Select>
           </FormField>
@@ -243,47 +216,35 @@ export default function ProjectDetailSection({ data, onChange }) {
               AREA
           ==================================================== */}
 
-          <FormField
-            id="carpetArea"
-            label="Carpet area (sq ft)"
-            hint={hintFor("carpetArea")}
-          >
+          <FormField id="carpetArea" label="Carpet area (sq ft)" hint={hintFor('carpetArea')}>
             <Input
               id="carpetArea"
               type="number"
               min="0"
-              value={value("carpetArea")}
-              onChange={set("carpetArea")}
+              value={value('carpetArea')}
+              onChange={set('carpetArea')}
               placeholder="0"
             />
           </FormField>
 
-          <FormField
-            id="builtUpArea"
-            label="Built-up area (sq ft)"
-            hint={hintFor("builtUpArea")}
-          >
+          <FormField id="builtUpArea" label="Built-up area (sq ft)" hint={hintFor('builtUpArea')}>
             <Input
               id="builtUpArea"
               type="number"
               min="0"
-              value={value("builtUpArea")}
-              onChange={set("builtUpArea")}
+              value={value('builtUpArea')}
+              onChange={set('builtUpArea')}
               placeholder="0"
             />
           </FormField>
 
-          <FormField
-            id="totalArea"
-            label="Total area (sq ft)"
-            hint={hintFor("totalArea")}
-          >
+          <FormField id="totalArea" label="Total area (sq ft)" hint={hintFor('totalArea')}>
             <Input
               id="totalArea"
               type="number"
               min="0"
-              value={value("totalArea")}
-              onChange={set("totalArea")}
+              value={value('totalArea')}
+              onChange={set('totalArea')}
               placeholder="0"
             />
           </FormField>
@@ -293,32 +254,24 @@ export default function ProjectDetailSection({ data, onChange }) {
           ==================================================== */}
 
           <div className="grid grid-cols-2 gap-4">
-            <FormField
-              id="bedrooms"
-              label="Bedrooms"
-              hint={hintFor("bedrooms")}
-            >
+            <FormField id="bedrooms" label="Bedrooms" hint={hintFor('bedrooms')}>
               <Input
                 id="bedrooms"
                 type="number"
                 min="0"
-                value={value("bedrooms")}
-                onChange={set("bedrooms")}
+                value={value('bedrooms')}
+                onChange={set('bedrooms')}
                 placeholder="0"
               />
             </FormField>
 
-            <FormField
-              id="bathrooms"
-              label="Bathrooms"
-              hint={hintFor("bathrooms")}
-            >
+            <FormField id="bathrooms" label="Bathrooms" hint={hintFor('bathrooms')}>
               <Input
                 id="bathrooms"
                 type="number"
                 min="0"
-                value={value("bathrooms")}
-                onChange={set("bathrooms")}
+                value={value('bathrooms')}
+                onChange={set('bathrooms')}
                 placeholder="0"
               />
             </FormField>
@@ -328,42 +281,30 @@ export default function ProjectDetailSection({ data, onChange }) {
               DOCUMENT INFORMATION
           ==================================================== */}
 
-          <FormField
-            id="preparedBy"
-            label="Prepared by"
-            hint={hintFor("preparedBy")}
-          >
+          <FormField id="preparedBy" label="Prepared by" hint={hintFor('preparedBy')}>
             <Input
               id="preparedBy"
-              value={value("preparedBy")}
-              onChange={set("preparedBy")}
+              value={value('preparedBy')}
+              onChange={set('preparedBy')}
               placeholder="Prepared by"
             />
           </FormField>
 
-          <FormField
-            id="reviewedBy"
-            label="Reviewed by"
-            hint={hintFor("reviewedBy")}
-          >
+          <FormField id="reviewedBy" label="Reviewed by" hint={hintFor('reviewedBy')}>
             <Input
               id="reviewedBy"
-              value={value("reviewedBy")}
-              onChange={set("reviewedBy")}
+              value={value('reviewedBy')}
+              onChange={set('reviewedBy')}
               placeholder="Reviewed by"
             />
           </FormField>
 
-          <FormField
-            id="dateOfIssue"
-            label="Date of issue"
-            hint={hintFor("dateOfIssue")}
-          >
+          <FormField id="dateOfIssue" label="Date of issue" hint={hintFor('dateOfIssue')}>
             <Input
               id="dateOfIssue"
               type="date"
-              value={value("dateOfIssue")}
-              onChange={set("dateOfIssue")}
+              value={value('dateOfIssue')}
+              onChange={set('dateOfIssue')}
             />
           </FormField>
 
@@ -371,16 +312,12 @@ export default function ProjectDetailSection({ data, onChange }) {
               PROJECT BRIEF
           ==================================================== */}
 
-          <FormField
-            id="brief"
-            label="The brief, in one paragraph"
-            className="md:col-span-2"
-          >
+          <FormField id="brief" label="The brief, in one paragraph" className="md:col-span-2">
             <Textarea
               id="brief"
               rows={5}
-              value={value("brief")}
-              onChange={set("brief")}
+              value={value('brief')}
+              onChange={set('brief')}
               placeholder="Describe the project brief..."
               className="resize-y"
             />
@@ -393,14 +330,14 @@ export default function ProjectDetailSection({ data, onChange }) {
           <FormField
             id="constraints"
             label="Constraints and site conditions noted"
-            hint={hintFor("constraints")}
+            hint={hintFor('constraints')}
             className="md:col-span-2"
           >
             <Textarea
               id="constraints"
               rows={4}
-              value={value("constraints")}
-              onChange={set("constraints")}
+              value={value('constraints')}
+              onChange={set('constraints')}
               placeholder="Describe constraints, site conditions, restrictions, access conditions, etc."
               className="resize-y"
             />
@@ -415,13 +352,10 @@ export default function ProjectDetailSection({ data, onChange }) {
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
           <p className="leading-5">
-            <span className="font-medium text-foreground">
-              Project name, site address
-            </span>{" "}
-            and <span className="font-medium text-foreground">the brief</span>{" "}
-            save back to the project record. Client name and project type are
-            locked because they come from linked records. Everything else on
-            this step is used to build the proposal document only, until the
+            <span className="font-medium text-foreground">Project name, site address</span> and{' '}
+            <span className="font-medium text-foreground">the brief</span> save back to the project
+            record. Client name and project type are locked because they come from linked records.
+            Everything else on this step is used to build the proposal document only, until the
             project record supports storing it directly.
           </p>
         </div>

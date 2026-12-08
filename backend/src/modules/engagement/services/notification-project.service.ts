@@ -24,20 +24,6 @@ export class NotificationForProjectService {
     });
   }
 
-  async notifyProjectUpdated(
-    project: Project,
-    actorId?: string,
-  ): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'project',
-      entity_id: project.id,
-      excludedUserId: actorId,
-      type: NotificationType.PROJECT_UPDATED,
-      title: 'Project Updated',
-      message: `Project "${project.name}" has been updated.`,
-    });
-  }
-
   async notifyProjectArchived(
     project: Project,
     actorId?: string,

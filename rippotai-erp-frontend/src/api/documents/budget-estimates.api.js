@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const budgetEstimatesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -10,20 +10,20 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
 
     getBudgetEstimates: builder.query({
       query: (projectId) => ({
-        url: "/budget-estimates",
+        url: '/budget-estimates',
         params: projectId ? { projectId } : undefined,
       }),
 
       providesTags: (result) =>
         result
           ? [
-              { type: "BudgetEstimates", id: "LIST" },
+              { type: 'BudgetEstimates', id: 'LIST' },
               ...result.map((estimate) => ({
-                type: "BudgetEstimates",
+                type: 'BudgetEstimates',
                 id: estimate.id,
               })),
             ]
-          : [{ type: "BudgetEstimates", id: "LIST" }],
+          : [{ type: 'BudgetEstimates', id: 'LIST' }],
     }),
 
     // =========================================================
@@ -36,7 +36,7 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
         url: `/budget-estimates/${id}`,
       }),
 
-      providesTags: (result, error, id) => [{ type: "BudgetEstimates", id }],
+      providesTags: (result, error, id) => [{ type: 'BudgetEstimates', id }],
     }),
 
     // =========================================================
@@ -46,12 +46,12 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
 
     createBudgetEstimate: builder.mutation({
       query: (body) => ({
-        url: "/budget-estimates",
-        method: "POST",
+        url: '/budget-estimates',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: [{ type: "BudgetEstimates", id: "LIST" }],
+      invalidatesTags: [{ type: 'BudgetEstimates', id: 'LIST' }],
     }),
 
     // =========================================================
@@ -69,10 +69,10 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     createBudgetEstimateFromBoq: builder.mutation({
       query: (boqId) => ({
         url: `/budget-estimates/from-boq/${boqId}`,
-        method: "POST",
+        method: 'POST',
       }),
 
-      invalidatesTags: [{ type: "BudgetEstimates", id: "LIST" }],
+      invalidatesTags: [{ type: 'BudgetEstimates', id: 'LIST' }],
     }),
 
     // =========================================================
@@ -83,13 +83,13 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     updateBudgetEstimate: builder.mutation({
       query: ({ id, body }) => ({
         url: `/budget-estimates/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        { type: "BudgetEstimates", id },
-        { type: "BudgetEstimates", id: "LIST" },
+        { type: 'BudgetEstimates', id },
+        { type: 'BudgetEstimates', id: 'LIST' },
       ],
     }),
 
@@ -101,12 +101,12 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     recalculateBudgetEstimate: builder.mutation({
       query: (id) => ({
         url: `/budget-estimates/${id}/recalculate`,
-        method: "POST",
+        method: 'POST',
       }),
 
       invalidatesTags: (result, error, id) => [
-        { type: "BudgetEstimates", id },
-        { type: "BudgetEstimates", id: "LIST" },
+        { type: 'BudgetEstimates', id },
+        { type: 'BudgetEstimates', id: 'LIST' },
       ],
     }),
 
@@ -118,12 +118,12 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     lockBudgetEstimate: builder.mutation({
       query: (id) => ({
         url: `/budget-estimates/${id}/lock`,
-        method: "POST",
+        method: 'POST',
       }),
 
       invalidatesTags: (result, error, id) => [
-        { type: "BudgetEstimates", id },
-        { type: "BudgetEstimates", id: "LIST" },
+        { type: 'BudgetEstimates', id },
+        { type: 'BudgetEstimates', id: 'LIST' },
       ],
     }),
 
@@ -135,12 +135,12 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     unlockBudgetEstimate: builder.mutation({
       query: (id) => ({
         url: `/budget-estimates/${id}/unlock`,
-        method: "POST",
+        method: 'POST',
       }),
 
       invalidatesTags: (result, error, id) => [
-        { type: "BudgetEstimates", id },
-        { type: "BudgetEstimates", id: "LIST" },
+        { type: 'BudgetEstimates', id },
+        { type: 'BudgetEstimates', id: 'LIST' },
       ],
     }),
 
@@ -152,12 +152,12 @@ export const budgetEstimatesApi = baseApi.injectEndpoints({
     deleteBudgetEstimate: builder.mutation({
       query: (id) => ({
         url: `/budget-estimates/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
 
       invalidatesTags: (result, error, id) => [
-        { type: "BudgetEstimates", id },
-        { type: "BudgetEstimates", id: "LIST" },
+        { type: 'BudgetEstimates', id },
+        { type: 'BudgetEstimates', id: 'LIST' },
       ],
     }),
   }),

@@ -29,6 +29,10 @@ import { TermsTemplateVersion } from '../metas/models/terms-template-version.mod
     PaymentSchedulePdfService,
     ClientCollectionsService,
   ],
-  exports: [PaymentSchedulesService, PaymentSchedulePdfService, SequelizeModule],
+  exports: [
+    PaymentSchedulesService,
+    PaymentSchedulePdfService,
+    SequelizeModule,
+  ],
 })
 export class PaymentSchedulesModule {}

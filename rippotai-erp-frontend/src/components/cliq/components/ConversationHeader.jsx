@@ -1,16 +1,16 @@
-import { T } from "../theme";
-import { isChannel } from "../helpers";
-import { BackIcon, CloseIcon } from "../icons";
-import { Avatar, IconButton } from "./shared";
+import { T } from '../theme';
+import { isChannel } from '../helpers';
+import { BackIcon, CloseIcon } from '../icons';
+import { Avatar, IconButton } from './shared';
 
 export function ConversationHeader({ chat, title, onBack, onClose }) {
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
+        display: 'flex',
+        alignItems: 'center',
         gap: 10,
-        padding: "10px 12px",
+        padding: '10px 12px',
         borderBottom: `1px solid ${T.border}`,
       }}
     >
@@ -24,17 +24,13 @@ export function ConversationHeader({ chat, title, onBack, onClose }) {
             fontSize: 13,
             fontWeight: 600,
             color: T.ink,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             fontFamily: '"Poppins", "Arial", sans-serif',
           }}
         >
-          {chat
-            ? isChannel(chat)
-              ? `#${chat.name.replace(/^#/, "")}`
-              : chat.name
-            : title}
+          {chat ? (isChannel(chat) ? `#${chat.name.replace(/^#/, '')}` : chat.name) : title}
         </div>
       </div>
       <IconButton label="Close Cliq" onClick={onClose}>

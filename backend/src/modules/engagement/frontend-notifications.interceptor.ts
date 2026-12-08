@@ -5,12 +5,12 @@ import {
   Logger,
   NestInterceptor,
 } from '@nestjs/common';
-import { PATH_METADATA } from '@nestjs/common/constants';
 import { ModuleRef } from '@nestjs/core';
 import { Observable, concatMap } from 'rxjs';
 import { AuthService } from '@/modules/auth/auth.service';
 import { NotificationType } from '@/common/enums';
 import { NotificationBroadcastService } from './notification-broadcast.service';
+import { notificationStatusLabel } from './notification-labels';
 import {
   frontendNotificationSource,
   FrontendNotificationSource,
@@ -29,7 +29,6 @@ export class FrontendNotificationsInterceptor implements NestInterceptor {
     const controller = context.getClass();
     const source = frontendNotificationSource(
       controller.name,
-      Reflect.getMetadata(PATH_METADATA, controller) ?? '',
       context.getHandler().name,
     );
     const request = context.switchToHttp().getRequest();
@@ -103,7 +102,6 @@ export class FrontendNotificationsInterceptor implements NestInterceptor {
     // parent field is allowed. The frontend falls back to the relevant register.
     if (!source.idFields?.length || (source.idParam && params[source.idParam]))
       id ??= params.id ?? record?.id;
-    if (source.listHandlers?.includes(handler)) id = undefined;
     const name =
       record?.title ||
       record?.name ||
@@ -114,15 +112,16 @@ export class FrontendNotificationsInterceptor implements NestInterceptor {
       typeof name === 'string' && name.trim()
         ? `“${name.trim().slice(0, 160)}”`
         : source.label;
-    const status = record?.status;
-    const statusDetail =
-      typeof status === 'string' && status.length <= 50 ? ` (${status})` : '';
+    const status = notificationStatusLabel(record?.status);
+    const statusDetail = status && status.length <= 50 && status.toLowerCase() !== action
+      ? ` (${status})`
+      : '';
     await this.broadcast.broadcast({
       excludedUserId: actorId,
       type: NotificationType.SYSTEM,
       entity_type: source.entity,
       entity_id:
-        action === 'deleted' || id === undefined || id === null
+        id === undefined || id === null
           ? undefined
           : String(id),
       title: `${source.label} ${action}`,

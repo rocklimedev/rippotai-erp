@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { statusLabel } from '@/lib/status-label';
 import { useGetAllocatedVisitLogsQuery } from '@/api/procuerment/site-ops.api';
 import { useSiteProjects, useProjectParam, ProjectPicker, rowProjectName } from './siteProjects';
 export default function SiteVisitsListPage() {
@@ -52,7 +53,7 @@ export default function SiteVisitsListPage() {
                       {v.visitAssignment?.stageName || v.purpose || 'View visit'}
                     </Link>
                   </td>
-                  <td className="p-3">{v.status}</td>
+                  <td className="p-3">{statusLabel(v.status)}</td>
                 </tr>
               ))}
               {!visits.length && (

@@ -436,6 +436,14 @@ table td {
   background: var(--mute-dot);
   flex-shrink: 0;
 }
+.inos-pill--archived {
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+}
+.inos-pill--archived svg { flex-shrink: 0; }
 .inos-pill--ok {
   background: var(--ok-bg);
   color: var(--ok-fg);

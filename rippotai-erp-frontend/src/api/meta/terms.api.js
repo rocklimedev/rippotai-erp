@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 export const termsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // ==========================================================
@@ -6,11 +6,16 @@ export const termsApi = baseApi.injectEndpoints({
     // ==========================================================
     getTermsTemplates: builder.query({
       query: (scope) => ({
-        url: "/terms-templates",
-        method: "GET",
-        params: typeof scope === "object" ? { scope: scope.scope, include_inactive: scope.includeInactive || undefined } : scope ? { scope } : undefined,
+        url: '/terms-templates',
+        method: 'GET',
+        params:
+          typeof scope === 'object'
+            ? { scope: scope.scope, include_inactive: scope.includeInactive || undefined }
+            : scope
+              ? { scope }
+              : undefined,
       }),
-      providesTags: ["TermsTemplates"],
+      providesTags: ['TermsTemplates'],
     }),
 
     // ==========================================================
@@ -19,9 +24,9 @@ export const termsApi = baseApi.injectEndpoints({
     getTermsTemplate: builder.query({
       query: (id) => ({
         url: `/terms-templates/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
-      providesTags: (result, error, id) => [{ type: "TermsTemplates", id }],
+      providesTags: (result, error, id) => [{ type: 'TermsTemplates', id }],
     }),
 
     // ==========================================================
@@ -30,9 +35,9 @@ export const termsApi = baseApi.injectEndpoints({
     getTermsTemplateVersions: builder.query({
       query: (id) => ({
         url: `/terms-templates/${id}/versions`,
-        method: "GET",
+        method: 'GET',
       }),
-      providesTags: (result, error, id) => [{ type: "TermsVersions", id }],
+      providesTags: (result, error, id) => [{ type: 'TermsVersions', id }],
     }),
 
     // ==========================================================
@@ -40,11 +45,11 @@ export const termsApi = baseApi.injectEndpoints({
     // ==========================================================
     createTermsTemplate: builder.mutation({
       query: (body) => ({
-        url: "/terms-templates",
-        method: "POST",
+        url: '/terms-templates',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["TermsTemplates"],
+      invalidatesTags: ['TermsTemplates'],
     }),
 
     // ==========================================================
@@ -53,12 +58,12 @@ export const termsApi = baseApi.injectEndpoints({
     updateTermsTemplate: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/terms-templates/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "TermsTemplates",
-        { type: "TermsTemplates", id },
+        'TermsTemplates',
+        { type: 'TermsTemplates', id },
       ],
     }),
 
@@ -68,13 +73,13 @@ export const termsApi = baseApi.injectEndpoints({
     updateTermsTemplateContent: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/terms-templates/${id}/content`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "TermsTemplates",
-        { type: "TermsTemplates", id },
-        { type: "TermsVersions", id },
+        'TermsTemplates',
+        { type: 'TermsTemplates', id },
+        { type: 'TermsVersions', id },
       ],
     }),
 
@@ -84,9 +89,9 @@ export const termsApi = baseApi.injectEndpoints({
     deleteTermsTemplate: builder.mutation({
       query: (id) => ({
         url: `/terms-templates/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["TermsTemplates"],
+      invalidatesTags: ['TermsTemplates'],
     }),
   }),
   overrideExisting: false,

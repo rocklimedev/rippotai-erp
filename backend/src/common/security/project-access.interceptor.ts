@@ -7,7 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { Observable } from 'rxjs';
-import { Op, QueryTypes, type FindOptions, type Model, type ModelStatic } from 'sequelize';
+import {
+  Op,
+  QueryTypes,
+  type FindOptions,
+  type Model,
+  type ModelStatic,
+} from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import {
   assertClientAccess,
@@ -18,7 +24,9 @@ import {
 } from './project-access';
 
 @Injectable()
-export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationBootstrap {
+export class ProjectAccessInterceptor
+  implements NestInterceptor, OnApplicationBootstrap
+{
   constructor(@InjectConnection() private readonly db: Sequelize) {}
 
   onApplicationBootstrap() {
@@ -31,14 +39,16 @@ export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationB
       const filter = (options: FindOptions) => {
         const access = projectAccessContext.getStore();
         if (!access) return;
-        const condition = table === 'projects'
-          ? excludeRestrictedIds('id', access.projectIds)
-          : table === 'clients'
-            ? excludeRestrictedIds('id', access.clientIds)
-            : projectField
-              ? excludeRestrictedIds(projectField, access.projectIds, true)
-              : undefined;
-        if (condition) options.where = { [Op.and]: [options.where ?? {}, condition] };
+        const condition =
+          table === 'projects'
+            ? excludeRestrictedIds('id', access.projectIds)
+            : table === 'clients'
+              ? excludeRestrictedIds('id', access.clientIds)
+              : projectField
+                ? excludeRestrictedIds(projectField, access.projectIds, true)
+                : undefined;
+        if (condition)
+          options.where = { [Op.and]: [options.where ?? {}, condition] };
       };
       if (projectField || table === 'projects' || table === 'clients') {
         model.addHook('beforeFind', filter);
@@ -47,9 +57,12 @@ export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationB
         model.addHook('beforeBulkDestroy', filter);
       }
       if (projectField) {
-        model.addHook('beforeSave', (record) => assertProjectAccess(record.get(projectField)));
+        model.addHook('beforeSave', (record) =>
+          assertProjectAccess(record.get(projectField)),
+        );
         model.addHook('beforeBulkCreate', (records) => {
-          for (const record of records) assertProjectAccess(record.get(projectField));
+          for (const record of records)
+            assertProjectAccess(record.get(projectField));
         });
       }
     }
@@ -59,9 +72,13 @@ export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationB
     if (context.getType() !== 'http') return next.handle();
     const request = context.switchToHttp().getRequest();
     const userId = request.user?.id;
-    if (!userId || !Array.isArray(request.user.permissions)) return next.handle();
+    if (!userId || !Array.isArray(request.user.permissions))
+      return next.handle();
 
-    const rows = await this.db.query<{ project_id: string; client_id: string | null }>(
+    const rows = await this.db.query<{
+      project_id: string;
+      client_id: string | null;
+    }>(
       `SELECT r.project_id, p.client_id
          FROM project_user_restrictions r
          JOIN projects p ON p.id = r.project_id
@@ -77,7 +94,9 @@ export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationB
     if (!rows.length) return next.handle();
 
     const projectIds = rows.map((row) => row.project_id.toLowerCase());
-    const clientIds = [...new Set(rows.flatMap((row) => row.client_id ? [row.client_id] : []))];
+    const clientIds = [
+      ...new Set(rows.flatMap((row) => (row.client_id ? [row.client_id] : []))),
+    ];
     const shared = clientIds.length
       ? await this.db.query<{ client_id: string }>(
           `SELECT DISTINCT client_id FROM projects
@@ -89,15 +108,23 @@ export class ProjectAccessInterceptor implements NestInterceptor, OnApplicationB
     const sharedIds = new Set(shared.map((row) => row.client_id));
     const access = {
       projectIds,
-      clientIds: clientIds.filter((id) => !sharedIds.has(id)).map((id) => id.toLowerCase()),
+      clientIds: clientIds
+        .filter((id) => !sharedIds.has(id))
+        .map((id) => id.toLowerCase()),
     };
     const route = request.route?.path ?? '';
-    return new Observable((subscriber) => projectAccessContext.run(access, () => {
-      assertProjectAccess(request.params?.projectId);
-      assertProjectAccess(request.body?.projectId ?? request.body?.project_id);
-      if (/(?:^|\/)projects\/:id(?:\/|$)/.test(route)) assertProjectAccess(request.params.id);
-      if (/(?:^|\/)clients\/:id(?:\/|$)/.test(route)) assertClientAccess(request.params.id);
-      return next.handle().subscribe(subscriber);
-    }));
+    return new Observable((subscriber) =>
+      projectAccessContext.run(access, () => {
+        assertProjectAccess(request.params?.projectId);
+        assertProjectAccess(
+          request.body?.projectId ?? request.body?.project_id,
+        );
+        if (/(?:^|\/)projects\/:id(?:\/|$)/.test(route))
+          assertProjectAccess(request.params.id);
+        if (/(?:^|\/)clients\/:id(?:\/|$)/.test(route))
+          assertClientAccess(request.params.id);
+        return next.handle().subscribe(subscriber);
+      }),
+    );
   }
 }

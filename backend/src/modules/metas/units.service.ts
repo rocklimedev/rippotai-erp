@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { UniqueConstraintError } from 'sequelize';
 import { Unit } from './models/unit.model';
@@ -38,7 +42,9 @@ export class UnitsService {
       return await write();
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
-        throw new ConflictException(`A unit with code "${code}" already exists.`);
+        throw new ConflictException(
+          `A unit with code "${code}" already exists.`,
+        );
       }
       throw error;
     }

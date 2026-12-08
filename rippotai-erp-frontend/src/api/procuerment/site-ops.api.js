@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 import { projectDownloadName, responseDownloadName } from '@/lib/download-name';
 
 export const siteOperationsApi = baseApi.injectEndpoints({
@@ -11,85 +11,82 @@ export const siteOperationsApi = baseApi.injectEndpoints({
     // GET /site-ops/daily-reports?projectId=&from=&to=&status=&hasIssues=
     listDailySiteReports: builder.query({
       query: ({ projectId, from, to, status, hasIssues } = {}) => ({
-        url: "/site-ops/daily-reports",
+        url: '/site-ops/daily-reports',
         params: {
           projectId: projectId || undefined,
           from: from || undefined,
           to: to || undefined,
           status: status || undefined,
-          hasIssues: hasIssues ? "true" : undefined,
+          hasIssues: hasIssues ? 'true' : undefined,
         },
       }),
-      providesTags: ["DailySiteReports"],
+      providesTags: ['DailySiteReports'],
     }),
 
     createDailySiteReport: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/daily-reports",
-        method: "POST",
+        url: '/site-ops/daily-reports',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["DailySiteReports", "SiteOpsDashboard"],
+      invalidatesTags: ['DailySiteReports', 'SiteOpsDashboard'],
     }),
 
     updateDailySiteReport: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/daily-reports/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["DailySiteReports", "SiteOpsDashboard"],
+      invalidatesTags: ['DailySiteReports', 'SiteOpsDashboard'],
     }),
 
     shareDailySiteReport: builder.mutation({
       query: (id) => ({
         url: `/site-ops/daily-reports/${id}/share`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["DailySiteReports", "SiteOpsDashboard"],
+      invalidatesTags: ['DailySiteReports', 'SiteOpsDashboard'],
     }),
 
     deleteDailySiteReport: builder.mutation({
       query: (id) => ({
         url: `/site-ops/daily-reports/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["DailySiteReports", "SiteOpsDashboard"],
+      invalidatesTags: ['DailySiteReports', 'SiteOpsDashboard'],
     }),
 
     // POST /site-ops/daily-reports/photos (multipart "file") -> { url, filename, originalName }
     uploadDailyReportPhoto: builder.mutation({
       query: (file) => {
         const body = new FormData();
-        body.append("file", file);
-        return { url: "/site-ops/daily-reports/photos", method: "POST", body };
+        body.append('file', file);
+        return { url: '/site-ops/daily-reports/photos', method: 'POST', body };
       },
     }),
 
     getDailySiteReport: builder.query({
       query: (id) => `/site-ops/daily-reports/${id}`,
-      providesTags: (result, error, id) => [
-        { type: "DailySiteReports", id },
-        "DailySiteReports",
-      ],
+      providesTags: (result, error, id) => [{ type: 'DailySiteReports', id }, 'DailySiteReports'],
     }),
 
     getDailySiteReportsByProject: builder.query({
       query: ({ projectId, from, to }) => {
         const params = new URLSearchParams();
 
-        if (from) params.append("from", from);
-        if (to) params.append("to", to);
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
 
         const queryString = params.toString();
 
         return `/site-ops/daily-reports/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
+          queryString ? `?${queryString}` : ''
         }`;
       },
       providesTags: (result, error, { projectId }) => [
-        { type: "DailySiteReports", id: `PROJECT-${projectId}` },
-        "DailySiteReports",
+        { type: 'DailySiteReports', id: `PROJECT-${projectId}` },
+        'DailySiteReports',
       ],
     }),
 
@@ -98,7 +95,7 @@ export const siteOperationsApi = baseApi.injectEndpoints({
         `/site-ops/daily-reports/projects/${projectId}/date/${reportDate}`,
       providesTags: (result, error, { projectId, reportDate }) => [
         {
-          type: "DailySiteReports",
+          type: 'DailySiteReports',
           id: `${projectId}-${reportDate}`,
         },
       ],
@@ -107,10 +104,11 @@ export const siteOperationsApi = baseApi.injectEndpoints({
     // GET /site-ops/dashboard?projectId= — stats + recent rows for the dashboard widgets
     getSiteOpsDashboard: builder.query({
       query: ({ projectId } = {}) => ({
-        url: "/site-ops/dashboard",
+        url: '/site-ops/dashboard',
         params: { projectId: projectId || undefined },
+        cache: 'no-store',
       }),
-      providesTags: ["SiteOpsDashboard", "DailySiteReports"],
+      providesTags: ['SiteOpsDashboard', 'DailySiteReports'],
     }),
 
     // =========================================================
@@ -120,72 +118,65 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     proposeMockup: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/mockups",
-        method: "POST",
+        url: '/site-ops/mockups',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Mockups"],
+      invalidatesTags: ['Mockups'],
     }),
 
     reviewMockup: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/mockups/${id}/review`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Mockups",
-        { type: "Mockups", id },
-      ],
+      invalidatesTags: (result, error, { id }) => ['Mockups', { type: 'Mockups', id }],
     }),
 
     getMockup: builder.query({
       query: (id) => `/site-ops/mockups/${id}`,
-      providesTags: (result, error, id) => [{ type: "Mockups", id }],
+      providesTags: (result, error, id) => [{ type: 'Mockups', id }],
     }),
 
     getMockupsByProject: builder.query({
       query: ({ projectId, status }) => {
         const params = new URLSearchParams();
 
-        if (status) params.append("status", status);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/mockups/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/mockups/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
       providesTags: (result, error, { projectId }) => [
-        { type: "Mockups", id: `PROJECT-${projectId}` },
-        "Mockups",
+        { type: 'Mockups', id: `PROJECT-${projectId}` },
+        'Mockups',
       ],
     }),
     // GET /site-ops/mockups?projectId=<uuid>&status — all projects when projectId is omitted
     listMockups: builder.query({
       query: ({ projectId, status } = {}) => ({
-        url: "/site-ops/mockups",
+        url: '/site-ops/mockups',
         params: { projectId: projectId || undefined, status: status || undefined },
       }),
-      providesTags: ["Mockups"],
+      providesTags: ['Mockups'],
     }),
 
     getProjectMockups: builder.query({
       query: ({ projectId, status } = {}) => {
         const params = new URLSearchParams();
 
-        if (status) params.append("status", status);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/mockups/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/mockups/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
 
       providesTags: (result, error, { projectId }) => [
-        { type: "Mockups", id: `PROJECT-${projectId}` },
-        "Mockups",
+        { type: 'Mockups', id: `PROJECT-${projectId}` },
+        'Mockups',
       ],
     }),
     // =========================================================
@@ -195,25 +186,25 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     createChecklistTemplate: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/checklists/templates",
-        method: "POST",
+        url: '/site-ops/checklists/templates',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ChecklistTemplates"],
+      invalidatesTags: ['ChecklistTemplates'],
     }),
 
     addChecklistItem: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/checklists/items",
-        method: "POST",
+        url: '/site-ops/checklists/items',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ChecklistTemplates"],
+      invalidatesTags: ['ChecklistTemplates'],
     }),
 
     getChecklistTemplate: builder.query({
       query: (id) => `/site-ops/checklists/templates/${id}`,
-      providesTags: (result, error, id) => [{ type: "ChecklistTemplates", id }],
+      providesTags: (result, error, id) => [{ type: 'ChecklistTemplates', id }],
     }),
 
     getChecklistTemplates: builder.query({
@@ -221,36 +212,34 @@ export const siteOperationsApi = baseApi.injectEndpoints({
         const params = new URLSearchParams();
 
         if (tradeTeamId !== undefined && tradeTeamId !== null) {
-          params.append("tradeTeamId", tradeTeamId);
+          params.append('tradeTeamId', tradeTeamId);
         }
 
         if (stepId !== undefined && stepId !== null) {
-          params.append("stepId", stepId);
+          params.append('stepId', stepId);
         }
 
         const queryString = params.toString();
 
-        return `/site-ops/checklists/templates${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/checklists/templates${queryString ? `?${queryString}` : ''}`;
       },
-      providesTags: ["ChecklistTemplates"],
+      providesTags: ['ChecklistTemplates'],
     }),
     getDailySiteReports: builder.query({
       query: ({ projectId, from, to, status } = {}) => {
         const params = new URLSearchParams();
 
-        if (projectId) params.append("projectId", projectId);
-        if (from) params.append("from", from);
-        if (to) params.append("to", to);
-        if (status) params.append("status", status);
+        if (projectId) params.append('projectId', projectId);
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/daily-reports${queryString ? `?${queryString}` : ""}`;
+        return `/site-ops/daily-reports${queryString ? `?${queryString}` : ''}`;
       },
 
-      providesTags: ["DailySiteReports"],
+      providesTags: ['DailySiteReports'],
     }),
     // =========================================================
     // QC SIGN-OFFS
@@ -259,35 +248,35 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     recordQcSignOff: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/qc",
-        method: "POST",
+        url: '/site-ops/qc',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["QcSignOffs"],
+      invalidatesTags: ['QcSignOffs'],
     }),
 
     getQcSignOff: builder.query({
       query: (id) => `/site-ops/qc/${id}`,
-      providesTags: (result, error, id) => [{ type: "QcSignOffs", id }],
+      providesTags: (result, error, id) => [{ type: 'QcSignOffs', id }],
     }),
 
     getQcProjectHistory: builder.query({
       query: (projectId) => `/site-ops/qc/projects/${projectId}/history`,
       providesTags: (result, error, projectId) => [
-        { type: "QcSignOffs", id: `PROJECT-${projectId}` },
-        "QcSignOffs",
+        { type: 'QcSignOffs', id: `PROJECT-${projectId}` },
+        'QcSignOffs',
       ],
     }),
 
     // GET /site-ops/qc/handoff-status?projectId=<uuid> — latest result per project/step/trade (all projects when omitted)
     getQcHandoffStatus: builder.query({
       query: (projectId) => ({
-        url: "/site-ops/qc/handoff-status",
+        url: '/site-ops/qc/handoff-status',
         params: { projectId: projectId || undefined },
       }),
       providesTags: (result, error, projectId) => [
-        { type: "QcSignOffs", id: `HANDOFF-${projectId || "ALL"}` },
-        "QcSignOffs",
+        { type: 'QcSignOffs', id: `HANDOFF-${projectId || 'ALL'}` },
+        'QcSignOffs',
       ],
     }),
     getProjectQcHandoffStatus: builder.query({
@@ -295,7 +284,7 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, projectId) => [
         {
-          type: "QcSignOffs",
+          type: 'QcSignOffs',
           id: `HANDOFF-${projectId}`,
         },
       ],
@@ -307,100 +296,87 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     raiseRfi: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/rfis",
-        method: "POST",
+        url: '/site-ops/rfis',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Rfis"],
+      invalidatesTags: ['Rfis'],
     }),
 
     rerouteRfi: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/rfis/${id}/reroute`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Rfis",
-        { type: "Rfis", id },
-      ],
+      invalidatesTags: (result, error, { id }) => ['Rfis', { type: 'Rfis', id }],
     }),
 
     respondToRfi: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/rfis/${id}/respond`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Rfis",
-        { type: "Rfis", id },
-      ],
+      invalidatesTags: (result, error, { id }) => ['Rfis', { type: 'Rfis', id }],
     }),
 
     closeRfi: builder.mutation({
       query: (id) => ({
         url: `/site-ops/rfis/${id}/close`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: (result, error, id) => ["Rfis", { type: "Rfis", id }],
+      invalidatesTags: (result, error, id) => ['Rfis', { type: 'Rfis', id }],
     }),
 
     getRfi: builder.query({
       query: (id) => `/site-ops/rfis/${id}`,
-      providesTags: (result, error, id) => [{ type: "Rfis", id }],
+      providesTags: (result, error, id) => [{ type: 'Rfis', id }],
     }),
 
     // GET /site-ops/rfis?projectId=<uuid>&status — all projects when projectId is omitted
     listRfis: builder.query({
       query: ({ projectId, status } = {}) => ({
-        url: "/site-ops/rfis",
+        url: '/site-ops/rfis',
         params: { projectId: projectId || undefined, status: status || undefined },
       }),
-      providesTags: ["Rfis"],
+      providesTags: ['Rfis'],
     }),
 
     getRfisByProject: builder.query({
       query: ({ projectId, status }) => {
         const params = new URLSearchParams();
 
-        if (status) params.append("status", status);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/rfis/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/rfis/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
       providesTags: (result, error, { projectId }) => [
-        { type: "Rfis", id: `PROJECT-${projectId}` },
-        "Rfis",
+        { type: 'Rfis', id: `PROJECT-${projectId}` },
+        'Rfis',
       ],
     }),
 
     getOpenRfisForTeam: builder.query({
       query: (teamId) => `/site-ops/rfis/teams/${teamId}/open`,
-      providesTags: (result, error, teamId) => [
-        { type: "Rfis", id: `TEAM-${teamId}` },
-        "Rfis",
-      ],
+      providesTags: (result, error, teamId) => [{ type: 'Rfis', id: `TEAM-${teamId}` }, 'Rfis'],
     }),
     getProjectRfis: builder.query({
       query: ({ projectId, status } = {}) => {
         const params = new URLSearchParams();
 
-        if (status) params.append("status", status);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/rfis/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/rfis/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
 
       providesTags: (result, error, { projectId }) => [
-        { type: "Rfis", id: `PROJECT-${projectId}` },
-        "Rfis",
+        { type: 'Rfis', id: `PROJECT-${projectId}` },
+        'Rfis',
       ],
     }),
     getProjectQcHistory: builder.query({
@@ -408,10 +384,10 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, projectId) => [
         {
-          type: "QcSignOffs",
+          type: 'QcSignOffs',
           id: `PROJECT-${projectId}`,
         },
-        "QcSignOffs",
+        'QcSignOffs',
       ],
     }),
     // =========================================================
@@ -421,122 +397,114 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     createVisitAssignment: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/visits/assignments",
-        method: "POST",
+        url: '/site-ops/visits/assignments',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     updateVisitAssignment: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/visits/assignments/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     getVisitAssignmentsByProject: builder.query({
-      query: (projectId) =>
-        `/site-ops/visits/assignments/projects/${projectId}`,
+      query: (projectId) => `/site-ops/visits/assignments/projects/${projectId}`,
       providesTags: (result, error, projectId) => [
         {
-          type: "SiteVisits",
+          type: 'SiteVisits',
           id: `ASSIGNMENTS-${projectId}`,
         },
-        "SiteVisits",
+        'SiteVisits',
       ],
     }),
 
     deactivateVisitAssignment: builder.mutation({
       query: (id) => ({
         url: `/site-ops/visits/assignments/${id}/deactivate`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     logSiteVisit: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/visits/log",
-        method: "POST",
+        url: '/site-ops/visits/log',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     getAllocatedVisitLogs: builder.query({
-      query: ({ projectId } = {}) => ({ url: "/site-ops/visits/log", params: projectId ? { projectId } : undefined }),
-      providesTags: ["SiteVisits"],
+      query: ({ projectId } = {}) => ({
+        url: '/site-ops/visits/log',
+        params: projectId ? { projectId } : undefined,
+      }),
+      providesTags: ['SiteVisits'],
     }),
     getAllocatedVisit: builder.query({
       query: (id) => `/site-ops/visits/log/${id}`,
-      providesTags: ["SiteVisits"],
+      providesTags: ['SiteVisits'],
     }),
 
     updateSiteVisit: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/visits/log/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "SiteVisits",
-        { type: "SiteVisits", id },
-      ],
+      invalidatesTags: (result, error, { id }) => ['SiteVisits', { type: 'SiteVisits', id }],
     }),
 
     updateAllocatedVisit: builder.mutation({
-      query: ({ id, ...body }) => ({ url: `/site-ops/visits/log/${id}`, method: "PATCH", body }),
-      invalidatesTags: ["SiteVisits"],
+      query: ({ id, ...body }) => ({ url: `/site-ops/visits/log/${id}`, method: 'PATCH', body }),
+      invalidatesTags: ['SiteVisits'],
     }),
 
     checkInSiteVisit: builder.mutation({
       query: (id) => ({
         url: `/site-ops/visits/log/${id}/check-in`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: (result, error, id) => [
-        "SiteVisits",
-        { type: "SiteVisits", id },
-      ],
+      invalidatesTags: (result, error, id) => ['SiteVisits', { type: 'SiteVisits', id }],
     }),
     getVisitAssignments: builder.query({
       query: ({ projectId, status } = {}) => {
         const params = new URLSearchParams();
 
-        if (projectId) params.append("projectId", projectId);
-        if (status) params.append("status", status);
+        if (projectId) params.append('projectId', projectId);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/visits/assignments${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/visits/assignments${queryString ? `?${queryString}` : ''}`;
       },
-      providesTags: ["SiteVisits"],
+      providesTags: ['SiteVisits'],
     }),
     getSiteVisitLog: builder.query({
       query: ({ projectId, from, to } = {}) => {
         const params = new URLSearchParams();
 
-        if (from) params.append("from", from);
-        if (to) params.append("to", to);
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
 
         const queryString = params.toString();
 
-        return `/site-ops/visits/log/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/visits/log/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
 
       providesTags: (result, error, { projectId }) => [
         {
-          type: "SiteVisits",
+          type: 'SiteVisits',
           id: `LOG-${projectId}`,
         },
-        "SiteVisits",
+        'SiteVisits',
       ],
     }),
     // GET /site-ops/qc/history?projectId=<uuid>&from&to&status — all projects when projectId is omitted
@@ -545,11 +513,14 @@ export const siteOperationsApi = baseApi.injectEndpoints({
       query: (projectId) => ({
         url: `/site-ops/qc/projects/${projectId}/execution-checklist.xlsx`,
         responseHandler: async (response) => {
-          if (!response.ok) return { message: "Checklist export failed" };
+          if (!response.ok) return { message: 'Checklist export failed' };
           const url = URL.createObjectURL(await response.blob());
-          const link = document.createElement("a");
+          const link = document.createElement('a');
           link.href = url;
-          link.download = responseDownloadName(response.headers.get('Content-Disposition'), projectDownloadName({ document: 'Execution Checklist', source: 'export.xlsx' }));
+          link.download = responseDownloadName(
+            response.headers.get('Content-Disposition'),
+            projectDownloadName({ document: 'Execution Checklist', source: 'export.xlsx' }),
+          );
           document.body.appendChild(link);
           link.click();
           link.remove();
@@ -561,20 +532,21 @@ export const siteOperationsApi = baseApi.injectEndpoints({
 
     getQcHistory: builder.query({
       query: (arg = {}) => {
-        const { projectId, from, to, status } = typeof arg === "string" ? { projectId: arg } : arg || {};
+        const { projectId, from, to, status } =
+          typeof arg === 'string' ? { projectId: arg } : arg || {};
         const params = new URLSearchParams();
 
-        if (projectId) params.append("projectId", projectId);
-        if (from) params.append("from", from);
-        if (to) params.append("to", to);
-        if (status) params.append("status", status);
+        if (projectId) params.append('projectId', projectId);
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+        if (status) params.append('status', status);
 
         const queryString = params.toString();
 
-        return `/site-ops/qc/history${queryString ? `?${queryString}` : ""}`;
+        return `/site-ops/qc/history${queryString ? `?${queryString}` : ''}`;
       },
 
-      providesTags: ["QcSignOffs"],
+      providesTags: ['QcSignOffs'],
     }),
   }),
 

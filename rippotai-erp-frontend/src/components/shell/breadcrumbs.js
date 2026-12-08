@@ -31,13 +31,13 @@ export function buildCrumbs({ app, active, activeExact, title, crumbs, trail = t
     out.push({ label: meta.name, to: listCrumb?.to || meta.base });
     if (active) {
       if (
-        active.group &&
+        norm(active.group) &&
         norm(active.group) !== norm(meta.name) &&
         norm(active.group) !== norm(active.label)
       )
         out.push({ label: active.group });
       // On the item's own page the title names it ("PO" → "Purchase Order").
-      if (norm(active.label) !== norm(meta.name) && !(activeExact && title))
+      if (norm(active.label) && norm(active.label) !== norm(meta.name) && !(activeExact && title))
         out.push({ label: active.label, to: active.to });
     }
   }
@@ -45,8 +45,8 @@ export function buildCrumbs({ app, active, activeExact, title, crumbs, trail = t
   const seenPaths = new Set(out.filter((c) => c.to).map((c) => pathOf(c.to)));
   if (trail && active?.to) seenPaths.add(pathOf(active.to));
   const extra = (Array.isArray(crumbs) ? crumbs : []).filter((c, i, all) => {
-    if (!c || !c.label) return false;
-    const label = norm(c.label);
+    const label = norm(c?.label);
+    if (!label) return false;
     if (seenLabels.has(label)) return false;
     if (c.to && (APP_BASES.has(pathOf(c.to)) || seenPaths.has(pathOf(c.to)))) return false;
     if (!c.to && LEGACY.has(label)) return false;

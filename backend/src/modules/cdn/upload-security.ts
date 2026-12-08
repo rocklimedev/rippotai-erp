@@ -40,6 +40,7 @@ const TYPES: Record<string, string[]> = {
   ],
   '.dwg': ['image/vnd.dwg', 'application/acad', 'application/octet-stream'],
   '.dxf': ['image/vnd.dxf', 'application/dxf', 'application/octet-stream'],
+  '.glb': ['model/gltf-binary', 'application/octet-stream'],
 };
 
 export function validateUploadType(

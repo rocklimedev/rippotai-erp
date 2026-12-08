@@ -1,27 +1,20 @@
-import { RichTextEditor } from "./RichTextEditor";
-import React, { useEffect, useState } from "react";
-import { RefreshCw, FileText, PenLine, Plus, X, Pencil } from "lucide-react";
-import { formatINR } from "@/lib/format";
-import { useGetTermsTemplatesQuery } from "../../api/meta/terms.api";
+import { RichTextEditor } from './RichTextEditor';
+import React, { useEffect, useState } from 'react';
+import { RefreshCw, FileText, PenLine, Plus, X, Pencil } from 'lucide-react';
+import { formatINR } from '@/lib/format';
+import { useGetTermsTemplatesQuery } from '../../api/meta/terms.api';
 
 // Extra named financial entries that don't fit the category/item structure
 // (e.g. "Contingency", "Mobilization charge"). Rendered as a small editable
 // list; their sum is boq.misc_amount, computed server-side from the
 // BoqMiscellaneous rows (see BoqService.withComputedTotals).
-function MiscellaneousList({
-  boq,
-  disabled,
-  onLockedEdit,
-  onAddMisc,
-  onUpdateMisc,
-  onDeleteMisc,
-}) {
+function MiscellaneousList({ boq, disabled, onLockedEdit, onAddMisc, onUpdateMisc, onDeleteMisc }) {
   const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
-  const [value, setValue] = useState("");
+  const [name, setName] = useState('');
+  const [value, setValue] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [editName, setEditName] = useState("");
-  const [editValue, setEditValue] = useState("");
+  const [editName, setEditName] = useState('');
+  const [editValue, setEditValue] = useState('');
 
   const rows = boq.miscellaneous || [];
 
@@ -32,8 +25,8 @@ function MiscellaneousList({
 
   const cancelAdd = () => {
     setAdding(false);
-    setName("");
-    setValue("");
+    setName('');
+    setValue('');
   };
 
   const submitAdd = async () => {
@@ -46,13 +39,13 @@ function MiscellaneousList({
     if (disabled) return onLockedEdit();
     setEditingId(row.id);
     setEditName(row.name);
-    setEditValue(String(row.value ?? ""));
+    setEditValue(String(row.value ?? ''));
   };
 
   const cancelEdit = () => {
     setEditingId(null);
-    setEditName("");
-    setEditValue("");
+    setEditName('');
+    setEditValue('');
   };
 
   const submitEdit = async (row) => {
@@ -67,9 +60,7 @@ function MiscellaneousList({
   return (
     <div className="mt-4 pt-4 border-t border-[#B5C4B6]">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
-          Miscellaneous
-        </span>
+        <span className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">Miscellaneous</span>
         <button
           onClick={startAdd}
           className="text-[11.5px] font-semibold text-[#1F453B] hover:underline flex items-center gap-1"
@@ -80,9 +71,7 @@ function MiscellaneousList({
       </div>
 
       {rows.length === 0 && !adding && (
-        <p className="text-[12px] text-[#B5C4B6]">
-          No miscellaneous entries yet.
-        </p>
+        <p className="text-[12px] text-[#B5C4B6]">No miscellaneous entries yet.</p>
       )}
 
       <ul className="space-y-1.5" data-testid="misc-list">
@@ -123,16 +112,10 @@ function MiscellaneousList({
             >
               <span className="text-[#6B7B7C] flex items-center gap-1.5">
                 {row.name}
-                {row.notes && (
-                  <span className="text-[11px] text-[#B5C4B6]">
-                    ({row.notes})
-                  </span>
-                )}
+                {row.notes && <span className="text-[11px] text-[#B5C4B6]">({row.notes})</span>}
               </span>
               <span className="flex items-center gap-2">
-                <span className="font-semibold text-[#333333]">
-                  {formatINR(row.value || 0)}
-                </span>
+                <span className="font-semibold text-[#333333]">{formatINR(row.value || 0)}</span>
                 <button
                   onClick={() => startEdit(row)}
                   className="opacity-0 group-hover:opacity-100 text-[#6B7B7C] hover:text-[#333333]"
@@ -141,9 +124,7 @@ function MiscellaneousList({
                   <Pencil size={12} />
                 </button>
                 <button
-                  onClick={() =>
-                    disabled ? onLockedEdit() : onDeleteMisc(row.id)
-                  }
+                  onClick={() => (disabled ? onLockedEdit() : onDeleteMisc(row.id))}
                   className="opacity-0 group-hover:opacity-100 text-[#6B7B7C] hover:text-red-600"
                   title="Remove"
                 >
@@ -206,20 +187,18 @@ export function CostSummaryPanel({
 }) {
   // Local buffer for the textarea so typing isn't clobbered by prop
   // updates that lag behind the save request.
-  const [termsText, setTermsText] = useState(() =>
-    boq.terms_html || "",
-  );
-  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [termsText, setTermsText] = useState(() => boq.terms_html || '');
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
 
   // Only resync from the prop when we're looking at a *different* BOQ,
   // not on every terms_html change (which would fight with local typing).
   useEffect(() => {
-    setTermsText(boq.terms_html || "");
-    setSelectedTemplateId("");
+    setTermsText(boq.terms_html || '');
+    setSelectedTemplateId('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boq.id]);
 
-  const { data: templates } = useGetTermsTemplatesQuery("BOQ");
+  const { data: templates } = useGetTermsTemplatesQuery('BOQ');
 
   const handleApply = async (templateId, version) => {
     if (disabled) return onLockedEdit();
@@ -228,7 +207,7 @@ export function CostSummaryPanel({
     // onApplyTerms resolves with the fresh boq (or undefined on failure);
     // sync the local textarea buffer to whatever got snapshotted.
     if (updated?.terms_html) setTermsText(updated.terms_html);
-    setSelectedTemplateId("");
+    setSelectedTemplateId('');
   };
 
   const currentTemplateName = boq.termsTemplate?.name;
@@ -237,9 +216,7 @@ export function CostSummaryPanel({
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div className="lg:col-span-2 bc-card p-6">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
-            Notes & Terms
-          </div>
+          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">Notes & Terms</div>
 
           <div className="flex items-center gap-2">
             <select
@@ -275,8 +252,7 @@ export function CostSummaryPanel({
             <span className="flex items-center gap-1 text-[#6B7B7C]">
               <FileText size={12} />
               From <span className="font-semibold">{currentTemplateName}</span>
-              {boq.terms_template_version != null &&
-                ` · v${boq.terms_template_version}`}
+              {boq.terms_template_version != null && ` · v${boq.terms_template_version}`}
             </span>
           ) : (
             <span className="flex items-center gap-1 text-[#6B7B7C]">
@@ -287,9 +263,7 @@ export function CostSummaryPanel({
 
           {boq.terms_is_stale && (
             <button
-              onClick={() =>
-                handleApply(boq.terms_template_id /* latest version */)
-              }
+              onClick={() => handleApply(boq.terms_template_id /* latest version */)}
               disabled={disabled || applyingTerms}
               className="flex items-center gap-1 text-[#B45309] hover:underline disabled:opacity-40"
               data-testid="terms-update-latest-btn"
@@ -324,41 +298,31 @@ export function CostSummaryPanel({
           {boq.design_amount > 0 && (
             <div className="flex justify-between">
               <span className="text-[#6B7B7C]">Design Fees</span>
-              <span className="font-semibold">
-                {formatINR(boq.design_amount)}
-              </span>
+              <span className="font-semibold">{formatINR(boq.design_amount)}</span>
             </div>
           )}
           {boq.execution_amount > 0 && (
             <div className="flex justify-between">
               <span className="text-[#6B7B7C]">Execution</span>
-              <span className="font-semibold">
-                {formatINR(boq.execution_amount)}
-              </span>
+              <span className="font-semibold">{formatINR(boq.execution_amount)}</span>
             </div>
           )}
           {boq.supervisor_amount > 0 && (
             <div className="flex justify-between">
               <span className="text-[#6B7B7C]">Supervisor</span>
-              <span className="font-semibold">
-                {formatINR(boq.supervisor_amount)}
-              </span>
+              <span className="font-semibold">{formatINR(boq.supervisor_amount)}</span>
             </div>
           )}
           {boq.additional_total > 0 && (
             <div className="flex justify-between">
               <span className="text-[#6B7B7C]">Additional</span>
-              <span className="font-semibold">
-                {formatINR(boq.additional_total)}
-              </span>
+              <span className="font-semibold">{formatINR(boq.additional_total)}</span>
             </div>
           )}
           {boq.misc_amount > 0 && (
             <div className="flex justify-between" data-testid="misc-amount-row">
               <span className="text-[#6B7B7C]">Miscellaneous</span>
-              <span className="font-semibold">
-                {formatINR(boq.misc_amount)}
-              </span>
+              <span className="font-semibold">{formatINR(boq.misc_amount)}</span>
             </div>
           )}
         </div>
@@ -376,10 +340,7 @@ export function CostSummaryPanel({
           <span className="text-[11.5px] uppercase tracking-widest text-[#B5C4B6]">
             Total Amount
           </span>
-          <span
-            className="text-[34px] font-bold text-[#333333]"
-            data-testid="cost-final-total"
-          >
+          <span className="text-[34px] font-bold text-[#333333]" data-testid="cost-final-total">
             {formatINR(boq.final_total || 0)}
           </span>
         </div>

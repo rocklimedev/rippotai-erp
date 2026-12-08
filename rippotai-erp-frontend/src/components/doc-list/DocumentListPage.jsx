@@ -14,15 +14,20 @@ import {
   toneFor,
 } from '@/components/inos';
 import { useGetDocCapabilitiesQuery, useGetDocMetaQuery } from '@/api/doc-flow/doc-flow.api';
-import { useGetProjectsQuery } from '@/api/projects/project.api';
+import { useGetProjectOptionsQuery } from '@/api/projects/project.api';
 import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
-import { EMPTY_DRAWING_FILTERS, matchesDrawingFilters } from '@/components/projects/upload-docs/drawingFilters';
+import {
+  EMPTY_DRAWING_FILTERS,
+  matchesDrawingFilters,
+} from '@/components/projects/upload-docs/drawingFilters';
 import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from './review';
 import { fmtDate } from './doc-utils';
 import './doc-list.css';
 
 const RANK = { none: 0, view: 1, edit: 2, create: 3, full: 4 };
+const EMPTY_ROWS = [];
+const EMPTY_META = {};
 
 const isArchived = (row, meta) =>
   meta?.state === 'archive' || String(row.status ?? '').toLowerCase() === 'archived';
@@ -31,9 +36,10 @@ export default function DocumentListPage({
   type,
   title,
   icon: Icon = FileText,
-  rows = [],
+  rows = EMPTY_ROWS,
   loading,
   error,
+  onRetry,
   getRow,
   viewTo,
   onView,
@@ -53,6 +59,7 @@ export default function DocumentListPage({
   projectId: fixedProjectId,
   emptyText,
   nameColumn,
+  renderThumbnail,
   versionTerm,
   // Optional second filter on row.group (e.g. drawing name on Tender / Working lists).
   groupFilter,
@@ -74,9 +81,17 @@ export default function DocumentListPage({
   const [area, setArea] = useState('');
   const [advancedFilters, setAdvancedFilters] = useState(EMPTY_DRAWING_FILTERS);
 
-  const { data: meta = {} } = useGetDocMetaQuery(type, { skip: !type });
+  const { data: meta = EMPTY_META } = useGetDocMetaQuery(type, { skip: !type });
   const { data: caps } = useGetDocCapabilitiesQuery(type, { skip: !type });
-  const { data: projectList } = useGetProjectsQuery({ includeArchived: true });
+  const records = useMemo(
+    () => (Array.isArray(rows) ? rows.map((raw) => ({ ...getRow(raw), raw })) : EMPTY_ROWS),
+    [rows, getRow],
+  );
+  const needsProjectNames = records.some((r) => r.projectId && !r.projectName);
+  const { data: projectList } = useGetProjectOptionsQuery(
+    { includeArchived: true },
+    { skip: !needsProjectNames, refetchOnReconnect: true },
+  );
   const projectNames = useMemo(() => {
     const m = new Map();
     for (const p of Array.isArray(projectList) ? projectList : (projectList?.data ?? []))
@@ -89,13 +104,11 @@ export default function DocumentListPage({
   void [canEditProp, canDeleteProp, editTo, onEdit, onDelete];
 
   const mapped = useMemo(() => {
-    const list = (Array.isArray(rows) ? rows : []).map((raw) => {
-      const r = getRow(raw);
-      const proj = r.projectId ? projectNames.get(r.projectId) : null;
-      if (proj) r.projectName = proj;
+    const list = records.map((r) => {
+      const projectName = r.projectName || projectNames.get(r.projectId);
       const m = meta[r.id];
       const version = r.version ?? m?.snapshotVersion ?? 1;
-      return { ...r, raw, meta: m, version: Number(version) || 1 };
+      return { ...r, projectName, meta: m, version: Number(version) || 1 };
     });
     if (!latestPerProject) return list.map((r) => ({ ...r, earlier: [] }));
     // Row-based versions (one row per version): show only the latest per project.
@@ -109,7 +122,7 @@ export default function DocumentListPage({
       g.sort((a, b) => b.version - a.version || new Date(b.updatedAt) - new Date(a.updatedAt));
       return { ...g[0], earlier: g.slice(1) };
     });
-  }, [rows, getRow, meta, latestPerProject, projectNames]);
+  }, [records, meta, latestPerProject, projectNames]);
 
   const projects = useMemo(() => {
     const m = new Map();
@@ -126,8 +139,11 @@ export default function DocumentListPage({
     );
   }, [mapped, groupFilter, project]);
   const activeGroup = groups.includes(group) ? group : '';
-  const areaNames = areaFilter ? mapped.filter((r) => !project || r.projectId === project).map((r) => r.areaName) : [];
-  const activeArea = areaFilter && (area === '__unassigned__' || areaNames.includes(area)) ? area : '';
+  const areaNames = areaFilter
+    ? mapped.filter((r) => !project || r.projectId === project).map((r) => r.areaName)
+    : [];
+  const activeArea =
+    areaFilter && (area === '__unassigned__' || areaNames.includes(area)) ? area : '';
   const hasAdvancedFilters = advancedDrawingFilters && Object.values(advancedFilters).some(Boolean);
 
   const shown = useMemo(() => {
@@ -137,7 +153,9 @@ export default function DocumentListPage({
       .filter((r) => !project || r.projectId === project)
       .filter((r) => !activeGroup || r.group === activeGroup)
       .filter((r) => !activeArea || (r.areaName || '__unassigned__') === activeArea)
-      .filter((r) => !advancedDrawingFilters || matchesDrawingFilters(r.drawingFilters, advancedFilters))
+      .filter(
+        (r) => !advancedDrawingFilters || matchesDrawingFilters(r.drawingFilters, advancedFilters),
+      )
       .filter(
         (r) =>
           !term ||
@@ -162,16 +180,29 @@ export default function DocumentListPage({
         const d = new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
         return sort === 'old' ? -d : d;
       });
-  }, [mapped, q, project, archived, sort, activeGroup, activeArea, advancedDrawingFilters, advancedFilters]);
+  }, [
+    mapped,
+    q,
+    project,
+    archived,
+    sort,
+    activeGroup,
+    activeArea,
+    advancedDrawingFilters,
+    advancedFilters,
+  ]);
 
   const go = (to, fn, row) => (fn ? fn(row) : to && nav(typeof to === 'function' ? to(row) : to));
   const createAction =
-    canCreate && (createTo || onCreate) ? (
+    (createTo || onCreate) && canCreateProp !== false ? (
       <Button
         variant="primary"
         icon={Plus}
+        className={canCreate ? undefined : 'dl-action-reserved'}
+        aria-hidden={canCreate ? undefined : true}
+        disabled={!canCreate}
         onClick={() => (onCreate ? onCreate() : nav(createTo))}
-        data-testid="doc-list-create"
+        data-testid={canCreate ? 'doc-list-create' : undefined}
       >
         {createLabel || `New ${title}`}
       </Button>
@@ -188,11 +219,16 @@ export default function DocumentListPage({
               value={project}
               onChange={(e) => {
                 setProject(e.target.value);
-                if (advancedDrawingFilters) setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
+                if (advancedDrawingFilters)
+                  setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
               }}
               aria-label="Project"
+              disabled={loading && !projects.length}
             >
-              <option value="">All projects</option>
+              <option value="">{loading && !projects.length ? 'Loading projects…' : 'All projects'}</option>
+              {project && !projects.some(([id]) => id === project) && (
+                <option value={project}>{projectNames.get(project) || 'Selected project'}</option>
+              )}
               {projects.map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -201,7 +237,9 @@ export default function DocumentListPage({
             </select>
           )}
           {project && projectActions?.(project)}
-          {areaFilter && <DrawingAreaFilter names={areaNames} value={activeArea} onChange={setArea} />}
+          {areaFilter && (
+            <DrawingAreaFilter names={areaNames} value={activeArea} onChange={setArea} />
+          )}
           {groupFilter && (
             <select
               className="inos-select dl-group"
@@ -235,14 +273,16 @@ export default function DocumentListPage({
               checked={archived}
               onChange={(e) => setArchived(e.target.checked)}
             />
-            Archived
+            Show archived only
           </label>
           <ToolbarSpacer />
           {embedded && createAction}
         </Toolbar>
         {advancedDrawingFilters && (
           <DrawingAdvancedFilters
-            rows={mapped.filter((row) => !project || row.projectId === project).map((row) => row.drawingFilters)}
+            rows={mapped
+              .filter((row) => !project || row.projectId === project)
+              .map((row) => row.drawingFilters)}
             filters={advancedFilters}
             onChange={setAdvancedFilters}
           />
@@ -252,13 +292,20 @@ export default function DocumentListPage({
         <EmptyState
           title={`Could not load ${title}`}
           text={error?.data?.message || 'Try again in a moment.'}
+          action={onRetry && <Button onClick={onRetry}>Retry</Button>}
         />
       ) : loading ? (
-        <div className="dl-loading">Loading…</div>
+        <div className="dl-loading" role="status">Loading…</div>
       ) : !shown.length ? (
         <EmptyState
           icon={Icon}
-          title={hasAdvancedFilters ? 'No records match these filters' : archived ? 'Nothing archived' : `No ${title} yet`}
+          title={
+            hasAdvancedFilters
+              ? 'No records match these filters'
+              : archived
+                ? 'Nothing archived'
+                : `No ${title} yet`
+          }
           text={emptyText}
           action={!hasAdvancedFilters && !archived && !q ? createAction : null}
         />
@@ -287,14 +334,17 @@ export default function DocumentListPage({
                 >
                   <td className="dl-col-sno tabular">{i + 1}</td>
                   <td className="dl-name">
-                    <button
-                      type="button"
-                      className="dl-link"
-                      onClick={() => go(viewTo, onView, r)}
-                      title={`Open ${r.name || title}`}
-                    >
-                      {r.projectName || 'No project'}
-                    </button>
+                    <div className={renderThumbnail ? 'dl-name-with-thumbnail' : undefined}>
+                      {renderThumbnail?.(r.raw)}
+                      <button
+                        type="button"
+                        className="dl-link"
+                        onClick={() => go(viewTo, onView, r)}
+                        title={`Open ${r.name || title}`}
+                      >
+                        {r.projectName || 'No project'}
+                      </button>
+                    </div>
                   </td>
                   {nameColumn && (
                     <td className="dl-project-cell">

@@ -53,14 +53,15 @@ export function drawingPhaseCode(drawing) {
 export const SHEET_SIZES = ["A0", "A1", "A2", "A3", "A4"];
 export const SCALES = ["1:1", "1:5", "1:10", "1:20", "1:25", "1:50", "1:75", "1:100", "1:200", "1:500", "NTS"];
 
-export const ACCEPT = ".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.webp";
-export const ACCEPT_EXT = ["pdf", "dwg", "dxf", "jpg", "jpeg", "png", "webp"];
+export const ACCEPT_EXT = ["pdf", "dwg", "dxf", "jpg", "jpeg", "png", "webp", "glb"];
+export const ACCEPT = ACCEPT_EXT.map((ext) => `.${ext}`).join(",");
 
 export const extOf = (name = "") => (String(name).split(".").pop() || "").toLowerCase();
 
 export function fileKind({ name, mime } = {}) {
   const ext = extOf(name);
   const m = String(mime || "").toLowerCase();
+  if (ext === "glb" || m === "model/gltf-binary") return "model";
   if (m.startsWith("image/") || ["jpg", "jpeg", "png", "webp"].includes(ext)) return "image";
   if (m.includes("pdf") || ext === "pdf") return "pdf";
   if (ext === "dwg") return "dwg";
@@ -131,7 +132,9 @@ export const updatedAt = (r) => r?.updated_at || r?.updatedAt || createdAt(r);
 
 export function sortedRevisions(drawing) {
   const revs = Array.isArray(drawing?.revisions) ? drawing.revisions : [];
-  return [...revs].sort((a, b) => new Date(createdAt(b) || 0) - new Date(createdAt(a) || 0));
+  return [...revs].sort((a, b) =>
+    new Date(createdAt(b) || 0) - new Date(createdAt(a) || 0) || String(b.id).localeCompare(String(a.id)),
+  );
 }
 export const latestRevision = (drawing) => sortedRevisions(drawing)[0] || null;
 

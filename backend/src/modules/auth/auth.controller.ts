@@ -123,7 +123,10 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   @UseGuards(JwtAuthGuard)
   renew(@Req() req: RequestWithUser) {
-    return this.authService.renew(req.headers.authorization!.slice(7), req.user);
+    return this.authService.renew(
+      req.headers.authorization!.slice(7),
+      req.user,
+    );
   }
 
   @RequirePermission('account:logout')

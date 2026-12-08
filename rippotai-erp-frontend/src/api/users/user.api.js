@@ -1,10 +1,14 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     updateEmailVerification: builder.mutation({
-      query: ({ id, verified }) => ({ url: `/users/${id}/email-verification`, method: "PATCH", body: { verified } }),
-      invalidatesTags: ["Users"],
+      query: ({ id, verified }) => ({
+        url: `/users/${id}/email-verification`,
+        method: 'PATCH',
+        body: { verified },
+      }),
+      invalidatesTags: ['Users'],
     }),
     // =========================================================
     // USERS
@@ -15,11 +19,11 @@ export const usersApi = baseApi.injectEndpoints({
     // =========================
     createUser: builder.mutation({
       query: (body) => ({
-        url: "/users",
-        method: "POST",
+        url: '/users',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
 
     // =========================
@@ -30,18 +34,18 @@ export const usersApi = baseApi.injectEndpoints({
         const params = new URLSearchParams();
 
         if (role_id) {
-          params.append("role_id", role_id);
+          params.append('role_id', role_id);
         }
 
         if (is_active !== undefined) {
-          params.append("is_active", String(is_active));
+          params.append('is_active', String(is_active));
         }
 
         const queryString = params.toString();
 
-        return queryString ? `/users?${queryString}` : "/users";
+        return queryString ? `/users?${queryString}` : '/users';
       },
-      providesTags: ["Users"],
+      providesTags: ['Users'],
     }),
 
     // =========================
@@ -54,7 +58,7 @@ export const usersApi = baseApi.injectEndpoints({
     // =========================
     getUsersByRoleName: builder.query({
       query: (roleName) => `/users/by-role/${encodeURIComponent(roleName)}`,
-      providesTags: ["Users"],
+      providesTags: ['Users'],
     }),
 
     // =========================
@@ -62,7 +66,7 @@ export const usersApi = baseApi.injectEndpoints({
     // =========================
     getUserById: builder.query({
       query: (id) => `/users/${id}`,
-      providesTags: ["Users"],
+      providesTags: ['Users'],
     }),
 
     // =========================
@@ -71,10 +75,10 @@ export const usersApi = baseApi.injectEndpoints({
     updateUser: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/users/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
 
     // =========================
@@ -83,10 +87,10 @@ export const usersApi = baseApi.injectEndpoints({
     updateProfile: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/users/${id}/profile`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
 
     // =========================
@@ -96,15 +100,15 @@ export const usersApi = baseApi.injectEndpoints({
       query: ({ id, file }) => {
         const formData = new FormData();
 
-        formData.append("avatar", file);
+        formData.append('avatar', file);
 
         return {
           url: `/users/${id}/avatar`,
-          method: "PATCH",
+          method: 'PATCH',
           body: formData,
         };
       },
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
 
     // =========================
@@ -113,9 +117,9 @@ export const usersApi = baseApi.injectEndpoints({
     deactivateUser: builder.mutation({
       query: (id) => ({
         url: `/users/${id}/deactivate`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
 
     // =========================
@@ -124,9 +128,9 @@ export const usersApi = baseApi.injectEndpoints({
     deleteUser: builder.mutation({
       query: (id) => ({
         url: `/users/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Users"],
+      invalidatesTags: ['Users'],
     }),
   }),
 

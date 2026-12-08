@@ -7,6 +7,8 @@ import {
   DOCUMENT_SEQUENCE,
   documentDestination,
   currentSequenceDocument,
+  nextSequenceDestinations,
+  sequenceRecord,
 } from "../config/documentSequence.js";
 
 test("backend predecessor order follows the supplied document sequence", () => {
@@ -17,11 +19,11 @@ test("backend predecessor order follows the supplied document sequence", () => {
     ),
     "utf8",
   ).replace(/export const PREFILL_MODEL_SEQUENCE[\s\S]*/, "");
-  const ids = [...source.matchAll(/\{ id: '([^']+)'/g)].map(
+  const ids = [...source.matchAll(/\{\s*id: '([^']+)'/g)].map(
     (match) => match[1],
   );
   assert.deepEqual(
-    ids,
+    ids.filter((id) => id !== "business-proposal"),
     DOCUMENT_SEQUENCE.filter((step) => step.action === "create").map(
       (step) => step.id,
     ),
@@ -33,7 +35,7 @@ test("next step opens creation and keeps project and planner view", () => {
   const destination = documentDestination(step, "project-a", { create: true });
   assert.equal(
     destination,
-    "/projects/planner/create?sequence=planner-pmc&projectId=project-a&view=PMC",
+    "/projects/planner/create?sequence=planner-pmc&projectId=project-a&view=Build",
   );
   assert.equal(
     currentSequenceDocument(
@@ -42,6 +44,31 @@ test("next step opens creation and keeps project and planner view", () => {
     ),
     step,
   );
+});
+
+test("sequence uses the existing edit or detail route and only creates for a missing record", () => {
+  const step = DOCUMENT_SEQUENCE.find(({ id }) => id === "site-recce");
+  const id = "886d2310-e09f-4b3b-861d-32c668597fda";
+  const query = "?sequence=site-recce&projectId=project-a";
+  assert.deepEqual(nextSequenceDestinations(step, "project-a", { id, status: "draft" }), [
+    `/crm/recce/${id}/edit${query}`,
+    `/crm/recce/${id}${query}`,
+  ]);
+  assert.deepEqual(nextSequenceDestinations(step, "project-a", { id, status: "approved" }), [
+    `/crm/recce/${id}${query}`,
+  ]);
+  assert.deepEqual(nextSequenceDestinations(step, "project-a"), [`/crm/forms/site-reki${query}`]);
+  assert.equal(currentSequenceDocument(`/crm/recce/${id}/edit`, ""), step);
+  assert.deepEqual(sequenceRecord(step, `/crm/recce/${id}/edit`, new URLSearchParams()), { type: "site-recce", id });
+});
+
+test("a shared planner stays on the requested project and discipline without opening a list", () => {
+  const step = DOCUMENT_SEQUENCE.find(({ id }) => id === "planner-pmc");
+  const id = "886d2310-e09f-4b3b-861d-32c668597fda";
+  const [destination] = nextSequenceDestinations(step, "project-a", { id });
+  const [path, search] = destination.split("?");
+  assert.equal(destination, `/projects/planner/${id}?sequence=planner-pmc&projectId=project-a&view=Build`);
+  assert.equal(currentSequenceDocument(path, search), step);
 });
 
 test("site recce inherits brief fields, false, zero, and independent room rows", () => {

@@ -1,12 +1,12 @@
-import { TermsFullDisplay } from "@/components/settings/TermsDisplay";
-import React from "react";
-import { CalendarClock, Trash2, Plus } from "lucide-react";
+import { TermsFullDisplay } from '@/components/settings/TermsDisplay';
+import React from 'react';
+import { CalendarClock, Trash2, Plus } from 'lucide-react';
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/ui/form-field";
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { FormField } from '@/components/ui/form-field';
 
 /* ============================================================
    PLAN OF ACTION SECTION
@@ -24,7 +24,7 @@ import { FormField } from "@/components/ui/form-field";
 ============================================================ */
 
 function valueOrEmpty(value) {
-  return value == null ? "" : String(value);
+  return value == null ? '' : String(value);
 }
 
 function getPhaseLink(phase) {
@@ -36,8 +36,8 @@ function getPhaseCode(phase, index) {
     phase?.phase_code ??
     phase?.phaseCode ??
     (phase?.phase_number != null
-      ? `PH-${String(phase.phase_number).padStart(2, "0")}`
-      : `PH-${String(index + 1).padStart(2, "0")}`)
+      ? `PH-${String(phase.phase_number).padStart(2, '0')}`
+      : `PH-${String(index + 1).padStart(2, '0')}`)
   );
 }
 
@@ -70,7 +70,7 @@ function getPhaseDuration(phase) {
     return `${max} days`;
   }
 
-  return "";
+  return '';
 }
 
 /* ============================================================
@@ -100,11 +100,7 @@ function normalizePhases(phases) {
         id: phase.id || null,
 
         _phaseId:
-          phase._phaseId ||
-          phase.id ||
-          phase.project_phase_id ||
-          phase.projectPhaseId ||
-          null,
+          phase._phaseId || phase.id || phase.project_phase_id || phase.projectPhaseId || null,
 
         _linkId:
           phase._linkId ||
@@ -138,10 +134,7 @@ function normalizePhases(phases) {
         ),
 
         inclusionNote: valueOrEmpty(
-          link.inclusion_note ??
-            link.inclusionNote ??
-            phase.inclusion_note ??
-            phase.inclusionNote,
+          link.inclusion_note ?? link.inclusionNote ?? phase.inclusion_note ?? phase.inclusionNote,
         ),
 
         duration: getPhaseDuration(phase),
@@ -160,18 +153,12 @@ function normalizePhases(phases) {
           phase.durationMaxDays ??
           null,
 
-        ganttStartOffsetDays:
-          link.gantt_start_offset_days ?? link.ganttStartOffsetDays ?? 0,
+        ganttStartOffsetDays: link.gantt_start_offset_days ?? link.ganttStartOffsetDays ?? 0,
 
-        ganttDurationDays:
-          link.gantt_duration_days ?? link.ganttDurationDays ?? 0,
+        ganttDurationDays: link.gantt_duration_days ?? link.ganttDurationDays ?? 0,
 
         sortOrder:
-          link.sort_order ??
-          link.sortOrder ??
-          phase.sort_order ??
-          phase.sortOrder ??
-          index,
+          link.sort_order ?? link.sortOrder ?? phase.sort_order ?? phase.sortOrder ?? index,
       };
     })
     .filter(Boolean)
@@ -253,17 +240,17 @@ export default function PlanOfActionSection({ data, onChange }) {
 
       phaseNumber: nextNumber,
 
-      code: `PH-${String(nextNumber).padStart(2, "0")}`,
+      code: `PH-${String(nextNumber).padStart(2, '0')}`,
 
-      name: "",
+      name: '',
 
-      detail: "",
+      detail: '',
 
-      parallel: "",
+      parallel: '',
 
-      inclusionNote: "",
+      inclusionNote: '',
 
-      duration: "",
+      duration: '',
 
       durationMinDays: null,
 
@@ -298,14 +285,14 @@ export default function PlanOfActionSection({ data, onChange }) {
 
         <div className="min-w-0 space-y-1">
           <h3 className="text-base font-semibold leading-none tracking-tight">
-            {data.title || "Plan of Action"}
+            {data.title || 'Plan of Action'}
           </h3>
 
           <p className="text-sm text-muted-foreground">
             {data.totalPhases ?? phases.length} execution phase
-            {Number(data.totalPhases ?? phases.length) === 1 ? "" : "s"}
-            {" · "}
-            {data.overallProgramme || "Duration not specified"}
+            {Number(data.totalPhases ?? phases.length) === 1 ? '' : 's'}
+            {' · '}
+            {data.overallProgramme || 'Duration not specified'}
           </p>
         </div>
       </CardHeader>
@@ -318,7 +305,7 @@ export default function PlanOfActionSection({ data, onChange }) {
         <FormField label="Execution description">
           <Textarea
             rows={4}
-            value={data.note ?? ""}
+            value={data.note ?? ''}
             onChange={(event) =>
               updateData({
                 note: event.target.value,
@@ -336,7 +323,7 @@ export default function PlanOfActionSection({ data, onChange }) {
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
           <FormField label="Overall programme">
             <Input
-              value={data.overallProgramme ?? ""}
+              value={data.overallProgramme ?? ''}
               onChange={(event) =>
                 updateData({
                   overallProgramme: event.target.value,
@@ -349,13 +336,11 @@ export default function PlanOfActionSection({ data, onChange }) {
           <FormField label="Minimum duration">
             <Input
               type="number"
-              value={data.totalDurationMinDays ?? ""}
+              value={data.totalDurationMinDays ?? ''}
               onChange={(event) =>
                 updateData({
                   totalDurationMinDays:
-                    event.target.value === ""
-                      ? null
-                      : Number(event.target.value),
+                    event.target.value === '' ? null : Number(event.target.value),
                 })
               }
               placeholder="Days"
@@ -365,13 +350,11 @@ export default function PlanOfActionSection({ data, onChange }) {
           <FormField label="Maximum duration">
             <Input
               type="number"
-              value={data.totalDurationMaxDays ?? ""}
+              value={data.totalDurationMaxDays ?? ''}
               onChange={(event) =>
                 updateData({
                   totalDurationMaxDays:
-                    event.target.value === ""
-                      ? null
-                      : Number(event.target.value),
+                    event.target.value === '' ? null : Number(event.target.value),
                 })
               }
               placeholder="Days"
@@ -391,13 +374,12 @@ export default function PlanOfActionSection({ data, onChange }) {
               </p>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                Phases below are loaded directly from the project Plan of
-                Action.
+                Phases below are loaded directly from the project Plan of Action.
               </p>
             </div>
 
             <span className="rounded-full border px-2.5 py-1 text-xs font-medium">
-              {phases.length} phase{phases.length === 1 ? "" : "s"}
+              {phases.length} phase{phases.length === 1 ? '' : 's'}
             </span>
           </div>
 
@@ -408,20 +390,14 @@ export default function PlanOfActionSection({ data, onChange }) {
               <p className="mt-2 text-sm font-medium">No phases found</p>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                The backend Plan of Action does not currently contain any
-                phases.
+                The backend Plan of Action does not currently contain any phases.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               {phases.map((phase, index) => (
                 <div
-                  key={
-                    phase.id ||
-                    phase._phaseId ||
-                    phase._linkId ||
-                    `${phase.code}-${index}`
-                  }
+                  key={phase.id || phase._phaseId || phase._linkId || `${phase.code}-${index}`}
                   className="rounded-lg border bg-card p-4"
                 >
                   {/* ==================================================
@@ -432,10 +408,8 @@ export default function PlanOfActionSection({ data, onChange }) {
                     {/* CODE */}
 
                     <Input
-                      value={phase.code ?? ""}
-                      onChange={(event) =>
-                        updatePhase(index, "code", event.target.value)
-                      }
+                      value={phase.code ?? ''}
+                      onChange={(event) => updatePhase(index, 'code', event.target.value)}
                       placeholder="PH-01"
                       aria-label={`Phase ${index + 1} code`}
                     />
@@ -443,10 +417,8 @@ export default function PlanOfActionSection({ data, onChange }) {
                     {/* NAME */}
 
                     <Input
-                      value={phase.name ?? ""}
-                      onChange={(event) =>
-                        updatePhase(index, "name", event.target.value)
-                      }
+                      value={phase.name ?? ''}
+                      onChange={(event) => updatePhase(index, 'name', event.target.value)}
                       placeholder="Phase name"
                       aria-label={`Phase ${index + 1} name`}
                     />
@@ -454,10 +426,8 @@ export default function PlanOfActionSection({ data, onChange }) {
                     {/* DURATION */}
 
                     <Input
-                      value={phase.duration ?? ""}
-                      onChange={(event) =>
-                        updatePhase(index, "duration", event.target.value)
-                      }
+                      value={phase.duration ?? ''}
+                      onChange={(event) => updatePhase(index, 'duration', event.target.value)}
                       placeholder="e.g. 23–45 days"
                       aria-label={`Phase ${index + 1} duration`}
                     />
@@ -483,10 +453,8 @@ export default function PlanOfActionSection({ data, onChange }) {
 
                   <Textarea
                     rows={3}
-                    value={phase.detail ?? ""}
-                    onChange={(event) =>
-                      updatePhase(index, "detail", event.target.value)
-                    }
+                    value={phase.detail ?? ''}
+                    onChange={(event) => updatePhase(index, 'detail', event.target.value)}
                     placeholder="Phase description"
                     className="mb-2 resize-y"
                   />
@@ -496,10 +464,8 @@ export default function PlanOfActionSection({ data, onChange }) {
                   ================================================== */}
 
                   <Input
-                    value={phase.parallel ?? ""}
-                    onChange={(event) =>
-                      updatePhase(index, "parallel", event.target.value)
-                    }
+                    value={phase.parallel ?? ''}
+                    onChange={(event) => updatePhase(index, 'parallel', event.target.value)}
                     placeholder="Parallel work note"
                   />
 
@@ -522,9 +488,7 @@ export default function PlanOfActionSection({ data, onChange }) {
                   {(phase._phaseId || phase._linkId) && (
                     <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-muted-foreground">
                       {phase._phaseId && (
-                        <span className="rounded border px-2 py-1">
-                          Phase ID: {phase._phaseId}
-                        </span>
+                        <span className="rounded border px-2 py-1">Phase ID: {phase._phaseId}</span>
                       )}
 
                       {phase._linkId && (
@@ -574,7 +538,7 @@ export default function PlanOfActionSection({ data, onChange }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-2 border-t pt-5 text-xs">
           <span className="rounded-full border px-2.5 py-1 font-medium">
-            Status: {data.status || "DRAFT"}
+            Status: {data.status || 'DRAFT'}
           </span>
 
           <span className="rounded-full border px-2.5 py-1 font-medium">

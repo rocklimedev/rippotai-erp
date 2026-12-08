@@ -1,6 +1,6 @@
-import React from "react";
-import { Lock, GitBranch } from "lucide-react";
-import { Button } from "@/components/inos";
+import React from 'react';
+import { Lock, GitBranch } from 'lucide-react';
+import { Button } from '@/components/inos';
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 export function LockedEditModal({
   open,
@@ -29,19 +29,22 @@ export function LockedEditModal({
             This BOQ is approved and locked
           </DialogTitle>
           <DialogDescription>
-            <span style={{ fontWeight: 650, color: "var(--text)" }}>
+            <span style={{ fontWeight: 650, color: 'var(--text)' }}>
               {boqNumber || `V${version}`}
-            </span>{" "}
-            is approved, so its items, categories, terms and charges can't be
-            changed.
+            </span>{' '}
+            is approved, so its items, categories, terms and charges can't be changed.
             <br />
             <br />
-            Create a new version to make changes — a draft with the same content
-            opens, ready to edit.
+            Create a new version to make changes — a draft with the same content opens, ready to
+            edit.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} data-testid="locked-edit-cancel">
+          <Button
+            variant="ghost"
+            onClick={() => onOpenChange(false)}
+            data-testid="locked-edit-cancel"
+          >
             Close
           </Button>
           <Button

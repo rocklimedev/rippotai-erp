@@ -1,7 +1,7 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from 'react';
 // Adjust path if needed to match your project layout
-import { useGetCliqStatusQuery } from "../../api/connectors/cliq.api";
-import { CliqMiniWidget } from "./CliqMiniWidget";
+import { useGetCliqStatusQuery } from '../../api/connectors/cliq.api';
+import { CliqMiniWidget } from './CliqMiniWidget';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 
 const CliqChatContext = createContext(null);
@@ -10,7 +10,7 @@ export function useCliqChat() {
   const ctx = useContext(CliqChatContext);
 
   if (!ctx) {
-    throw new Error("useCliqChat must be used inside <CliqChatProvider>");
+    throw new Error('useCliqChat must be used inside <CliqChatProvider>');
   }
 
   return ctx;
@@ -45,10 +45,7 @@ export function CliqChatProvider({ children, currentCliqUserId }) {
     <CliqChatContext.Provider value={value}>
       {children}
       {open && (
-        <CliqMiniWidget
-          currentCliqUserId={currentCliqUserId}
-          onClose={() => setOpen(false)}
-        />
+        <CliqMiniWidget currentCliqUserId={currentCliqUserId} onClose={() => setOpen(false)} />
       )}
     </CliqChatContext.Provider>
   );

@@ -90,6 +90,12 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
   const access = useDocumentAccess(kind === 'drawing' ? 'drawings' : 'documents');
   const [open, setOpen] = useState(null);
   if (!record?.id) return null;
+  const hasApproval = kind === 'drawing'
+    ? record.status === 'Approved' || record.approvedBy ||
+      record.revisions?.some((revision) => revision.status === 'Approved')
+    : record.status === 'approved' ||
+      record.versions?.some((version) => version.status === 'approved');
+  const canDelete = access.canDelete && !hasApproval && !record.isLocked;
   return (
     <>
       {(access.canEdit || access.canCreate) && (
@@ -102,7 +108,7 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
           Edit
         </Button>
       )}
-      {access.canDelete && (
+      {canDelete && (
         <Button
           variant="ghost"
           icon={Trash2}
@@ -120,7 +126,7 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
       {(open === 'edit' || open === 'version') && (
         <EditModal kind={kind} record={record} focusFile={open === 'version'} onClose={() => setOpen(null)} />
       )}
-      {open === 'delete' && (
+      {open === 'delete' && canDelete && (
         <DeleteModal kind={kind} record={record} backTo={backTo} onClose={() => setOpen(null)} />
       )}
     </>

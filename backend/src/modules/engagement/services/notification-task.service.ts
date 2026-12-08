@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationType } from '@/common/enums';
 import { NotificationBroadcastService } from '../notification-broadcast.service';
+import { notificationStatusLabel } from '../notification-labels';
 import { Task } from '@/modules/tasks/models/task.model';
 @Injectable()
 export class NotificationForTaskService {
@@ -19,17 +20,6 @@ export class NotificationForTaskService {
     });
   }
 
-  async notifyTaskUpdated(task: Task, actorId: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'task',
-      entity_id: task.id,
-      excludedUserId: actorId,
-      type: NotificationType.TASK_UPDATED,
-      title: 'Task Updated',
-      message: `Task "${task.title}" has been updated.`,
-    });
-  }
-
   async notifyTaskStatusChanged(
     task: Task,
     oldStatus: string,
@@ -42,7 +32,7 @@ export class NotificationForTaskService {
       excludedUserId: actorId,
       type: NotificationType.TASK_STATUS_CHANGED,
       title: 'Task Status Changed',
-      message: `Task "${task.title}" moved from ${oldStatus} to ${newStatus}.`,
+      message: `Task "${task.title}" moved from ${notificationStatusLabel(oldStatus)} to ${notificationStatusLabel(newStatus)}.`,
     });
   }
 

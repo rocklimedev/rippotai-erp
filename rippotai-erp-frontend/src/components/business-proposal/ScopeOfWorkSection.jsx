@@ -1,20 +1,20 @@
-import React from "react";
-import { ClipboardList, Trash2, Plus, MapPin, Layers3 } from "lucide-react";
+import React from 'react';
+import { ClipboardList, Trash2, Plus, MapPin, Layers3 } from 'lucide-react';
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 
-import { FormField } from "@/components/ui/form-field";
+import { FormField } from '@/components/ui/form-field';
 
 /* ============================================================
    HELPERS
 ============================================================ */
 
 function text(value) {
-  return value == null ? "" : String(value);
+  return value == null ? '' : String(value);
 }
 
 /* ============================================================
@@ -43,11 +43,11 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
       {
         id: null,
 
-        text: "",
+        text: '',
 
-        scopeOfWork: "",
+        scopeOfWork: '',
 
-        notes: "",
+        notes: '',
 
         projectId: null,
 
@@ -55,19 +55,19 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
 
         projectSpaceId: null,
 
-        projectSpaceName: "",
+        projectSpaceName: '',
 
         projectSpace: null,
 
         scopeCategoryId: null,
 
-        scopeCategoryName: "",
+        scopeCategoryName: '',
 
         scopeCategory: null,
 
-        isIncluded: type === "included",
+        isIncluded: type === 'included',
 
-        isExcluded: type === "excluded",
+        isExcluded: type === 'excluded',
 
         sortOrder: items.length + 1,
       },
@@ -77,10 +77,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
-        <div
-          key={item.id || `scope-item-${index}`}
-          className="rounded-lg border bg-card p-3"
-        >
+        <div key={item.id || `scope-item-${index}`} className="rounded-lg border bg-card p-3">
           {/* -----------------------------------------
               Scope text
           ----------------------------------------- */}
@@ -93,7 +90,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
                 onChange={(event) => {
                   const value = event.target.value;
 
-                  updateItem(index, "scopeOfWork", value);
+                  updateItem(index, 'scopeOfWork', value);
 
                   /*
                    * Keep `text` synchronized because the proposal
@@ -210,16 +207,12 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
           ----------------------------------------- */}
 
           <div className="mt-3">
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Notes
-            </label>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Notes</label>
 
             <Textarea
               rows={2}
               value={text(item.notes)}
-              onChange={(event) =>
-                updateItem(index, "notes", event.target.value)
-              }
+              onChange={(event) => updateItem(index, 'notes', event.target.value)}
               placeholder="Additional notes for this scope item..."
               className="resize-y"
             />
@@ -262,9 +255,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
 
 function DisciplineList({ disciplines, onChange }) {
   const removeDiscipline = (index) => {
-    onChange(
-      disciplines.filter((_, disciplineIndex) => disciplineIndex !== index),
-    );
+    onChange(disciplines.filter((_, disciplineIndex) => disciplineIndex !== index));
   };
 
   const updateDiscipline = (index, patch) => {
@@ -283,8 +274,8 @@ function DisciplineList({ disciplines, onChange }) {
       ...disciplines,
       {
         id: null,
-        name: "",
-        description: "",
+        name: '',
+        description: '',
         items: [],
       },
     ]);
@@ -293,9 +284,7 @@ function DisciplineList({ disciplines, onChange }) {
   return (
     <div className="space-y-4">
       {disciplines.map((discipline, index) => {
-        const disciplineItems = Array.isArray(discipline.items)
-          ? discipline.items
-          : [];
+        const disciplineItems = Array.isArray(discipline.items) ? discipline.items : [];
 
         return (
           <div
@@ -357,9 +346,7 @@ function DisciplineList({ disciplines, onChange }) {
             ----------------------------------------- */}
 
             <div className="mt-4">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                Scope items
-              </p>
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">Scope items</p>
 
               {disciplineItems.length === 0 ? (
                 <p className="rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
@@ -441,8 +428,7 @@ function DisciplineList({ disciplines, onChange }) {
           <p className="text-sm font-medium">No disciplines found</p>
 
           <p className="mt-1 text-xs text-muted-foreground">
-            Disciplines are automatically created from the scope categories
-            returned by the API.
+            Disciplines are automatically created from the scope categories returned by the API.
           </p>
         </div>
       )}
@@ -504,9 +490,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-semibold leading-none tracking-tight">
-              Scope of work
-            </h3>
+            <h3 className="text-base font-semibold leading-none tracking-tight">Scope of work</h3>
 
             <p className="text-sm text-muted-foreground">
               Fetched from the scope record — edit before generating.
@@ -675,8 +659,8 @@ export default function ScopeOfWorkSection({ data, onChange }) {
           <h3 className="text-base font-semibold">Scope by discipline</h3>
 
           <p className="text-sm text-muted-foreground">
-            These disciplines are grouped automatically from the scope
-            categories returned by the backend.
+            These disciplines are grouped automatically from the scope categories returned by the
+            backend.
           </p>
         </CardHeader>
 

@@ -4,7 +4,8 @@ import { useHeaderPresence, usePageTitle, usePageTitleState } from '@/components
 import { buildCrumbs, parentOf } from '@/components/shell/breadcrumbs';
 import React, { forwardRef, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, ChevronRight, Inbox } from 'lucide-react';
+import { Archive, ArrowLeft, Search, ChevronRight, Inbox } from 'lucide-react';
+import { statusLabel } from '@/lib/status-label';
 import { SectionStatus } from '@/components/doc-list/SectionTick';
 import { useSectionCompleteness } from '@/components/doc-list/useSectionCompleteness';
 
@@ -51,6 +52,7 @@ export function PageHeader({
   trail = true,
   eyebrow,
   title,
+  titleAction,
   info,
   subtitle,
   actions,
@@ -64,19 +66,21 @@ export function PageHeader({
   usePageTitle(auto ? null : titleText, typeof line === 'string' ? line : null);
   useHeaderPresence(!auto);
   const list = breadcrumbTrail
-    ? breadcrumbTrail.map((c, i) => (i === breadcrumbTrail.length - 1 ? { label: c.label, current: true } : c))
+    ? breadcrumbTrail.map((c, i) =>
+        i === breadcrumbTrail.length - 1 ? { label: c.label, current: true } : c,
+      )
     : ctx
-    ? buildCrumbs({
-        app: ctx.app,
-        active: ctx.active,
-        activeExact: ctx.activeExact,
-        title: titleText,
-        crumbs,
-        trail,
-      })
-    : crumbs?.length
-      ? crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label, current: true } : c))
-      : null;
+      ? buildCrumbs({
+          app: ctx.app,
+          active: ctx.active,
+          activeExact: ctx.activeExact,
+          title: titleText,
+          crumbs,
+          trail,
+        })
+      : crumbs?.length
+        ? crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label, current: true } : c))
+        : null;
   const back = () => {
     if ((window.history.state?.idx ?? 0) > 0) nav(-1);
     else nav(list ? parentOf(list) : '/dashboard');
@@ -118,6 +122,7 @@ export function PageHeader({
           )}
           {icon && <span className="inos-icon-tile inos-icon-tile--lg">{icon}</span>}
           <h1 className="inos-title">{title}</h1>
+          {titleAction}
         </div>
         {line && <p className="inos-page-header__info">{line}</p>}
       </div>
@@ -238,7 +243,7 @@ const TONE_BY_STATUS = {
   overdue: 'bad',
   cancelled: 'mute',
   canceled: 'mute',
-  archived: 'mute',
+  archived: 'archived',
   inactive: 'mute',
   closed: 'mute',
   expired: 'bad',
@@ -252,10 +257,7 @@ export function toneFor(status) {
   return TONE_BY_STATUS[k] || TONE_BY_STATUS[k.replace(/\s+/g, '_')] || 'mute';
 }
 
-export const prettyStatus = (s) =>
-  String(s ?? '—')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (m) => m.toUpperCase());
+export const prettyStatus = statusLabel;
 
 /** tone: ok | warn | bad | info | lilac | peach | brand | mute */
 export function Pill({ tone = 'mute', dot = true, size, children, title }) {
@@ -268,7 +270,7 @@ export function Pill({ tone = 'mute', dot = true, size, children, title }) {
       )}
       title={title}
     >
-      {dot && <span className="inos-pill__dot" aria-hidden />}
+      {tone === 'archived' ? <Archive size={14} aria-hidden /> : dot && <span className="inos-pill__dot" aria-hidden />}
       {children}
     </span>
   );

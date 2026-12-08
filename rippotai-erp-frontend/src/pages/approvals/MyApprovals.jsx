@@ -17,6 +17,7 @@ import {
 } from '@/components/inos';
 import { HistoryDrawer, ReviewMenu } from '@/components/doc-list/review';
 import { fmtDate } from '@/components/doc-list/doc-utils';
+import FileThumbnail, { approvalThumbnail } from '@/pages/design-studio/FileThumbnail';
 import {
   approvalPath,
   useGetMyApprovalsCountQuery,
@@ -134,19 +135,19 @@ export default function MyApprovals() {
                 {shown.map((r) => {
                   const to = approvalPath(r);
                   const label = `${recordCode(r) || r.type_label}${r.version ? ` v${r.version}` : ''}`;
+                  const file = approvalThumbnail(r);
                   return (
                     <tr key={`${r.type}:${r.id}`} data-testid="approval-row">
                       <td className="dl-name">
-                        {to ? (
-                          <Link to={to} className="dl-link">
-                            {label}
-                          </Link>
-                        ) : (
-                          <strong>{label}</strong>
-                        )}
-                        <div className="appr-sub">
-                          {r.type_label}
-                          {r.name && r.name !== r.type_label ? ` · ${r.name}` : ''}
+                        <div className="dl-name-with-thumbnail">
+                          {file && <FileThumbnail file={file} />}
+                          <div>
+                            {to ? <Link to={to} className="dl-link">{label}</Link> : <strong>{label}</strong>}
+                            <div className="appr-sub">
+                              {r.type_label}
+                              {r.name && r.name !== r.type_label ? ` · ${r.name}` : ''}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="dl-project-cell">

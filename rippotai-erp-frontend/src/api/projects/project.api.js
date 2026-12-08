@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const projectsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,11 +11,11 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     createProject: builder.mutation({
       query: (body) => ({
-        url: "/projects",
-        method: "POST",
+        url: '/projects',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Projects"],
+      invalidatesTags: ['Projects'],
     }),
 
     // =========================
@@ -23,29 +23,39 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     getProjects: builder.query({
       query: ({ status, includeArchived } = {}) => ({
-        url: "/projects",
+        url: '/projects',
         params: {
           status,
           includeArchived,
         },
       }),
-      providesTags: ["Projects"],
+      providesTags: ['Projects'],
+    }),
+
+    getProjectOptions: builder.query({
+      query: ({ includeArchived = false } = {}) => ({
+        url: '/projects',
+        params: { view: 'options', includeArchived: includeArchived || undefined },
+        timeout: 15000,
+      }),
+      providesTags: ['Projects'],
+      keepUnusedDataFor: 300,
     }),
 
     // =========================
     // Get Projects Summary
     // =========================
     getProjectsSummary: builder.query({
-      query: () => "/projects/summary",
-      providesTags: ["Projects"],
+      query: () => '/projects/summary',
+      providesTags: ['Projects'],
     }),
 
     // =========================
     // Get Full Projects List
     // =========================
     getProjectsFull: builder.query({
-      query: () => "/projects/full",
-      providesTags: ["Projects"],
+      query: () => '/projects/full',
+      providesTags: ['Projects'],
     }),
 
     // =========================
@@ -53,7 +63,7 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     getProjectById: builder.query({
       query: (id) => `/projects/${id}`,
-      providesTags: (result, error, id) => [{ type: "Projects", id }],
+      providesTags: (result, error, id) => [{ type: 'Projects', id }],
     }),
 
     // =========================
@@ -61,7 +71,7 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     getProjectStatusChecklist: builder.query({
       query: (id) => `/projects/${id}/status-checklist`,
-      providesTags: (result, error, id) => [{ type: "ProjectStatus", id }],
+      providesTags: (result, error, id) => [{ type: 'ProjectStatus', id }],
     }),
 
     // =========================
@@ -70,13 +80,13 @@ export const projectsApi = baseApi.injectEndpoints({
     updateProject: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/projects/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "Projects",
-        { type: "Projects", id },
-        { type: "ProjectStatus", id },
+        'Projects',
+        { type: 'Projects', id },
+        { type: 'ProjectStatus', id },
       ],
     }),
 
@@ -86,15 +96,12 @@ export const projectsApi = baseApi.injectEndpoints({
     archiveProject: builder.mutation({
       query: ({ id, archived_by }) => ({
         url: `/projects/${id}/archive`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           archived_by,
         },
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Projects",
-        { type: "Projects", id },
-      ],
+      invalidatesTags: (result, error, { id }) => ['Projects', { type: 'Projects', id }],
     }),
 
     // =========================
@@ -103,12 +110,9 @@ export const projectsApi = baseApi.injectEndpoints({
     restoreProject: builder.mutation({
       query: (id) => ({
         url: `/projects/${id}/restore`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: (result, error, id) => [
-        "Projects",
-        { type: "Projects", id },
-      ],
+      invalidatesTags: (result, error, id) => ['Projects', { type: 'Projects', id }],
     }),
 
     // =========================
@@ -117,9 +121,9 @@ export const projectsApi = baseApi.injectEndpoints({
     deleteProject: builder.mutation({
       query: (id) => ({
         url: `/projects/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Projects"],
+      invalidatesTags: ['Projects'],
     }),
 
     // ============================================================
@@ -134,7 +138,7 @@ export const projectsApi = baseApi.injectEndpoints({
       query: (projectId) => `/projects/${projectId}/team`,
       providesTags: (result, error, projectId) => [
         {
-          type: "ProjectTeam",
+          type: 'ProjectTeam',
           id: projectId,
         },
       ],
@@ -142,10 +146,7 @@ export const projectsApi = baseApi.injectEndpoints({
 
     getProjectDocumentPeople: builder.query({
       query: (projectId) => `/projects/${projectId}/document-people`,
-      providesTags: (result, error, projectId) => [
-        { type: "ProjectTeam", id: projectId },
-        "Users",
-      ],
+      providesTags: (result, error, projectId) => [{ type: 'ProjectTeam', id: projectId }, 'Users'],
     }),
 
     // =========================
@@ -155,16 +156,16 @@ export const projectsApi = baseApi.injectEndpoints({
     addProjectTeamMember: builder.mutation({
       query: ({ projectId, ...body }) => ({
         url: `/projects/${projectId}/team`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
       invalidatesTags: (result, error, { projectId }) => [
         {
-          type: "ProjectTeam",
+          type: 'ProjectTeam',
           id: projectId,
         },
         {
-          type: "Projects",
+          type: 'Projects',
           id: projectId,
         },
       ],
@@ -177,16 +178,16 @@ export const projectsApi = baseApi.injectEndpoints({
     updateProjectTeamMember: builder.mutation({
       query: ({ projectId, teamMemberId, ...body }) => ({
         url: `/projects/${projectId}/team/${teamMemberId}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { projectId }) => [
         {
-          type: "ProjectTeam",
+          type: 'ProjectTeam',
           id: projectId,
         },
         {
-          type: "Projects",
+          type: 'Projects',
           id: projectId,
         },
       ],
@@ -199,15 +200,15 @@ export const projectsApi = baseApi.injectEndpoints({
     removeProjectTeamMember: builder.mutation({
       query: ({ projectId, teamMemberId }) => ({
         url: `/projects/${projectId}/team/${teamMemberId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
       invalidatesTags: (result, error, { projectId }) => [
         {
-          type: "ProjectTeam",
+          type: 'ProjectTeam',
           id: projectId,
         },
         {
-          type: "Projects",
+          type: 'Projects',
           id: projectId,
         },
       ],
@@ -222,11 +223,11 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     createProjectPhase: builder.mutation({
       query: (body) => ({
-        url: "/projects-phases",
-        method: "POST",
+        url: '/projects-phases',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ProjectPhases"],
+      invalidatesTags: ['ProjectPhases'],
     }),
 
     // =========================
@@ -234,12 +235,12 @@ export const projectsApi = baseApi.injectEndpoints({
     // =========================
     getProjectPhases: builder.query({
       query: ({ search } = {}) => ({
-        url: "/projects-phases",
+        url: '/projects-phases',
         params: {
           search,
         },
       }),
-      providesTags: ["ProjectPhases"],
+      providesTags: ['ProjectPhases'],
     }),
 
     // =========================
@@ -249,7 +250,7 @@ export const projectsApi = baseApi.injectEndpoints({
       query: (id) => `/projects-phases/${id}`,
       providesTags: (result, error, id) => [
         {
-          type: "ProjectPhases",
+          type: 'ProjectPhases',
           id,
         },
       ],
@@ -261,13 +262,13 @@ export const projectsApi = baseApi.injectEndpoints({
     updateProjectPhase: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/projects-phases/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "ProjectPhases",
+        'ProjectPhases',
         {
-          type: "ProjectPhases",
+          type: 'ProjectPhases',
           id,
         },
       ],
@@ -279,12 +280,12 @@ export const projectsApi = baseApi.injectEndpoints({
     deleteProjectPhase: builder.mutation({
       query: (id) => ({
         url: `/projects-phases/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
       invalidatesTags: (result, error, id) => [
-        "ProjectPhases",
+        'ProjectPhases',
         {
-          type: "ProjectPhases",
+          type: 'ProjectPhases',
           id,
         },
       ],
@@ -296,7 +297,7 @@ export const projectsApi = baseApi.injectEndpoints({
 
     getUpcomingMilestones: builder.query({
       query: (limit = 5) => `/projects/milestones/upcoming?limit=${limit}`,
-      providesTags: ["Milestones"],
+      providesTags: ['Milestones'],
     }),
 
     // ============================================================
@@ -305,7 +306,7 @@ export const projectsApi = baseApi.injectEndpoints({
 
     getRecentActivity: builder.query({
       query: (limit = 10) => `/projects/activity/recent?limit=${limit}`,
-      providesTags: ["Activity"],
+      providesTags: ['Activity'],
     }),
 
     // ============================================================
@@ -313,13 +314,13 @@ export const projectsApi = baseApi.injectEndpoints({
     // ============================================================
 
     getProjectsProgress: builder.query({
-      query: () => "/projects/progress",
-      providesTags: ["Projects"],
+      query: () => '/projects/progress',
+      providesTags: ['Projects'],
     }),
 
     getUpcomingMilestones4: builder.query({
       query: (limit = 4) => `/projects/upcoming-milestones?limit=${limit}`,
-      providesTags: ["Milestones"],
+      providesTags: ['Milestones'],
     }),
 
     // ============================================================
@@ -328,17 +329,17 @@ export const projectsApi = baseApi.injectEndpoints({
 
     getProjectsProgressTrend: builder.query({
       query: (months = 6) => `/projects/progress-trend?months=${months}`,
-      providesTags: ["Projects"],
+      providesTags: ['Projects'],
     }),
 
     getProjectsPhaseMix: builder.query({
-      query: () => "/projects/phase-mix",
-      providesTags: ["Projects"],
+      query: () => '/projects/phase-mix',
+      providesTags: ['Projects'],
     }),
 
     getProjectsVarianceByProject: builder.query({
       query: (limit = 6) => `/projects/variance-by-project?limit=${limit}`,
-      providesTags: ["Projects"],
+      providesTags: ['Projects'],
     }),
   }),
 
@@ -352,6 +353,7 @@ export const {
 
   useCreateProjectMutation,
   useGetProjectsQuery,
+  useGetProjectOptionsQuery,
   useGetProjectsSummaryQuery,
   useGetProjectsFullQuery,
   useGetProjectByIdQuery,

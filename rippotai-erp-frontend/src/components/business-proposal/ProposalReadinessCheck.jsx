@@ -1,6 +1,6 @@
 // components/business-proposal/ProposalReadinessCheck.jsx
 
-import React, { useMemo } from "react";
+import React, { useMemo } from 'react';
 
 import {
   CheckCircle2,
@@ -14,44 +14,43 @@ import {
   CreditCard,
   Building2,
   ChevronDown,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { useGetProjectsQuery } from "../../api/projects/project.api";
+import { useGetProjectsQuery } from '../../api/projects/project.api';
 
 const CHECKS = [
   {
-    key: "projectDetail",
-    label: "Project Data",
-    description:
-      "Basic project information, client, location and project team.",
+    key: 'projectDetail',
+    label: 'Project Data',
+    description: 'Basic project information, client, location and project team.',
     icon: FileText,
     path: (projectId) => `/projects/${projectId}/edit`,
   },
   {
-    key: "scopeOfWork",
-    label: "Scope of Work",
-    description: "Scope items and categories must be completed.",
+    key: 'scopeOfWork',
+    label: 'Scope of Work',
+    description: 'Scope items and categories must be completed.',
     icon: ClipboardList,
     path: (projectId) => `/crm/forms/scope-of-work?projectId=${projectId}`,
   },
   {
-    key: "planOfAction",
-    label: "Plan of Action",
-    description: "Project phases and planned actions must be completed.",
+    key: 'planOfAction',
+    label: 'Plan of Action',
+    description: 'Project phases and planned actions must be completed.',
     icon: ListChecks,
     path: (projectId) => `/crm/forms/plan-of-action?projectId=${projectId}`,
   },
   {
-    key: "budgetEstimate",
-    label: "Budget Estimate",
-    description: "The project budget estimate must be available.",
+    key: 'budgetEstimate',
+    label: 'Budget Estimate',
+    description: 'The project budget estimate must be available.',
     icon: Wallet,
     path: (projectId) => `/ledger/forms/budget-estimate?projectId=${projectId}`,
   },
   {
-    key: "paymentSchedule",
-    label: "Payment Schedule",
-    description: "Payment milestones and terms must be configured.",
+    key: 'paymentSchedule',
+    label: 'Payment Schedule',
+    description: 'Payment milestones and terms must be configured.',
     icon: CreditCard,
     path: (projectId) => `/ledger/forms/payment-schedule?projectId=${projectId}`,
   },
@@ -118,10 +117,10 @@ export default function ProposalReadinessCheck({
 
     if (!nextProjectId) return;
 
-    if (typeof onProjectChange !== "function") {
+    if (typeof onProjectChange !== 'function') {
       console.warn(
-        "ProposalReadinessCheck: onProjectChange was not provided, so selecting a project has no effect. " +
-          "Make projectId stateful in the parent and pass a setter as onProjectChange.",
+        'ProposalReadinessCheck: onProjectChange was not provided, so selecting a project has no effect. ' +
+          'Make projectId stateful in the parent and pass a setter as onProjectChange.',
       );
       return;
     }
@@ -170,9 +169,7 @@ export default function ProposalReadinessCheck({
 
       <div className="mb-8">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-[var(--ink-green)]">
-            Step 0
-          </span>
+          <span className="text-sm font-semibold text-[var(--ink-green)]">Step 0</span>
 
           <span className="text-sm text-[var(--muted)]">/</span>
 
@@ -184,9 +181,8 @@ export default function ProposalReadinessCheck({
         </h1>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-          Select the project for which you want to create the proposal. We will
-          verify that all required project and commercial information has been
-          completed.
+          Select the project for which you want to create the proposal. We will verify that all
+          required project and commercial information has been completed.
         </p>
       </div>
 
@@ -213,21 +209,16 @@ export default function ProposalReadinessCheck({
 
         <div className="relative">
           <select
-            value={projectId || ""}
+            value={projectId || ''}
             onChange={handleProjectChange}
             disabled={projectsLoading || projectsFetching}
             className="h-11 w-full appearance-none rounded-lg border border-[var(--stroke)] bg-white px-3 pr-10 text-sm outline-none transition focus:border-[var(--ink-green)] focus:ring-2 focus:ring-[var(--ink-green)]/10 disabled:cursor-not-allowed disabled:bg-[var(--mist-soft)]"
           >
-            <option value="">
-              {projectsLoading ? "Loading projects…" : "Select a project"}
-            </option>
+            <option value="">{projectsLoading ? 'Loading projects…' : 'Select a project'}</option>
 
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
-                {project.name ||
-                  project.projectName ||
-                  project.title ||
-                  `Project #${project.id}`}
+                {project.name || project.projectName || project.title || `Project #${project.id}`}
               </option>
             ))}
           </select>
@@ -254,14 +245,11 @@ export default function ProposalReadinessCheck({
             <AlertIcon />
 
             <div>
-              <h2 className="text-sm font-semibold text-amber-900">
-                Select a project to continue
-              </h2>
+              <h2 className="text-sm font-semibold text-amber-900">Select a project to continue</h2>
 
               <p className="mt-1 text-sm leading-6 text-amber-800">
-                Select a project above. We will then check whether its project
-                data, scope, plan, budget and payment schedule are ready for
-                proposal creation.
+                Select a project above. We will then check whether its project data, scope, plan,
+                budget and payment schedule are ready for proposal creation.
               </p>
             </div>
           </div>
@@ -286,9 +274,7 @@ export default function ProposalReadinessCheck({
 
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                        item.exists
-                          ? "bg-green-50 text-green-600"
-                          : "bg-red-50 text-red-600"
+                        item.exists ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -307,9 +293,7 @@ export default function ProposalReadinessCheck({
                         )}
                       </div>
 
-                      <p className="mt-0.5 text-xs text-[var(--muted)]">
-                        {item.description}
-                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--muted)]">{item.description}</p>
                     </div>
                   </div>
 
@@ -324,9 +308,7 @@ export default function ProposalReadinessCheck({
                       <ArrowRight className="h-3.5 w-3.5" />
                     </a>
                   ) : (
-                    <span className="shrink-0 text-xs font-medium text-green-600">
-                      Completed
-                    </span>
+                    <span className="shrink-0 text-xs font-medium text-green-600">Completed</span>
                   )}
                 </div>
               );
@@ -348,8 +330,8 @@ export default function ProposalReadinessCheck({
                   </h2>
 
                   <p className="mt-1 text-sm leading-6 text-amber-800">
-                    This proposal cannot be generated yet. Complete the sections
-                    marked above and return here to continue.
+                    This proposal cannot be generated yet. Complete the sections marked above and
+                    return here to continue.
                   </p>
                 </div>
               </div>

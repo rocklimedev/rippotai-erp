@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 /**
  * Search API – aligned with Search Module v2
@@ -29,9 +29,9 @@ export const searchApi = baseApi.injectEndpoints({
         pageSize = 20,
         includeDeleted = false,
       } = {}) => ({
-        url: "/search",
+        url: '/search',
         params: {
-          ...(q != null && q !== "" ? { q } : {}),
+          ...(q != null && q !== '' ? { q } : {}),
           ...(types ? { types } : {}),
           ...(projectId ? { projectId } : {}),
           ...(clientId ? { clientId } : {}),
@@ -43,7 +43,7 @@ export const searchApi = baseApi.injectEndpoints({
           ...(includeDeleted ? { includeDeleted: true } : {}),
         },
       }),
-      providesTags: ["Search"],
+      providesTags: ['Search'],
     }),
 
     // =====================================================
@@ -51,7 +51,7 @@ export const searchApi = baseApi.injectEndpoints({
     // =====================================================
     searchSuggest: builder.query({
       query: ({ q, types, limit = 8 } = {}) => ({
-        url: "/search/suggest",
+        url: '/search/suggest',
         params: {
           q,
           ...(types ? { types } : {}),
@@ -65,107 +65,106 @@ export const searchApi = baseApi.injectEndpoints({
     // =====================================================
     searchProjects: builder.query({
       query: (q) => ({
-        url: "/search/projects",
+        url: '/search/projects',
         params: { q },
       }),
     }),
 
     searchClients: builder.query({
       query: (q) => ({
-        url: "/search/clients",
+        url: '/search/clients',
         params: { q },
       }),
     }),
 
     searchUsers: builder.query({
       query: (q) => ({
-        url: "/search/users",
+        url: '/search/users',
         params: { q },
       }),
     }),
 
     searchLeads: builder.query({
       query: (q) => ({
-        url: "/search/leads",
+        url: '/search/leads',
         params: { q },
       }),
     }),
 
     searchVendors: builder.query({
       query: (q) => ({
-        url: "/search/vendors",
+        url: '/search/vendors',
         params: { q },
       }),
     }),
 
     searchBoqs: builder.query({
       query: (q) => ({
-        url: "/search/boqs",
+        url: '/search/boqs',
         params: { q },
       }),
     }),
 
     searchBriefs: builder.query({
       query: (q) => ({
-        url: "/search/briefs",
+        url: '/search/briefs',
         params: { q },
       }),
     }),
 
-
     // Backend path is /search/site-recces (plural)
     searchSiteRecce: builder.query({
       query: (q) => ({
-        url: "/search/site-recces",
+        url: '/search/site-recces',
         params: { q },
       }),
     }),
 
     searchTasks: builder.query({
       query: (q) => ({
-        url: "/search/tasks",
+        url: '/search/tasks',
         params: { q },
       }),
     }),
 
     searchCalendar: builder.query({
       query: (q) => ({
-        url: "/search/calendar",
+        url: '/search/calendar',
         params: { q },
       }),
     }),
 
     searchDocuments: builder.query({
       query: (q) => ({
-        url: "/search/documents",
+        url: '/search/documents',
         params: { q },
       }),
     }),
 
     searchDrawings: builder.query({
       query: (q) => ({
-        url: "/search/drawings",
+        url: '/search/drawings',
         params: { q },
       }),
     }),
 
     searchWorkOrders: builder.query({
       query: (q) => ({
-        url: "/search/work-orders",
+        url: '/search/work-orders',
         params: { q },
       }),
     }),
 
     searchDeliveryChallans: builder.query({
       query: (q) => ({
-        url: "/search/delivery-challans",
+        url: '/search/delivery-challans',
         params: { q },
       }),
     }),
 
     searchBudgetEstimates: builder.query({
       query: (q) => ({
-        url: "/search/budget-estimates",
+        url: '/search/budget-estimates',
         params: { q },
       }),
     }),
@@ -175,7 +174,7 @@ export const searchApi = baseApi.injectEndpoints({
     // =====================================================
     searchHealth: builder.query({
       query: () => ({
-        url: "/search/health",
+        url: '/search/health',
       }),
     }),
 
@@ -184,140 +183,139 @@ export const searchApi = baseApi.injectEndpoints({
     // =====================================================
     reindexAll: builder.mutation({
       query: () => ({
-        url: "/search/reindex/all",
-        method: "POST",
+        url: '/search/reindex/all',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexEntity: builder.mutation({
       query: (entity) => ({
         url: `/search/reindex/${entity}`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     // Convenience per-entity mutations (optional; reindexEntity covers all)
     reindexProjects: builder.mutation({
       query: () => ({
-        url: "/search/reindex/projects",
-        method: "POST",
+        url: '/search/reindex/projects',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexClients: builder.mutation({
       query: () => ({
-        url: "/search/reindex/clients",
-        method: "POST",
+        url: '/search/reindex/clients',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexUsers: builder.mutation({
       query: () => ({
-        url: "/search/reindex/users",
-        method: "POST",
+        url: '/search/reindex/users',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexLeads: builder.mutation({
       query: () => ({
-        url: "/search/reindex/leads",
-        method: "POST",
+        url: '/search/reindex/leads',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexVendors: builder.mutation({
       query: () => ({
-        url: "/search/reindex/vendors",
-        method: "POST",
+        url: '/search/reindex/vendors',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexBoqs: builder.mutation({
       query: () => ({
-        url: "/search/reindex/boqs",
-        method: "POST",
+        url: '/search/reindex/boqs',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexBriefs: builder.mutation({
       query: () => ({
-        url: "/search/reindex/briefs",
-        method: "POST",
+        url: '/search/reindex/briefs',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
-
 
     reindexSiteRecce: builder.mutation({
       query: () => ({
-        url: "/search/reindex/site-recces",
-        method: "POST",
+        url: '/search/reindex/site-recces',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexTasks: builder.mutation({
       query: () => ({
-        url: "/search/reindex/tasks",
-        method: "POST",
+        url: '/search/reindex/tasks',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexCalendar: builder.mutation({
       query: () => ({
-        url: "/search/reindex/calendar",
-        method: "POST",
+        url: '/search/reindex/calendar',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexDocuments: builder.mutation({
       query: () => ({
-        url: "/search/reindex/documents",
-        method: "POST",
+        url: '/search/reindex/documents',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexDrawings: builder.mutation({
       query: () => ({
-        url: "/search/reindex/drawings",
-        method: "POST",
+        url: '/search/reindex/drawings',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexWorkOrders: builder.mutation({
       query: () => ({
-        url: "/search/reindex/work-orders",
-        method: "POST",
+        url: '/search/reindex/work-orders',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexDeliveryChallans: builder.mutation({
       query: () => ({
-        url: "/search/reindex/delivery-challans",
-        method: "POST",
+        url: '/search/reindex/delivery-challans',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
 
     reindexBudgetEstimates: builder.mutation({
       query: () => ({
-        url: "/search/reindex/budget-estimates",
-        method: "POST",
+        url: '/search/reindex/budget-estimates',
+        method: 'POST',
       }),
-      invalidatesTags: ["Search"],
+      invalidatesTags: ['Search'],
     }),
   }),
   overrideExisting: false,

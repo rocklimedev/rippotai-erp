@@ -572,6 +572,7 @@ export default function DrawingUploadPage({
                   ['PDF', 'peach'],
                   ['DWG', 'info'],
                   ['DXF', 'lilac'],
+                  ['GLB', 'lilac'],
                   ['JPG', 'ok'],
                   ['PNG', 'ok'],
                 ].map(([f, t]) => (

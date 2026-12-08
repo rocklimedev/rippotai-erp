@@ -4,15 +4,15 @@
 //   done    – every field filled  → green tick
 //   partial – some fields filled  → yellow (pending) tick
 //   empty   – nothing filled      → grey / none
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { evaluateSection } from "./doc-utils";
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { evaluateSection } from './doc-utils';
 
 /**
  * Live completeness of the element in `ref` (see resolveFill in doc-utils).
  * `ruleDone` — optional form rule (true/false/undefined) for required lists.
  */
 export function useSectionCompleteness(ref, enabled = true, ruleDone) {
-  const [state, setState] = useState("empty");
+  const [state, setState] = useState('empty');
   const ruleRef = useRef(ruleDone);
   // Re-evaluate after every render of the owning section (controlled inputs).
   useLayoutEffect(() => {
@@ -32,20 +32,24 @@ export function useSectionCompleteness(ref, enabled = true, ruleDone) {
         setState((s) => (s === next ? s : next));
       });
     };
-    el.addEventListener("input", run, true);
-    el.addEventListener("change", run, true);
-    el.addEventListener("click", run, true);
+    el.addEventListener('input', run, true);
+    el.addEventListener('change', run, true);
+    el.addEventListener('click', run, true);
     const mo = new MutationObserver(run);
-    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-placeholder", "value", "aria-checked", "data-state"] });
+    mo.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-placeholder', 'value', 'aria-checked', 'data-state'],
+    });
     run();
     return () => {
       cancelAnimationFrame(raf);
-      el.removeEventListener("input", run, true);
-      el.removeEventListener("change", run, true);
-      el.removeEventListener("click", run, true);
+      el.removeEventListener('input', run, true);
+      el.removeEventListener('change', run, true);
+      el.removeEventListener('click', run, true);
       mo.disconnect();
     };
   }, [ref, enabled]);
   return state;
 }
-

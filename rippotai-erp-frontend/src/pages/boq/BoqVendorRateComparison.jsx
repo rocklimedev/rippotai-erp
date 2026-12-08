@@ -19,6 +19,7 @@ import vendorComparisonTemplate from '@/assets/xlsx-templates/vendor-comparison-
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 import { useGetVendorsQuery } from '../../api/vendors/vendor.api';
 import { useGetUnitsQuery } from '../../api/meta/unit.api';
+import { useGetDocumentPrefillQuery } from '@/api/documents/shared-project-data.api';
 import { UNITS } from '../../hooks/constants';
 import {
   useGetRateComparisonQuery,
@@ -26,7 +27,7 @@ import {
   useUpdateRateComparisonMutation,
   useGetVendorTradesQuery,
   useCreateVendorTradeMutation,
-  useLazyGetRateComparisonsQuery,
+  useGetRateComparisonsQuery,
 } from '../../api/procuerment/vendor-rate-comparison.api';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
@@ -42,7 +43,7 @@ import { buildVendorEstimateWorkbook } from './vendorEstimateExcel';
 import {
   comparisonTrades,
   withComparisonItems,
-  createDefaultTrades,
+  comparisonTradesFromProcurement,
   tradeNameKey,
   completeQuote,
   quoteTotal,
@@ -67,6 +68,12 @@ const list = (response) => {
 
 export default function VendorRateComparison() {
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const prefillProject = params.get('projectId') || params.get('project_id');
+  const prefill = useGetDocumentPrefillQuery(
+    { projectId: prefillProject, sequence: 'boq-vendor-comparison' },
+    { skip: !!id || !prefillProject },
+  );
   const catalogueQuery = useGetVendorTradesQuery();
   const query = useGetRateComparisonQuery(id, {
     skip: !id,
@@ -104,58 +111,49 @@ export default function VendorRateComparison() {
         )}
       </Page>
     );
+  if (!id && prefillProject && !prefill.currentData)
+    return (
+      <Page>
+        <PageHeader title="Vendor Comparison" />
+        {prefill.isError ? (
+          <p role="alert">Could not load the preceding project documents. <Button onClick={prefill.refetch}>Retry</Button></p>
+        ) : <p role="status">Loading project details…</p>}
+      </Page>
+    );
   return (
     <Workspace
-      key={id || 'new'}
+      key={id || prefillProject || 'new'}
       initialSheet={id ? query.currentData : null}
       catalogue={list(catalogueQuery.data)}
       catalogueError={catalogueQuery.isError}
       retryCatalogue={catalogueQuery.refetch}
+      procurement={prefill.currentData?.documents?.['material-procurement-sheet']}
     />
   );
 }
 
-function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) {
+function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, procurement }) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [title, setTitle] = useState(initialSheet?.title || '');
-  const [projectId, setProjectId] = useState(initialSheet?.project_id || '');
-  const [checkedProjectId, setCheckedProjectId] = useState(initialSheet?.project_id || '');
-  const [projectLookupError, setProjectLookupError] = useState('');
-  const [checkingProject, setCheckingProject] = useState(false);
-  const projectLookupSequence = useRef(0);
-  useEffect(
-    () => () => {
-      projectLookupSequence.current += 1;
-    },
-    [],
-  );
-  const [fetchProjectComparisons] = useLazyGetRateComparisonsQuery();
-  const selectProject = async (nextId) => {
-    const sequence = ++projectLookupSequence.current;
-    setProjectId(nextId);
-    setCheckedProjectId('');
-    setProjectLookupError('');
-    setCheckingProject(Boolean(nextId));
-    if (!nextId) return;
-    try {
-      const comparisons = list(await fetchProjectComparisons(nextId, false).unwrap());
-      if (sequence !== projectLookupSequence.current) return;
-      if (comparisons.length) {
-        navigate(`${basePath}/${comparisons[0].id}/edit`, { replace: true });
-        return;
-      }
-      setCheckedProjectId(nextId);
-    } catch {
-      if (sequence === projectLookupSequence.current)
-        setProjectLookupError('Could not check this project for an existing vendor comparison.');
-    } finally {
-      if (sequence === projectLookupSequence.current) setCheckingProject(false);
-    }
-  };
+  const projectId = initialSheet?.project_id || searchParams.get('projectId') || searchParams.get('project_id') || '';
+  const projectLookup = useGetRateComparisonsQuery(projectId, {
+    skip: Boolean(initialSheet) || !projectId,
+    refetchOnMountOrArgChange: true,
+  });
+  const checkingProject = projectLookup.isFetching;
+  const existingId = list(projectLookup.currentData)[0]?.id;
+  const checkedProjectId = initialSheet?.project_id ||
+    (projectLookup.currentData && !projectLookup.isError && !checkingProject && !existingId ? projectId : '');
+  useEffect(() => {
+    if (initialSheet || checkingProject || projectLookup.isError || !existingId) return;
+    const query = new URLSearchParams(searchParams);
+    query.set('projectId', projectId);
+    navigate(`${basePath}/${existingId}/edit?${query}`, { replace: true });
+  }, [initialSheet, checkingProject, projectLookup.isError, existingId, navigate, projectId, searchParams]);
   const [notes, setNotes] = useState(initialSheet?.notes || '');
   const [trades, setTrades] = useState(() =>
-    initialSheet ? comparisonTrades(initialSheet.snapshot) : createDefaultTrades(catalogue),
+    initialSheet ? comparisonTrades(initialSheet.snapshot) : comparisonTradesFromProcurement(catalogue, procurement),
   );
   const [activeId, setActiveId] = useState(() =>
     trades.some((t) => t.id === searchParams.get('trade'))
@@ -202,6 +200,8 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
   const saving = creating.isLoading || updating.isLoading;
   const canCreateQuotation = usePermission('procurement-quotations', 'create');
   const canCreateTrade = usePermission('vendor-rate-comparisons', 'create');
+  const canRename = usePermission('vendor-rate-comparisons', initialSheet ? 'update' : 'create');
+  const [renameOpen, setRenameOpen] = useState(false);
   const [createTrade, creatingTrade] = useCreateVendorTradeMutation();
   const [createQuotation] = useCreateQuotationFromComparisonMutation();
   const [quotationPending, setQuotationPending] = useState(false);
@@ -544,10 +544,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
     initialSheet?.project?.name;
   const finalisedTrades = trades.filter((trade) => trade.finalised_vendor_id);
   const pendingCount = trades.length - finalisedTrades.length;
-  const inProgressCount = trades.filter(
-    (trade) => !trade.finalised_vendor_id && trade.vendors.length,
-  ).length;
-  const notStartedCount = pendingCount - inProgressCount;
   const activeIndex = trades.findIndex((trade) => trade.id === activeId);
   const nextTrade = trades[activeIndex + 1];
   const previousTrade = trades[activeIndex - 1];
@@ -675,6 +671,9 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
           </button>
         </div>
       ))}
+      <div className="vc-add-item-row">
+        <Button size="sm" variant="ghost" icon={Plus} onClick={addSharedItem}>Add item</Button>
+      </div>
     </>
   );
 
@@ -682,9 +681,50 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
     <Page className="vendor-comparison-workspace">
       <PageHeader
         title={title || 'Vendor Comparison Workspace'}
+        titleAction={canRename && (
+          <Popover open={renameOpen} onOpenChange={setRenameOpen}>
+            <PopoverTrigger asChild>
+              <Button size="sm" variant="ghost" icon={Pencil} aria-label="Rename sheet" title="Rename sheet" />
+            </PopoverTrigger>
+            <PopoverContent align="start">
+              <form onSubmit={(event) => {
+                event.preventDefault();
+                const name = new FormData(event.currentTarget).get('title')?.trim();
+                if (name) {
+                  setTitle(name);
+                  setRenameOpen(false);
+                }
+              }}>
+                <Field label="Sheet name" required htmlFor="comparison-title">
+                  <TextInput id="comparison-title" name="title" defaultValue={title} required maxLength={255} />
+                </Field>
+                <Button size="sm" type="submit">Apply name</Button>
+              </form>
+            </PopoverContent>
+          </Popover>
+        )}
         info={
           <span className="vc-meta">
-            {projectName && (
+            {!initialSheet ? (
+              <SelectInput
+                aria-label="Project"
+                value={projectId}
+                onChange={async (event) => {
+                  const value = event.target.value;
+                  if (dirty && !(await appConfirm('Discard unsaved changes and switch projects?'))) return;
+                  setSearchParams((previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete('project_id');
+                    if (value) next.set('projectId', value);
+                    else next.delete('projectId');
+                    return next;
+                  }, { replace: true });
+                }}
+                placeholder="Select project"
+              >
+                {list(projects.data).map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+              </SelectInput>
+            ) : projectName && (
               <Pill tone="mute" dot={false}>
                 {projectName}
               </Pill>
@@ -753,79 +793,19 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
         }
       />
       {initialSheet && <RecordContext type="vendor-comparison" id={initialSheet.id} />}
-      <div className="vc-summary">
-        <Card className="vc-sheet-card">
-          <div className="vc-sheet-fields">
-            <Field
-              label="Sheet name"
-              required
-              htmlFor="comparison-title"
-              hint={initialSheet ? 'Saved comparison names cannot be changed.' : undefined}
-            >
-              <TextInput
-                id="comparison-title"
-                maxLength={255}
-                value={title}
-                readOnly={Boolean(initialSheet)}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-            <Field label="Project" required htmlFor="comparison-project">
-              <SelectInput
-                id="comparison-project"
-                value={projectId}
-                disabled={Boolean(initialSheet) || checkingProject}
-                onChange={(e) => selectProject(e.target.value)}
-                placeholder="Select project"
-              >
-                {initialSheet?.project && !list(projects.data).some((p) => p.id === projectId) && (
-                  <option value={projectId}>{initialSheet.project.name}</option>
-                )}
-                {list(projects.data).map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
-          </div>
-          {checkingProject && (
-            <p role="status" className="inos-hint">
-              Checking for an existing vendor comparison…
-            </p>
-          )}
-          {projectLookupError && (
-            <p role="alert">
-              {projectLookupError}{' '}
-              <Button variant="ghost" onClick={() => selectProject(projectId)}>
-                Retry
-              </Button>
-            </p>
-          )}
-          {projects.isError && (
-            <p role="alert">
-              Could not load projects.{' '}
-              <Button variant="ghost" onClick={projects.refetch}>
-                Retry
-              </Button>
-            </p>
-          )}
-        </Card>
-        <Card className="vc-stat">
-          <span>Trades finalised</span>
-          <strong>
-            {finalisedTrades.length} / {trades.length}
-          </strong>
-          <small>
-            {inProgressCount} in progress · {notStartedCount} not started
-          </small>
-        </Card>
-        <Card className="vc-stat">
-          <span>Finalised value</span>
-          <strong>{money(total)}</strong>
-          <small>Across {finalisedTrades.length} trades</small>
-        </Card>
-      </div>
+      {checkingProject && <p role="status">Checking for an existing vendor comparison…</p>}
+      {projectLookup.isError && (
+        <p role="alert">
+          Could not check this project for an existing vendor comparison.{' '}
+          <Button variant="ghost" onClick={projectLookup.refetch}>Retry</Button>
+        </p>
+      )}
+      {!initialSheet && projects.isError && (
+        <p role="alert">
+          Could not load projects.{' '}
+          <Button variant="ghost" onClick={projects.refetch}>Retry</Button>
+        </p>
+      )}
       <Tabs
         value={workspaceTab}
         onChange={setWorkspaceTab}
@@ -1247,7 +1227,16 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
                               ))}
                             </>
                           )}
-                          {!active.items.length && <p className="vc-empty-quote">No items yet</p>}
+                          {!active.items.length && !expanded && <p className="vc-empty-quote">No items yet</p>}
+                          {expandedVendorId === null && position === 0 && (
+                            <div className="vc-add-item-row">
+                              <Button size="sm" variant="ghost" icon={Plus} onClick={(event) => {
+                                event.stopPropagation();
+                                showVendor(vendor.id);
+                                addSharedItem();
+                              }}>Add item</Button>
+                            </div>
+                          )}
                         </div>
                         <footer className="vc-quote-footer">
                           {expanded ? (
@@ -1312,15 +1301,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue }) 
                 <div className="vc-footer">
                   <span className="vc-save-state">{saveState}</span>
                   <div className="vc-footer-actions">
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        if (expandedVendorId === null) showVendor(orderedVendors[0]?.id);
-                        addSharedItem();
-                      }}
-                    >
-                      + Add item
-                    </Button>
                     <Button
                       variant="ghost"
                       className="vc-danger"

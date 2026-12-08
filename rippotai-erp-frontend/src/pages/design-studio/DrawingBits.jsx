@@ -1,24 +1,24 @@
 // Small shared pieces for Design Studio drawing pages.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, FileText, Image as ImageIcon, PenTool, Search } from 'lucide-react';
+import { Box, Check, ChevronDown, FileText, Image as ImageIcon, PenTool, Search } from 'lucide-react';
 import { KIND_TONE, fileKind, extOf } from './drawingUtils';
 import './drawings.css';
 
 const cx = (...c) => c.filter(Boolean).join(' ');
 
-/** Thumbnail tile: real image preview for images, a labelled sheet for PDF / DWG / DXF. */
+/** Thumbnail tile with a format fallback when preview pixels are unavailable. */
 export function FileThumb({ name, mime, src, size = 'md' }) {
   const kind = fileKind({ name, mime });
   const [broken, setBroken] = useState(false);
   const ext = (extOf(name) || kind).toUpperCase().slice(0, 4);
-  if (kind === 'image' && src && !broken) {
+  if ((kind === 'image' || kind === 'pdf') && src && !broken) {
     return (
       <span className={cx('ds-thumb', `ds-thumb--${size}`, 'ds-thumb--img')}>
         <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />
       </span>
     );
   }
-  const Icon = kind === 'image' ? ImageIcon : kind === 'dwg' || kind === 'dxf' ? PenTool : FileText;
+  const Icon = { image: ImageIcon, dwg: PenTool, dxf: PenTool, model: Box }[kind] || FileText;
   return (
     <span className={cx('ds-thumb', `ds-thumb--${size}`, `ds-thumb--${KIND_TONE[kind] || 'mute'}`)}>
       <span className="ds-thumb__sheet" aria-hidden>

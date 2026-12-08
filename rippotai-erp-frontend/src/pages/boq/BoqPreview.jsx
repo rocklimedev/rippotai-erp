@@ -9,6 +9,8 @@ import { useGetBoqByIdQuery } from '@/api/boq/boq.api';
 import { Page, PageHeader, Button, EmptyState, Segmented } from '@/components/inos';
 import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
 import { usePrintPdf } from '@/hooks/use-print-pdf';
+import { isBoqDisabled } from '@/hooks/constants';
+import { usePermission } from '@/hooks/use-permission';
 import BoqDocument, {
   BOQ_VARIANTS,
   boqFileName,
@@ -24,6 +26,7 @@ export default function BoqPreview() {
   const [variant, setVariant] = useState('client');
   const documentRef = useRef(null);
   const { currentData: boq, isLoading, isError } = useGetBoqByIdQuery(id);
+  const canEdit = usePermission('boq', 'update');
   const pdf = usePrintPdf(
     documentRef,
     boq,
@@ -69,7 +72,7 @@ export default function BoqPreview() {
         actions={
           <>
             <Button variant="secondary" icon={Edit3} onClick={() => nav(`${base}/${id}`)}>
-              Edit
+              {canEdit && !isBoqDisabled(boq) ? 'Edit' : 'Open workspace'}
             </Button>
             <Button
               variant="primary"
@@ -82,7 +85,7 @@ export default function BoqPreview() {
           </>
         }
       />
-      <RecordContext type="boq" id={id} />
+      <RecordContext type="boq" id={id} locked={isBoqDisabled(boq)} />
 
       <div style={{ marginBottom: 12 }}>
         <Segmented

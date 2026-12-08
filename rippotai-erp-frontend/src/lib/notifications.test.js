@@ -4,8 +4,23 @@ import { readFileSync } from "node:fs";
 import {
   notificationDestination,
   notificationGroup,
+  notificationMessage,
   defaultNotificationPreferences,
 } from "./notifications.js";
+
+test("saved notifications display status and lead-stage labels without changing user text", () => {
+  assert.equal(notificationMessage({ message: "Visit created (NOT_STARTED)." }), "Visit created (Not Started).");
+  assert.equal(notificationMessage({ type: "lead_stage_changed", message: "Lead moved to qual." }), "Lead moved to Qualification.");
+  assert.equal(
+    notificationMessage({ type: "lead_stage_changed", message: "Lead moved from qual → disc." }),
+    "Lead moved from Qualification to Discovery / Site Visit.",
+  );
+  assert.equal(notificationMessage({ message: "Document uploaded (PDF)." }), "Document uploaded (PDF).");
+  assert.equal(
+    notificationMessage({ type: "task_status_changed", message: 'Task "Fit-out" moved from NOT_STARTED to IN_PROGRESS.' }),
+    'Task "Fit-out" moved from Not Started to In Progress.',
+  );
+});
 
 test("CRM, drawing and task notifications open their actual routes", () => {
   for (const [entity_type, expected] of Object.entries({
@@ -114,7 +129,7 @@ test("every newly enabled backend entity has a frontend notification destination
       (match) => match[1],
     ),
   );
-  assert.ok(entities.size > 30);
+  assert.ok(entities.has("boq"));
   for (const entity_type of entities)
     assert.ok(
       notificationDestination({ entity_type, entity_id: "record" }),

@@ -19,6 +19,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth-guard';
 
 interface HubEntry {
   count: number;
+  unavailable?: boolean;
   latest: {
     id: string;
     status: string | null;
@@ -37,6 +38,7 @@ interface HubSource {
   typeCodes?: string[];
   phaseCode?: string;
   excludeCodes?: string[];
+  plannerType?: string;
 }
 
 /** Source of each project document of the INOS flow (keys match the frontend catalogue). */
@@ -78,6 +80,9 @@ export const HUB_SOURCES: HubSource[] = [
   { key: 'payment-schedule', table: 'payment_schedules' },
   { key: 'plan-of-action', table: 'plan_of_actions' },
   { key: 'project-planner', table: 'project_planners' },
+  { key: 'planner-consultancy', table: 'project_planners', plannerType: 'CONSULTANCY' },
+  { key: 'planner-pmc', table: 'project_planners', plannerType: 'PMC' },
+  { key: 'planner-procurement', table: 'project_planners', plannerType: 'VENDOR_PROCUREMENT' },
   {
     key: 'design',
     table: 'documents',
@@ -102,6 +107,7 @@ export const HUB_SOURCES: HubSource[] = [
   { key: 'checklist', table: 'quality_checklists' },
   { key: 'architect-site-visit-schedule', table: 'architect_site_visits' },
   { key: 'snag-list', table: 'snag_lists' },
+  { key: 'daily-site-report', table: 'daily_site_reports' },
 ];
 
 const HUB_RESOURCES: Record<string, string> = {
@@ -124,6 +130,7 @@ const HUB_RESOURCES: Record<string, string> = {
   quality_checklists: 'quality-checklists',
   architect_site_visits: 'site-ops-visits',
   snag_lists: 'site-ops-snag-lists',
+  daily_site_reports: 'site-ops-daily-reports',
 };
 
 const NATIVE_TYPE_CODES: Record<string, string> = {
@@ -151,10 +158,13 @@ const HUB_ROUTES: Record<string, string[]> = {
   ],
   'plan-of-action': ['/crm/plan-of-action/all', '/crm/plan-of-action/:id'],
   'project-planner': ['/projects/planner/list', '/projects/planner/:id'],
-  design: ['/design/design'],
+  'planner-consultancy': ['/projects/planner/list', '/projects/planner/:id'],
+  'planner-pmc': ['/projects/planner/list', '/projects/planner/:id'],
+  'planner-procurement': ['/projects/planner/list', '/projects/planner/:id'],
+  design: ['/design/design', '/design/documents/:id'],
   'material-palette': ['/design/material-palette', '/projects/documents/:id'],
-  'tender-drawings': ['/design/tender-drawings'],
-  'working-drawings': ['/design/working-drawings'],
+  'tender-drawings': ['/design/tender-drawings', '/design/drawings/:id'],
+  'working-drawings': ['/design/working-drawings', '/design/drawings/:id'],
   'procurement-sheet': [
     '/procurement/material-procurement/list',
     '/procurement/material-procurement/:id',
@@ -175,12 +185,13 @@ const HUB_ROUTES: Record<string, string[]> = {
     '/procurement/delivery-challans',
     '/procurement/delivery-challans/:id',
   ],
-  checklist: ['/site-operations/checklists'],
+  checklist: ['/site-operations/checklists', '/site-operations/checklists/workspace'],
   'architect-site-visit-schedule': ['/site-operations/visit-assignments'],
   'snag-list': [
     '/site-operations/snag-lists',
     '/site-operations/snag-lists/:id',
   ],
+  'daily-site-report': ['/site-operations/daily-reports', '/site-operations/daily-reports/:id'],
 };
 
 /**
@@ -316,6 +327,7 @@ export class ProjectOverviewController {
   async documentHub(
     @Param('id', ParseUUIDPipe) projectId: string,
     @CurrentUser() user: CurrentUserPayload,
+    @Query('key') key?: string,
   ) {
     const hiddenTypes = hiddenDocumentTypes(user);
     const hidden = new Set(hiddenTypes.map((id) => id.toLowerCase()));
@@ -334,6 +346,8 @@ export class ProjectOverviewController {
       : [];
     const out: Record<string, HubEntry> = {};
     for (const src of HUB_SOURCES) {
+      if (key && src.key !== key) continue;
+      if (!key && (src.plannerType || src.key === 'daily-site-report')) continue;
       const resource = HUB_RESOURCES[src.table];
       if (!user.permissions.includes(resource + ':read')) continue;
       const matchingTypes = types.filter(
@@ -400,13 +414,16 @@ export class ProjectOverviewController {
   ): Promise<HubEntry> {
     const empty: HubEntry = { count: 0, latest: null };
     const cols = await this.columns(src.table);
-    if (!cols || !cols.has('project_id')) return empty;
+    if (!cols) return { ...empty, unavailable: true };
     const pick = (...names: string[]) => names.find((n) => cols.has(n));
+    const projectColumn = pick('project_id', 'projectId');
+    if (!projectColumn || (src.plannerType && !cols.has('type'))) return { ...empty, unavailable: true };
     const version = pick('version', 'revision');
-    const updated = pick('updated_at', 'created_at');
+    const updated = pick('updated_at', 'updatedAt', 'created_at', 'createdAt');
     const title = pick('title', 'name', 'doc_no');
     const list = (codes: string[]) => codes.map((c) => `'${c}'`).join(',');
-    const where = ['t.project_id = :projectId'];
+    const where = [`t.${projectColumn} = :projectId`];
+    if (src.plannerType) where.push(`t.type IN ('${src.plannerType}', 'PROJECT')`);
     if (cols.has('document_type_id') && hiddenTypes.length) {
       where.push(
         '(t.document_type_id IS NULL OR t.document_type_id NOT IN (:hiddenTypes))',
@@ -455,13 +472,13 @@ export class ProjectOverviewController {
       if (!n) return empty;
       const [latest] = await this.q<NonNullable<HubEntry['latest']>>(
         `SELECT ${select} FROM ${src.table} t${join} WHERE ${sqlWhere}
-          ORDER BY ${updated ? `t.${updated}` : 't.id'} DESC LIMIT 1`,
+          ORDER BY ${src.plannerType ? `(t.type = '${src.plannerType}') DESC, ` : ''}${updated ? `t.${updated} DESC, ` : ''}t.id DESC LIMIT 1`,
         projectId,
         hiddenTypes,
       );
       return { count: n, latest: latest ?? null };
     } catch {
-      return empty;
+      return { ...empty, unavailable: true };
     }
   }
 

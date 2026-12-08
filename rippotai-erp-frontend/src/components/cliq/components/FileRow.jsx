@@ -1,4 +1,4 @@
-import { AttachmentPreview } from "./AttachmentPreview";
+import { AttachmentPreview } from './AttachmentPreview';
 
 /**
  * Row used in the Files panel of a conversation.
@@ -12,10 +12,7 @@ export function FileRow({ item }) {
         filename={item.name}
         mimeType={item.mimeType}
         size={item.size}
-        comment={
-          [item.senderName, item.comment].filter(Boolean).join(" · ") ||
-          undefined
-        }
+        comment={[item.senderName, item.comment].filter(Boolean).join(' · ') || undefined}
       />
     </div>
   );

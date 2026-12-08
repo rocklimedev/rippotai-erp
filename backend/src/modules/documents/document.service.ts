@@ -221,6 +221,9 @@ export class DocumentsService {
     const document = await this.findOne(id);
 
     this.assertNotLocked(document);
+    if (document.status === 'approved' && dto.status !== undefined && dto.status !== 'approved') {
+      throw new ForbiddenException('Upload a new version to change the status of an approved document');
+    }
     const floorId = dto.floorId === undefined ? document.floorId : dto.floorId;
     if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
       const projectId =
@@ -356,19 +359,21 @@ export class DocumentsService {
   // ============================================================
 
   async remove(id: string): Promise<void> {
-    const document = await this.findOne(id);
+    const storageFilenames = await this.documentModel.sequelize!.transaction(async (transaction) => {
+      const document = await this.findOne(id, transaction);
+      this.assertNotLocked(document);
+      if (document.status === 'approved' || document.versions.some((version) => version.status === 'approved')) {
+        throw new ForbiddenException('Approved documents and their versions cannot be deleted');
+      }
 
-    this.assertNotLocked(document);
-
-    const storageFilenames = [
-      document.storageFilename,
-
-      ...document.versions.map((version) => version.storageFilename),
-
-      ...document.attachments.map((attachment) => attachment.storageFilename),
-    ].filter((name): name is string => Boolean(name));
-
-    await document.destroy();
+      const filenames = [
+        document.storageFilename,
+        ...document.versions.map((version) => version.storageFilename),
+        ...document.attachments.map((attachment) => attachment.storageFilename),
+      ].filter((name): name is string => Boolean(name));
+      await document.destroy({ transaction });
+      return filenames;
+    });
 
     await Promise.all(
       storageFilenames.map((name) => this.cdnService.deleteFile(name)),
@@ -484,28 +489,23 @@ export class DocumentsService {
   }
 
   async removeVersion(documentId: string, versionId: string): Promise<void> {
-    const document = await this.findOne(documentId);
-    const version = await this.versionModel.findOne({
-      where: {
-        id: versionId,
-        documentId,
-      },
+    const storageFilename = await this.documentModel.sequelize!.transaction(async (transaction) => {
+      const document = await this.findOne(documentId, transaction);
+      this.assertNotLocked(document);
+      const version = document.versions.find((row) => row.id === versionId);
+      if (!version) {
+        throw new NotFoundException(`Version ${versionId} not found for document ${documentId}`);
+      }
+      if (version.status === 'approved') {
+        throw new ForbiddenException('Approved document versions cannot be deleted');
+      }
+      if (version.storageFilename && version.storageFilename === document.storageFilename) {
+        throw new BadRequestException('The current document version cannot be deleted');
+      }
+
+      await version.destroy({ transaction });
+      return version.storageFilename;
     });
-
-    if (!version) {
-      throw new NotFoundException(
-        `Version ${versionId} not found for document ${documentId}`,
-      );
-    }
-
-    const storageFilename = version.storageFilename;
-    if (storageFilename && storageFilename === document.storageFilename) {
-      throw new BadRequestException(
-        'The current document version cannot be deleted',
-      );
-    }
-
-    await version.destroy();
 
     if (storageFilename) {
       await this.cdnService.deleteFile(storageFilename);

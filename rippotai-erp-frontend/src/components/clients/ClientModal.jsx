@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { Building2, Save, UserPlus } from "lucide-react";
-import { toast } from "sonner";
+import React, { useEffect, useState } from 'react';
+import { Building2, Save, UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
 
-import {
-  useCreateClientMutation,
-  useUpdateClientMutation,
-} from "../../api/projects/client.api";
-import { Field, TextInput } from "@/components/inos";
-import { AdminModal, ModalActions } from "@/pages/settings/_admin-ui";
+import { useCreateClientMutation, useUpdateClientMutation } from '../../api/projects/client.api';
+import { Field, TextInput } from '@/components/inos';
+import { AdminModal, ModalActions } from '@/pages/settings/_admin-ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,27 +16,27 @@ export default function ClientModal({ client, onClose }) {
   const [updateClient, { isLoading: updating }] = useUpdateClientMutation();
 
   const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    company_name: "",
+    name: '',
+    email: '',
+    phone: '',
+    company_name: '',
   });
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (client) {
       setForm({
-        name: client.name || "",
-        email: client.email || "",
-        phone: client.phone || client.mobile || "",
-        company_name: client.company_name || client.company || "",
+        name: client.name || '',
+        email: client.email || '',
+        phone: client.phone || client.mobile || '',
+        company_name: client.company_name || client.company || '',
       });
     } else {
       setForm({
-        name: "",
-        email: "",
-        phone: "",
-        company_name: "",
+        name: '',
+        email: '',
+        phone: '',
+        company_name: '',
       });
     }
   }, [client]);
@@ -58,8 +55,9 @@ export default function ClientModal({ client, onClose }) {
     e.preventDefault();
 
     const next = {};
-    if (!form.name.trim()) next.name = "Client name is required.";
-    if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) next.email = "That doesn't look like an email address.";
+    if (!form.name.trim()) next.name = 'Client name is required.';
+    if (form.email.trim() && !EMAIL_RE.test(form.email.trim()))
+      next.email = "That doesn't look like an email address.";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -73,7 +71,7 @@ export default function ClientModal({ client, onClose }) {
           company_name: form.company_name.trim() || null,
         }).unwrap();
 
-        toast.success("Client updated successfully");
+        toast.success('Client updated successfully');
       } else {
         await createClient({
           name: form.name.trim(),
@@ -82,7 +80,7 @@ export default function ClientModal({ client, onClose }) {
           company_name: form.company_name.trim() || null,
         }).unwrap();
 
-        toast.success("Client created successfully");
+        toast.success('Client created successfully');
       }
 
       onClose();
@@ -90,7 +88,7 @@ export default function ClientModal({ client, onClose }) {
       toast.error(
         error?.data?.detail ||
           error?.data?.message ||
-          `Failed to ${isEdit ? "update" : "create"} client`,
+          `Failed to ${isEdit ? 'update' : 'create'} client`,
       );
     }
   };
@@ -104,21 +102,32 @@ export default function ClientModal({ client, onClose }) {
       onClose={onClose}
       busy={saving}
       icon={isEdit ? Building2 : UserPlus}
-      title={isEdit ? "Edit client" : "Add client"}
-      subtitle={isEdit ? "Changes apply everywhere this client appears." : "Only the name is required — add contact details now or later."}
+      title={isEdit ? 'Edit client' : 'Add client'}
+      subtitle={
+        isEdit
+          ? 'Changes apply everywhere this client appears.'
+          : 'Only the name is required — add contact details now or later.'
+      }
       width={560}
       testId="client-modal"
       footer={
         <ModalActions
           onCancel={onClose}
           submitting={saving}
-          submitLabel={isEdit ? "Save changes" : "Add client"}
+          submitLabel={isEdit ? 'Save changes' : 'Add client'}
           icon={isEdit ? Save : undefined}
         />
       }
     >
       <div className="inos-form-grid">
-        <Field label="Client name" required full error={errors.name} htmlFor="cm-name" hint="Person or family name as it should appear on documents.">
+        <Field
+          label="Client name"
+          required
+          full
+          error={errors.name}
+          htmlFor="cm-name"
+          hint="Person or family name as it should appear on documents."
+        >
           <TextInput
             id="cm-name"
             name="name"

@@ -171,7 +171,8 @@ export class DocumentTypesService {
     try {
       await documentType.destroy();
     } catch (error) {
-      if (isDrawing && error instanceof ForeignKeyConstraintError) throw inUse();
+      if (isDrawing && error instanceof ForeignKeyConstraintError)
+        throw inUse();
       throw error;
     }
   }

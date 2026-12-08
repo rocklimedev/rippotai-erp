@@ -124,7 +124,7 @@ export function useUploadRows(cfg, projectId) {
   };
 }
 
-export async function saveBlob(path, fallbackName, options) {
+export async function saveBlob(path, fallbackName, { filename, ...options } = {}) {
   const url = /^https?:\/\//i.test(path) ? path : `${API_URL}${path}`;
   const res = await authenticatedFetch(url, options);
   if (!res.ok) {
@@ -141,7 +141,7 @@ export async function saveBlob(path, fallbackName, options) {
   const blobUrl = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
   a.href = blobUrl;
-  a.download = name;
+  a.download = filename || name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
@@ -156,7 +156,7 @@ export async function downloadRow(row) {
         !rev.storageFilename && rev.url
           ? new URL(rev.url, API_URL).href
           : `/drawings/${row.id}/revisions/${rev.id}/download`;
-      await saveBlob(path, rev.filename || row.title);
+      await saveBlob(path, row.title, { filename: rev.filename });
     } else {
       const path =
         !row.record?.storageFilename && row.record?.url
@@ -173,10 +173,9 @@ export async function downloadRow(row) {
 export function openRow(row) {
   if (row.kind === 'drawing') {
     const rev = latestRevision(row.record);
-    if (!rev) return toast.error('No file uploaded yet.');
-    return openInNewTab(`/drawings/${row.id}/revisions/${rev.id}/download`, {
-      title: rev.filename,
-    });
+    if (!rev?.storageFilename && !rev?.url) return toast.error('No file uploaded yet.');
+    const params = new URLSearchParams({ revision: rev.id, back: window.location.pathname + window.location.search });
+    return window.open(`/design-studio/${encodeURIComponent(row.id)}?${params}`, '_blank', 'noopener,noreferrer');
   }
   return openInNewTab(`/documents/${row.id}/download`, {
     title: row.record?.filename || row.title,

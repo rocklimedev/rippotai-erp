@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const siteRecceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -9,57 +9,57 @@ export const siteRecceApi = baseApi.injectEndpoints({
     // POST /site-recces
     createSiteRecce: builder.mutation({
       query: (body) => ({
-        url: "/site-recces",
-        method: "POST",
+        url: '/site-recces',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // GET /site-recces
     getSiteRecces: builder.query({
-      query: () => "/site-recces",
-      providesTags: ["SiteRecces"],
+      query: () => '/site-recces',
+      providesTags: ['SiteRecces'],
     }),
 
     // GET /site-recces/project/:projectId
     getSiteRecceByProject: builder.query({
       query: (projectId) => `/site-recces/project/${projectId}`,
-      providesTags: ["SiteRecces"],
+      providesTags: ['SiteRecces'],
     }),
 
     // GET /site-recces/:id
     getSiteRecce: builder.query({
       query: (id) => `/site-recces/${id}`,
-      providesTags: ["SiteRecces"],
+      providesTags: ['SiteRecces'],
     }),
 
     // PATCH /site-recces/:id
     updateSiteRecce: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-recces/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // DELETE /site-recces/:id
     deleteSiteRecce: builder.mutation({
       query: (id) => ({
         url: `/site-recces/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // POST /site-recces/:id/restore
     restoreSiteRecce: builder.mutation({
       query: (id) => ({
         url: `/site-recces/${id}/restore`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // ============================================================
@@ -90,28 +90,28 @@ export const siteRecceApi = baseApi.injectEndpoints({
       }) => {
         const formData = new FormData();
 
-        formData.append("file", file);
-        formData.append("shot_number", String(shotNumber));
+        formData.append('file', file);
+        formData.append('shot_number', String(shotNumber));
 
         if (standingPosition !== undefined) {
-          formData.append("standing_position", standingPosition);
+          formData.append('standing_position', standingPosition);
         }
 
         if (cameraDirection !== undefined) {
-          formData.append("camera_direction", cameraDirection);
+          formData.append('camera_direction', cameraDirection);
         }
 
         if (notes !== undefined) {
-          formData.append("notes", notes);
+          formData.append('notes', notes);
         }
 
         return {
           url: `/site-recces/${siteRecceId}/rooms/${roomId}/photos`,
-          method: "POST",
+          method: 'POST',
           body: formData,
         };
       },
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // ============================================================
@@ -131,11 +131,11 @@ export const siteRecceApi = baseApi.injectEndpoints({
       query: (file) => {
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
-          url: "/site-recces/upload",
-          method: "POST",
+          url: '/site-recces/upload',
+          method: 'POST',
           body: formData,
         };
       },
@@ -154,15 +154,15 @@ export const siteRecceApi = baseApi.injectEndpoints({
       query: ({ photoId, file }) => {
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
           url: `/site-recces/photos/${photoId}`,
-          method: "PATCH",
+          method: 'PATCH',
           body: formData,
         };
       },
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // ============================================================
@@ -176,15 +176,15 @@ export const siteRecceApi = baseApi.injectEndpoints({
       query: ({ photoId, file }) => {
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
           url: `/site-recces/photos/${photoId}/layout`,
-          method: "PATCH",
+          method: 'PATCH',
           body: formData,
         };
       },
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
 
     // ============================================================
@@ -197,9 +197,9 @@ export const siteRecceApi = baseApi.injectEndpoints({
     deleteSiteReccePhoto: builder.mutation({
       query: (photoId) => ({
         url: `/site-recces/photos/${photoId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["SiteRecces"],
+      invalidatesTags: ['SiteRecces'],
     }),
   }),
 

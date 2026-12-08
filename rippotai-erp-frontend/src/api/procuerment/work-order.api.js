@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const workOrdersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -8,10 +8,10 @@ export const workOrdersApi = baseApi.injectEndpoints({
 
     getWorkOrders: builder.query({
       query: (params) => ({
-        url: "/work-orders",
+        url: '/work-orders',
         params: params || undefined,
       }),
-      providesTags: ["WorkOrders"],
+      providesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -22,7 +22,7 @@ export const workOrdersApi = baseApi.injectEndpoints({
       query: (id) => ({
         url: `/work-orders/${id}`,
       }),
-      providesTags: ["WorkOrders"],
+      providesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -31,11 +31,11 @@ export const workOrdersApi = baseApi.injectEndpoints({
 
     createWorkOrder: builder.mutation({
       query: (body) => ({
-        url: "/work-orders",
-        method: "POST",
+        url: '/work-orders',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -45,10 +45,10 @@ export const workOrdersApi = baseApi.injectEndpoints({
     updateWorkOrder: builder.mutation({
       query: ({ id, body }) => ({
         url: `/work-orders/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -58,12 +58,12 @@ export const workOrdersApi = baseApi.injectEndpoints({
     updateWorkOrderStatus: builder.mutation({
       query: ({ id, status }) => ({
         url: `/work-orders/${id}/status`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           status,
         },
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -73,9 +73,9 @@ export const workOrdersApi = baseApi.injectEndpoints({
     approveWorkOrder: builder.mutation({
       query: (id) => ({
         url: `/work-orders/${id}/approve`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -85,12 +85,12 @@ export const workOrdersApi = baseApi.injectEndpoints({
     rejectWorkOrder: builder.mutation({
       query: ({ id, reason }) => ({
         url: `/work-orders/${id}/reject`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           ...(reason ? { reason } : {}),
         },
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
 
     // =========================================================
@@ -100,9 +100,9 @@ export const workOrdersApi = baseApi.injectEndpoints({
     deleteWorkOrder: builder.mutation({
       query: (id) => ({
         url: `/work-orders/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["WorkOrders"],
+      invalidatesTags: ['WorkOrders'],
     }),
   }),
 

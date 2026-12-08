@@ -1,5 +1,8 @@
 // Shared review workflow + revisions for every flow document (DocumentListPage).
 import { baseApi } from '../../store/baseApi';
+import { documentUploadTags } from '../documents/document.api';
+
+const recordTags = { boq: 'BOQ', document: 'Document', drawing: 'Drawing' };
 
 export const docFlowApi = baseApi
   .enhanceEndpoints({ addTagTypes: ['DocReviews', 'MyApprovals', 'ApprovalQueue'] })
@@ -28,7 +31,10 @@ export const docFlowApi = baseApi
           url: '/document-reviews',
           params: { entity_type: type, entity_id: id },
         }),
-        providesTags: (r, e, { type, id }) => ['ApprovalQueue', { type: 'DocReviews', id: `${type}:${id}` }],
+        providesTags: (r, e, { type, id }) => [
+          'ApprovalQueue',
+          { type: 'DocReviews', id: `${type}:${id}` },
+        ],
       }),
       getDocRevision: builder.query({
         query: ({ type, snapshotId }) => ({
@@ -59,6 +65,8 @@ export const docFlowApi = baseApi
       reviewDocument: builder.mutation({
         query: (body) => ({ url: '/document-reviews', method: 'POST', body }),
         invalidatesTags: (r, e, { entity_type, entity_id }) => [
+          ...(r && recordTags[entity_type] ? [recordTags[entity_type]] : []),
+          ...(r && entity_type === 'drawing' ? ['DrawingRevision', ...documentUploadTags] : []),
           'MyApprovals',
           'ApprovalQueue',
           { type: 'DocReviews', id: `meta:${entity_type}` },

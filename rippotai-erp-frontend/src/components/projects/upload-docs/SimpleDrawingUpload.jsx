@@ -109,7 +109,7 @@ export default function SimpleDrawingUpload({
   const pickFile = (f) => {
     if (!f) return;
     if (!ACCEPT_EXT.includes(extOf(f.name)))
-      return toast.error('Use a PDF, DWG, DXF, JPG or PNG file');
+      return toast.error('Use a PDF, DWG, DXF, JPG, PNG, WebP or GLB file');
     if (f.size > MAX_BYTES) return toast.error('File size cannot exceed 500 MB');
     setFile(f);
   };
@@ -306,7 +306,7 @@ export default function SimpleDrawingUpload({
           <span className="sdu-file__name">
             {file
               ? `${file.name} · ${formatBytes(file.size)}`
-              : 'Choose a PDF, DWG, DXF, JPG or PNG'}
+              : 'Choose a PDF, DWG, DXF, JPG, PNG, WebP or GLB'}
           </span>
           <input
             type="file"

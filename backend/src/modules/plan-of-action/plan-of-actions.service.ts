@@ -75,7 +75,14 @@ export class PlanOfActionsService {
   // Find All
   // ============================================================
 
-  async findAll() {
+  async findAll(listOnly = false) {
+    if (listOnly) {
+      return this.planOfActionModel.findAll({
+        attributes: ['id', 'project_id', 'title', 'status', 'version', 'created_at', 'updated_at'],
+        include: [{ association: 'project', attributes: ['id', 'name'], required: false }],
+        order: [['created_at', 'DESC']],
+      });
+    }
     return this.planOfActionModel.findAll({
       include: [
         {

@@ -158,12 +158,8 @@ export class TasksService {
 
     const updatedTask = await this.findOne(id);
 
-    // === Activity Log & Notification ===
+    // === Activity Log ===
     await this.activityLogForTaskService.logTaskUpdated(updatedTask, user);
-    await this.notificationForTaskService.notifyTaskUpdated(
-      updatedTask,
-      user?.id || updatedTask.created_by,
-    );
 
     // Status Change Notification
     if (oldStatus !== updatedTask.status) {

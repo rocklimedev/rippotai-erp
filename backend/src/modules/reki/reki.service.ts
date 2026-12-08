@@ -16,6 +16,7 @@ import { User } from '@/modules/users/models/user.model';
 
 import { CreateSiteRecceDto } from './dto/create-site-recce.dto';
 import { UpdateSiteRecceDto } from './dto/update-site-recce.dto';
+import { assertSiteRecceNotApproved } from './site-recce-approval';
 
 import { CdnService } from '@/modules/cdn/cdn.service';
 
@@ -332,42 +333,8 @@ export class SiteRecceService {
       throw new BadRequestException('Image file is required');
     }
 
-    // --------------------------------------------------------
-    // Validate Site Recce
-    // --------------------------------------------------------
-
-    const recce = await SiteRecce.findByPk(siteRecceId);
-
-    if (!recce) {
-      throw new NotFoundException('Site Recce not found');
-    }
-
-    // --------------------------------------------------------
-    // Validate room
-    // --------------------------------------------------------
-
-    const room = await SiteRecceRoom.findOne({
-      where: {
-        id: roomId,
-        site_recce_id: siteRecceId,
-      },
-    });
-
-    if (!room) {
-      throw new NotFoundException('Room not found for this Site Recce');
-    }
-
-    // --------------------------------------------------------
-    // Upload to CDN
-    // --------------------------------------------------------
-
-    const upload = await this.cdnService.uploadFile(file, 'recce');
-
-    // --------------------------------------------------------
-    // Create DB record
-    // --------------------------------------------------------
-
     return this.sequelize.transaction(async (transaction) => {
+      await this.lockEditableRecce(siteRecceId, transaction);
       // Serialize numbering for simultaneous uploads to the same room.
       const lockedRoom = await SiteRecceRoom.findOne({
         where: { id: roomId, site_recce_id: siteRecceId },
@@ -376,6 +343,7 @@ export class SiteRecceService {
       });
       if (!lockedRoom)
         throw new NotFoundException('Room not found for this Site Recce');
+      const upload = await this.cdnService.uploadFile(file, 'recce');
       const lastShot = await SiteReccePhoto.max('shot_number', {
         where: { room_id: roomId },
         transaction,
@@ -650,13 +618,7 @@ export class SiteRecceService {
       // Find existing recce
       // --------------------------------------------------------
 
-      const recce = await SiteRecce.findByPk(id, {
-        transaction,
-      });
-
-      if (!recce) {
-        throw new NotFoundException('Site Recce not found');
-      }
+      const recce = await this.lockEditableRecce(id, transaction);
 
       // --------------------------------------------------------
       // Master fields
@@ -754,13 +716,20 @@ export class SiteRecceService {
   // ============================================================
 
   async remove(id: string): Promise<void> {
-    const recce = await SiteRecce.findByPk(id);
+    await this.sequelize.transaction(async (transaction) => {
+      const recce = await this.lockEditableRecce(id, transaction);
+      await recce.destroy({ transaction });
+    });
+  }
 
-    if (!recce) {
-      throw new NotFoundException('Site Recce not found');
-    }
-
-    await recce.destroy();
+  private async lockEditableRecce(id: string, transaction: Transaction) {
+    const recce = await SiteRecce.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!recce) throw new NotFoundException('Site Recce not found');
+    await assertSiteRecceNotApproved(this.sequelize, id, transaction);
+    return recce;
   }
 
   // ============================================================
@@ -790,136 +759,60 @@ export class SiteRecceService {
   // ============================================================
 
   async removePhoto(photoId: string): Promise<void> {
-    const photo = await SiteReccePhoto.findByPk(photoId);
-
-    if (!photo) {
-      throw new NotFoundException('Site Recce photo not found');
+    const filenames = await this.sequelize.transaction(async (transaction) => {
+      const photo = await this.lockEditablePhoto(photoId, transaction);
+      await photo.destroy({ transaction });
+      return [photo.photo_file_name, photo.layout_file_name];
+    });
+    for (const filename of filenames) {
+      if (filename) await this.cdnService.deleteFile(filename);
     }
-
-    // --------------------------------------------------------
-    // Delete physical photo from CDN
-    // --------------------------------------------------------
-
-    if (photo.photo_file_name) {
-      await this.cdnService.deleteFile(photo.photo_file_name);
-    }
-
-    // --------------------------------------------------------
-    // Delete layout file from CDN
-    // --------------------------------------------------------
-
-    if (photo.layout_file_name) {
-      await this.cdnService.deleteFile(photo.layout_file_name);
-    }
-
-    // --------------------------------------------------------
-    // Delete DB record
-    // --------------------------------------------------------
-
-    await photo.destroy();
   }
-
-  // ============================================================
-  // UPLOAD LAYOUT IMAGE
-  // ============================================================
 
   async uploadLayoutImage(
     photoId: string,
     file: Express.Multer.File,
   ): Promise<SiteReccePhoto> {
-    // --------------------------------------------------------
-    // Validate file
-    // --------------------------------------------------------
-
-    if (!file) {
-      throw new BadRequestException('Layout image is required');
-    }
-
-    // --------------------------------------------------------
-    // Find photo
-    // --------------------------------------------------------
-
-    const photo = await SiteReccePhoto.findByPk(photoId);
-
-    if (!photo) {
-      throw new NotFoundException('Site Recce photo not found');
-    }
-
-    // --------------------------------------------------------
-    // Upload new layout
-    // --------------------------------------------------------
-
-    const upload = await this.cdnService.uploadFile(file, 'recce');
-
-    // --------------------------------------------------------
-    // Delete previous layout
-    // --------------------------------------------------------
-
-    if (photo.layout_file_name) {
-      await this.cdnService.deleteFile(photo.layout_file_name);
-    }
-
-    // --------------------------------------------------------
-    // Update DB
-    // --------------------------------------------------------
-
-    await photo.update({
-      layout_image_url: upload.url,
-      layout_file_name: upload.filename,
-    });
-
-    return photo;
+    if (!file) throw new BadRequestException('Layout image is required');
+    return this.replacePhotoFile(photoId, file, 'layout');
   }
-
-  // ============================================================
-  // REPLACE PHOTO IMAGE
-  // ============================================================
 
   async replacePhoto(
     photoId: string,
     file: Express.Multer.File,
   ): Promise<SiteReccePhoto> {
-    // --------------------------------------------------------
-    // Validate file
-    // --------------------------------------------------------
+    if (!file) throw new BadRequestException('Image file is required');
+    return this.replacePhotoFile(photoId, file, 'photo');
+  }
 
-    if (!file) {
-      throw new BadRequestException('Image file is required');
-    }
-
-    // --------------------------------------------------------
-    // Find existing photo
-    // --------------------------------------------------------
-
-    const photo = await SiteReccePhoto.findByPk(photoId);
-
-    if (!photo) {
-      throw new NotFoundException('Site Recce photo not found');
-    }
-
-    // --------------------------------------------------------
-    // Upload new image
-    // --------------------------------------------------------
-
-    const upload = await this.cdnService.uploadFile(file, 'recce');
-
-    // --------------------------------------------------------
-    // Delete old CDN file
-    // --------------------------------------------------------
-
-    if (photo.photo_file_name) {
-      await this.cdnService.deleteFile(photo.photo_file_name);
-    }
-
-    // --------------------------------------------------------
-    // Update DB
-    // --------------------------------------------------------
-
-    await photo.update({
-      photo_url: upload.url,
-      photo_file_name: upload.filename,
+  private async lockEditablePhoto(photoId: string, transaction: Transaction) {
+    const photo = await SiteReccePhoto.findByPk(photoId, { transaction });
+    if (!photo) throw new NotFoundException('Site Recce photo not found');
+    await this.lockEditableRecce(photo.site_recce_id, transaction);
+    const current = await SiteReccePhoto.findByPk(photoId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
     });
+    if (!current) throw new NotFoundException('Site Recce photo not found');
+    return current;
+  }
 
+  private async replacePhotoFile(
+    photoId: string,
+    file: Express.Multer.File,
+    kind: 'layout' | 'photo',
+  ): Promise<SiteReccePhoto> {
+    const { photo, previous } = await this.sequelize.transaction(async (transaction) => {
+      const photo = await this.lockEditablePhoto(photoId, transaction);
+      const upload = await this.cdnService.uploadFile(file, 'recce');
+      const previous = kind === 'layout' ? photo.layout_file_name : photo.photo_file_name;
+      const fields = kind === 'layout'
+        ? { layout_image_url: upload.url, layout_file_name: upload.filename }
+        : { photo_url: upload.url, photo_file_name: upload.filename };
+      await photo.update(fields, { transaction });
+      return { photo, previous };
+    });
+    if (previous) await this.cdnService.deleteFile(previous);
     return photo;
   }
 }

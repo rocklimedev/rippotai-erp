@@ -1,9 +1,18 @@
 import { ForbiddenException } from '@nestjs/common';
 import { Op } from 'sequelize';
 
-export const DOCUMENT_TYPE_LEVELS = ['none', 'view', 'edit', 'create', 'inherit'] as const;
-type DocumentTypeLevel = typeof DOCUMENT_TYPE_LEVELS[number];
-export type DocumentTypeLimits = Record<string, Exclude<DocumentTypeLevel, 'inherit'>>;
+export const DOCUMENT_TYPE_LEVELS = [
+  'none',
+  'view',
+  'edit',
+  'create',
+  'inherit',
+] as const;
+type DocumentTypeLevel = (typeof DOCUMENT_TYPE_LEVELS)[number];
+export type DocumentTypeLimits = Record<
+  string,
+  Exclude<DocumentTypeLevel, 'inherit'>
+>;
 export interface DocumentTypeActor {
   document_type_access?: DocumentTypeLimits;
 }
@@ -20,8 +29,13 @@ export function assertDocumentTypeAccess(
   action: string,
 ) {
   const level = typeId && actor?.document_type_access?.[typeId.toLowerCase()];
-  if (level && DOCUMENT_TYPE_LEVELS.indexOf(level) < (actionRank[action] ?? 4)) {
-    throw new ForbiddenException('This role has limited access to this document type');
+  if (
+    level &&
+    DOCUMENT_TYPE_LEVELS.indexOf(level) < (actionRank[action] ?? 4)
+  ) {
+    throw new ForbiddenException(
+      'This role has limited access to this document type',
+    );
   }
 }
 
@@ -31,8 +45,15 @@ export function hiddenDocumentTypes(actor?: DocumentTypeActor): string[] {
     .map(([id]) => id);
 }
 
-export function visibleDocumentTypeWhere(hiddenTypes: string[]): Record<PropertyKey, unknown> {
+export function visibleDocumentTypeWhere(
+  hiddenTypes: string[],
+): Record<PropertyKey, unknown> {
   return hiddenTypes.length
-    ? { [Op.or]: [{ documentTypeId: null }, { documentTypeId: { [Op.notIn]: hiddenTypes } }] }
+    ? {
+        [Op.or]: [
+          { documentTypeId: null },
+          { documentTypeId: { [Op.notIn]: hiddenTypes } },
+        ],
+      }
     : {};
 }

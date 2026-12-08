@@ -49,15 +49,22 @@ export function ReviewMenu({
   onOpenHistory,
   onDone,
   compact,
+  revisionId,
+  readOnly = false,
 }) {
   const [submit, { isLoading: submitting }] = useSubmitDocumentMutation();
   const [open, setOpen] = useState(false);
   const [action, setAction] = useState(null);
-  const { currentData: exact, isError, isFetching } = useGetDocCapabilitiesQuery(
+  const {
+    currentData: exact,
+    isError,
+    isFetching,
+  } = useGetDocCapabilitiesQuery(
     { type, id },
     { skip: (!open && !action) || !type || !id, refetchOnMountOrArgChange: true },
   );
-  const mayReview = !isFetching && !isError && exact?.canReview === true;
+  const mayReview = !readOnly && !isFetching && !isError && exact?.canReview === true;
+  const decisions = type === 'drawing' ? [{ key: 'choose', label: 'Give review', icon: MessageSquare }] : REVIEW_ACTIONS;
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
   const menu = useRef(null);
@@ -102,7 +109,7 @@ export function ReviewMenu({
       {open &&
         createPortal(
           <div className="dl-menu" role="menu" style={pos} ref={menu}>
-            {canSubmit && (
+            {canSubmit && !readOnly && (
               <button
                 type="button"
                 role="menuitem"
@@ -122,22 +129,23 @@ export function ReviewMenu({
                 Submit for approval
               </button>
             )}
-            {mayReview && REVIEW_ACTIONS.map((a) => (
-              <button
-                key={a.key}
-                type="button"
-                role="menuitem"
-                className={cx('dl-menu__item', `dl-menu__item--${a.tone}`)}
-                onClick={() => {
-                  setOpen(false);
-                  setAction(a.key);
-                }}
-              >
-                <a.icon aria-hidden size={15} />
-                {a.label}
-              </button>
-            ))}
-            {(canSubmit || mayReview) && <div className="dl-menu__sep" />}
+            {mayReview &&
+              decisions.map((a) => (
+                <button
+                  key={a.key}
+                  type="button"
+                  role="menuitem"
+                  className={cx('dl-menu__item', a.tone && `dl-menu__item--${a.tone}`)}
+                  onClick={() => {
+                    setOpen(false);
+                    setAction(a.key);
+                  }}
+                >
+                  <a.icon aria-hidden size={15} />
+                  {a.label}
+                </button>
+              ))}
+            {((canSubmit && !readOnly) || mayReview) && <div className="dl-menu__sep" />}
             <button
               type="button"
               role="menuitem"
@@ -159,6 +167,7 @@ export function ReviewMenu({
           id={id}
           name={name}
           action={action}
+          revisionId={revisionId}
           onClose={() => setAction(null)}
           onDone={() => {
             setAction(null);
@@ -193,18 +202,23 @@ function Overlay({ children, onClose, side }) {
   );
 }
 
-export function ReviewDialog({ type, id, name, action, onClose, onDone }) {
-  const a = ACTION[action];
+export function ReviewDialog({ type, id, name, action, revisionId, onClose, onDone }) {
+  const [decision, setDecision] = useState(action === 'choose' ? '' : action);
+  const a = ACTION[decision];
+  const Icon = a?.icon || MessageSquare;
   const [comment, setComment] = useState('');
   const [touched, setTouched] = useState(false);
   const [review, { isLoading }] = useReviewDocumentMutation();
   const { data } = useGetDocReviewsQuery({ type, id }, { skip: !id });
-  const missing = a.needsComment && !comment.trim();
+  const missing = a?.needsComment && !comment.trim();
   const submit = async () => {
     setTouched(true);
-    if (missing) return;
+    if (!a || missing || isLoading) return;
     try {
-      await review({ entity_type: type, entity_id: id, action, comment: comment.trim() }).unwrap();
+      await review({
+        entity_type: type, entity_id: id, action: decision, comment: comment.trim(),
+        ...(revisionId ? { revision_id: revisionId } : {}),
+      }).unwrap();
       toast.success(`${name || 'Document'}: ${a.past.toLowerCase()}`);
       onDone?.();
     } catch (e) {
@@ -214,11 +228,11 @@ export function ReviewDialog({ type, id, name, action, onClose, onDone }) {
   return (
     <Overlay onClose={onClose}>
       <div className="dl-dialog__head">
-        <span className={cx('dl-dialog__icon', `dl-tone--${a.tone}`)}>
-          <a.icon aria-hidden size={18} />
+        <span className={cx('dl-dialog__icon', `dl-tone--${a?.tone || 'mute'}`)}>
+          <Icon aria-hidden size={18} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <h2 className="dl-dialog__title">{a.label}</h2>
+          <h2 className="dl-dialog__title">{type === 'drawing' ? 'Drawing review' : a.label}</h2>
           {name && <p className="dl-dialog__sub">{name}</p>}
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
@@ -226,9 +240,18 @@ export function ReviewDialog({ type, id, name, action, onClose, onDone }) {
         </button>
       </div>
       <div className="dl-dialog__body">
+        {type === 'drawing' && (
+          <>
+            <label className="inos-label" htmlFor="dl-review-status">Approval status</label>
+            <select id="dl-review-status" className="inos-select" value={decision} disabled={isLoading} onChange={(event) => setDecision(event.target.value)}>
+              <option value="">Choose a decision</option>
+              {REVIEW_ACTIONS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </select>
+          </>
+        )}
         <label className="inos-label" htmlFor="dl-review-comment">
           Comment
-          {a.needsComment ? (
+          {a?.needsComment ? (
             <span className="req">*</span>
           ) : (
             <span className="opt">(optional)</span>
@@ -243,7 +266,7 @@ export function ReviewDialog({ type, id, name, action, onClose, onDone }) {
           maxLength={4000}
           onChange={(e) => setComment(e.target.value)}
           aria-invalid={touched && missing ? true : undefined}
-          placeholder={a.needsComment ? 'What needs to change?' : 'Add a note'}
+          placeholder={a?.needsComment ? 'What needs to change?' : 'Add a note'}
           data-testid="review-comment"
         />
         {touched && missing && <span className="inos-error">A comment is required.</span>}
@@ -256,8 +279,8 @@ export function ReviewDialog({ type, id, name, action, onClose, onDone }) {
       </div>
       <div className="dl-dialog__foot">
         <Button onClick={onClose}>Cancel</Button>
-        <Button variant="primary" onClick={submit} loading={isLoading} data-testid="review-submit">
-          {a.label}
+        <Button variant="primary" onClick={submit} loading={isLoading} disabled={!a || isLoading} data-testid="review-submit">
+          {type === 'drawing' ? 'Save review' : a.label}
         </Button>
       </div>
     </Overlay>
@@ -307,12 +330,14 @@ export function HistoryDrawer({
   earlier = [],
   onViewEarlier,
   initialTab = 'reviews',
+  locked = false,
 }) {
   const [tab, setTab] = useState(initialTab);
-  const { currentData: data, isFetching, isError } = useGetDocReviewsQuery(
-    { type, id },
-    { skip: !id, refetchOnMountOrArgChange: true },
-  );
+  const {
+    currentData: data,
+    isFetching,
+    isError,
+  } = useGetDocReviewsQuery({ type, id }, { skip: !id, refetchOnMountOrArgChange: true });
   const canReview = !isFetching && !isError && data?.canReview === true;
   const [action, setAction] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -322,7 +347,9 @@ export function HistoryDrawer({
       <div className="dl-dialog__head">
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 className="dl-dialog__title">{name || 'Document'}</h2>
-          <p className="dl-dialog__sub">Current {versionTerm.toLowerCase()} v{version ?? 1}</p>
+          <p className="dl-dialog__sub">
+            Current {versionTerm.toLowerCase()} v{version ?? 1}
+          </p>
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
           <X size={16} aria-hidden />
@@ -403,7 +430,8 @@ export function HistoryDrawer({
             ))}
             {!revisions.length && !earlier.length && (
               <p className="dl-empty">
-                No earlier {versionTerm.toLowerCase()}s. Saving this document again keeps the previous one here.
+                No earlier {versionTerm.toLowerCase()}s. Saving this document again keeps the
+                previous one here.
               </p>
             )}
           </ol>
@@ -416,6 +444,8 @@ export function HistoryDrawer({
           name={name}
           revision={viewing}
           versionTerm={versionTerm}
+          canRestore={!locked && (type !== 'site-recce' ||
+            (!isFetching && !isError && data?.reviews?.every(({ action }) => action !== 'approve')))}
           onClose={() => setViewing(null)}
           onRestored={() => window.location.reload()}
         />

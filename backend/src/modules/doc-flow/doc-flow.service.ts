@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -20,7 +21,8 @@ import {
 } from '@/common/security/document-type-access';
 import { ApprovalPolicyService } from './approval-policy.service';
 import { approvalText } from './approval-sql';
-import { BoqService } from '../boqs/boq.service';
+import { BoqService, LOCKED_STATUSES } from '../boqs/boq.service';
+import { assertSiteRecceNotApproved } from '../reki/site-recce-approval';
 import { DocumentsService } from '../documents/document.service';
 import { DrawingsService } from '../documents/drawing.service';
 import { NotificationsService } from '../engagement/notifications.service';
@@ -119,10 +121,13 @@ export class DocFlowService {
     if (
       LEVEL_RANK[await this.levelOf(actor, d)] < LEVEL_RANK.view ||
       !(await this.approvalPolicy.mayDecide(actor, d.key, id))
-    ) return false;
+    )
+      return false;
     if (
-      id && ['document', 'drawing'].includes(d.key) &&
-      (hiddenDocumentTypes(actor).length || projectAccessContext.getStore()?.projectIds.length)
+      id &&
+      ['document', 'drawing'].includes(d.key) &&
+      (hiddenDocumentTypes(actor).length ||
+        projectAccessContext.getStore()?.projectIds.length)
     ) {
       try {
         const row = await this.row(d, id);
@@ -339,6 +344,7 @@ export class DocFlowService {
       entity_id?: string;
       action?: string;
       comment?: string;
+      revision_id?: string;
     },
   ) {
     const d = this.type(String(body.entity_type ?? ''));
@@ -351,6 +357,7 @@ export class DocFlowService {
     if (comment.length > 4000)
       throw new BadRequestException('Comment is too long.');
     const entityId = String(body.entity_id ?? '');
+    const expectedRevision = d.key === 'drawing' ? body.revision_id : undefined;
     if (!(await this.canReview(actor, d, entityId)))
       throw new ForbiddenException(
         `Only the assigned approver of ${d.label} can review it.`,
@@ -370,6 +377,7 @@ export class DocFlowService {
         );
       else if (d.key === 'document')
         await this.documents.approveUploaded(entityId);
+      else if (expectedRevision) await this.drawings.approveUploaded(entityId, actor.id, expectedRevision);
       else await this.drawings.approveUploaded(entityId, actor.id);
     }
     const owner = await this.sequelize.transaction(async (transaction) => {
@@ -395,7 +403,21 @@ export class DocFlowService {
             'Only the latest brief version can progress.',
           );
       }
-      const version = (await this.versionOf(d, row)) ?? null;
+      let version: number | null;
+      if (d.key === 'drawing') {
+        const [revision] = await this.sequelize.query<{ id: string; revision: string }>(
+          `SELECT id, revision FROM drawing_revisions WHERE drawing_id = :entityId
+           ORDER BY created_at DESC, id DESC LIMIT 1`,
+          { replacements: { entityId }, transaction, type: QueryTypes.SELECT },
+        );
+        if (expectedRevision && revision?.id !== expectedRevision) {
+          throw new ConflictException('A newer drawing revision is available. Open it before reviewing.');
+        }
+        const number = /^v?(\d+)$/i.exec(revision?.revision ?? '')?.[1];
+        version = number === undefined ? null : Number(number);
+      } else {
+        version = (await this.versionOf(d, row)) ?? null;
+      }
       const projectId = d.projectCol ? (row[d.projectCol] ?? null) : null;
       await this.sequelize.query(
         'DELETE FROM document_approval_requests WHERE entity_type = :type AND entity_id = :entityId',
@@ -790,6 +812,18 @@ export class DocFlowService {
 
     await this.sequelize.transaction(async (transaction) => {
       // 1. the document row
+      if (d.key === 'site-recce' || d.key === 'boq') {
+        const [row] = await this.sequelize.query<any>(
+          `SELECT * FROM ${q(d.table)} WHERE id = :id AND deleted_at IS NULL FOR UPDATE`,
+          { replacements: { id: main.id }, transaction, type: QueryTypes.SELECT },
+        );
+        if (!row) throw new NotFoundException(`${d.label} no longer exists.`);
+        if (d.key === 'site-recce') {
+          await assertSiteRecceNotApproved(this.sequelize, main.id, transaction);
+        } else if (row.locked || LOCKED_STATUSES.includes(row.status)) {
+          throw new ForbiddenException('A locked BOQ cannot be restored to an earlier revision');
+        }
+      }
       const cols = await columnsOf(d.table);
       const sets = Object.keys(main).filter(
         (k) => cols.has(k) && !KEEP.has(k) && ident.test(k),

@@ -1,4 +1,4 @@
-import { T } from "../theme";
+import { T } from '../theme';
 
 export function ChatBubbleIcon() {
   return (
@@ -114,10 +114,7 @@ export function AtIcon() {
       strokeWidth="1.5"
     >
       <circle cx="8" cy="8.3" r="2.6" />
-      <path
-        d="M10.6 8.3v1a1.6 1.6 0 003.2 0V8a5.8 5.8 0 10-2.3 4.6"
-        strokeLinecap="round"
-      />
+      <path d="M10.6 8.3v1a1.6 1.6 0 003.2 0V8a5.8 5.8 0 10-2.3 4.6" strokeLinecap="round" />
     </svg>
   );
 }

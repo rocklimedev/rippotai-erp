@@ -5,6 +5,7 @@
 //   v2 · Returned — 13 Nov 2026, Megha · "Revise finish"      Open v2 ↗
 //   v1 · Draft created — 10 Nov 2026, Sagar
 import { ArrowUpRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { Card, prettyStatus } from "@/components/inos";
 import { REVIEW_STATE } from "@/components/doc-list/doc-utils";
 import { fmtDayTime } from "./codes";
@@ -36,7 +37,8 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
         at: f.created_at,
         user: f.user_name,
         note: [f.filename, f.remarks].filter(Boolean).join(" · "),
-        open: { source: fileOpenPath(type, id, f), title: f.filename },
+        revisionId: type === "drawing" ? f.id : null,
+        open: type !== "drawing" ? { source: fileOpenPath(type, id, f), title: f.filename } : null,
       });
   } else if (ctx) {
     const reviewedAfterSave = latestReview && time(latestReview.created_at) >= time(ctx.updated_at) - 1000;
@@ -80,6 +82,7 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
 
 export default function VersionHistory({ type, id, versionTerm = type === 'drawing' ? 'Revision' : 'Version', title = `${versionTerm} & approval history`, extraItems }) {
   const { ctx, reviews, isLoading } = useRecordContext(type, id);
+  const { pathname, search } = useLocation();
   if (!type || !id) return null;
   const items = buildHistory(type, id, ctx, reviews, extraItems, versionTerm);
   return (
@@ -97,6 +100,12 @@ export default function VersionHistory({ type, id, versionTerm = type === 'drawi
                 <div className="rc-timeline__title">{[it.version, it.label].filter(Boolean).join(" · ")}</div>
                 <div className="rc-timeline__meta">{[fmtDayTime(it.at), it.user, it.note].filter(Boolean).join(" · ")}</div>
                 {it.comment && <p className="rc-timeline__comment">“{it.comment}”</p>}
+                {it.revisionId && (
+                  <Link className="rc-link" to={`${pathname}?${revisionSearch(search, it.revisionId)}`} target="_blank" rel="noopener noreferrer">
+                    Open {it.version || "revision"}
+                    <ArrowUpRight aria-hidden size={14} />
+                  </Link>
+                )}
                 {it.open?.source && (
                   <OpenFileLink source={it.open.source} title={it.open.title}>
                     Open {it.version || ""}
@@ -115,4 +124,10 @@ export default function VersionHistory({ type, id, versionTerm = type === 'drawi
       )}
     </Card>
   );
+}
+
+function revisionSearch(search, revisionId) {
+  const params = new URLSearchParams(search);
+  params.set("revision", revisionId);
+  return params.toString();
 }

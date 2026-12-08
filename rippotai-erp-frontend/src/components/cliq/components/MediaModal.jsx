@@ -1,14 +1,14 @@
-import { useEffect, useRef } from "react";
-import { T } from "../theme";
-import { CloseIcon, DownloadIcon } from "../icons";
-import { formatBytes } from "../helpers";
+import { useEffect, useRef } from 'react';
+import { T } from '../theme';
+import { CloseIcon, DownloadIcon } from '../icons';
+import { formatBytes } from '../helpers';
 
 export function MediaModal({
   open,
   onClose,
   objectUrl,
   mediaType, // "image" | "pdf" | "file"
-  filename = "file",
+  filename = 'file',
   mimeType,
   size,
   onDownload,
@@ -18,21 +18,21 @@ export function MediaModal({
   useEffect(() => {
     if (!open) return;
     const handleKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === 'Escape') onClose();
     };
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener('keydown', handleKey);
     const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = prev;
     };
   }, [open, onClose]);
 
   if (!open || !objectUrl) return null;
 
-  const isImage = mediaType === "image";
-  const isPdf = mediaType === "pdf";
+  const isImage = mediaType === 'image';
+  const isPdf = mediaType === 'pdf';
 
   // Chrome's built-in PDF viewer ships its own toolbar with its own
   // Download/Print icons that ignore our filename and save under the
@@ -50,37 +50,37 @@ export function MediaModal({
         if (e.target === overlayRef.current) onClose();
       }}
       style={{
-        position: "fixed",
+        position: 'fixed',
         inset: 0,
         zIndex: 200,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "rgba(15, 31, 26, 0.72)",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'rgba(15, 31, 26, 0.72)',
         padding: 16,
       }}
     >
       <div
         style={{
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          maxWidth: isImage ? "min(920px, 96vw)" : "min(960px, 96vw)",
-          maxHeight: "92vh",
-          width: isPdf ? "96vw" : "auto",
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          maxWidth: isImage ? 'min(920px, 96vw)' : 'min(960px, 96vw)',
+          maxHeight: '92vh',
+          width: isPdf ? '96vw' : 'auto',
           background: T.surface,
           borderRadius: 14,
           border: `1px solid ${T.border}`,
-          boxShadow: "0 24px 64px rgba(15, 31, 26, 0.35)",
-          overflow: "hidden",
+          boxShadow: '0 24px 64px rgba(15, 31, 26, 0.35)',
+          overflow: 'hidden',
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
+            display: 'flex',
+            alignItems: 'center',
             gap: 10,
-            padding: "10px 14px",
+            padding: '10px 14px',
             borderBottom: `1px solid ${T.border}`,
             background: T.surfaceAlt,
             flexShrink: 0,
@@ -92,16 +92,16 @@ export function MediaModal({
                 fontSize: 13,
                 fontWeight: 600,
                 color: T.ink,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
               {filename}
             </div>
             {(mimeType || size) && (
               <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>
-                {[mimeType, formatBytes(size)].filter(Boolean).join(" · ")}
+                {[mimeType, formatBytes(size)].filter(Boolean).join(' · ')}
               </div>
             )}
           </div>
@@ -112,16 +112,16 @@ export function MediaModal({
               aria-label="Download"
               onClick={onDownload}
               style={{
-                display: "flex",
+                display: 'flex',
                 height: 30,
                 width: 30,
-                alignItems: "center",
-                justifyContent: "center",
+                alignItems: 'center',
+                justifyContent: 'center',
                 borderRadius: 8,
-                border: "none",
-                background: "transparent",
+                border: 'none',
+                background: 'transparent',
                 color: T.muted,
-                cursor: "pointer",
+                cursor: 'pointer',
               }}
             >
               <DownloadIcon />
@@ -133,16 +133,16 @@ export function MediaModal({
             aria-label="Close viewer"
             onClick={onClose}
             style={{
-              display: "flex",
+              display: 'flex',
               height: 30,
               width: 30,
-              alignItems: "center",
-              justifyContent: "center",
+              alignItems: 'center',
+              justifyContent: 'center',
               borderRadius: 8,
-              border: "none",
-              background: "transparent",
+              border: 'none',
+              background: 'transparent',
               color: T.muted,
-              cursor: "pointer",
+              cursor: 'pointer',
             }}
           >
             <CloseIcon />
@@ -153,11 +153,11 @@ export function MediaModal({
           style={{
             flex: 1,
             minHeight: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: isImage ? "#0f1f1a" : T.surfaceAlt,
-            overflow: "auto",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: isImage ? '#0f1f1a' : T.surfaceAlt,
+            overflow: 'auto',
           }}
         >
           {isImage ? (
@@ -165,10 +165,10 @@ export function MediaModal({
               src={objectUrl}
               alt={filename}
               style={{
-                maxWidth: "100%",
-                maxHeight: "calc(92vh - 56px)",
-                objectFit: "contain",
-                display: "block",
+                maxWidth: '100%',
+                maxHeight: 'calc(92vh - 56px)',
+                objectFit: 'contain',
+                display: 'block',
               }}
             />
           ) : isPdf ? (
@@ -176,18 +176,18 @@ export function MediaModal({
               title={filename}
               src={iframeSrc}
               style={{
-                width: "100%",
-                height: "calc(92vh - 56px)",
+                width: '100%',
+                height: 'calc(92vh - 56px)',
                 minHeight: 420,
-                border: "none",
-                background: "#fff",
+                border: 'none',
+                background: '#fff',
               }}
             />
           ) : (
             <div
               style={{
                 padding: 32,
-                textAlign: "center",
+                textAlign: 'center',
                 color: T.muted,
                 fontSize: 13,
               }}

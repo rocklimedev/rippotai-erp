@@ -41,7 +41,12 @@ export class AuthTokensService {
     private readonly authTokenModel: typeof AuthToken,
   ) {}
 
-  async extendActiveSession(tokenHash: string, userId: string, now: Date, expiresAt: Date) {
+  async extendActiveSession(
+    tokenHash: string,
+    userId: string,
+    now: Date,
+    expiresAt: Date,
+  ) {
     const [updated] = await this.authTokenModel.update(
       { expires_at: expiresAt },
       {
@@ -55,15 +60,17 @@ export class AuthTokensService {
     );
     if (updated) return true;
     // Another tab may already have extended this same session.
-    return Boolean(await this.authTokenModel.findOne({
-      attributes: ['id'],
-      where: {
-        token_hash: tokenHash,
-        user_id: userId,
-        revoked_at: { [Op.is]: null },
-        expires_at: { [Op.gte]: expiresAt },
-      },
-    }));
+    return Boolean(
+      await this.authTokenModel.findOne({
+        attributes: ['id'],
+        where: {
+          token_hash: tokenHash,
+          user_id: userId,
+          revoked_at: { [Op.is]: null },
+          expires_at: { [Op.gte]: expiresAt },
+        },
+      }),
+    );
   }
 
   private isAdmin(actor: CurrentUserPayload): boolean {
@@ -174,7 +181,12 @@ export class AuthTokensService {
             {
               model: Role,
               as: 'role',
-              attributes: ['id', 'name', 'frontend_route_restrictions', 'document_type_access'],
+              attributes: [
+                'id',
+                'name',
+                'frontend_route_restrictions',
+                'document_type_access',
+              ],
               ...(includePermissions
                 ? {
                     include: [
@@ -234,7 +246,7 @@ export class AuthTokensService {
     });
     const entry = { at: now, work };
     if (this.touches.size >= MAX_RECENT_TOUCHES)
-      this.touches.delete(this.touches.keys().next().value!);
+      this.touches.delete(this.touches.keys().next().value);
     this.touches.set(id, entry);
     try {
       await work;

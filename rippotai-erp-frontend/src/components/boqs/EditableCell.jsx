@@ -1,29 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
 export function EditableCell({
   value,
   onChange,
-  type = "text",
+  type = 'text',
   disabled,
-  align = "left",
+  align = 'left',
   format,
-  className = "",
+  className = '',
   testid,
   onLockedEdit,
 }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value ?? "");
+  const [draft, setDraft] = useState(value ?? '');
   useEffect(() => {
-    setDraft(value ?? "");
+    setDraft(value ?? '');
   }, [value]);
   const commit = () => {
     setEditing(false);
-    const val = type === "number" ? (draft === "" ? 0 : Number(draft)) : draft;
+    const val = type === 'number' ? (draft === '' ? 0 : Number(draft)) : draft;
     if (val !== value) onChange(val);
   };
   return (
     <td
-      className={`boq-cell ${!disabled ? "editable" : "boq-cell-locked"} ${editing ? "editing" : ""} ${className}`}
+      className={`boq-cell ${!disabled ? 'editable' : 'boq-cell-locked'} ${editing ? 'editing' : ''} ${className}`}
       style={{ textAlign: align }}
       onClick={() => {
         if (disabled) {
@@ -42,12 +42,12 @@ export function EditableCell({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === 'Enter') {
               e.preventDefault();
               commit();
             }
-            if (e.key === "Escape") {
-              setDraft(value ?? "");
+            if (e.key === 'Escape') {
+              setDraft(value ?? '');
               setEditing(false);
             }
           }}
@@ -55,16 +55,12 @@ export function EditableCell({
         />
       ) : (
         <span
-          title={
-            value !== "" && value != null
-              ? String(format ? format(value) : value)
-              : undefined
-          }
+          title={value !== '' && value != null ? String(format ? format(value) : value) : undefined}
           className="block max-w-full whitespace-pre-wrap break-words"
         >
           {format ? (
             format(value)
-          ) : value === "" || value == null ? (
+          ) : value === '' || value == null ? (
             <span className="text-[#B5C4B6]">—</span>
           ) : (
             String(value)

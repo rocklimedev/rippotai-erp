@@ -1,7 +1,23 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
+
+export const dashboardRefreshOptions = {
+  pollingInterval: 30000,
+  skipPollingIfUnfocused: true,
+  refetchOnMountOrArgChange: true,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
+};
 
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getDashboardFeed: builder.query({
+      query: (url) => ({ url, cache: 'no-store' }),
+      providesTags: [{ type: 'Dashboard', id: 'FEED' }],
+    }),
+    getAppBadges: builder.query({
+      query: () => ({ url: '/dashboard/app-badges', cache: 'no-store' }),
+      providesTags: [{ type: 'Dashboard', id: 'BADGES' }, 'BOQ', 'CalendarEvents'],
+    }),
     // GET /dashboards/library/:appKey — static widget catalogue
     getDashboardLibrary: builder.query({
       query: (appKey) => `/dashboards/library/${appKey}`,
@@ -11,9 +27,7 @@ export const dashboardApi = baseApi.injectEndpoints({
     // GET /dashboards/:appKey — the user's layout
     getDashboard: builder.query({
       query: (appKey) => `/dashboards/${appKey}`,
-      providesTags: (result, error, appKey) => [
-        { type: "Dashboard", id: appKey },
-      ],
+      providesTags: (result, error, appKey) => [{ type: 'Dashboard', id: appKey }],
     }),
 
     // PUT /dashboards/:appKey — optimistic: the cached layout is patched
@@ -22,18 +36,15 @@ export const dashboardApi = baseApi.injectEndpoints({
     saveDashboard: builder.mutation({
       query: ({ appKey, layout, hidden_keys }) => ({
         url: `/dashboards/${appKey}`,
-        method: "PUT",
+        method: 'PUT',
         body: {
           layout: layout.map(({ key, x, y, w, h }) => ({ key, x, y, w, h })),
           hidden_keys,
         },
       }),
-      async onQueryStarted(
-        { appKey, layout, hidden_keys },
-        { dispatch, queryFulfilled },
-      ) {
+      async onQueryStarted({ appKey, layout, hidden_keys }, { dispatch, queryFulfilled }) {
         const patch = dispatch(
-          dashboardApi.util.updateQueryData("getDashboard", appKey, (d) => {
+          dashboardApi.util.updateQueryData('getDashboard', appKey, (d) => {
             d.layout = layout;
             d.hidden_keys = hidden_keys;
           }),
@@ -42,14 +53,10 @@ export const dashboardApi = baseApi.injectEndpoints({
           const { data } = await queryFulfilled;
           if (data?.layout) {
             dispatch(
-              dashboardApi.util.updateQueryData(
-                "getDashboard",
-                appKey,
-                (d) => {
-                  d.layout = data.layout;
-                  d.hidden_keys = data.hidden_keys || [];
-                },
-              ),
+              dashboardApi.util.updateQueryData('getDashboard', appKey, (d) => {
+                d.layout = data.layout;
+                d.hidden_keys = data.hidden_keys || [];
+              }),
             );
           }
         } catch {
@@ -62,13 +69,13 @@ export const dashboardApi = baseApi.injectEndpoints({
     resetDashboard: builder.mutation({
       query: (appKey) => ({
         url: `/dashboards/${appKey}/reset`,
-        method: "POST",
+        method: 'POST',
       }),
       async onQueryStarted(appKey, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
           dispatch(
-            dashboardApi.util.updateQueryData("getDashboard", appKey, (d) => {
+            dashboardApi.util.updateQueryData('getDashboard', appKey, (d) => {
               d.layout = data?.layout || d.default_layout || [];
               d.hidden_keys = [];
             }),
@@ -83,6 +90,8 @@ export const dashboardApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetDashboardFeedQuery,
+  useGetAppBadgesQuery,
   useGetDashboardLibraryQuery,
   useGetDashboardQuery,
   useSaveDashboardMutation,

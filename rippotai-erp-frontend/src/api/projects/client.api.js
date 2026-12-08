@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const clientsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -7,16 +7,13 @@ export const clientsApi = baseApi.injectEndpoints({
     // =========================
     getClients: builder.query({
       query: ({ includeDeleted } = {}) => ({
-        url: "/clients",
+        url: '/clients',
         params: { includeDeleted },
       }),
       providesTags: (result) =>
         result
-          ? [
-              ...result.map((c) => ({ type: "Clients", id: c.id })),
-              { type: "Clients", id: "LIST" },
-            ]
-          : [{ type: "Clients", id: "LIST" }],
+          ? [...result.map((c) => ({ type: 'Clients', id: c.id })), { type: 'Clients', id: 'LIST' }]
+          : [{ type: 'Clients', id: 'LIST' }],
     }),
 
     // =========================
@@ -27,7 +24,7 @@ export const clientsApi = baseApi.injectEndpoints({
         url: `/clients/${id}`,
         params: { includeDeleted },
       }),
-      providesTags: (result, error, { id }) => [{ type: "Clients", id }],
+      providesTags: (result, error, { id }) => [{ type: 'Clients', id }],
     }),
 
     // =========================
@@ -35,11 +32,11 @@ export const clientsApi = baseApi.injectEndpoints({
     // =========================
     createClient: builder.mutation({
       query: (body) => ({
-        url: "/clients",
-        method: "POST",
+        url: '/clients',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: [{ type: "Clients", id: "LIST" }],
+      invalidatesTags: [{ type: 'Clients', id: 'LIST' }],
     }),
 
     // =========================
@@ -48,12 +45,12 @@ export const clientsApi = baseApi.injectEndpoints({
     updateClient: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/clients/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        { type: "Clients", id },
-        { type: "Clients", id: "LIST" },
+        { type: 'Clients', id },
+        { type: 'Clients', id: 'LIST' },
       ],
     }),
 
@@ -63,11 +60,11 @@ export const clientsApi = baseApi.injectEndpoints({
     restoreClient: builder.mutation({
       query: (id) => ({
         url: `/clients/${id}/restore`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
       invalidatesTags: (result, error, id) => [
-        { type: "Clients", id },
-        { type: "Clients", id: "LIST" },
+        { type: 'Clients', id },
+        { type: 'Clients', id: 'LIST' },
       ],
     }),
 
@@ -77,9 +74,9 @@ export const clientsApi = baseApi.injectEndpoints({
     deleteClient: builder.mutation({
       query: (id) => ({
         url: `/clients/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: [{ type: "Clients", id: "LIST" }],
+      invalidatesTags: [{ type: 'Clients', id: 'LIST' }],
     }),
   }),
   overrideExisting: false,

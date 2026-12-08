@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 import {
   useGetCliqChatQuery,
   useGetCliqMessagesQuery,
@@ -11,16 +11,16 @@ import {
   useUploadCliqChatFileMutation,
   useUploadCliqChannelFileMutation,
   useUploadCliqPersonFileMutation,
-} from "../../../api/connectors/cliq.api"; // adjust path if needed to match project layout
-import { normalizeCliqMessage } from "../helpers";
-import { T, EMPTY } from "../theme";
-import { personChat, targetFor } from "../helpers";
-import { PaperclipIcon, SendIcon } from "../icons";
-import { IconButton, CenterState } from "./shared";
-import { ConversationHeader } from "./ConversationHeader";
-import { ChatRow } from "./ChatRow";
-import { MessageBubble } from "./MessageBubble";
-import { FileRow } from "./FileRow";
+} from '../../../api/connectors/cliq.api'; // adjust path if needed to match project layout
+import { normalizeCliqMessage } from '../helpers';
+import { T, EMPTY } from '../theme';
+import { personChat, targetFor } from '../helpers';
+import { PaperclipIcon, SendIcon } from '../icons';
+import { IconButton, CenterState } from './shared';
+import { ConversationHeader } from './ConversationHeader';
+import { ChatRow } from './ChatRow';
+import { MessageBubble } from './MessageBubble';
+import { FileRow } from './FileRow';
 
 export function ConversationScreen({
   chat,
@@ -33,12 +33,12 @@ export function ConversationScreen({
   chats,
   onOpenThread,
 }) {
-  console.log("DEBUG currentCliqUserId:", currentCliqUserId);
-  const [sendError, setSendError] = useState("");
+  console.log('DEBUG currentCliqUserId:', currentCliqUserId);
+  const [sendError, setSendError] = useState('');
   const [confirmed, setConfirmed] = useState([]);
 
   // "messages" | "threads" | "files" | "members"
-  const [panel, setPanel] = useState("messages");
+  const [panel, setPanel] = useState('messages');
 
   const [uploading, setUploading] = useState(false);
 
@@ -53,7 +53,7 @@ export function ConversationScreen({
    * --------------------------------------------------------------------------
    */
 
-  const existing = chat.kind === "person" ? personChat(chat, chats) : null;
+  const existing = chat.kind === 'person' ? personChat(chat, chats) : null;
 
   const chatId = chat.chatId || existing?.chatId || null;
 
@@ -80,9 +80,9 @@ export function ConversationScreen({
       limit: 50,
     },
     {
-      skip: !connected || !chatId || panel !== "messages",
+      skip: !connected || !chatId || panel !== 'messages',
 
-      pollingInterval: panel === "messages" ? 4000 : 0,
+      pollingInterval: panel === 'messages' ? 4000 : 0,
     },
   );
 
@@ -93,7 +93,7 @@ export function ConversationScreen({
    */
 
   const threads = useGetCliqChatThreadsQuery(chatId, {
-    skip: !connected || !chatId || panel !== "threads",
+    skip: !connected || !chatId || panel !== 'threads',
   });
 
   /*
@@ -108,7 +108,7 @@ export function ConversationScreen({
       limit: 50,
     },
     {
-      skip: !connected || !chatId || panel !== "files",
+      skip: !connected || !chatId || panel !== 'files',
     },
   );
 
@@ -126,11 +126,7 @@ export function ConversationScreen({
    */
 
   const membersQuery = useGetCliqChannelMembersQuery(channelId, {
-    skip:
-      !connected ||
-      !channelId ||
-      chat.kind !== "channel" ||
-      panel !== "members",
+    skip: !connected || !channelId || chat.kind !== 'channel' || panel !== 'members',
   });
   /*
    * --------------------------------------------------------------------------
@@ -163,15 +159,12 @@ export function ConversationScreen({
    */
 
   const isSending =
-    sendState.isLoading ||
-    channelState.isLoading ||
-    personState.isLoading ||
-    uploading;
+    sendState.isLoading || channelState.isLoading || personState.isLoading || uploading;
 
   const hasDestination =
-    chat.kind === "person"
+    chat.kind === 'person'
       ? Boolean(chat.email)
-      : chat.kind === "channel"
+      : chat.kind === 'channel'
         ? Boolean(chat.uniqueName || chatId)
         : Boolean(chatId);
 
@@ -179,8 +172,7 @@ export function ConversationScreen({
 
   const messages = history.currentData || EMPTY;
 
-  const canSend =
-    connected && hasDestination && draft.trim().length > 0 && !isSending;
+  const canSend = connected && hasDestination && draft.trim().length > 0 && !isSending;
 
   /*
    * --------------------------------------------------------------------------
@@ -192,7 +184,7 @@ export function ConversationScreen({
     ...chat,
 
     name:
-      details.currentData?.name && details.currentData.name !== "Unknown"
+      details.currentData?.name && details.currentData.name !== 'Unknown'
         ? details.currentData.name
         : chat.name,
   };
@@ -223,19 +215,19 @@ export function ConversationScreen({
     }
 
     sendingLock.current = true;
-    setSendError("");
+    setSendError('');
 
     try {
       /*
        * PERSON MESSAGE
        */
-      if (chat.kind === "person") {
+      if (chat.kind === 'person') {
         await sendPerson({
           email: chat.email,
           chatId,
           text,
         }).unwrap();
-      } else if (chat.kind === "channel" && chat.uniqueName) {
+      } else if (chat.kind === 'channel' && chat.uniqueName) {
         /*
          * CHANNEL MESSAGE
          */
@@ -254,7 +246,7 @@ export function ConversationScreen({
         }).unwrap();
       }
 
-      setDraft("");
+      setDraft('');
       atBottom.current = true;
 
       /*
@@ -276,9 +268,7 @@ export function ConversationScreen({
       const message = error?.data?.message || error?.error || error?.message;
 
       setSendError(
-        typeof message === "string"
-          ? message
-          : "Message wasn't sent. Please try again.",
+        typeof message === 'string' ? message : "Message wasn't sent. Please try again.",
       );
     } finally {
       sendingLock.current = false;
@@ -308,26 +298,26 @@ export function ConversationScreen({
   const handleFileSelected = async (event) => {
     const file = event.target.files?.[0];
 
-    event.target.value = "";
+    event.target.value = '';
 
     if (!file || !canAttach) {
       return;
     }
 
     setUploading(true);
-    setSendError("");
+    setSendError('');
 
     try {
       /*
        * PERSON FILE
        */
-      if (chat.kind === "person" && chat.email) {
+      if (chat.kind === 'person' && chat.email) {
         await uploadPersonFile({
           email: chat.email,
           file,
           comment: draft.trim() || undefined,
         }).unwrap();
-      } else if (chat.kind === "channel" && chat.uniqueName) {
+      } else if (chat.kind === 'channel' && chat.uniqueName) {
         /*
          * CHANNEL FILE
          */
@@ -349,23 +339,21 @@ export function ConversationScreen({
         /*
          * NO DESTINATION
          */
-        throw new Error("No destination for this file.");
+        throw new Error('No destination for this file.');
       }
 
       if (draft.trim()) {
-        setDraft("");
+        setDraft('');
       }
 
       atBottom.current = true;
 
-      setPanel("messages");
+      setPanel('messages');
     } catch (error) {
       const message = error?.data?.message || error?.error || error?.message;
 
       setSendError(
-        typeof message === "string"
-          ? message
-          : "File wasn't uploaded. Please try again.",
+        typeof message === 'string' ? message : "File wasn't uploaded. Please try again.",
       );
     } finally {
       setUploading(false);
@@ -388,14 +376,14 @@ export function ConversationScreen({
        * ----------------------------------------------------------------------
        */}
 
-      {chatId && chat.kind !== "thread" && (
+      {chatId && chat.kind !== 'thread' && (
         <div
           style={{
-            display: "flex",
+            display: 'flex',
             gap: 8,
-            padding: "6px 12px",
+            padding: '6px 12px',
             borderBottom: `1px solid ${T.border}`,
-            flexWrap: "wrap",
+            flexWrap: 'wrap',
           }}
         >
           {/*
@@ -404,8 +392,8 @@ export function ConversationScreen({
           <button
             className="cliq-control"
             type="button"
-            aria-pressed={panel === "messages"}
-            onClick={() => setPanel("messages")}
+            aria-pressed={panel === 'messages'}
+            onClick={() => setPanel('messages')}
           >
             Messages
           </button>
@@ -416,8 +404,8 @@ export function ConversationScreen({
           <button
             className="cliq-control"
             type="button"
-            aria-pressed={panel === "threads"}
-            onClick={() => setPanel("threads")}
+            aria-pressed={panel === 'threads'}
+            onClick={() => setPanel('threads')}
           >
             Threads
           </button>
@@ -428,8 +416,8 @@ export function ConversationScreen({
           <button
             className="cliq-control"
             type="button"
-            aria-pressed={panel === "files"}
-            onClick={() => setPanel("files")}
+            aria-pressed={panel === 'files'}
+            onClick={() => setPanel('files')}
           >
             Files
           </button>
@@ -439,12 +427,12 @@ export function ConversationScreen({
            *
            * Only channels have a member panel.
            */}
-          {chat.kind === "channel" && (
+          {chat.kind === 'channel' && (
             <button
               className="cliq-control"
               type="button"
-              aria-pressed={panel === "members"}
-              onClick={() => setPanel("members")}
+              aria-pressed={panel === 'members'}
+              onClick={() => setPanel('members')}
             >
               Members
             </button>
@@ -475,16 +463,15 @@ export function ConversationScreen({
         onScroll={(event) => {
           const el = event.currentTarget;
 
-          atBottom.current =
-            el.scrollHeight - el.scrollTop - el.clientHeight < 70;
+          atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
         }}
         style={{
           flex: 1,
           minHeight: 0,
-          overflowY: "auto",
+          overflowY: 'auto',
           padding: 12,
-          display: "flex",
-          flexDirection: "column",
+          display: 'flex',
+          flexDirection: 'column',
           gap: 10,
           background: T.surfaceAlt,
         }}
@@ -495,23 +482,15 @@ export function ConversationScreen({
          * ====================================================================
          */}
 
-        {panel === "members" ? (
+        {panel === 'members' ? (
           <>
             {membersQuery.isFetching && !membersQuery.currentData ? (
               <CenterState text="Loading channel members…" fill />
             ) : membersQuery.isError ? (
               <>
-                <CenterState
-                  title="Couldn't load channel members"
-                  text="Please try again."
-                  fill
-                />
+                <CenterState title="Couldn't load channel members" text="Please try again." fill />
 
-                <button
-                  className="cliq-control"
-                  type="button"
-                  onClick={membersQuery.refetch}
-                >
+                <button className="cliq-control" type="button" onClick={membersQuery.refetch}>
                   Retry
                 </button>
               </>
@@ -520,32 +499,27 @@ export function ConversationScreen({
             ) : (
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
+                  display: 'flex',
+                  flexDirection: 'column',
                   gap: 8,
-                  width: "100%",
+                  width: '100%',
                 }}
               >
                 {(membersQuery.currentData || []).map((member, index) => {
-                  const memberName =
-                    member.name || member.email || "Unknown user";
+                  const memberName = member.name || member.email || 'Unknown user';
 
-                  const memberEmail = member.email || "";
+                  const memberEmail = member.email || '';
 
-                  const memberId =
-                    member.id ||
-                    member.userId ||
-                    member.email ||
-                    `member-${index}`;
+                  const memberId = member.id || member.userId || member.email || `member-${index}`;
 
                   return (
                     <div
                       key={memberId}
                       style={{
-                        display: "flex",
-                        alignItems: "center",
+                        display: 'flex',
+                        alignItems: 'center',
                         gap: 10,
-                        padding: "10px 12px",
+                        padding: '10px 12px',
                         borderRadius: 10,
                         border: `1px solid ${T.border}`,
                         background: T.surface,
@@ -558,10 +532,10 @@ export function ConversationScreen({
                         style={{
                           width: 34,
                           height: 34,
-                          borderRadius: "50%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
                           background: T.surfaceAlt,
                           color: T.ink,
                           fontSize: 12,
@@ -586,9 +560,9 @@ export function ConversationScreen({
                             fontSize: 12,
                             fontWeight: 600,
                             color: T.ink,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           {memberName}
@@ -600,9 +574,9 @@ export function ConversationScreen({
                               fontSize: 10,
                               color: T.muted,
                               marginTop: 2,
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
                             }}
                           >
                             {memberEmail}
@@ -615,9 +589,9 @@ export function ConversationScreen({
                        */}
                       <div
                         style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "flex-end",
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-end',
                           gap: 3,
                           flexShrink: 0,
                         }}
@@ -627,7 +601,7 @@ export function ConversationScreen({
                             style={{
                               fontSize: 9,
                               color: T.muted,
-                              textTransform: "capitalize",
+                              textTransform: 'capitalize',
                             }}
                           >
                             {member.role}
@@ -638,7 +612,7 @@ export function ConversationScreen({
                           <span
                             style={{
                               fontSize: 9,
-                              padding: "2px 6px",
+                              padding: '2px 6px',
                               borderRadius: 999,
                               border: `1px solid ${T.border}`,
                               color: T.accent,
@@ -655,7 +629,7 @@ export function ConversationScreen({
               </div>
             )}
           </>
-        ) : panel === "threads" ? (
+        ) : panel === 'threads' ? (
           /*
            * ==================================================================
            * THREADS PANEL
@@ -668,11 +642,7 @@ export function ConversationScreen({
               <>
                 <CenterState text="Couldn't load threads." fill />
 
-                <button
-                  className="cliq-control"
-                  type="button"
-                  onClick={threads.refetch}
-                >
+                <button className="cliq-control" type="button" onClick={threads.refetch}>
                   Retry
                 </button>
               </>
@@ -680,15 +650,11 @@ export function ConversationScreen({
               <CenterState text="No threads in this conversation." fill />
             ) : (
               threads.currentData.map((thread) => (
-                <ChatRow
-                  key={thread.id}
-                  chat={thread}
-                  onClick={() => onOpenThread(thread)}
-                />
+                <ChatRow key={thread.id} chat={thread} onClick={() => onOpenThread(thread)} />
               ))
             )}
           </>
-        ) : panel === "files" ? (
+        ) : panel === 'files' ? (
           /*
            * ==================================================================
            * FILES PANEL
@@ -707,11 +673,7 @@ export function ConversationScreen({
               <>
                 <CenterState text="Couldn't load files." fill />
 
-                <button
-                  className="cliq-control"
-                  type="button"
-                  onClick={filesQuery.refetch}
-                >
+                <button className="cliq-control" type="button" onClick={filesQuery.refetch}>
                   Retry
                 </button>
               </>
@@ -731,15 +693,11 @@ export function ConversationScreen({
            */
           <>
             <CenterState
-              title={
-                chat.kind === "person"
-                  ? "Message this person"
-                  : "Message this channel"
-              }
+              title={chat.kind === 'person' ? 'Message this person' : 'Message this channel'}
               text={
                 hasDestination
-                  ? "You can send a message or file here. History will appear when Cliq provides the linked conversation."
-                  : "This item has no message destination available."
+                  ? 'You can send a message or file here. History will appear when Cliq provides the linked conversation.'
+                  : 'This item has no message destination available.'
               }
               fill
             />
@@ -762,17 +720,9 @@ export function ConversationScreen({
            * ==================================================================
            */
           <>
-            <CenterState
-              title="Couldn't load messages"
-              text="Your draft is safe."
-              fill
-            />
+            <CenterState title="Couldn't load messages" text="Your draft is safe." fill />
 
-            <button
-              className="cliq-control"
-              type="button"
-              onClick={history.refetch}
-            >
+            <button className="cliq-control" type="button" onClick={history.refetch}>
               Retry
             </button>
           </>
@@ -791,7 +741,7 @@ export function ConversationScreen({
            */
           messages.map((message, i) => {
             const norm = (v) =>
-              String(v ?? "")
+              String(v ?? '')
                 .trim()
                 .toLowerCase();
 
@@ -809,7 +759,7 @@ export function ConversationScreen({
             const resolvedIsOwn =
               message.isOwn === true ||
               message.fromMe === true ||
-              message.direction === "outgoing" ||
+              message.direction === 'outgoing' ||
               (Boolean(myId) && senderCandidates.includes(myId));
 
             return (
@@ -833,11 +783,11 @@ export function ConversationScreen({
        * ----------------------------------------------------------------------
        */}
 
-      {panel !== "threads" && panel !== "members" && (
+      {panel !== 'threads' && panel !== 'members' && (
         <div
           style={{
             borderTop: `1px solid ${T.border}`,
-            padding: "8px 10px",
+            padding: '8px 10px',
           }}
         >
           {/*
@@ -863,15 +813,15 @@ export function ConversationScreen({
             ref={fileInputRef}
             type="file"
             style={{
-              display: "none",
+              display: 'none',
             }}
             onChange={handleFileSelected}
           />
 
           <div
             style={{
-              display: "flex",
-              alignItems: "flex-end",
+              display: 'flex',
+              alignItems: 'flex-end',
               gap: 8,
             }}
           >
@@ -890,30 +840,24 @@ export function ConversationScreen({
               aria-label={`Message ${chat.name}`}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   handleSend();
                 }
               }}
               rows={2}
-              placeholder={
-                uploading ? "Uploading file…" : `Message ${chat.name}…`
-              }
+              placeholder={uploading ? 'Uploading file…' : `Message ${chat.name}…`}
               disabled={isSending || !connected || !hasDestination}
               style={{
                 flex: 1,
                 minWidth: 0,
-                resize: "vertical",
+                resize: 'vertical',
                 maxHeight: 96,
                 borderRadius: 10,
                 border: `1px solid ${T.border}`,
-                padding: "8px 10px",
+                padding: '8px 10px',
                 fontSize: 12.5,
-                fontFamily: "inherit",
+                fontFamily: 'inherit',
                 background: T.surface,
                 color: T.ink,
               }}
@@ -931,14 +875,14 @@ export function ConversationScreen({
                 flexShrink: 0,
                 width: 34,
                 height: 34,
-                borderRadius: "50%",
-                border: "none",
-                cursor: canSend ? "pointer" : "not-allowed",
+                borderRadius: '50%',
+                border: 'none',
+                cursor: canSend ? 'pointer' : 'not-allowed',
                 background: canSend ? T.accent : T.surfaceAlt,
-                color: canSend ? "white" : T.muted,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                color: canSend ? 'white' : T.muted,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <SendIcon />
@@ -956,7 +900,7 @@ export function ConversationScreen({
                 color: T.muted,
               }}
             >
-              {uploading ? "Uploading…" : "Syncing…"}
+              {uploading ? 'Uploading…' : 'Syncing…'}
             </div>
           )}
         </div>

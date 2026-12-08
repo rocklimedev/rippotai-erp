@@ -20,17 +20,6 @@ export class NotificationForClientService {
     });
   }
 
-  async notifyClientUpdated(client: Client, actorId: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'client',
-      entity_id: client.id,
-      excludedUserId: actorId,
-      type: NotificationType.CLIENT_UPDATED,
-      title: 'Client Updated',
-      message: `Client "${client.name}" has been updated.`,
-    });
-  }
-
   async notifyClientDeleted(
     clientName: string,
     actorId: string,

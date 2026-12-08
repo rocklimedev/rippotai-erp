@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const planOfActionsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -7,44 +7,44 @@ export const planOfActionsApi = baseApi.injectEndpoints({
     // =========================
 
     findAllPlanOfActions: builder.query({
-      query: () => "/plan-of-actions",
-      providesTags: ["PlanOfActions"],
+      query: () => ({ url: '/plan-of-actions', params: { view: 'list' }, timeout: 15000 }),
+      providesTags: ['PlanOfActions'],
     }),
 
     createPlanOfAction: builder.mutation({
       query: (body) => ({
-        url: "/plan-of-actions",
-        method: "POST",
+        url: '/plan-of-actions',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
 
     findPlanOfActionsByProject: builder.query({
       query: (projectId) => `/plan-of-actions?project_id=${projectId}`,
-      providesTags: ["PlanOfActions"],
+      providesTags: ['PlanOfActions'],
     }),
 
     getPlanOfAction: builder.query({
       query: (id) => `/plan-of-actions/${id}`,
-      providesTags: ["PlanOfActions"],
+      providesTags: ['PlanOfActions'],
     }),
 
     updatePlanOfAction: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/plan-of-actions/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
 
     deletePlanOfAction: builder.mutation({
       query: (id) => ({
         url: `/plan-of-actions/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
 
     // =========================
@@ -54,10 +54,10 @@ export const planOfActionsApi = baseApi.injectEndpoints({
     replacePlanOfActionPhases: builder.mutation({
       query: ({ id, phases }) => ({
         url: `/plan-of-actions/${id}/phases`,
-        method: "PUT",
+        method: 'PUT',
         body: phases,
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
 
     // =========================
@@ -67,10 +67,10 @@ export const planOfActionsApi = baseApi.injectEndpoints({
     applyPlanOfActionTerms: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/plan-of-actions/${id}/terms`,
-        method: "PUT",
+        method: 'PUT',
         body,
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
 
     // =========================
@@ -80,9 +80,9 @@ export const planOfActionsApi = baseApi.injectEndpoints({
     publishPlanOfAction: builder.mutation({
       query: (id) => ({
         url: `/plan-of-actions/${id}/publish`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["PlanOfActions"],
+      invalidatesTags: ['PlanOfActions'],
     }),
   }),
 

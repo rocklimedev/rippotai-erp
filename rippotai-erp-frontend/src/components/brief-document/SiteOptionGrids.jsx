@@ -14,7 +14,13 @@ import {
 } from './site-options';
 
 /** PROJECT TYPE & SITE TYPE; `site` from resolveSite(). */
-export function ProjectTypeGrid({ site, widths = '58.9mm 58.9mm 1fr', itemGap, headGap, answer = true }) {
+export function ProjectTypeGrid({
+  site,
+  widths = '58.9mm 58.9mm 1fr',
+  itemGap,
+  headGap,
+  answer = true,
+}) {
   if (answer) return <WAnswer value={projectTypeAnswer(site)} style={{ marginBottom: '8mm' }} />;
   const columns = CATS.map(([cat, heading]) => ({
     heading,
@@ -22,7 +28,9 @@ export function ProjectTypeGrid({ site, widths = '58.9mm 58.9mm 1fr', itemGap, h
       label,
       checked:
         v === site.siteType ||
-        (kind === 'parent' && HOSPITALITY.includes(site.siteType) && site.category !== 'RESIDENTIAL'),
+        (kind === 'parent' &&
+          HOSPITALITY.includes(site.siteType) &&
+          site.category !== 'RESIDENTIAL'),
       indent: kind === 'sub',
       gap: kind === 'parent' ? (headGap ?? 2.6) : undefined,
     })),
@@ -41,7 +49,13 @@ export function ProjectTypeGrid({ site, widths = '58.9mm 58.9mm 1fr', itemGap, h
  * SITE CONDITION. headingBox: the Client Brief template prints "☐ Residential" headings; the Site
  * Recce / Scope of Work print plain headings (blank template only).
  */
-export function SiteConditionGrid({ site, headingBox = true, widths = '57mm 57mm 1fr', itemGap = 4.7, answer = true }) {
+export function SiteConditionGrid({
+  site,
+  headingBox = true,
+  widths = '57mm 57mm 1fr',
+  itemGap = 4.7,
+  answer = true,
+}) {
   if (answer) return <WAnswer value={siteConditionAnswer(site)} style={{ marginBottom: '8mm' }} />;
   return (
     <div>
@@ -52,7 +66,8 @@ export function SiteConditionGrid({ site, headingBox = true, widths = '57mm 57mm
         columns={CATS.map(([cat, heading]) => ({
           heading,
           headingBox,
-          headingChecked: site.category === cat || (site.conditionCategory === cat && has(site.condition)),
+          headingChecked:
+            site.category === cat || (site.conditionCategory === cat && has(site.condition)),
           items: CONDITION_GRID[cat].map(([v, label]) => ({
             label,
             checked: cat === site.conditionCategory && v === site.condition,

@@ -1,6 +1,8 @@
 /* Design Studio — drawing upload / register / detail. Page-scoped (ds-*), built on Quiet Studio tokens. */
 
 /* ---------- thumbnails ---------- */
+.ds-file-preview { display: inline-flex; flex: 0 0 auto; }
+.ds-file-preview .ds-thumb--img img { object-fit: contain; background: var(--surface); }
 .ds-thumb {
   position: relative; flex-shrink: 0; display: inline-grid; place-items: center;
   border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden;
@@ -195,9 +197,26 @@
 }
 .ds-register-folder:hover { border-color: var(--brand); background: var(--surface-2); }
 .ds-register-folder-icon { color: var(--brand); flex-shrink: 0; }
+.ds-register-empty-folders {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.ds-register-empty-folders summary {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px;
+  cursor: pointer; font-weight: 600; list-style: none;
+}
+.ds-register-empty-folders summary::-webkit-details-marker { display: none; }
+.ds-register-empty-folders summary svg { flex-shrink: 0; }
+.ds-register-empty-folders[open] summary svg { transform: rotate(90deg); }
+.ds-register-empty-folders ul { list-style: none; margin: 0; padding: 0; }
+.ds-register-empty-folders li { border-top: 1px solid var(--line); }
+.ds-register-empty-folders button {
+  display: block; width: 100%; min-height: 44px; padding: 8px 16px;
+  text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.ds-register-empty-folders button:hover { background: var(--surface-2); }
 .ds-register-entry-text { display: grid; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ds-register-entry-text a { color: var(--text); font-weight: 650; }
-.ds-register-entry-text a:hover { color: var(--brand); text-decoration: underline; }
+.ds-register-file-link { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; color: var(--text); }
+.ds-register-file-link:hover strong { color: var(--brand); text-decoration: underline; }
 .ds-register-entry-text > span { color: var(--text-2); font-size: var(--fs-cap); }
 .ds-register-files { list-style: none; margin: 0; padding: 0; }
 .ds-register-files > li { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
@@ -208,5 +227,37 @@
 /* Detail page */
 .ds-view { min-width: 0; }
 .ds-preview { background: var(--surface-2); border-radius: 12px; min-height: 480px; display: grid; place-items: center; overflow: hidden; }
-.ds-preview img { max-width: 100%; max-height: 72vh; object-fit: contain; display: block; }
-.inos-select.ds-status-select { width: auto; min-height: 30px; height: 30px; padding-block: 0; }
+.ds-review { width: 100%; min-width: 0; }
+.ds-review--interactive { position: relative; display: flex; flex-direction: column; background: var(--surface-2); }
+.ds-review--expanded { position: fixed; inset: 0; z-index: 1000; }
+.ds-review-stage { min-height: 0; }
+.ds-review-stage--pan { cursor: grab; }
+.ds-review-stage--pan:active { cursor: grabbing; }
+.ds-review--expanded .ds-review-stage { flex: 1; overflow: hidden; }
+.ds-review--expanded .pdf-preview,
+.ds-review--expanded .ds-review-image-scroll { height: 100%; max-height: none; }
+.ds-review--interactive .pdf-preview,
+.ds-review--interactive .ds-review-image-scroll { padding-bottom: var(--ds-review-dock-height, 68px); }
+.ds-review-dock {
+  position: absolute; z-index: 1; inset: auto 0 0; display: flex; justify-content: center;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom)); pointer-events: none;
+}
+.ds-review-tools {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px;
+  padding: 4px; max-width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: 0 5px 18px #0002; pointer-events: auto;
+}
+.ds-review-tools button { min-height: 44px; min-width: 44px; }
+.ds-review-tools output { min-width: 43px; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; }
+.ds-review-hint { margin: 0; padding: 8px 12px; color: var(--text-2); }
+.ds-review-image-scroll { max-height: 72vh; overflow: auto; padding: 12px; }
+.ds-review-sheet { position: relative; margin: 0 auto; }
+.ds-review-sheet img { display: block; width: 100%; height: auto; user-select: none; }
+.ds-review-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ds-review-overlay--active { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.ds-review-overlay polyline {
+  fill: none; stroke: #d50025; stroke-width: 3px; stroke-linecap: round;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none;
+}
+.ds-model-viewport { height: min(65vh, 640px); min-height: 260px; }
+.ds-model-viewport canvas { display: block; }

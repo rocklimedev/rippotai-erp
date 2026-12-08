@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CloudUpload, FileStack, Folder } from 'lucide-react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, ChevronRight, CloudUpload, Folder } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Card, EmptyState, Page, PageHeader, Pill, SearchInput, SelectInput } from '@/components/inos';
 import { useGetDocumentTypesQuery } from '@/api/documents/document.api';
 import { useApproveDrawingMutation, useGetDrawingsQuery } from '@/api/documents/drawing.api';
-import { useGetProjectsQuery } from '@/api/projects/project.api';
+import { useGetProjectOptionsQuery } from '@/api/projects/project.api';
 import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
 import { drawingFilterData, EMPTY_DRAWING_FILTERS, matchesDrawingFilters } from '@/components/projects/upload-docs/drawingFilters';
 import { asList } from '@/components/projects/upload-docs/uploadDocs';
-import { FileThumb } from './DrawingBits';
-import { createdAt, drawingPhaseCode, formatDate, PHASES, sortedRevisions, STATUSES, statusTone, updatedAt } from './drawingUtils';
+import FileThumbnail, { recordThumbnail } from './FileThumbnail';
+import { drawingPhaseCode, latestRevision, PHASES, sortedRevisions, STATUSES, statusTone, updatedAt } from './drawingUtils';
 import './drawings.css';
 
 const REGISTER_PATH = '/design/dock';
@@ -57,7 +57,7 @@ export default function DrawingsRegister() {
 
   const drawings = useGetDrawingsQuery(projectId ? { projectId } : {});
   const { data: typeData } = useGetDocumentTypesQuery({ targetType: 'DRAWING', isActive: true });
-  const { data: projectData } = useGetProjectsQuery({});
+  const { data: projectData } = useGetProjectOptionsQuery();
   const allDrawings = drawings.currentData ?? EMPTY;
   const rows = useMemo(
     () => phase ? allDrawings.filter((drawing) => drawingPhaseCode(drawing) === phase) : allDrawings,
@@ -103,6 +103,7 @@ export default function DrawingsRegister() {
         (!search || [
           drawing.drawingNumber, drawing.title, drawing.discipline, drawing.roomName,
           drawing.area?.name, projectNames.get(drawing.projectId), folder.name,
+          latestRevision(drawing)?.filename,
         ].some((value) => String(value ?? '').toLowerCase().includes(search)))
       ) folder.matching.push(drawing);
     }
@@ -112,29 +113,26 @@ export default function DrawingsRegister() {
 
   const folder = foldersById.get(folderId);
   const drawing = folder?.drawings.find(({ id }) => id === drawingId);
-  const revisions = sortedRevisions(drawing);
   const filtersActive = Boolean(query.trim() || status || Object.values(advancedFilters).some(Boolean));
-  const visibleFolders = filtersActive ? folders.filter((item) => item.matching.length) : folders;
-  const drawingName = drawing?.title || drawing?.drawingNumber || 'Untitled drawing';
+  const visibleFolders = folders.filter((item) => item.matching.length);
+  const emptyFolders = filtersActive ? [] : folders.filter((item) => !item.drawings.length);
 
-  function registerHref(nextFolder, nextDrawing, nextProject = projectId, nextPhase = phase) {
+  function registerHref(nextFolder, nextProject = projectId, nextPhase = phase) {
     const next = new URLSearchParams();
     if (nextProject) next.set('project', nextProject);
     if (nextPhase) next.set('phase', nextPhase);
     if (nextFolder) next.set('folder', nextFolder);
-    if (nextDrawing) next.set('drawing', nextDrawing);
     return next.toString() ? `${REGISTER_PATH}?${next}` : REGISTER_PATH;
   }
 
-  function detailsHref(revision) {
-    const next = new URLSearchParams({ back: registerHref(folder.id, drawing.id) });
-    if (revision) next.set('revision', revision.id);
-    return `/design-studio/${drawing.id}?${next}`;
+  function detailsHref(id) {
+    const next = new URLSearchParams({ back: registerHref(folder.id) });
+    return `/design-studio/${encodeURIComponent(id)}?${next}`;
   }
 
-  function openFolder(nextFolder, nextDrawing) {
+  function openFolder(nextFolder) {
     setShown(30);
-    navigate(registerHref(nextFolder, nextDrawing));
+    navigate(registerHref(nextFolder));
   }
 
   const uploadParams = new URLSearchParams();
@@ -149,7 +147,7 @@ export default function DrawingsRegister() {
     { label: 'Drawing register', to: registerHref() },
   ];
   if (folder) breadcrumbTrail.push({ label: folder.name, to: registerHref(folder.id) });
-  if (drawing) breadcrumbTrail.push({ label: drawingName });
+  if (drawing) return <Navigate to={detailsHref(drawing.id)} replace />;
 
   return (
     <Page>
@@ -159,8 +157,7 @@ export default function DrawingsRegister() {
         actions={<Button variant="primary" icon={CloudUpload} onClick={() => navigate(uploadHref)}>Upload drawings</Button>}
       />
 
-      {!drawing && (
-        <>
+      <>
           <div className="ds-filters">
             <SearchInput value={query} onChange={setQuery} placeholder="Search drawings…" />
             <SelectInput
@@ -169,7 +166,7 @@ export default function DrawingsRegister() {
               placeholder="All projects"
               onChange={(event) => {
                 setShown(30);
-                navigate(registerHref(folder?.id, undefined, event.target.value), { replace: true });
+                navigate(registerHref(folder?.id, event.target.value), { replace: true });
                 setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
               }}
             >
@@ -181,7 +178,7 @@ export default function DrawingsRegister() {
               placeholder="All phases"
               onChange={(event) => {
                 setShown(30);
-                navigate(registerHref(undefined, undefined, projectId, event.target.value), { replace: true });
+                navigate(registerHref(undefined, projectId, event.target.value), { replace: true });
                 setAdvancedFilters((filters) => ({ ...filters, area: '', category: '' }));
               }}
             >
@@ -197,34 +194,12 @@ export default function DrawingsRegister() {
             filters={advancedFilters}
             onChange={setAdvancedFilters}
           />
-        </>
-      )}
+      </>
 
       {drawings.isLoading || (drawings.isFetching && !drawings.currentData) ? (
         <Card><p role="status">Loading drawings…</p></Card>
       ) : drawings.isError ? (
         <Card><EmptyState title="Couldn't load drawings" action={<Button onClick={drawings.refetch}>Retry</Button>} /></Card>
-      ) : drawing ? (
-        <Card
-          title={drawingName}
-          subtitle={[drawing.drawingNumber, projectNames.get(drawing.projectId)].filter(Boolean).join(' · ')}
-          actions={<Button variant="secondary" onClick={() => navigate(detailsHref())}>Drawing details</Button>}
-        >
-          {revisions.length ? (
-            <ul className="ds-register-files" aria-label="Saved revisions">
-              {revisions.map((revision, index) => (
-                <li key={revision.id}>
-                  <FileThumb name={revision.filename} mime={revision.mime} size="sm" />
-                  <div className="ds-register-entry-text">
-                    <Link to={detailsHref(revision)}>{revision.filename || 'Drawing file'}</Link>
-                    <span>{[revision.revision && `Rev ${revision.revision}`, formatDate(createdAt(revision))].filter(Boolean).join(' · ')}</span>
-                  </div>
-                  {index === 0 && <Pill tone="info" size="sm">Latest</Pill>}
-                </li>
-              ))}
-            </ul>
-          ) : <EmptyState icon={FileStack} title="No revisions saved" />}
-        </Card>
       ) : folder?.matching.length ? (
         <Card flush>
           <ul className="ds-register-files" aria-label="Drawings in this category">
@@ -232,11 +207,13 @@ export default function DrawingsRegister() {
               const versions = sortedRevisions(item);
               return (
                 <li key={item.id} data-testid={`drawing-row-${item.id}`}>
-                  <Folder className="ds-register-folder-icon" size={22} aria-hidden="true" />
-                  <div className="ds-register-entry-text">
-                    <Link to={registerHref(folder.id, item.id)}>{item.title || item.drawingNumber || 'Untitled drawing'}</Link>
-                    <span>{[item.drawingNumber, projectNames.get(item.projectId), `${versions.length} ${versions.length === 1 ? 'revision' : 'revisions'}`].filter(Boolean).join(' · ')}</span>
-                  </div>
+                  <Link className="ds-register-file-link" to={detailsHref(item.id)}>
+                    <FileThumbnail file={recordThumbnail('drawing', item, versions[0])} />
+                    <span className="ds-register-entry-text">
+                      <strong>{item.title || item.drawingNumber || 'Untitled drawing'}</strong>
+                      <span>{[versions[0]?.filename || item.drawingNumber, projectNames.get(item.projectId), `${versions.length} ${versions.length === 1 ? 'revision' : 'revisions'}`].filter(Boolean).join(' · ')}</span>
+                    </span>
+                  </Link>
                   <Pill tone={statusTone(item.status)} size="sm">{item.status || 'Draft'}</Pill>
                   <ApproveDrawingButton drawing={item} latest={versions[0]} />
                 </li>
@@ -247,18 +224,45 @@ export default function DrawingsRegister() {
             <div className="ds-register-more"><Button variant="secondary" onClick={() => setShown(shown + 30)}>Show more</Button></div>
           )}
         </Card>
-      ) : !folder && visibleFolders.length ? (
-        <div className="ds-register-folders">
-          {visibleFolders.map((item) => (
-            <button type="button" className="ds-register-folder" key={item.id} onClick={() => openFolder(item.id)}>
-              <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />
-              <span className="ds-register-entry-text">
-                <strong>{item.name}</strong>
-                <span>{item.matching.length} {item.matching.length === 1 ? 'drawing' : 'drawings'}</span>
-              </span>
-            </button>
-          ))}
-        </div>
+      ) : !folder && (visibleFolders.length || emptyFolders.length) ? (
+        <>
+          {visibleFolders.length > 0 && (
+            <div className="ds-register-folders">
+              {visibleFolders.map((item) => {
+                const example = item.matching.find((record) => {
+                  const revision = latestRevision(record);
+                  return revision?.storageFilename || revision?.url;
+                });
+                return (
+                  <button type="button" className="ds-register-folder" key={item.id} onClick={() => openFolder(item.id)}>
+                    {example
+                      ? <FileThumbnail file={recordThumbnail('drawing', example)} />
+                      : <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />}
+                    <span className="ds-register-entry-text">
+                      <strong>{item.name}</strong>
+                      <span>{item.matching.length} {item.matching.length === 1 ? 'drawing' : 'drawings'}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {emptyFolders.length > 0 && (
+            <details className="ds-register-empty-folders" key={JSON.stringify([projectId, phase])}>
+              <summary>
+                <ChevronRight size={16} aria-hidden="true" />
+                {emptyFolders.length} empty {emptyFolders.length === 1 ? 'folder' : 'folders'}
+              </summary>
+              <ul>
+                {emptyFolders.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => openFolder(item.id)}>{item.name}</button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       ) : (
         <Card>
           <EmptyState

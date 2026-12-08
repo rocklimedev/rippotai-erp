@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { toast } from "sonner";
+import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
@@ -7,28 +7,28 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from "@/components/ui/dialog";
-import { useCreateUnitMutation } from "../../api/meta/unit.api";
-import { Button, Field, TextInput, TextArea } from "@/components/inos";
+} from '@/components/ui/dialog';
+import { useCreateUnitMutation } from '../../api/meta/unit.api';
+import { Button, Field, TextInput, TextArea } from '@/components/inos';
 
 export function AddUnitModal({ open, onClose, onCreated }) {
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [description, setDescription] = useState('');
   const [createUnit, { isLoading }] = useCreateUnitMutation();
 
   // Reset the form each time the modal is opened
   useEffect(() => {
     if (open) {
-      setName("");
-      setCode("");
-      setDescription("");
+      setName('');
+      setCode('');
+      setDescription('');
     }
   }, [open]);
 
   const handleSubmit = async () => {
     if (!name.trim() || !code.trim()) {
-      toast.error("Name and code are required");
+      toast.error('Name and code are required');
       return;
     }
     try {
@@ -37,14 +37,14 @@ export function AddUnitModal({ open, onClose, onCreated }) {
         code: code.trim(),
         description: description.trim() || undefined,
       }).unwrap();
-      toast.success("Unit added");
+      toast.success('Unit added');
       onCreated?.(unit);
       onClose(false);
     } catch (e) {
       if (e?.status === 409 || e?.originalStatus === 409) {
-        toast.error(e?.data?.message || "A unit with that code already exists.");
+        toast.error(e?.data?.message || 'A unit with that code already exists.');
       } else {
-        toast.error(e?.data?.message || "Failed to add unit");
+        toast.error(e?.data?.message || 'Failed to add unit');
       }
     }
   };
@@ -101,8 +101,13 @@ export function AddUnitModal({ open, onClose, onCreated }) {
           <Button variant="ghost" onClick={() => onClose(false)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={isLoading} data-testid="add-unit-submit">
-            {isLoading ? "Adding…" : "Add unit"}
+          <Button
+            variant="primary"
+            onClick={handleSubmit}
+            disabled={isLoading}
+            data-testid="add-unit-submit"
+          >
+            {isLoading ? 'Adding…' : 'Add unit'}
           </Button>
         </DialogFooter>
       </DialogContent>

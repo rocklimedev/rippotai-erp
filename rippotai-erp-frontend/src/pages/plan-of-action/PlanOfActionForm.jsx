@@ -12,7 +12,7 @@ import { useSharedProjectData } from '../../hooks/use-shared-project-data';
 
 import {
   useCreateProjectPhaseMutation,
-  useGetProjectsQuery,
+  useGetProjectOptionsQuery,
   useGetProjectPhasesQuery,
 } from '../../api/projects/project.api';
 import { useAuth } from '@/context/AuthContext';
@@ -254,7 +254,10 @@ export function PlanOfActionForm() {
      API QUERIES
   ============================================================ */
 
-  const { data: projects = [] } = useGetProjectsQuery();
+  const projectOptions = useGetProjectOptionsQuery(
+    { includeArchived: isEditMode },
+    { refetchOnReconnect: true },
+  );
 
   const {
     data: existingPlanOfAction,
@@ -1363,7 +1366,7 @@ Any variation in scope shall be treated as extra work.`,
       sections={POA_SECTIONS}
       values={values}
       onFieldChange={handleFieldChange}
-      projects={projects}
+      projectOptions={projectOptions}
       projectId={projectId}
       onProjectChange={changeProject}
       onSubmit={handleSubmit}
