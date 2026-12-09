@@ -122,8 +122,8 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       ) : !rows.length ? (
         <EmptyState icon={LayoutGrid} title="No drawings yet" />
       ) : (
-        <div className="inos-table-wrap">
-          <table className="inos-table" data-testid="project-drawings-table">
+        <div className="inos-table-wrap inos-table-wrap--stacked">
+          <table className="inos-table inos-table--stacked pj-drawings-table" role="table" data-testid="project-drawings-table">
             <thead>
               <tr>
                 <th>Drawing</th>
@@ -135,18 +135,18 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {rows.map(({ d, rev }) => {
                 return (
-                  <tr key={d.id}>
-                    <td>
+                  <tr key={d.id} role="row">
+                    <td className="inos-table__record">
                       <div style={{ fontWeight: 600 }}>{d.title}</div>
                       <div className="pj-muted" style={{ fontSize: 12 }}>
                         {d.drawingNumber}
                       </div>
                     </td>
-                    <td className="muted">{phaseLabel(d.phaseCode)}</td>
-                    <td>
+                    <td className="muted" data-column-label="Stage">{phaseLabel(d.phaseCode)}</td>
+                    <td data-column-label="Area Name">
                       {floors && access.can('drawings', 'update') ? (
                         <PlannerFloorSelect
                           floors={floors}
@@ -159,14 +159,14 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                         d.area?.name || 'Unassigned'
                       )}
                     </td>
-                    <td className="tabular">{rev?.revision || '—'}</td>
-                    <td>
+                    <td className="tabular" data-column-label="Rev">{rev?.revision || '—'}</td>
+                    <td data-column-label="Status">
                       <Pill tone={statusTone(d.status)} size="sm">
                         {d.status || 'Draft'}
                       </Pill>
                     </td>
-                    <td className="muted">{formatDay(rev?.created_at || d.updated_at)}</td>
-                    <td>
+                    <td className="muted" data-column-label="Date">{formatDay(rev?.created_at || d.updated_at)}</td>
+                    <td className="inos-table__actions">
                       <div className="pj-hub-actions">
                         <Button
                           variant="ghost"

@@ -263,7 +263,7 @@ export function PlannerWorkbook({
   };
 
   return (
-    <div className="planner-sheet-scroll">
+    <div className="planner-sheet-scroll" role="region" aria-label={`${view} planner worksheet`} tabIndex={0}>
       <section
         className="planner-sheet"
         style={{ minWidth: showRowActions ? 1380 : 1280 }}

@@ -234,8 +234,8 @@ export default function ApprovalQueue() {
                 </select>
               </div>
               {pending.length ? (
-                <div className="inos-table-wrap">
-                  <table className="inos-table dl-approval-table" role="table">
+                <div className="inos-table-wrap inos-table-wrap--stacked">
+                  <table className="inos-table inos-table--stacked" role="table">
                     <thead>
                       <tr>
                         <th>Document</th>
@@ -256,17 +256,17 @@ export default function ApprovalQueue() {
                         const file = canOpen ? approvalThumbnail(row) : null;
                         return (
                           <tr key={row.type + ':' + row.id} role="row">
-                            <td className="dl-approval-record">
+                            <td className="inos-table__record">
                               <div className="dl-name-with-thumbnail">
                                 {file && <FileThumbnail file={file} />}
                                 {canOpen ? <Link to={path}>{code}</Link> : code}
                               </div>
                             </td>
-                            <td data-approval-label="Project">{row.project_name || '—'}</td>
-                            <td data-approval-label="Submitted by">{row.submitted_by_name || '—'}</td>
-                            <td data-approval-label="Waiting since">{fmtDate(row.since) || '—'}</td>
-                            <td className="dl-approval-status" data-approval-label="Status">{prettyStatus(row.status)}</td>
-                            <td data-approval-label="Approver">
+                            <td data-column-label="Project">{row.project_name || '—'}</td>
+                            <td data-column-label="Submitted by">{row.submitted_by_name || '—'}</td>
+                            <td data-column-label="Waiting since">{fmtDate(row.since) || '—'}</td>
+                            <td className="inos-table__status" data-column-label="Status">{prettyStatus(row.status)}</td>
+                            <td data-column-label="Approver">
                               {assignment || <Pill tone="warn">Unassigned</Pill>}{' '}
                               <Button
                                 variant="ghost"
@@ -277,7 +277,7 @@ export default function ApprovalQueue() {
                                 Assign
                               </Button>
                             </td>
-                            <td className="dl-approval-review">
+                            <td className="inos-table__actions">
                               {row.can_decide && (
                                 <ReviewMenu
                                   type={row.type}

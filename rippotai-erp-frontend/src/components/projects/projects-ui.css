@@ -779,6 +779,20 @@ button.pj-list-item:hover {
   justify-content: flex-end;
   flex-wrap: nowrap;
 }
+@container inos-table (max-width: 840px) {
+  .pj-drawings-table .inos-table__actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+  .pj-drawings-table .pj-hub-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pj-drawings-table .pj-hub-actions .inos-btn {
+    min-height: 44px;
+  }
+}
 .pj-drawings-toolbar .inos-search {
   flex-shrink: 0;
   width: 240px;

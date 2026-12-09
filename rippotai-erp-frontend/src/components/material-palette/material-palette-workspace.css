@@ -49,6 +49,26 @@
   width: 100%;
 }
 
+.material-palette-table .material-palette-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@container inos-table (max-width: 840px) {
+  .material-palette-grid .material-palette-table {
+    min-width: 0;
+  }
+  .material-palette-cell input {
+    min-width: 0;
+  }
+  .material-palette-table .material-palette-amount {
+    text-align: left;
+  }
+  .material-palette-table .inos-btn {
+    min-height: 44px;
+  }
+}
+
 .material-palette-image {
   display: grid;
   gap: 8px;

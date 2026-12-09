@@ -353,12 +353,12 @@ function PaletteEditor({ projectId }) {
           )}
         </div>
         <div
-          className="material-palette-grid"
+          className="material-palette-grid inos-table-wrap--stacked"
           role="region"
           aria-label={`Materials in ${space.name}`}
           tabIndex={0}
         >
-          <table className="mps-table material-palette-table">
+          <table className="mps-table material-palette-table inos-table--stacked" role="table">
             <thead>
               <tr className="mps-table__head">
                 <th scope="col" className="mps-c">
@@ -377,20 +377,21 @@ function PaletteEditor({ projectId }) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {!space.materials.length && (
-                <tr>
-                  <td colSpan={fields.length + 3} className="mps-c mps-empty">
+                <tr role="row">
+                  <td colSpan={fields.length + 3} className="mps-c mps-empty inos-table__record">
                     No materials in this space yet.
                   </td>
                 </tr>
               )}
               {space.materials.map((material, index) => (
-                <tr key={index} className="mps-row">
-                  <td className="mps-c mps-sno">{index + 1}</td>
+                <tr key={index} className="mps-row" role="row">
+                  <td className="mps-c mps-sno inos-table__record">Material {index + 1}</td>
                   {fields.map(([key, label, maxLength]) => (
                     <td
                       key={key}
+                      data-column-label={label}
                       className={`mps-c material-palette-cell material-palette-cell--${key}`}
                     >
                       {canEdit ? (
@@ -408,10 +409,10 @@ function PaletteEditor({ projectId }) {
                       )}
                     </td>
                   ))}
-                  <td className="mps-c is-num">
+                  <td className="mps-c material-palette-amount" data-column-label="Amount">
                     {amounts[index] === null ? '—' : money.format(amounts[index])}
                   </td>
-                  <td className="mps-c">
+                  <td className="mps-c inos-table__actions">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -428,8 +429,8 @@ function PaletteEditor({ projectId }) {
                 </tr>
               ))}
               {canEdit && (
-                <tr>
-                  <td colSpan={fields.length + 3} className="mps-c">
+                <tr role="row">
+                  <td colSpan={fields.length + 3} className="mps-c inos-table__record">
                     <Button
                       size="sm"
                       icon={Plus}
@@ -447,7 +448,7 @@ function PaletteEditor({ projectId }) {
       </Card>
       {selectedMaterial && (
         <Dialog open onOpenChange={(open) => !open && !busy && setRowIndex(null)}>
-          <DialogContent className="sm:max-w-2xl">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle>{selectedMaterial.name || 'Material details'}</DialogTitle>
             </DialogHeader>

@@ -315,8 +315,8 @@ export default function DocumentListPage({
           action={!hasAdvancedFilters && !archived && !q ? createAction : null}
         />
       ) : (
-        <div className="inos-table-wrap">
-          <table className="inos-table dl-table dl-approval-table" role="table" data-testid="doc-list-table">
+        <div className="inos-table-wrap inos-table-wrap--stacked">
+          <table className="inos-table dl-table inos-table--stacked" role="table" data-testid="doc-list-table">
             <thead>
               <tr>
                 <th className="dl-col-sno">S.No</th>
@@ -340,8 +340,8 @@ export default function DocumentListPage({
                     !e.target.closest('button, a, .dl-review') && go(viewTo, onView, r)
                   }
                 >
-                  <td className="dl-col-sno tabular" data-approval-label="S.No">{i + 1}</td>
-                  <td className="dl-name dl-approval-record">
+                  <td className="dl-col-sno tabular" data-column-label="S.No">{i + 1}</td>
+                  <td className="dl-name inos-table__record">
                     <div className={renderThumbnail ? 'dl-name-with-thumbnail' : undefined}>
                       {renderThumbnail?.(r.raw)}
                       <button
@@ -355,7 +355,7 @@ export default function DocumentListPage({
                     </div>
                   </td>
                   {nameColumn && (
-                    <td className="dl-project-cell" data-approval-label={nameColumn}>
+                    <td className="dl-project-cell" data-column-label={nameColumn}>
                       <button
                         type="button"
                         className="dl-link dl-link--plain"
@@ -365,8 +365,8 @@ export default function DocumentListPage({
                       </button>
                     </td>
                   )}
-                  <td className="dl-date dl-col-date" data-approval-label="Date">{fmtDate(r.updatedAt)}</td>
-                  <td className="dl-col-status dl-approval-status" data-approval-label={onOpenRevisions ? 'Revision / Status' : 'Status'}>
+                  <td className="dl-date dl-col-date" data-column-label="Date">{fmtDate(r.updatedAt)}</td>
+                  <td className="dl-col-status inos-table__status" data-column-label={onOpenRevisions ? 'Revision / Status' : 'Status'}>
                     {r.revisionLabel && (
                       <Button
                         size="sm"
@@ -384,7 +384,7 @@ export default function DocumentListPage({
                       toneFor={toneFor}
                     />
                   </td>
-                  <td className="dl-col-review dl-approval-review">
+                  <td className="dl-col-review inos-table__actions">
                     <div className="dl-review-cell">
                       <ReviewMenu
                         type={type}

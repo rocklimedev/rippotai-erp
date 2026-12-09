@@ -772,6 +772,75 @@ button.inos-stat:hover {
 .inos-table tbody tr.is-clickable {
   cursor: pointer;
 }
+.inos-table-wrap--stacked {
+  container: inos-table / inline-size;
+}
+@container inos-table (max-width: 840px) {
+  .inos-table--stacked,
+  .inos-table--stacked tbody {
+    display: block;
+  }
+  .inos-table--stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .inos-table--stacked tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+    padding: 14px;
+  }
+  .inos-table--stacked tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .inos-table-wrap--stacked .inos-table--stacked tbody td {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .inos-table--stacked [data-column-label]::before {
+    content: attr(data-column-label);
+    content: attr(data-column-label) / "";
+    display: block;
+    margin-bottom: 3px;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .inos-table__record {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .inos-table__status {
+    grid-column: 1;
+    order: 1;
+  }
+  .inos-table__actions {
+    grid-column: 2;
+    order: 1;
+    align-self: end;
+    justify-self: end;
+  }
+  .inos-table--stacked .inos-pill {
+    height: auto;
+    min-height: 24px;
+    padding-block: 4px;
+    white-space: normal;
+  }
+  .inos-table--stacked .inos-pill__dot {
+    flex-shrink: 0;
+  }
+}
+
 .inos-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

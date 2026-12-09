@@ -139,20 +139,13 @@ function Board({ tasks, onOpen, onMove }) {
     e.dataTransfer.effectAllowed = 'move';
   };
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(5, minmax(220px, 1fr))',
-        gap: 12,
-        overflowX: 'auto',
-        paddingBottom: 4,
-      }}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 pb-1">
       {TASK_STATUSES.map((s) => {
         const col = tasks.filter((t) => t.status === s.value);
         return (
           <div
             key={s.value}
+            className="min-w-0 lg:min-h-80"
             data-testid={`board-col-${s.value}`}
             onDragOver={(e) => {
               e.preventDefault();
@@ -171,7 +164,6 @@ function Board({ tasks, onOpen, onMove }) {
               border: '1px solid var(--line)',
               borderRadius: 'var(--r-lg)',
               padding: 10,
-              minHeight: 320,
               display: 'flex',
               flexDirection: 'column',
               gap: 8,
