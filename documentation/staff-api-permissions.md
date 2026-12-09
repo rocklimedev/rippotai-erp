@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
+There are 1003 routes, 964 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -43,6 +43,7 @@ There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
 | plan-of-action | `plan-of-actions:create`, `plan-of-actions:delete`, `plan-of-actions:publish`, `plan-of-actions:read`, `plan-of-actions:update` |
 | process-workflow | `gates:create`, `gates:read`, `workflow-library:assign`, `workflow-library:create`, `workflow-library:delete`, `workflow-library:deliver`, `workflow-library:read`, `workflow-library:update`, `workflow-progress:create`, `workflow-progress:read`, `workflow-progress:sign-off`, `workflow-progress:update`, `workflow-timeline:read`, `workflow:create`, `workflow:read`, `workflow:update` |
 | procurement-quotations | `procurement-quotations:create`, `procurement-quotations:delete`, `procurement-quotations:read`, `procurement-quotations:update`, `purchase-orders:create`, `work-orders:create` |
+| project-templates | `templates:open` |
 | projects | `command-center:approve`, `command-center:authority`, `command-center:complete`, `command-center:read`, `command-center:refresh`, `command-center:review`, `command-center:upload`, `dashboard:read`, `documents:read`, `drawings:read`, `project-dashboard:read`, `project-planners:create`, `project-planners:delete`, `project-planners:generate`, `project-planners:read`, `project-planners:update`, `project-types:create`, `project-types:delete`, `project-types:read`, `project-types:update`, `projects-phases:create`, `projects-phases:delete`, `projects-phases:read`, `projects-phases:update`, `projects:create`, `projects:delete`, `projects:read`, `projects:restore`, `projects:update` |
 | rbac | `apps:create`, `apps:delete`, `apps:read`, `apps:update`, `permissions:create`, `permissions:delete`, `permissions:read`, `permissions:update`, `rbac:create`, `rbac:delete`, `rbac:read`, `rbac:update`, `role-apps:assign`, `role-apps:grant`, `role-apps:read`, `role-apps:revoke`, `role-apps:update`, `role-permissions:assign`, `role-permissions:grant`, `role-permissions:read`, `role-permissions:revoke` |
 | reki | `site-recces:create`, `site-recces:delete`, `site-recces:read`, `site-recces:restore`, `site-recces:update`, `site-recces:upload` |
@@ -244,6 +245,8 @@ There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
 | doc-flow | `GET /document-reviews/pending/count` | DocumentApprovalsController.count | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/pending` | DocumentApprovalsController.pending | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/capabilities` | DocumentReviewsController.capabilities | `documents:read` | staff |
+| doc-flow | `POST /document-reviews/comments/:type/:id` | DocumentReviewsController.comment | `documents:read` | staff |
+| doc-flow | `GET /document-reviews/comments/:type/:id` | DocumentReviewsController.comments | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/context` | DocumentReviewsController.context | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/existing` | DocumentReviewsController.existing | `documents:read` | staff |
 | doc-flow | `GET /document-reviews` | DocumentReviewsController.list | `documents:read` | staff |
@@ -300,6 +303,7 @@ There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
 | documents | `GET /drawings/:id/revisions/:revisionId/download` | DrawingsController.downloadRevision | `drawings:read` | staff |
 | documents | `GET /drawings` | DrawingsController.findAll | `drawings:read` | staff |
 | documents | `GET /drawings/:id` | DrawingsController.findOne | `drawings:read` | staff |
+| documents | `POST /drawings/:id/revisions/:revisionId/issue-for-construction` | DrawingsController.issueForConstruction | `documents:approve` | staff |
 | documents | `GET /drawings/:id/revisions` | DrawingsController.listRevisions | `drawings:read` | staff |
 | documents | `DELETE /drawings/:id` | DrawingsController.remove | `drawings:delete` | staff |
 | documents | `DELETE /drawings/:id/revisions/:revisionId` | DrawingsController.removeRevision | `drawings:delete` | staff |
@@ -535,6 +539,7 @@ There are 999 routes, 960 staff routes and 381 assignable staff capabilities.
 | procurement-quotations | `PATCH /procurement-quotations/:id/status` | ProcurementQuotationsController.status | `procurement-quotations:update` | staff |
 | procurement-quotations | `PUT /procurement-quotations/:id` | ProcurementQuotationsController.update | `procurement-quotations:update` | staff |
 | procurement-quotations | `GET /procurement-quotations/:id/versions/:version` | ProcurementQuotationsController.version | `procurement-quotations:read` | staff |
+| project-templates | `POST /project-files/:projectId/:kind/:id/archive` | ProjectFilesController.archive | `templates:open` | staff |
 | project-templates | `GET /project-files/:projectId/:kind/:id/download` | ProjectFilesController.download | `templates:open` | account (scoped) |
 | project-templates | `GET /project-files/:projectId` | ProjectFilesController.list | `templates:open` | account (scoped) |
 | project-templates | `GET /project-files` | ProjectFilesController.projects | `templates:open` | account (scoped) |
