@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
@@ -6,7 +6,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Download, Edit3, FileText } from 'lucide-react';
 
 import { useGetBoqByIdQuery } from '@/api/boq/boq.api';
-import { Page, PageHeader, Button, EmptyState, Segmented } from '@/components/inos';
+import { Page, PageHeader, Button, EmptyState, Segmented, SelectInput } from '@/components/inos';
 import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import { usePrintPdf } from '@/hooks/use-print-pdf';
 import { isBoqDisabled } from '@/hooks/constants';
@@ -21,6 +21,16 @@ const MODES = [
   { value: 'review', label: 'Review' },
   { value: 'print', label: 'Print layout' },
 ];
+const COPY_OPTIONS = Object.entries(BOQ_VARIANTS).map(([value, label]) => ({ value, label }));
+const PHONE_VIEW = '(max-width: 767px)';
+
+function subscribeToPhoneView(notify) {
+  const query = window.matchMedia(PHONE_VIEW);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
+
+const isPhoneView = () => window.matchMedia(PHONE_VIEW).matches;
 
 // BOQ preview. "Review" reads the BOQ on screen (sections, search, totals) from the same model
 // as the PDF. "Print layout" shows the A4 pages that Download PDF produces for the chosen copy.
@@ -32,6 +42,7 @@ export default function BoqPreview() {
   const base = pathname.startsWith('/ledger') ? '/ledger/boq' : '/boq';
   const [variant, setVariant] = useState('client');
   const [mode, setMode] = useState('review');
+  const phoneView = useSyncExternalStore(subscribeToPhoneView, isPhoneView);
   const documentRef = useRef(null);
   const { currentData: boq, isLoading, isError } = useGetBoqByIdQuery(id);
   const canEdit = usePermission('boq', 'update');
@@ -71,7 +82,8 @@ export default function BoqPreview() {
     );
   }
 
-  const printError = mode === 'print' && pdf.error;
+  const showPrint = !phoneView && mode === 'print';
+  const printError = showPrint && pdf.error;
 
   return (
     <Page>
@@ -98,15 +110,19 @@ export default function BoqPreview() {
       <RecordContext type="boq" id={id} locked={isBoqDisabled(boq)} />
 
       <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <Segmented value={mode} onChange={setMode} options={MODES} />
-        <Segmented
-          value={variant}
-          onChange={setVariant}
-          options={Object.entries(BOQ_VARIANTS).map(([value, label]) => ({ value, label }))}
-        />
+        {phoneView ? (
+          <SelectInput aria-label="BOQ copy" value={variant} onChange={(event) => setVariant(event.target.value)}>
+            {COPY_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </SelectInput>
+        ) : (
+          <>
+            <Segmented value={mode} onChange={setMode} options={MODES} />
+            <Segmented value={variant} onChange={setVariant} options={COPY_OPTIONS} />
+          </>
+        )}
       </div>
 
-      {mode === 'print' ? (
+      {showPrint ? (
         <DocumentPdfPreview pdf={pdf} title="BOQ" />
       ) : (
         <BoqReview boq={boq} variant={variant} />

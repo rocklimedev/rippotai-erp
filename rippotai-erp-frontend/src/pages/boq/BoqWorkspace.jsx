@@ -1,5 +1,6 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import ShareDocument from '@/components/record-context/ShareDocument';
+import BoqReview from '@/components/commerce-documents/BoqReview';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import BoqDocument, {
@@ -885,7 +886,14 @@ export default function BoqWorkspace() {
             <p className="text-[13px] text-[#6B7B7C]" data-testid="boq-read-only">
               You have view access to this BOQ. Editing requires BOQ edit permission.
             </p>
-            <BoqDocument boq={boq} variant="internal" />
+            <div className="boq-workspace-reader">
+              <div className="boq-workspace-reader__screen">
+                <BoqReview boq={boq} variant="internal" />
+              </div>
+              <div className="boq-workspace-reader__print">
+                <BoqDocument boq={boq} variant="internal" />
+              </div>
+            </div>
           </>
         )}
       </main>

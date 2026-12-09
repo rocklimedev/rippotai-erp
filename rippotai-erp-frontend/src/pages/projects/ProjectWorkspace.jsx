@@ -609,7 +609,7 @@ export default function ProjectWorkspace() {
       {tab === 'drawings' && <ProjectDrawingsTab projectId={id} />}
       {tab === 'documents' && <ProjectDocumentsHub project={p} />}
 
-      {tab === 'access' && <ProjectAccessTab key={id} project={p} />}
+      {tab === 'access' && <ProjectAccessTab key={id} project={p} refresh={refetchProject} />}
 
       <ShareClientModal
         open={shareModal}

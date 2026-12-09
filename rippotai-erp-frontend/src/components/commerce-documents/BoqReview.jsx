@@ -174,14 +174,14 @@ export default function BoqReview({ boq, variant = 'client' }) {
               {showPrice && <span className="bq-section__sum">{g.subtotal}</span>}
             </button>
             {open && (
-              <div className="inos-table-wrap">
-                <table className="bq-table">
+              <div className="inos-table-wrap inos-table-wrap--stacked">
+                <table className="bq-table inos-table--stacked" role="table" aria-label={`${g.name} line items`}>
                   <colgroup>
                     <col style={{ width: 48 }} />
                     <col />
+                    <col style={{ width: 90 }} />
+                    <col style={{ width: 90 }} />
                     {showPrice && <col style={{ width: 110 }} />}
-                    <col style={{ width: 90 }} />
-                    <col style={{ width: 90 }} />
                     {showPrice && <col style={{ width: 130 }} />}
                   </colgroup>
                   <thead>
@@ -194,11 +194,11 @@ export default function BoqReview({ boq, variant = 'client' }) {
                       {showPrice && <th className="num">Amount</th>}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody role="rowgroup">
                     {g.rows.map((r) => (
-                      <tr key={r.sno}>
+                      <tr key={r.sno} role="row">
                         <td className="sno">{r.sno}</td>
-                        <td>
+                        <td className="bq-table__item inos-table__record">
                           {r.description}
                           {(r.remarks || r.location) && (
                             <span className="muted">
@@ -206,10 +206,10 @@ export default function BoqReview({ boq, variant = 'client' }) {
                             </span>
                           )}
                         </td>
-                        <td className="num">{r.qty}</td>
-                        <td>{r.unit}</td>
-                        {showPrice && <td className="num">{r.rate}</td>}
-                        {showPrice && <td className="num">{r.amount}</td>}
+                        <td className="num" data-column-label="Quantity">{r.qty}</td>
+                        <td data-column-label="Unit">{r.unit || '—'}</td>
+                        {showPrice && <td className="num" data-column-label="Rate">{r.rate || '—'}</td>}
+                        {showPrice && <td className="num bq-table__amount" data-column-label="Amount">{r.amount}</td>}
                       </tr>
                     ))}
                   </tbody>
