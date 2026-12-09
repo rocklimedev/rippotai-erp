@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const scopeOfWorkApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -8,42 +8,42 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
 
     createScopeCategory: builder.mutation({
       query: (body) => ({
-        url: "/scope-of-work/categories",
-        method: "POST",
+        url: '/scope-of-work/categories',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ScopeCategories"],
+      invalidatesTags: ['ScopeCategories'],
     }),
 
     getScopeCategories: builder.query({
       query: () => ({
-        url: "/scope-of-work/categories",
+        url: '/scope-of-work/categories',
       }),
-      providesTags: ["ScopeCategories"],
+      providesTags: ['ScopeCategories'],
     }),
 
     getScopeCategory: builder.query({
       query: (id) => ({
         url: `/scope-of-work/categories/${id}`,
       }),
-      providesTags: ["ScopeCategories"],
+      providesTags: ['ScopeCategories'],
     }),
 
     updateScopeCategory: builder.mutation({
       query: ({ id, body }) => ({
         url: `/scope-of-work/categories/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["ScopeCategories"],
+      invalidatesTags: ['ScopeCategories'],
     }),
 
     deleteScopeCategory: builder.mutation({
       query: (id) => ({
         url: `/scope-of-work/categories/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ScopeCategories"],
+      invalidatesTags: ['ScopeCategories'],
     }),
 
     // =========================================================
@@ -53,41 +53,41 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     createProjectSpace: builder.mutation({
       query: ({ projectId, body }) => ({
         url: `/scope-of-work/projects/${projectId}/spaces`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ProjectSpaces"],
+      invalidatesTags: ['ProjectSpaces'],
     }),
 
     getProjectSpaces: builder.query({
       query: (projectId) => ({
         url: `/scope-of-work/projects/${projectId}/spaces`,
       }),
-      providesTags: ["ProjectSpaces"],
+      providesTags: ['ProjectSpaces'],
     }),
 
     getProjectSpace: builder.query({
       query: (id) => ({
         url: `/scope-of-work/spaces/${id}`,
       }),
-      providesTags: ["ProjectSpaces"],
+      providesTags: ['ProjectSpaces'],
     }),
 
     updateProjectSpace: builder.mutation({
       query: ({ id, body }) => ({
         url: `/scope-of-work/spaces/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["ProjectSpaces"],
+      invalidatesTags: ['ProjectSpaces'],
     }),
 
     deleteProjectSpace: builder.mutation({
       query: (id) => ({
         url: `/scope-of-work/spaces/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ProjectSpaces"],
+      invalidatesTags: ['ProjectSpaces'],
     }),
 
     // =========================================================
@@ -97,25 +97,25 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     addCategoryToProject: builder.mutation({
       query: ({ projectId, body }) => ({
         url: `/scope-of-work/projects/${projectId}/categories`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ProjectScopeCategories"],
+      invalidatesTags: ['ProjectScopeCategories'],
     }),
 
     getProjectCategories: builder.query({
       query: (projectId) => ({
         url: `/scope-of-work/projects/${projectId}/categories`,
       }),
-      providesTags: ["ProjectScopeCategories"],
+      providesTags: ['ProjectScopeCategories'],
     }),
 
     removeCategoryFromProject: builder.mutation({
       query: (id) => ({
         url: `/scope-of-work/project-categories/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ProjectScopeCategories"],
+      invalidatesTags: ['ProjectScopeCategories'],
     }),
 
     // =========================================================
@@ -125,41 +125,41 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     createScopeItem: builder.mutation({
       query: ({ projectId, body }) => ({
         url: `/scope-of-work/projects/${projectId}/items`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ScopeItems"],
+      invalidatesTags: ['ScopeItems'],
     }),
 
     getScopeItems: builder.query({
       query: (projectId) => ({
         url: `/scope-of-work/projects/${projectId}/items`,
       }),
-      providesTags: ["ScopeItems"],
+      providesTags: ['ScopeItems'],
     }),
 
     getScopeItem: builder.query({
       query: (id) => ({
         url: `/scope-of-work/items/${id}`,
       }),
-      providesTags: ["ScopeItems"],
+      providesTags: ['ScopeItems'],
     }),
 
     updateScopeItem: builder.mutation({
       query: ({ id, body }) => ({
         url: `/scope-of-work/items/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["ScopeItems"],
+      invalidatesTags: ['ScopeItems'],
     }),
 
     deleteScopeItem: builder.mutation({
       query: (id) => ({
         url: `/scope-of-work/items/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ScopeItems"],
+      invalidatesTags: ['ScopeItems'],
     }),
 
     // =========================================================
@@ -175,10 +175,10 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     createScopeOfWork: builder.mutation({
       query: ({ projectId, body }) => ({
         url: `/scope-of-work/projects/${projectId}`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ScopeOfWork"],
+      invalidatesTags: ['ScopeOfWork'],
     }),
 
     /**
@@ -189,9 +189,11 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
      */
     getScopeOfWork: builder.query({
       query: () => ({
-        url: "/scope-of-work",
+        url: '/scope-of-work',
+        params: { view: 'list' },
+        timeout: 15000,
       }),
-      providesTags: ["ScopeOfWork"],
+      providesTags: ['ScopeOfWork'],
     }),
 
     /**
@@ -204,7 +206,7 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
       query: (id) => ({
         url: `/scope-of-work/by-id/${id}`,
       }),
-      providesTags: ["ScopeOfWork"],
+      providesTags: ['ScopeOfWork'],
     }),
 
     /**
@@ -223,17 +225,17 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
      */
     getScopeOfWorkByProject: builder.query({
       query: (projectId) => `/scope-of-work/projects/${projectId}`,
-      providesTags: ["ScopeOfWork"],
+      providesTags: ['ScopeOfWork'],
     }),
 
     // in scope-of-work.api.ts
     createCompleteScopeOfWork: builder.mutation({
       query: ({ projectId, body }) => ({
         url: `/scope-of-work/projects/${projectId}/complete`, // adjust path to match your controller
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ScopeOfWork", "ProjectSpaces", "ScopeItems"],
+      invalidatesTags: ['ScopeOfWork', 'ProjectSpaces', 'ScopeItems'],
     }),
 
     /**
@@ -245,10 +247,10 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     updateScopeOfWork: builder.mutation({
       query: ({ id, body }) => ({
         url: `/scope-of-work/by-id/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["ScopeOfWork"],
+      invalidatesTags: ['ScopeOfWork'],
     }),
 
     /**
@@ -260,9 +262,9 @@ export const scopeOfWorkApi = baseApi.injectEndpoints({
     deleteScopeOfWork: builder.mutation({
       query: (id) => ({
         url: `/scope-of-work/by-id/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ScopeOfWork"],
+      invalidatesTags: ['ScopeOfWork'],
     }),
   }),
 

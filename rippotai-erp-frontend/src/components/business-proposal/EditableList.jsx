@@ -1,13 +1,13 @@
-import React from "react";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import React from 'react';
+import { Plus, Trash2, GripVertical } from 'lucide-react';
 
-import { Input } from "../ui/Field";
+import { Input } from '../ui/Field';
 
 export default function EditableList({
   items = [],
   onChange,
-  placeholder = "New item",
-  addLabel = "Add item",
+  placeholder = 'New item',
+  addLabel = 'Add item',
   disabled = false,
   maxItems,
 }) {
@@ -42,11 +42,10 @@ export default function EditableList({
       return;
     }
 
-    onChange([...list, ""]);
+    onChange([...list, '']);
   };
 
-  const canAdd =
-    !disabled && (maxItems === undefined || list.length < maxItems);
+  const canAdd = !disabled && (maxItems === undefined || list.length < maxItems);
 
   return (
     <div className="space-y-2">
@@ -60,7 +59,7 @@ export default function EditableList({
 
           <GripVertical
             className={`h-4 w-4 shrink-0 ${
-              disabled ? "text-[var(--muted)] opacity-50" : "text-[var(--sage)]"
+              disabled ? 'text-[var(--muted)] opacity-50' : 'text-[var(--sage)]'
             }`}
             aria-hidden="true"
           />
@@ -68,7 +67,7 @@ export default function EditableList({
           {/* Input */}
 
           <Input
-            value={item ?? ""}
+            value={item ?? ''}
             onChange={(event) => update(index, event.target.value)}
             placeholder={placeholder}
             disabled={disabled}
@@ -93,9 +92,7 @@ export default function EditableList({
           EMPTY STATE
       ====================================================== */}
 
-      {list.length === 0 && (
-        <p className="py-2 text-sm text-[var(--muted)]">No items added yet.</p>
-      )}
+      {list.length === 0 && <p className="py-2 text-sm text-[var(--muted)]">No items added yet.</p>}
 
       {/* ======================================================
           ADD
@@ -117,9 +114,7 @@ export default function EditableList({
       ====================================================== */}
 
       {maxItems !== undefined && list.length >= maxItems && (
-        <p className="text-xs text-[var(--muted)]">
-          Maximum of {maxItems} items reached.
-        </p>
+        <p className="text-xs text-[var(--muted)]">Maximum of {maxItems} items reached.</p>
       )}
     </div>
   );

@@ -1,12 +1,12 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const projectBriefsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     uploadBriefReferenceImage: builder.mutation({
       query: (file) => {
         const body = new FormData();
-        body.append("file", file);
-        return { url: "/project-briefs/reference-images", method: "POST", body };
+        body.append('file', file);
+        return { url: '/project-briefs/reference-images', method: 'POST', body };
       },
     }),
     // =========================================================
@@ -15,10 +15,10 @@ export const projectBriefsApi = baseApi.injectEndpoints({
 
     getProjectBriefs: builder.query({
       query: (projectId) => ({
-        url: "/project-briefs",
+        url: '/project-briefs',
         params: projectId ? { projectId } : undefined,
       }),
-      providesTags: ["ProjectBriefs"],
+      providesTags: ['ProjectBriefs'],
     }),
 
     // =========================================================
@@ -29,7 +29,7 @@ export const projectBriefsApi = baseApi.injectEndpoints({
       query: (projectId) => ({
         url: `/project-briefs/project/${projectId}/latest`,
       }),
-      providesTags: ["ProjectBriefs"],
+      providesTags: ['ProjectBriefs'],
     }),
 
     // =========================================================
@@ -40,7 +40,7 @@ export const projectBriefsApi = baseApi.injectEndpoints({
       query: (id) => ({
         url: `/project-briefs/${id}`,
       }),
-      providesTags: ["ProjectBriefs"],
+      providesTags: ['ProjectBriefs'],
     }),
 
     // =========================================================
@@ -49,11 +49,20 @@ export const projectBriefsApi = baseApi.injectEndpoints({
 
     createProjectBrief: builder.mutation({
       query: (body) => ({
-        url: "/project-briefs",
-        method: "POST",
+        url: '/project-briefs',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["ProjectBriefs", "ProjectDocumentPhase", "CommandCenterKpis", "CommandCenterPortfolio", "CommandCenterProjectPhases", "CommandCenterDocuments", "CommandCenterActions", "CommandCenterGates"],
+      invalidatesTags: [
+        'ProjectBriefs',
+        'ProjectDocumentPhase',
+        'CommandCenterKpis',
+        'CommandCenterPortfolio',
+        'CommandCenterProjectPhases',
+        'CommandCenterDocuments',
+        'CommandCenterActions',
+        'CommandCenterGates',
+      ],
     }),
 
     // =========================================================
@@ -63,10 +72,19 @@ export const projectBriefsApi = baseApi.injectEndpoints({
     updateProjectBrief: builder.mutation({
       query: ({ id, body }) => ({
         url: `/project-briefs/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["ProjectBriefs", "ProjectDocumentPhase", "CommandCenterKpis", "CommandCenterPortfolio", "CommandCenterProjectPhases", "CommandCenterDocuments", "CommandCenterActions", "CommandCenterGates"],
+      invalidatesTags: [
+        'ProjectBriefs',
+        'ProjectDocumentPhase',
+        'CommandCenterKpis',
+        'CommandCenterPortfolio',
+        'CommandCenterProjectPhases',
+        'CommandCenterDocuments',
+        'CommandCenterActions',
+        'CommandCenterGates',
+      ],
     }),
 
     // =========================================================
@@ -76,13 +94,21 @@ export const projectBriefsApi = baseApi.injectEndpoints({
     updateProjectBriefStatus: builder.mutation({
       query: ({ id, status }) => ({
         url: `/project-briefs/${id}/status`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           status,
-
         },
       }),
-      invalidatesTags: ["ProjectBriefs", "ProjectDocumentPhase", "CommandCenterKpis", "CommandCenterPortfolio", "CommandCenterProjectPhases", "CommandCenterDocuments", "CommandCenterActions", "CommandCenterGates"],
+      invalidatesTags: [
+        'ProjectBriefs',
+        'ProjectDocumentPhase',
+        'CommandCenterKpis',
+        'CommandCenterPortfolio',
+        'CommandCenterProjectPhases',
+        'CommandCenterDocuments',
+        'CommandCenterActions',
+        'CommandCenterGates',
+      ],
     }),
 
     // =========================================================
@@ -92,9 +118,18 @@ export const projectBriefsApi = baseApi.injectEndpoints({
     createProjectBriefVersion: builder.mutation({
       query: (id) => ({
         url: `/project-briefs/${id}/new-version`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["ProjectBriefs", "ProjectDocumentPhase", "CommandCenterKpis", "CommandCenterPortfolio", "CommandCenterProjectPhases", "CommandCenterDocuments", "CommandCenterActions", "CommandCenterGates"],
+      invalidatesTags: [
+        'ProjectBriefs',
+        'ProjectDocumentPhase',
+        'CommandCenterKpis',
+        'CommandCenterPortfolio',
+        'CommandCenterProjectPhases',
+        'CommandCenterDocuments',
+        'CommandCenterActions',
+        'CommandCenterGates',
+      ],
     }),
 
     // =========================================================
@@ -104,9 +139,18 @@ export const projectBriefsApi = baseApi.injectEndpoints({
     deleteProjectBrief: builder.mutation({
       query: (id) => ({
         url: `/project-briefs/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["ProjectBriefs", "ProjectDocumentPhase", "CommandCenterKpis", "CommandCenterPortfolio", "CommandCenterProjectPhases", "CommandCenterDocuments", "CommandCenterActions", "CommandCenterGates"],
+      invalidatesTags: [
+        'ProjectBriefs',
+        'ProjectDocumentPhase',
+        'CommandCenterKpis',
+        'CommandCenterPortfolio',
+        'CommandCenterProjectPhases',
+        'CommandCenterDocuments',
+        'CommandCenterActions',
+        'CommandCenterGates',
+      ],
     }),
   }),
 

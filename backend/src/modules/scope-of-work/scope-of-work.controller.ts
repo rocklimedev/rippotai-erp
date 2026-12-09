@@ -11,6 +11,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Req,
   StreamableFile,
 } from '@nestjs/common';
@@ -208,8 +209,8 @@ export class ScopeOfWorkController {
   }
   @RequirePermission('scope-of-work:read')
   @Get()
-  getAllScopeOfWork() {
-    return this.scopeOfWorkService.getAllScopeOfWork();
+  getAllScopeOfWork(@Query('view') view?: string) {
+    return this.scopeOfWorkService.getAllScopeOfWork(view === 'list');
   }
   /**
    * Get Scope of Work by its own ID

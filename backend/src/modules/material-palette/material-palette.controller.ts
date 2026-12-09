@@ -1,6 +1,19 @@
 import {
-  BadRequestException, Body, Controller, ForbiddenException, Get, Header, NotFoundException,
-  Param, ParseUUIDPipe, Post, Put, Req, UploadedFile, UseGuards, UseInterceptors,
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Header,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { QueryTypes } from 'sequelize';
@@ -21,39 +34,67 @@ type ActorRequest = { user: CurrentUserPayload };
 
 @Controller('material-palettes/:projectId')
 export class MaterialPaletteController {
-  constructor(@InjectConnection() private readonly db: Sequelize, private readonly cdn: CdnService) {}
+  constructor(
+    @InjectConnection() private readonly db: Sequelize,
+    private readonly cdn: CdnService,
+  ) {}
 
-  private async assertAccess(projectId: string, actor: CurrentUserPayload, action: 'read' | 'update') {
+  private async assertAccess(
+    projectId: string,
+    actor: CurrentUserPayload,
+    action: 'read' | 'update',
+  ) {
     assertProjectAccess(projectId);
     if (!canOpenProjectDocumentRoute(actor, '/design/material-palette')) {
       throw new ForbiddenException('Material Palette is unavailable');
     }
-    const type = await DocumentType.findOne({ where: { code: 'DES_MATERIAL_PALETTE' } });
+    const type = await DocumentType.findOne({
+      where: { code: 'DES_MATERIAL_PALETTE' },
+    });
     assertDocumentTypeAccess(actor, type?.id, action);
-    if (!await Project.findByPk(projectId, { attributes: ['id'] })) {
+    if (!(await Project.findByPk(projectId, { attributes: ['id'] }))) {
       throw new NotFoundException('Project not found');
     }
   }
 
   private imageKeys(spaces: SaveMaterialPaletteDto['spaces']) {
-    return [...new Set(spaces.flatMap((space) => space.materials.flatMap(
-      (material) => [material.materialImage, material.locationImage].filter((key): key is string => !!key),
-    )))];
+    return [
+      ...new Set(
+        spaces.flatMap((space) =>
+          space.materials.flatMap((material) =>
+            [material.materialImage, material.locationImage].filter(
+              (key): key is string => !!key,
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   @RequirePermission('documents:read')
   @Get()
   @Header('Cache-Control', 'private, no-store')
-  async read(@Param('projectId', ParseUUIDPipe) projectId: string, @Req() { user }: ActorRequest) {
+  async read(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Req() { user }: ActorRequest,
+  ) {
     await this.assertAccess(projectId, user, 'read');
-    const [row] = await this.db.query<{ spaces: SaveMaterialPaletteDto['spaces'] | string }>(
+    const [row] = await this.db.query<{
+      spaces: SaveMaterialPaletteDto['spaces'] | string;
+    }>(
       'SELECT spaces FROM project_material_palettes WHERE project_id = :projectId',
       { replacements: { projectId }, type: QueryTypes.SELECT },
     );
-    const spaces = typeof row?.spaces === 'string' ? JSON.parse(row.spaces) as SaveMaterialPaletteDto['spaces'] : row?.spaces ?? [];
-    const images = Object.fromEntries(this.imageKeys(spaces).map(
-      (key) => [key, signFileReference(`private-file://${key}`)],
-    ));
+    const spaces =
+      typeof row?.spaces === 'string'
+        ? (JSON.parse(row.spaces) as SaveMaterialPaletteDto['spaces'])
+        : (row?.spaces ?? []);
+    const images = Object.fromEntries(
+      this.imageKeys(spaces).map((key) => [
+        key,
+        signFileReference(`private-file://${key}`),
+      ]),
+    );
     return { spaces, images };
   }
 
@@ -65,8 +106,12 @@ export class MaterialPaletteController {
     @Body() { spaces }: SaveMaterialPaletteDto,
   ) {
     await this.assertAccess(projectId, user, 'update');
-    if (spaces.reduce((count, space) => count + space.materials.length, 0) > 120) {
-      throw new BadRequestException('A palette can contain up to 120 materials.');
+    if (
+      spaces.reduce((count, space) => count + space.materials.length, 0) > 120
+    ) {
+      throw new BadRequestException(
+        'A palette can contain up to 120 materials.',
+      );
     }
     const keys = this.imageKeys(spaces);
     if (keys.length) {
@@ -75,7 +120,9 @@ export class MaterialPaletteController {
         { replacements: { projectId, keys }, type: QueryTypes.SELECT },
       );
       if (images.length !== keys.length) {
-        throw new BadRequestException('Select images uploaded to this project palette.');
+        throw new BadRequestException(
+          'Select images uploaded to this project palette.',
+        );
       }
     }
     await this.db.query(
@@ -104,6 +151,9 @@ export class MaterialPaletteController {
       'INSERT INTO project_material_palette_images (storage_key, project_id) VALUES (:filename, :projectId)',
       { replacements: { filename, projectId } },
     );
-    return { key: filename, url: signFileReference(`private-file://${filename}`) };
+    return {
+      key: filename,
+      url: signFileReference(`private-file://${filename}`),
+    };
   }
 }

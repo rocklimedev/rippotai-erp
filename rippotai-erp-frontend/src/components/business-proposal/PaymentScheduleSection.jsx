@@ -1,24 +1,12 @@
-import MonthlyMilestoneBuilder from "@/components/payments/MonthlyMilestoneBuilder";
-import React, { useMemo } from "react";
-import {
-  CircleDollarSign,
-  Trash2,
-  Plus,
-  AlertTriangle,
-  CheckCircle2,
-} from "lucide-react";
+import MonthlyMilestoneBuilder from '@/components/payments/MonthlyMilestoneBuilder';
+import React, { useMemo } from 'react';
+import { CircleDollarSign, Trash2, Plus, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 
 /* ============================================================
    ACTUAL PAYMENT SCHEDULE FROM PROPOSAL
@@ -26,45 +14,45 @@ import { Button } from "@/components/ui/button";
 
 const DEFAULT_MILESTONES = [
   {
-    code: "M1",
-    name: "Booking & mobilisation",
-    trigger: "On signing, before site start",
+    code: 'M1',
+    name: 'Booking & mobilisation',
+    trigger: 'On signing, before site start',
     share: 15,
   },
   {
-    code: "M2",
-    name: "MEP & waterproofing",
-    trigger: "Before Phase 01 mobilises",
+    code: 'M2',
+    name: 'MEP & waterproofing',
+    trigger: 'Before Phase 01 mobilises',
     share: 20,
   },
   {
-    code: "M3",
-    name: "Tiling & POP",
-    trigger: "Before Phase 02 mobilises",
+    code: 'M3',
+    name: 'Tiling & POP',
+    trigger: 'Before Phase 02 mobilises',
     share: 20,
   },
   {
-    code: "M4",
-    name: "Mill work & joinery",
-    trigger: "Before Phase 03 mobilises",
+    code: 'M4',
+    name: 'Mill work & joinery',
+    trigger: 'Before Phase 03 mobilises',
     share: 20,
   },
   {
-    code: "M5",
-    name: "Fixtures & fittings",
-    trigger: "Before Phase 04 mobilises",
+    code: 'M5',
+    name: 'Fixtures & fittings',
+    trigger: 'Before Phase 04 mobilises',
     share: 10,
   },
   {
-    code: "M6",
-    name: "Paint & polish",
-    trigger: "Before Phase 05 mobilises",
+    code: 'M6',
+    name: 'Paint & polish',
+    trigger: 'Before Phase 05 mobilises',
     share: 10,
   },
   {
-    code: "M7",
-    name: "Snagging & handover",
-    trigger: "On closure of the signed snag list",
+    code: 'M7',
+    name: 'Snagging & handover',
+    trigger: 'On closure of the signed snag list',
     share: 5,
   },
 ];
@@ -75,45 +63,45 @@ const DEFAULT_MILESTONES = [
 
 const DEFAULT_KEY_TERMS = [
   {
-    id: "invoicing-due-date",
-    label: "Invoicing and due date",
-    value: "Payment due within three working days of invoice",
+    id: 'invoicing-due-date',
+    label: 'Invoicing and due date',
+    value: 'Payment due within three working days of invoice',
   },
   {
-    id: "mode-of-payment",
-    label: "Mode of payment",
+    id: 'mode-of-payment',
+    label: 'Mode of payment',
     value:
-      "NEFT, RTGS or cheque to the Rippotai account only. No cash, and no payment to anyone at site",
+      'NEFT, RTGS or cheque to the Rippotai account only. No cash, and no payment to anyone at site',
   },
   {
-    id: "taxes",
-    label: "Taxes",
-    value: "All figures exclusive of GST",
+    id: 'taxes',
+    label: 'Taxes',
+    value: 'All figures exclusive of GST',
   },
   {
-    id: "delay-in-release",
-    label: "Delay in release",
-    value: "Beyond seven days, work may pause. Timeline extends day for day",
+    id: 'delay-in-release',
+    label: 'Delay in release',
+    value: 'Beyond seven days, work may pause. Timeline extends day for day',
   },
   {
-    id: "variations",
-    label: "Variations",
-    value: "Quoted in writing, billed 100% in advance",
+    id: 'variations',
+    label: 'Variations',
+    value: 'Quoted in writing, billed 100% in advance',
   },
   {
-    id: "retention",
-    label: "Retention",
-    value: "Final 5% held until the snag list is signed",
+    id: 'retention',
+    label: 'Retention',
+    value: 'Final 5% held until the snag list is signed',
   },
   {
-    id: "title-of-materials",
-    label: "Title of materials",
-    value: "Passes to the Client on full milestone payment",
+    id: 'title-of-materials',
+    label: 'Title of materials',
+    value: 'Passes to the Client on full milestone payment',
   },
   {
-    id: "jurisdiction",
-    label: "Jurisdiction",
-    value: "Settled amicably, failing which courts at Delhi",
+    id: 'jurisdiction',
+    label: 'Jurisdiction',
+    value: 'Settled amicably, failing which courts at Delhi',
   },
 ];
 
@@ -158,10 +146,7 @@ function normalizeKeyTerms(keyTerms) {
 ============================================================ */
 
 export default function PaymentScheduleSection({ data, onChange }) {
-  const milestones = useMemo(
-    () => data ? normalizeMilestones(data.milestones) : [],
-    [data],
-  );
+  const milestones = useMemo(() => (data ? normalizeMilestones(data.milestones) : []), [data]);
   const keyTerms = normalizeKeyTerms(data?.keyTerms);
 
   const normalizedData = {
@@ -175,11 +160,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
   ============================================================ */
 
   const totalShare = useMemo(
-    () =>
-      milestones.reduce(
-        (sum, milestone) => sum + Number(milestone.share || 0),
-        0,
-      ),
+    () => milestones.reduce((sum, milestone) => sum + Number(milestone.share || 0), 0),
     [milestones],
   );
 
@@ -207,8 +188,10 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
     next[index] = {
       ...next[index],
-      [key]: key === "share" ? Number(value) : value,
-      ...(key === "share" ? { amount: Math.round(Number(data.totalContractValue || 0) * Number(value)) / 100 } : {}),
+      [key]: key === 'share' ? Number(value) : value,
+      ...(key === 'share'
+        ? { amount: Math.round(Number(data.totalContractValue || 0) * Number(value)) / 100 }
+        : {}),
     };
 
     updateData({
@@ -230,8 +213,8 @@ export default function PaymentScheduleSection({ data, onChange }) {
         ...milestones,
         {
           code: `M${nextNumber}`,
-          name: "",
-          trigger: "",
+          name: '',
+          trigger: '',
           share: 0,
         },
       ],
@@ -288,8 +271,8 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
         <div className="rounded-lg border bg-muted/40 p-4">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Use stage-based milestones, monthly installments, or a combination.
-            The combined payment shares should add up to 100%.
+            Use stage-based milestones, monthly installments, or a combination. The combined payment
+            shares should add up to 100%.
           </p>
         </div>
 
@@ -297,13 +280,31 @@ export default function PaymentScheduleSection({ data, onChange }) {
             MILESTONES
         ==================================================== */}
 
-        <MonthlyMilestoneBuilder totalShare={totalShare} contractValue={data.totalContractValue}
+        <MonthlyMilestoneBuilder
+          totalShare={totalShare}
+          contractValue={data.totalContractValue}
           existingCodes={milestones.map((m) => m.code)}
-          canReplace={milestones.every((m) => (!m.status || m.status === "PENDING") && !Number(m.paidAmount) && !m.invoiceDate)}
-          onGenerate={(rows, replace) => updateData({ milestones: [ ...(replace ? [] : milestones),
-            ...rows.map((row) => ({ code: row.code, name: row.title, description: row.description, trigger: row.releaseTrigger,
-              dueDate: row.dueDate, share: row.percentage, amount: row.amount, status: "PENDING" })),
-          ] })} />
+          canReplace={milestones.every(
+            (m) => (!m.status || m.status === 'PENDING') && !Number(m.paidAmount) && !m.invoiceDate,
+          )}
+          onGenerate={(rows, replace) =>
+            updateData({
+              milestones: [
+                ...(replace ? [] : milestones),
+                ...rows.map((row) => ({
+                  code: row.code,
+                  name: row.title,
+                  description: row.description,
+                  trigger: row.releaseTrigger,
+                  dueDate: row.dueDate,
+                  share: row.percentage,
+                  amount: row.amount,
+                  status: 'PENDING',
+                })),
+              ],
+            })
+          }
+        />
         <div className="space-y-3">
           {/* DESKTOP TABLE */}
 
@@ -340,9 +341,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                     <td className="p-3">
                       <Input
                         value={milestone.code}
-                        onChange={(event) =>
-                          updateMilestone(index, "code", event.target.value)
-                        }
+                        onChange={(event) => updateMilestone(index, 'code', event.target.value)}
                       />
                     </td>
 
@@ -350,9 +349,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                       <Input
                         value={milestone.name}
                         placeholder="Milestone"
-                        onChange={(event) =>
-                          updateMilestone(index, "name", event.target.value)
-                        }
+                        onChange={(event) => updateMilestone(index, 'name', event.target.value)}
                       />
                     </td>
 
@@ -360,11 +357,15 @@ export default function PaymentScheduleSection({ data, onChange }) {
                       <Input
                         value={milestone.trigger}
                         placeholder="Release trigger"
-                        onChange={(event) =>
-                          updateMilestone(index, "trigger", event.target.value)
-                        }
+                        onChange={(event) => updateMilestone(index, 'trigger', event.target.value)}
                       />
-                      <Input type="date" aria-label={`Due date for ${milestone.name || milestone.code}`} className="mt-2" value={(milestone.dueDate || "").slice(0, 10)} onChange={(event) => updateMilestone(index, "dueDate", event.target.value)} />
+                      <Input
+                        type="date"
+                        aria-label={`Due date for ${milestone.name || milestone.code}`}
+                        className="mt-2"
+                        value={(milestone.dueDate || '').slice(0, 10)}
+                        onChange={(event) => updateMilestone(index, 'dueDate', event.target.value)}
+                      />
                     </td>
 
                     <td className="p-3">
@@ -373,9 +374,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                         min="0"
                         max="100"
                         value={milestone.share}
-                        onChange={(event) =>
-                          updateMilestone(index, "share", event.target.value)
-                        }
+                        onChange={(event) => updateMilestone(index, 'share', event.target.value)}
                         className="text-right"
                       />
                     </td>
@@ -402,14 +401,9 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
           <div className="space-y-3 md:hidden">
             {milestones.map((milestone, index) => (
-              <div
-                key={milestone.id || milestone.code || index}
-                className="rounded-lg border p-4"
-              >
+              <div key={milestone.id || milestone.code || index} className="rounded-lg border p-4">
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="text-sm font-semibold">
-                    Milestone {index + 1}
-                  </span>
+                  <span className="text-sm font-semibold">Milestone {index + 1}</span>
 
                   <Button
                     type="button"
@@ -428,9 +422,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
                     <Input
                       value={milestone.code}
-                      onChange={(event) =>
-                        updateMilestone(index, "code", event.target.value)
-                      }
+                      onChange={(event) => updateMilestone(index, 'code', event.target.value)}
                     />
                   </div>
 
@@ -442,9 +434,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                       min="0"
                       max="100"
                       value={milestone.share}
-                      onChange={(event) =>
-                        updateMilestone(index, "share", event.target.value)
-                      }
+                      onChange={(event) => updateMilestone(index, 'share', event.target.value)}
                     />
                   </div>
                 </div>
@@ -455,23 +445,24 @@ export default function PaymentScheduleSection({ data, onChange }) {
                   <Input
                     value={milestone.name}
                     placeholder="Milestone"
-                    onChange={(event) =>
-                      updateMilestone(index, "name", event.target.value)
-                    }
+                    onChange={(event) => updateMilestone(index, 'name', event.target.value)}
                   />
                 </div>
 
                 <div className="mt-3 space-y-2">
                   <Label>Due date</Label>
-                  <Input type="date" aria-label={`Mobile due date for ${milestone.name || milestone.code}`} value={(milestone.dueDate || "").slice(0, 10)} onChange={(event) => updateMilestone(index, "dueDate", event.target.value)} />
+                  <Input
+                    type="date"
+                    aria-label={`Mobile due date for ${milestone.name || milestone.code}`}
+                    value={(milestone.dueDate || '').slice(0, 10)}
+                    onChange={(event) => updateMilestone(index, 'dueDate', event.target.value)}
+                  />
                   <Label>Release trigger</Label>
 
                   <Input
                     value={milestone.trigger}
                     placeholder="Release trigger"
-                    onChange={(event) =>
-                      updateMilestone(index, "trigger", event.target.value)
-                    }
+                    onChange={(event) => updateMilestone(index, 'trigger', event.target.value)}
                   />
                 </div>
               </div>
@@ -496,7 +487,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
           <div
             className={`flex items-center gap-2 text-sm font-semibold ${
-              isComplete ? "text-primary" : "text-amber-600 dark:text-amber-500"
+              isComplete ? 'text-primary' : 'text-amber-600 dark:text-amber-500'
             }`}
           >
             {isComplete ? (
@@ -529,13 +520,8 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {keyTerms.map((term, index) => (
-              <div
-                key={term.id || term.label || index}
-                className="rounded-lg border p-4"
-              >
-                <Label className="mb-2 block text-sm font-semibold">
-                  {term.label}
-                </Label>
+              <div key={term.id || term.label || index} className="rounded-lg border p-4">
+                <Label className="mb-2 block text-sm font-semibold">{term.label}</Label>
 
                 <Input
                   value={term.value}
@@ -556,8 +542,8 @@ export default function PaymentScheduleSection({ data, onChange }) {
           </p>
 
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            The full sixteen-clause Payment Schedule is issued as a separate
-            document and forms part of the Agreement.
+            The full sixteen-clause Payment Schedule is issued as a separate document and forms part
+            of the Agreement.
           </p>
         </div>
       </CardContent>

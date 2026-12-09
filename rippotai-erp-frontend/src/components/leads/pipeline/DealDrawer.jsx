@@ -25,7 +25,14 @@ import {
   FolderPlus,
   Users,
   Pencil,
+  MoreHorizontal,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Button,
   Card,
@@ -249,8 +256,14 @@ export default function DealDrawer({
     }
   };
 
+  // Deleting a deal is irreversible and takes its notes, tasks and history with it,
+  // so it is confirmed with the deal named and a danger-styled button.
   const remove = async () => {
-    if (!(await appConfirm(`Delete “${deal.title}”? Notes, tasks and history go with it.`))) return;
+    const confirmed = await appConfirm(
+      `“${deal.title}” will be deleted with its notes, tasks and history. This can't be undone.`,
+      { title: 'Delete deal?', confirmLabel: 'Delete deal', tone: 'danger' },
+    );
+    if (!confirmed) return;
     try {
       await deleteLead(dealId).unwrap();
       toast.success('Deal deleted');
@@ -348,14 +361,28 @@ export default function DealDrawer({
                     Edit
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={Trash2}
-                  onClick={remove}
-                  aria-label="Delete deal"
-                  title="Delete deal"
-                />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={MoreHorizontal}
+                      aria-label="More actions"
+                      title="More actions"
+                      data-testid="drawer-more"
+                    />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-[180px]">
+                    <DropdownMenuItem
+                      onSelect={remove}
+                      data-testid="drawer-delete"
+                      className="gap-2 text-[var(--bad-fg)] focus:text-[var(--bad-fg)]"
+                    >
+                      <Trash2 size={15} aria-hidden />
+                      Delete deal…
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <DrawerClose asChild>
                   <Button variant="ghost" size="sm" icon={X} aria-label="Close" />
                 </DrawerClose>

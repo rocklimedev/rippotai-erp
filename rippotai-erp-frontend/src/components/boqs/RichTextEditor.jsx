@@ -1,13 +1,25 @@
-import React, { useEffect, useRef } from "react";
-import { cleanRichText } from "@/lib/rich-text";
-import "./rich-text.css";
+import React, { useEffect, useRef } from 'react';
+import { cleanRichText } from '@/lib/rich-text';
+import './rich-text.css';
 
-export function RichText({ value, className = "", as: Tag = "div" }) {
-  return <Tag className={`boq-rich-content ${className}`} dangerouslySetInnerHTML={{ __html: cleanRichText(value) }} />;
+export function RichText({ value, className = '', as: Tag = 'div' }) {
+  return (
+    <Tag
+      className={`boq-rich-content ${className}`}
+      dangerouslySetInnerHTML={{ __html: cleanRichText(value) }}
+    />
+  );
 }
 
 // DOM-owned while typing: server refreshes must not move the selection or erase a draft.
-export function RichTextEditor({ value = "", onChange, onSave, disabled, label = "Notes", testid }) {
+export function RichTextEditor({
+  value = '',
+  onChange,
+  onSave,
+  disabled,
+  label = 'Notes',
+  testid,
+}) {
   const ref = useRef(null);
   const timer = useRef(null);
   const pending = useRef(null);
@@ -22,7 +34,8 @@ export function RichTextEditor({ value = "", onChange, onSave, disabled, label =
     }
   };
   useEffect(() => {
-    if (ref.current && document.activeElement !== ref.current) ref.current.innerHTML = cleanRichText(value);
+    if (ref.current && document.activeElement !== ref.current)
+      ref.current.innerHTML = cleanRichText(value);
   }, [value]);
   useEffect(() => () => flush(), []);
   const change = () => {
@@ -37,12 +50,44 @@ export function RichTextEditor({ value = "", onChange, onSave, disabled, label =
   const bold = () => {
     if (disabled) return;
     ref.current.focus();
-    document.execCommand("bold", false);
+    document.execCommand('bold', false);
     change();
   };
-  return <div className="boq-rich-editor">
-    <div className="boq-rich-toolbar"><button type="button" aria-label={`Bold ${label}`} title="Bold (Ctrl+B)" disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={bold}><strong>B</strong></button><span>Bold · Enter for a new line</span></div>
-    <div ref={ref} role="textbox" aria-label={label} aria-multiline="true" aria-readonly={disabled || undefined} contentEditable={!disabled} suppressContentEditableWarning className="boq-rich-content boq-rich-input" data-testid={testid} onInput={change} onBlur={flush}
-      onPaste={(e) => { e.preventDefault(); if (disabled) return; const text = e.clipboardData.getData("text/plain"); document.execCommand("insertText", false, text); change(); }} />
-  </div>;
+  return (
+    <div className="boq-rich-editor">
+      <div className="boq-rich-toolbar">
+        <button
+          type="button"
+          aria-label={`Bold ${label}`}
+          title="Bold (Ctrl+B)"
+          disabled={disabled}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={bold}
+        >
+          <strong>B</strong>
+        </button>
+        <span>Bold · Enter for a new line</span>
+      </div>
+      <div
+        ref={ref}
+        role="textbox"
+        aria-label={label}
+        aria-multiline="true"
+        aria-readonly={disabled || undefined}
+        contentEditable={!disabled}
+        suppressContentEditableWarning
+        className="boq-rich-content boq-rich-input"
+        data-testid={testid}
+        onInput={change}
+        onBlur={flush}
+        onPaste={(e) => {
+          e.preventDefault();
+          if (disabled) return;
+          const text = e.clipboardData.getData('text/plain');
+          document.execCommand('insertText', false, text);
+          change();
+        }}
+      />
+    </div>
+  );
 }

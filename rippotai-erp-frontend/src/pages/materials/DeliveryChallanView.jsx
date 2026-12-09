@@ -255,6 +255,24 @@ export default function DeliveryChallanView() {
       className: 'border-amber-200 bg-amber-50 text-amber-700',
     },
 
+    IN_TRANSIT: {
+      label: 'In transit',
+      icon: Truck,
+      className: 'border-amber-200 bg-amber-50 text-amber-700',
+    },
+
+    RECEIVED: {
+      label: 'Received',
+      icon: CheckCircle2,
+      className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    },
+
+    CANCELLED: {
+      label: 'Cancelled',
+      icon: XCircle,
+      className: 'border-red-200 bg-red-50 text-red-700',
+    },
+
     PARTIALLY_ACCEPTED: {
       label: 'Partially Accepted',
       icon: AlertCircle,
@@ -280,7 +298,11 @@ export default function DeliveryChallanView() {
     },
   };
 
-  const currentStatus = statusConfig[challan?.status] || statusConfig.PENDING;
+  const currentStatus = statusConfig[String(challan?.status || '').toUpperCase()] || {
+    label: 'Unknown',
+    icon: AlertCircle,
+    className: 'border-slate-200 bg-slate-50 text-slate-700',
+  };
 
   const StatusIcon = currentStatus.icon;
 
@@ -435,7 +457,7 @@ export default function DeliveryChallanView() {
 
                   <Badge variant="outline" className={`gap-1.5 ${currentStatus.className}`}>
                     <StatusIcon size={13} />
-                    {currentStatus.label}
+                    Receiving: {currentStatus.label}
                   </Badge>
                 </div>
 

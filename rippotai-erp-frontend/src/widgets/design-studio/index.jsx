@@ -234,3 +234,152 @@ export const DesignRecentActivity = () => {
     </WidgetShell>
   );
 };
+
+/* ============================================================
+   DESIGNER-FIRST WIDGETS
+   What a designer acts on (sheets to review, dated tasks, where each
+   project stands) instead of headline counts. Same feed, no new endpoint.
+============================================================ */
+
+const DAY_MS = 86400000;
+
+const startOfDay = (value) => {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+/** Whole days from today to the given date (negative = overdue). */
+const daysUntil = (value) => {
+  const due = startOfDay(value);
+  if (!due) return null;
+  return Math.round((due - startOfDay(new Date())) / DAY_MS);
+};
+
+const dueLabel = (value) => {
+  const days = daysUntil(value);
+  if (days === null) return "No due date";
+  if (days < 0) return `Overdue ${-days}d`;
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  return `Due ${formatDate(value)}`;
+};
+
+const timeAgo = (value) => {
+  if (!value) return "";
+  const ms = Date.now() - new Date(value).getTime();
+  if (Number.isNaN(ms)) return "";
+  const mins = Math.max(1, Math.round(ms / 60000));
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs} hr ago`;
+  return `${Math.round(hrs / 24)} d ago`;
+};
+
+const ListBody = ({ empty, children, count }) =>
+  count ? (
+    <div className="flex flex-col h-full min-h-0 overflow-y-auto divide-y" style={{ borderColor: "var(--line)" }}>
+      {children}
+    </div>
+  ) : (
+    <div className="text-[12.5px] py-6 text-center" style={{ color: "var(--text-3)" }}>
+      {empty}
+    </div>
+  );
+
+const RowTitle = ({ children }) => (
+  <div title={typeof children === "string" ? children : undefined} className="text-[13px] font-semibold truncate" style={{ color: "var(--text)" }}>
+    {children}
+  </div>
+);
+
+const RowMeta = ({ children, style }) => (
+  <div title={typeof children === "string" ? children : undefined} className="text-[11.5px] truncate" style={{ color: "var(--text-3)", ...style }}>
+    {children}
+  </div>
+);
+
+/** Drawings waiting on a reviewer: sheet, where it sits, who sent it, how long it has waited. */
+export const DesignReviewQueue = () => {
+  const d = useEndpoint("/design-studio/dashboard");
+  const items = (d?.approvals || []).slice(0, 8);
+  return (
+    <WidgetShell title="Drawings to review" href="/design/dock">
+      <ListBody count={items.length} empty="Nothing waiting for review">
+        {items.map((a) => (
+          <div key={a.id} className="py-2 min-w-0 flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <RowTitle>{a.title || "Untitled sheet"}</RowTitle>
+              <RowMeta>
+                {[a.project_name, a.type, a.submitted_by && `from ${a.submitted_by}`].filter(Boolean).join(" · ")}
+              </RowMeta>
+            </div>
+            <RowMeta style={{ flexShrink: 0 }}>{timeAgo(a.submitted_at)}</RowMeta>
+          </div>
+        ))}
+      </ListBody>
+    </WidgetShell>
+  );
+};
+
+/** Open design tasks in due-date order. Overdue and due-today are flagged, nothing else is. */
+export const DesignNextTasks = () => {
+  const d = useEndpoint("/design-studio/dashboard");
+  const items = (d?.tasks || []).slice(0, 8);
+  return (
+    <WidgetShell title="Upcoming design tasks" href="/tasks">
+      <ListBody count={items.length} empty="No open design tasks">
+        {items.map((t) => {
+          const days = daysUntil(t.due_date);
+          const color =
+            days === null
+              ? "var(--text-3)"
+              : days < 0
+                ? "var(--bad-fg)"
+                : days === 0
+                  ? "var(--warn-fg)"
+                  : "var(--text-3)";
+          return (
+            <div key={t.id} className="py-2 min-w-0 flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <RowTitle>{t.title}</RowTitle>
+                <RowMeta>{[t.project_name, t.assignee].filter(Boolean).join(" · ") || "Unassigned"}</RowMeta>
+              </div>
+              <RowMeta style={{ flexShrink: 0, color, fontWeight: days !== null && days <= 0 ? 600 : 400 }}>
+                {dueLabel(t.due_date)}
+              </RowMeta>
+            </div>
+          );
+        })}
+      </ListBody>
+    </WidgetShell>
+  );
+};
+
+/** Each active project as a desk: its design stage and how far through it is. */
+export const DesignProjectDesks = () => {
+  const d = useEndpoint("/design-studio/dashboard");
+  const items = (d?.projects || []).slice(0, 8);
+  return (
+    <WidgetShell title="Project desks" href="/projects">
+      <ListBody count={items.length} empty="No design projects yet">
+        {items.map((p) => (
+          <div key={p.id} className="py-2.5 min-w-0">
+            <div className="flex items-baseline justify-between gap-3 min-w-0">
+              <RowTitle>{p.name}</RowTitle>
+              <RowMeta style={{ flexShrink: 0 }}>{p.progress != null ? `${p.progress}%` : "—"}</RowMeta>
+            </div>
+            <RowMeta>{[p.stage, p.client].filter(Boolean).join(" · ") || "—"}</RowMeta>
+            <div className="mt-1.5 h-1 w-full rounded-full overflow-hidden" style={{ background: "var(--surface-2, #EEF3F0)" }} aria-hidden>
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${Math.max(0, Math.min(100, p.progress ?? 0))}%`, background: "var(--brand)" }}
+              />
+            </div>
+          </div>
+        ))}
+      </ListBody>
+    </WidgetShell>
+  );
+};

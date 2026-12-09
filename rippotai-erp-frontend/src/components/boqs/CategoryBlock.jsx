@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -9,29 +9,23 @@ import {
   Pencil,
   Plus,
   Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
+} from '@/components/ui/dropdown-menu';
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import {
   SortableContext,
   verticalListSortingStrategy,
   arrayMove,
   useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { formatINR } from "@/lib/format";
-import { ItemRow } from "./ItemRow";
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { formatINR } from '@/lib/format';
+import { ItemRow } from './ItemRow';
 
 export function CategoryBlock({
   cat,
@@ -70,9 +64,7 @@ export function CategoryBlock({
     transition,
     isDragging,
   } = useSortable({ id: sortableId || `cat-${cat.id}`, disabled: !sortableId || dragDisabled });
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
   const [collapsed, setCollapsed] = useState(!!cat.collapsed);
   const guarded = (fn) => () => {
     if (disabled) {
@@ -91,10 +83,10 @@ export function CategoryBlock({
         style={{
           transform: CSS.Translate.toString(transform),
           transition,
-          position: "relative",
+          position: 'relative',
           zIndex: isDragging ? 5 : undefined,
           opacity: isDragging ? 0.85 : undefined,
-          boxShadow: isDragging ? "0 6px 18px rgba(31,69,59,0.18)" : undefined,
+          boxShadow: isDragging ? '0 6px 18px rgba(31,69,59,0.18)' : undefined,
         }}
       >
         <td colSpan={10}>
@@ -104,9 +96,12 @@ export function CategoryBlock({
                 type="button"
                 ref={setActivatorNodeRef}
                 className="boq-cat-grip rounded p-1 text-[#6B7B7C] hover:bg-[#EAEEF0] disabled:opacity-40"
-                style={{ cursor: dragDisabled ? "not-allowed" : isDragging ? "grabbing" : "grab", touchAction: "none" }}
+                style={{
+                  cursor: dragDisabled ? 'not-allowed' : isDragging ? 'grabbing' : 'grab',
+                  touchAction: 'none',
+                }}
                 aria-label={`Drag to move category ${cat.name}`}
-                title={dragDisabled ? "BOQ is locked" : "Drag to move this category"}
+                title={dragDisabled ? 'BOQ is locked' : 'Drag to move this category'}
                 disabled={dragDisabled}
                 data-testid={`cat-grip-${cat.code}`}
                 {...dragAttributes}
@@ -120,11 +115,7 @@ export function CategoryBlock({
               className="p-1 rounded hover:bg-[#B5C4B6]"
               data-testid={`cat-collapse-${cat.code}`}
             >
-              {collapsed ? (
-                <ChevronRight size={16} />
-              ) : (
-                <ChevronDown size={16} />
-              )}
+              {collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
             </button>
             <div className="w-8 h-8 rounded bg-[#1F453B] text-white text-[13px] font-bold flex items-center justify-center">
               {cat.code}
@@ -136,7 +127,7 @@ export function CategoryBlock({
                   type="button"
                   className="rounded p-1 hover:bg-[#B5C4B6] disabled:opacity-40"
                   aria-label={`Rename category ${cat.name}`}
-                  title={canRenameCat ? "Rename category" : "BOQ edit permission is required"}
+                  title={canRenameCat ? 'Rename category' : 'BOQ edit permission is required'}
                   disabled={!canRenameCat || renamingCategory}
                   onClick={guarded(() => onRenameCat(cat))}
                 >
@@ -144,9 +135,7 @@ export function CategoryBlock({
                 </button>
               )}
             </div>
-            <div className="text-[11.5px] text-[#B5C4B6]">
-              {items.length} items
-            </div>
+            <div className="text-[11.5px] text-[#B5C4B6]">{items.length} items</div>
             <div className="text-[13px] font-semibold text-[#333333] min-w-[120px] text-right">
               SUBTOTAL {formatINR(cat.subtotal || 0)}
             </div>
@@ -157,7 +146,11 @@ export function CategoryBlock({
               className="ml-1"
             />
             {moveControls && (
-              <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Rearrange ${cat.name}`}>
+              <div
+                className="flex shrink-0 items-center gap-1"
+                role="group"
+                aria-label={`Rearrange ${cat.name}`}
+              >
                 <button
                   type="button"
                   className="rounded border p-1 hover:bg-[#EAEEF0] disabled:opacity-40"
@@ -222,10 +215,7 @@ export function CategoryBlock({
             );
           }}
         >
-          <SortableContext
-            items={items.map((i) => i.id)}
-            strategy={verticalListSortingStrategy}
-          >
+          <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
             {items.map((it, idx) => (
               <ItemRow
                 key={it.id}
@@ -247,11 +237,8 @@ export function CategoryBlock({
       )}
       {!collapsed && !hideItems && items.length === 0 && (
         <tr>
-          <td
-            colSpan={10}
-            className="text-center py-6 text-[12.5px] text-[#B5C4B6]"
-          >
-            No items in this category.{" "}
+          <td colSpan={10} className="text-center py-6 text-[12.5px] text-[#B5C4B6]">
+            No items in this category.{' '}
             <button
               className="text-[#333333] font-semibold hover:underline"
               onClick={guarded(() => onAddItem(cat.id))}

@@ -308,13 +308,15 @@ export class PurchaseOrderService {
     // relationship does not use ON DELETE CASCADE.
     // ----------------------------------------------------------
 
-    await this.purchaseOrderModel.sequelize!.transaction(async (transaction) => {
-      await this.purchaseOrderItemModel.destroy({
-        where: { purchase_order_id: id },
-        transaction,
-      });
-      await po.destroy({ transaction });
-    });
+    await this.purchaseOrderModel.sequelize!.transaction(
+      async (transaction) => {
+        await this.purchaseOrderItemModel.destroy({
+          where: { purchase_order_id: id },
+          transaction,
+        });
+        await po.destroy({ transaction });
+      },
+    );
 
     return {
       success: true,

@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
+import React, { useMemo } from 'react';
+import { ArrowLeft } from 'lucide-react';
 
 import {
   Page,
@@ -10,8 +10,8 @@ import {
   SelectInput,
   TextArea,
   FormActions,
-} from "@/components/inos";
-import { DocSection, DocLayout, Grid, Affix, Check } from "@/components/forms/commerce-form-ui";
+} from '@/components/inos';
+import { DocSection, DocLayout, Grid, Affix, Check } from '@/components/forms/commerce-form-ui';
 
 /**
  * Stacked, numbered-section form shell for budget estimates.
@@ -25,13 +25,13 @@ export function BudgetSectionForm({
   values = {},
   onFieldChange,
   projects = [],
-  projectId = "",
+  projectId = '',
   onProjectChange,
   onSubmit,
   onCancel,
   isSubmitting = false,
   renderSection,
-  submitLabel = "Save estimate",
+  submitLabel = 'Save estimate',
   aside,
   children,
 }) {
@@ -44,7 +44,7 @@ export function BudgetSectionForm({
         return;
       }
 
-      if (value !== "" && value !== null && value !== undefined) {
+      if (value !== '' && value !== null && value !== undefined) {
         count++;
       }
     });
@@ -60,15 +60,26 @@ export function BudgetSectionForm({
   const renderControl = (section, field, fieldValue) => {
     const onChange = (event) => handleFieldChange(section, field.key, event.target.value);
 
-    if (field.type === "textarea") {
-      return <TextArea rows={field.rows || 4} value={fieldValue} placeholder={field.placeholder || ""} onChange={onChange} />;
-    }
-    if (field.type === "select") {
+    if (field.type === 'textarea') {
       return (
-        <SelectInput value={fieldValue || ""} onChange={onChange} placeholder={field.placeholder || "Select…"}>
+        <TextArea
+          rows={field.rows || 4}
+          value={fieldValue}
+          placeholder={field.placeholder || ''}
+          onChange={onChange}
+        />
+      );
+    }
+    if (field.type === 'select') {
+      return (
+        <SelectInput
+          value={fieldValue || ''}
+          onChange={onChange}
+          placeholder={field.placeholder || 'Select…'}
+        >
           {(field.options || []).map((option) => {
-            const optionValue = typeof option === "object" ? option.value : option;
-            const optionLabel = typeof option === "object" ? option.label : option;
+            const optionValue = typeof option === 'object' ? option.value : option;
+            const optionLabel = typeof option === 'object' ? option.label : option;
             return (
               <option key={optionValue} value={String(optionValue)}>
                 {optionLabel}
@@ -78,10 +89,13 @@ export function BudgetSectionForm({
         </SelectInput>
       );
     }
-    if (field.type === "checkbox") {
+    if (field.type === 'checkbox') {
       return (
-        <div style={{ minHeight: 40, display: "flex", alignItems: "center" }}>
-          <Check checked={Boolean(fieldValue)} onChange={(e) => handleFieldChange(section, field.key, e.target.checked)}>
+        <div style={{ minHeight: 40, display: 'flex', alignItems: 'center' }}>
+          <Check
+            checked={Boolean(fieldValue)}
+            onChange={(e) => handleFieldChange(section, field.key, e.target.checked)}
+          >
             {field.checkboxLabel || field.label}
           </Check>
         </div>
@@ -89,19 +103,19 @@ export function BudgetSectionForm({
     }
     const input = (
       <TextInput
-        type={field.type || "text"}
+        type={field.type || 'text'}
         min={field.min}
         max={field.max}
-        step={field.type === "number" ? field.step || "0.01" : undefined}
-        inputMode={field.type === "number" ? "decimal" : undefined}
+        step={field.type === 'number' ? field.step || '0.01' : undefined}
+        inputMode={field.type === 'number' ? 'decimal' : undefined}
         value={fieldValue}
-        placeholder={field.placeholder || ""}
+        placeholder={field.placeholder || ''}
         onChange={onChange}
-        style={field.type === "number" ? { textAlign: "right" } : undefined}
+        style={field.type === 'number' ? { textAlign: 'right' } : undefined}
       />
     );
-    if (field.affix === "₹") return <Affix pre="₹">{input}</Affix>;
-    if (field.affix === "%") return <Affix post="%">{input}</Affix>;
+    if (field.affix === '₹') return <Affix pre="₹">{input}</Affix>;
+    if (field.affix === '%') return <Affix post="%">{input}</Affix>;
     return input;
   };
 
@@ -110,12 +124,12 @@ export function BudgetSectionForm({
       {(section?.fields || []).map((field) => {
         const sectionKey = section.key || section.title;
         const sectionData = values?.[sectionKey] || {};
-        const fieldValue = sectionData?.[field.key] ?? values?.[field.key] ?? "";
+        const fieldValue = sectionData?.[field.key] ?? values?.[field.key] ?? '';
 
         return (
           <Field
             key={field.key}
-            label={field.type === "checkbox" ? null : field.label}
+            label={field.type === 'checkbox' ? null : field.label}
             required={field.required}
             hint={field.description}
             full={field.fullWidth}
@@ -145,7 +159,7 @@ export function BudgetSectionForm({
             <Field label="Project" required htmlFor="bsf-project">
               <SelectInput
                 id="bsf-project"
-                value={projectId || ""}
+                value={projectId || ''}
                 onChange={(e) => onProjectChange?.(e.target.value)}
                 placeholder="Select project"
               >
@@ -175,7 +189,7 @@ export function BudgetSectionForm({
   );
 
   return (
-    <Page width={aside ? undefined : "form"}>
+    <Page width={aside ? undefined : 'form'}>
       <PageHeader
         crumbs={crumbs}
         title={title}
@@ -199,7 +213,7 @@ export function BudgetSectionForm({
         {aside ? <DocLayout aside={aside}>{body}</DocLayout> : body}
         {children}
         <FormActions
-          note={`Draft autosaves on this device · ${filledCount} field${filledCount !== 1 ? "s" : ""} filled`}
+          note={`Draft autosaves on this device · ${filledCount} field${filledCount !== 1 ? 's' : ''} filled`}
           onCancel={onCancel}
           submitLabel={submitLabel}
           submitting={isSubmitting}

@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   useGetBoqVersionHistoryQuery,
+  useGetBoqByIdQuery,
   useLazyCompareBoqVersionsQuery,
 } from '../../api/boq/boq.api'; // ← adjust import path
 import { formatINR, formatDate, relativeTime } from '@/lib/format';
 import { ArrowLeft, GitBranch, ArrowLeftRight, Lock } from 'lucide-react';
+import { boqVersionRows } from '@/lib/boq-versions';
 
 export default function BoqVersions() {
   const { id } = useParams();
@@ -13,18 +15,27 @@ export default function BoqVersions() {
   const [compareId, setCompareId] = useState('');
 
   const {
-    data: versions = [],
+    currentData: history = [],
     isLoading: isVersionsLoading,
     isError: isVersionsError,
-  } = useGetBoqVersionHistoryQuery(id, { skip: !id });
+  } = useGetBoqVersionHistoryQuery(id, { skip: !id, refetchOnMountOrArgChange: true });
+  const rows = boqVersionRows(history);
+  const { currentData: opened } = useGetBoqByIdQuery(id, {
+    skip: !id || isVersionsLoading || isVersionsError || rows.some((row) => row.id === id),
+  });
+  const versions = opened ? boqVersionRows(history, opened) : rows;
+  const current = versions[0];
+  const earlier = versions.slice(1);
+  const selected = earlier.find((row) => row.id === compareId);
 
   const [triggerCompare, { data: diff, isFetching: isComparing }] =
     useLazyCompareBoqVersionsQuery();
 
   const runCompare = () => {
-    if (!compareId) return;
-    triggerCompare({ id, vs: compareId });
+    if (!selected || !current) return;
+    triggerCompare({ id: selected.id, vs: current.id });
   };
+  const comparison = diff?.a.id === selected?.id && diff?.b.id === current?.id ? diff : null;
 
   return (
     <div className="space-y-6" data-testid="boq-versions-page">
@@ -92,11 +103,14 @@ export default function BoqVersions() {
                   data-testid={`version-row-${v.version}`}
                 >
                   <td className="px-4 py-3 font-semibold text-[#333333] flex items-center gap-2">
-                    <GitBranch size={13} /> {v.version}
-                    {v.id === id && (
+                    <GitBranch size={13} /> v{v.version}
+                    {v.id === current?.id && (
                       <span className="text-[9px] uppercase tracking-widest bg-[#EAEEF0] text-[#333333] px-1.5 py-0.5 rounded">
                         Current
                       </span>
+                    )}
+                    {v.id === id && v.id !== current?.id && (
+                      <span className="text-[10px] text-[#6B7B7C]">Open version</span>
                     )}
                   </td>
                   <td className="px-3 py-3 text-[12.5px] text-[#6B7B7C] capitalize">
@@ -109,7 +123,7 @@ export default function BoqVersions() {
                     {formatDate(v.created_at)} · {relativeTime(v.created_at)}
                   </td>
                   <td className="px-3 py-3 text-[12px] text-[#6B7B7C] max-w-[280px] truncate">
-                    {v.revision_note || '—'}
+                    {v.revision_note || v.version_name || '—'}
                   </td>
                   <td className="px-3 py-3 text-[13px] font-semibold text-[#333333] text-right">
                     {formatINR(v.final_total || 0)}
@@ -133,16 +147,15 @@ export default function BoqVersions() {
 
       <section className="bc-card p-6">
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="text-[13px] font-semibold text-[#333333]">Compare current with…</div>
+          <div className="text-[13px] font-semibold text-[#333333]">Compare an earlier version to the current version</div>
           <select
             className="bc-input max-w-xs"
-            value={compareId}
+            value={selected?.id ?? ''}
             onChange={(e) => setCompareId(e.target.value)}
             data-testid="compare-version-select"
           >
             <option value="">Select a version</option>
-            {versions
-              .filter((v) => v.id !== id)
+            {earlier
               .map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.version} — {formatINR(v.final_total || 0)}
@@ -151,7 +164,7 @@ export default function BoqVersions() {
           </select>
           <button
             onClick={runCompare}
-            disabled={!compareId || isComparing}
+            disabled={!selected || isComparing}
             className="h-10 px-4 rounded-xl bg-[#1F453B] hover:bg-[#1F453B] text-white text-[13px] font-semibold flex items-center gap-2 disabled:opacity-60"
             data-testid="compare-btn"
           >
@@ -159,46 +172,46 @@ export default function BoqVersions() {
           </button>
         </div>
 
-        {diff && (
+        {comparison && (
           <div className="mt-6 space-y-4" data-testid="diff-result">
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[#EAEEF0] border border-[#B5C4B6]">
                 <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                  {diff.a.version}
+                  {comparison.a.version}
                 </div>
                 <div className="text-[16px] font-bold text-[#333333]">
-                  {formatINR(diff.a.final_total)}
+                  {formatINR(comparison.a.final_total)}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-[#EAEEF0] border border-[#B5C4B6]">
                 <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                  {diff.b.version}
+                  {comparison.b.version}
                 </div>
                 <div className="text-[16px] font-bold text-[#333333]">
-                  {formatINR(diff.b.final_total)}
+                  {formatINR(comparison.b.final_total)}
                 </div>
               </div>
               <div
-                className={`p-3 rounded-xl border ${diff.delta >= 0 ? 'bg-[#EAEEF0] border-[#EAEEF0]' : 'bg-[#EAEEF0] border-[#EAEEF0]'}`}
+                className={`p-3 rounded-xl border ${comparison.delta >= 0 ? 'bg-[#EAEEF0] border-[#EAEEF0]' : 'bg-[#EAEEF0] border-[#EAEEF0]'}`}
               >
                 <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
                   Δ Delta
                 </div>
                 <div
-                  className={`text-[16px] font-bold ${diff.delta >= 0 ? 'text-[#333333]' : 'text-[#333333]'}`}
+                  className={`text-[16px] font-bold ${comparison.delta >= 0 ? 'text-[#333333]' : 'text-[#333333]'}`}
                 >
-                  {diff.delta >= 0 ? '+' : ''}
-                  {formatINR(diff.delta)}
+                  {comparison.delta >= 0 ? '+' : ''}
+                  {formatINR(comparison.delta)}
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
-                  Added ({diff.added.length})
+                  Added ({comparison.added.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">
-                  {diff.added.map((r, i) => (
+                  {comparison.added.map((r, i) => (
                     <li key={i} className="p-2 rounded bg-[#EAEEF0] text-[#333333]">
                       {r.description} · {formatINR(r.amount)}
                     </li>
@@ -207,10 +220,10 @@ export default function BoqVersions() {
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
-                  Removed ({diff.removed.length})
+                  Removed ({comparison.removed.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">
-                  {diff.removed.map((r, i) => (
+                  {comparison.removed.map((r, i) => (
                     <li key={i} className="p-2 rounded bg-[#EAEEF0] text-[#333333]">
                       {r.description} · {formatINR(r.amount)}
                     </li>
@@ -219,10 +232,10 @@ export default function BoqVersions() {
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
-                  Updated ({diff.updated.length})
+                  Updated ({comparison.updated.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">
-                  {diff.updated.map((r, i) => (
+                  {comparison.updated.map((r, i) => (
                     <li key={i} className="p-2 rounded bg-[#EAEEF0] text-[#333333]">
                       {r.after.description}: {formatINR(r.before.amount)} →{' '}
                       {formatINR(r.after.amount)}

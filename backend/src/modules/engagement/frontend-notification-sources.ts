@@ -1,45 +1,34 @@
 export interface FrontendNotificationSource {
   controller: string;
-  /** Disambiguates controllers with the same class name. */
-  path?: string;
   entity: string;
   label: string;
   actions: Record<string, string>;
-  /** Child edits should link to the parent workspace, not the child row. */
+  /** Child actions should link to their parent workspace. */
   idParam?: string;
   idFields?: string[];
   sharedOnly?: boolean;
-  listHandlers?: string[];
 }
 
-const crud = { create: 'created', update: 'updated', remove: 'deleted' };
-
-// Explicitly selected user-facing write handlers. This is NOT a model hook or
-// a service-name convention: internal helpers, sync jobs, reads, exports,
-// previews and validation requests never enter this notification pipeline.
+// Broadcast workflow handoffs, decisions, assignments and operational events.
+// Draft edits and administrative configuration belong in their activity history.
 export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
   {
     controller: 'PurchaseOrderController',
     entity: 'purchase_order',
     label: 'Purchase Order',
-    actions: { ...crud, approve: 'approved', cancel: 'cancelled' },
+    actions: { approve: 'approved', cancel: 'cancelled' },
   },
   {
     controller: 'WorkOrdersController',
     entity: 'work_order',
     label: 'Work Order',
-    actions: {
-      ...crud,
-      updateStatus: 'status changed',
-      approve: 'approved',
-      reject: 'rejected',
-    },
+    actions: { approve: 'approved', reject: 'rejected' },
   },
   {
     controller: 'DeliveryChallanController',
     entity: 'delivery_challan',
     label: 'Delivery Challan',
-    actions: { ...crud, receive: 'received' },
+    actions: { receive: 'received' },
   },
   {
     controller: 'InventoryController',
@@ -58,172 +47,39 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     controller: 'MaterialProcurementController',
     entity: 'material_procurement',
     label: 'Material Procurement',
-    actions: { ...crud, submit: 'submitted' },
-  },
-  {
-    controller: 'MaterialRequirementController',
-    entity: 'material_requirement',
-    label: 'Material Requirement',
-    actions: { ...crud, setStatus: 'status changed' },
+    actions: { submit: 'submitted' },
   },
   {
     controller: 'MaterialEstimateController',
     entity: 'material_estimate',
     label: 'Material Estimate',
-    actions: { create: 'created', approve: 'approved', reject: 'rejected' },
+    actions: { approve: 'approved', reject: 'rejected' },
   },
   {
     controller: 'MaterialRateSheetController',
     entity: 'material_rate_sheet',
     label: 'Material Rate Sheet',
-    actions: {
-      create: 'created',
-      approve: 'approved',
-      reject: 'rejected',
-      remove: 'deleted',
-    },
+    actions: { approve: 'approved', reject: 'rejected' },
   },
   {
     controller: 'SampleBoardController',
     entity: 'sample_board',
     label: 'Sample Board',
-    actions: {
-      create: 'created',
-      approve: 'approved',
-      reject: 'rejected',
-      remove: 'deleted',
-    },
-  },
-  {
-    controller: 'MaterialMasterController',
-    entity: 'material',
-    label: 'Material',
-    idParam: 'id',
-    actions: {
-      create: 'created',
-      update: 'updated',
-      deactivate: 'deactivated',
-      addVendor: 'vendor added',
-      updateVendor: 'vendor updated',
-      removeVendor: 'vendor removed',
-      setPreferredVendor: 'preferred vendor changed',
-      deactivateVendor: 'vendor deactivated',
-      activateVendor: 'vendor activated',
-    },
-  },
-  {
-    controller: 'VendorRateComparisonController',
-    entity: 'vendor_rate_comparison',
-    label: 'Vendor Rate Comparison',
-    actions: { create: 'created', update: 'updated' },
+    actions: { approve: 'approved', reject: 'rejected' },
   },
   {
     controller: 'BoqController',
     entity: 'boq',
     label: 'BOQ',
     idParam: 'id',
-    listHandlers: ['renameVersion'],
-    actions: {
-      ...crud,
-      combine: 'combined',
-      submitForApproval: 'submitted for approval',
-      approve: 'approved',
-      duplicateVersion: 'version duplicated',
-      newVersion: 'version created',
-      renameVersion: 'version renamed',
-      applyTerms: 'terms updated',
-      addCategory: 'category added',
-      updateCategory: 'category updated',
-      removeCategory: 'category removed',
-      addItem: 'item added',
-      updateItem: 'item updated',
-      removeItem: 'item removed',
-      reorderItems: 'items reordered',
-      bulkUpdateItems: 'items updated',
-      addMiscellaneous: 'charge added',
-      updateMiscellaneous: 'charge updated',
-      removeMiscellaneous: 'charge removed',
-      reorderMiscellaneous: 'charges reordered',
-    },
-  },
-  {
-    controller: 'BoqTemplateController',
-    entity: 'boq_template',
-    label: 'BOQ Template',
-    idParam: 'id',
-    actions: {
-      ...crud,
-      addCategory: 'category added',
-      deleteCategory: 'category removed',
-      addItem: 'item added',
-      updateItem: 'item updated',
-      deleteItem: 'item removed',
-      reorderItems: 'items reordered',
-    },
-  },
-  {
-    controller: 'LibraryController',
-    path: 'library',
-    entity: 'boq_library',
-    label: 'BOQ Library',
-    actions: {
-      createCategory: 'category created',
-      createItem: 'item created',
-      updateItem: 'item updated',
-      removeItem: 'item removed',
-    },
-  },
-  {
-    controller: 'PaymentSchedulesController',
-    entity: 'payment_schedule',
-    label: 'Payment Schedule',
-    idParam: 'id',
-    actions: {
-      ...crud,
-      addMilestone: 'milestone added',
-      updateMilestone: 'milestone updated',
-      removeMilestone: 'milestone removed',
-    },
-  },
-  {
-    controller: 'BusinessProposalsController',
-    entity: 'business_proposal',
-    label: 'Business Proposal',
-    actions: { create: 'created', update: 'updated' },
-  },
-  {
-    controller: 'ProjectPlannerController',
-    entity: 'project_planner',
-    label: 'Project Planner',
-    idParam: 'plannerId',
-    idFields: ['plannerId', 'planner_id'],
-    actions: {
-      initializeProjectPlanners: 'initialized',
-      createPlanner: 'created',
-      updatePlanner: 'updated',
-      deletePlanner: 'deleted',
-      generatePlannerFromTemplate: 'template applied',
-      createPlannerItem: 'item added',
-      updatePlannerItem: 'item updated',
-      deletePlannerItem: 'item removed',
-      attachLocations: 'locations assigned',
-      removeLocationFromItem: 'location removed',
-      updateItemLocation: 'location updated',
-      createProcurementItem: 'procurement item added',
-      updateProcurementItem: 'procurement item updated',
-      deleteProcurementItem: 'procurement item removed',
-    },
+    actions: { submitForApproval: 'submitted for approval', approve: 'approved' },
   },
   {
     controller: 'ProjectsController',
     entity: 'project',
     label: 'Project Team',
     idParam: 'id',
-    actions: {
-      addTeamMember: 'member added',
-      updateTeamMember: 'member updated',
-      removeTeamMember: 'member removed',
-    },
+    actions: { addTeamMember: 'member added', removeTeamMember: 'member removed' },
   },
   {
     controller: 'TeamController',
@@ -231,24 +87,9 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     label: 'Team',
     actions: {
       add: 'member added',
-      replaceAll: 'roster updated',
-      updateMember: 'member updated',
       removeMember: 'member removed',
-      createTeam: 'created',
-      updateTeam: 'updated',
-      activateTeam: 'activated',
-      deactivateTeam: 'deactivated',
-      deleteTeam: 'deleted',
       addTeamMember: 'member added',
-      updateTeamMember: 'member updated',
-      makeMemberPrimary: 'primary member changed',
       removeTeamMember: 'member removed',
-      createSection: 'section created',
-      updateSection: 'section updated',
-      deleteSection: 'section removed',
-      setSectionAccess: 'access updated',
-      bulkSetSectionAccess: 'access updated',
-      removeSectionAccess: 'access removed',
     },
   },
   {
@@ -272,92 +113,26 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     controller: 'SiteVisitController',
     entity: 'visit_assignment',
     label: 'Site Visit Assignment',
-    actions: {
-      createAssignment: 'created',
-      updateAssignment: 'updated',
-      deactivateAssignment: 'deactivated',
-    },
-  },
-  {
-    controller: 'SiteVisitController',
-    entity: 'site_visit',
-    label: 'Site Visit',
-    actions: {
-      logVisit: 'logged',
-      updateVisit: 'updated',
-      checkIn: 'checked in',
-    },
+    actions: { createAssignment: 'created', deactivateAssignment: 'deactivated' },
   },
   {
     controller: 'SnagController',
     entity: 'snag',
     label: 'Snag',
-    actions: { ...crud },
-  },
-  {
-    controller: 'SnagListController',
-    entity: 'snag_list',
-    label: 'Snag List',
-    actions: { create: 'created', update: 'updated' },
+    actions: { create: 'created' },
   },
   {
     controller: 'DailySiteReportController',
     entity: 'daily_site_report',
     label: 'Daily Site Report',
-    actions: { ...crud, share: 'shared' },
-  },
-  {
-    controller: 'AdminDailyReportController',
-    entity: 'admin_daily_report',
-    label: 'Admin Daily Report',
-    actions: { ...crud },
-  },
-  {
-    controller: 'AdminDailyLogController',
-    entity: 'admin_daily_report',
-    label: 'Admin Daily Log',
-    actions: { ...crud },
-  },
-  {
-    controller: 'AdminDprDocumentController',
-    entity: 'admin_daily_report',
-    label: 'Admin Daily Report',
-    actions: { create: 'created' },
+    actions: { share: 'shared' },
   },
   {
     controller: 'QualityChecklistController',
     entity: 'quality_checklist',
     label: 'Quality Checklist',
     idParam: 'checklistId',
-    idFields: ['checklistId', 'checklist_id'],
-    actions: {
-      createChecklist: 'created',
-      createFromWorkHead: 'created from template',
-      updateChecklist: 'updated',
-      deleteChecklist: 'deleted',
-      completeChecklist: 'completed',
-      addChecklistItem: 'item added',
-      bulkUpdateChecklistItems: 'items updated',
-      updateChecklistItem: 'item updated',
-      deleteChecklistItem: 'item removed',
-    },
-  },
-  {
-    controller: 'QualityController',
-    entity: 'quality_checklist',
-    label: 'Quality Check',
-    actions: {
-      createItem: 'item created',
-      updateItem: 'item updated',
-      deactivateItem: 'item deactivated',
-      upsert: 'recorded',
-    },
-  },
-  {
-    controller: 'ChecklistController',
-    entity: 'quality_checklist',
-    label: 'Checklist Template',
-    actions: { createTemplate: 'created', addItem: 'item added' },
+    actions: { completeChecklist: 'completed' },
   },
   {
     controller: 'QcSignOffController',
@@ -366,25 +141,11 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     actions: { recordSignOff: 'recorded' },
   },
   {
-    controller: 'VisitStageController',
-    entity: 'visit_stage',
-    label: 'Visit Stage',
-    actions: {
-      create: 'created',
-      update: 'updated',
-      deactivate: 'deactivated',
-    },
-  },
-  {
     controller: 'GatesController',
     entity: 'project_gate',
     label: 'Project Gate',
     idParam: 'projectId',
-    actions: {
-      clear: 'cleared',
-      reopen: 'reopened',
-      tick: 'condition updated',
-    },
+    actions: { clear: 'cleared', reopen: 'reopened' },
   },
   {
     controller: 'CommandCenterController',
@@ -398,7 +159,7 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     entity: 'project_progress',
     label: 'Project Progress',
     idParam: 'projectId',
-    actions: { updateStepProgress: 'updated', signOff: 'step signed off' },
+    actions: { signOff: 'step signed off' },
   },
   {
     controller: 'GateController',
@@ -408,145 +169,16 @@ export const FRONTEND_NOTIFICATION_SOURCES: FrontendNotificationSource[] = [
     actions: { logGate: 'recorded' },
   },
   {
-    controller: 'ContinuityController',
-    entity: 'project_progress',
-    label: 'Continuity Role',
-    actions: {
-      createRole: 'created',
-      markOpened: 'opened',
-      markClosed: 'closed',
-    },
-  },
-  {
     controller: 'NotesController',
     entity: 'note',
     label: 'Shared Note',
     sharedOnly: true,
-    actions: { create: 'created', update: 'updated' },
-  },
-  {
-    controller: 'AutomationController',
-    entity: 'automation_rule',
-    label: 'Automation Rule',
-    actions: {
-      create: 'created',
-      update: 'updated',
-      remove: 'deleted',
-      toggle: 'toggled',
-      duplicate: 'duplicated',
-      updateEscalation: 'escalation updated',
-    },
-  },
-  {
-    controller: 'ProjectPlannerController',
-    entity: 'project_location',
-    label: 'Project Location',
-    idParam: 'locationId',
-    actions: { createLocation: 'created', updateLocation: 'updated' },
-  },
-  {
-    controller: 'DocumentRequirementsController',
-    entity: 'document_requirement',
-    label: 'Document Requirement',
-    actions: { ...crud, markCompleted: 'completion updated' },
-  },
-  {
-    controller: 'DocumentTypesController',
-    entity: 'document_type',
-    label: 'Document Type',
-    actions: { ...crud },
-  },
-  {
-    controller: 'ProjectPhaseController',
-    entity: 'project_phase',
-    label: 'Project Phase',
-    actions: { ...crud },
-  },
-  {
-    controller: 'ProjectTypeController',
-    entity: 'project_type',
-    label: 'Project Type',
-    actions: { ...crud },
-  },
-  {
-    controller: 'TermsController',
-    entity: 'terms_template',
-    label: 'Terms Template',
-    actions: { ...crud, updateContent: 'content updated' },
-  },
-  {
-    controller: 'UnitsController',
-    entity: 'unit',
-    label: 'Unit',
-    actions: { ...crud },
-  },
-  {
-    controller: 'LibraryController',
-    path: 'workflow/library',
-    entity: 'workflow_library',
-    label: 'Workflow Library',
-    actions: {
-      createPhase: 'phase created',
-      updatePhase: 'phase updated',
-      createStep: 'step created',
-      updateStep: 'step updated',
-      addDeliverable: 'deliverable added',
-      assignTeam: 'team assigned',
-      removeTeam: 'team removed',
-    },
-  },
-  {
-    controller: 'RolesController',
-    entity: 'role',
-    label: 'Role',
-    actions: { ...crud },
-  },
-  {
-    controller: 'RolePermissionsController',
-    entity: 'role',
-    label: 'Role Permissions',
-    actions: { grant: 'granted', bulkAssign: 'assigned', revoke: 'revoked' },
-  },
-  {
-    controller: 'RoleAppsController',
-    entity: 'role',
-    label: 'Role Apps',
-    actions: {
-      grant: 'granted',
-      bulkAssign: 'assigned',
-      setForRole: 'updated',
-      revoke: 'revoked',
-    },
-  },
-  {
-    controller: 'AppsController',
-    entity: 'role',
-    label: 'App Access',
-    actions: { ...crud },
-  },
-  {
-    controller: 'PermissionsController',
-    entity: 'role',
-    label: 'Permission',
-    actions: { ...crud },
-  },
-  {
-    controller: 'SettingsController',
-    entity: 'company_setting',
-    label: 'Company Setting',
-    actions: { ...crud, upsert: 'saved' },
+    actions: { create: 'created' },
   },
 ];
 
-export function frontendNotificationSource(
-  controller: string,
-  path: string,
-  handler: string,
-) {
+export function frontendNotificationSource(controller: string, handler: string) {
   return FRONTEND_NOTIFICATION_SOURCES.find(
-    (source) =>
-      source.controller === controller &&
-      (source.path === undefined || source.path === path) &&
-      Object.hasOwn(source.actions, handler),
+    (source) => source.controller === controller && Object.hasOwn(source.actions, handler),
   );
 }

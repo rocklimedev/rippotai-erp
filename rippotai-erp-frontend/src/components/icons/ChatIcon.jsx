@@ -1,6 +1,6 @@
 // src/components/icons/CliqIcon.jsx
 
-export default function CliqIcon({ size = 20, color = "currentColor" }) {
+export default function CliqIcon({ size = 20, color = 'currentColor' }) {
   return (
     <svg
       width={size}

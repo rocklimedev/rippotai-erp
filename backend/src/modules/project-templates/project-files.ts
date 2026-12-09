@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import type { Sequelize } from 'sequelize-typescript';
+import {
+  buildFileQueries,
+  BuildFileKind,
+  projectFileText,
+} from './build-project-files';
 
 export interface ProjectFile {
   id: string;
@@ -14,7 +19,8 @@ export interface ProjectFile {
     | 'recce'
     | 'scope'
     | 'payment'
-    | 'plan';
+    | 'plan'
+    | BuildFileKind;
   sourceId: string;
   name: string;
   storageFilename: string | null;
@@ -26,64 +32,77 @@ export interface ProjectFile {
   projectName: string;
   typeName: string | null;
   targetType: 'DRAWING' | 'DOCUMENT' | null;
-  state: 'staging' | 'uploading' | 'uploaded' | 'retry' | null;
+  state: 'queued' | 'staging' | 'uploading' | 'uploaded' | 'retry' | null;
 }
 
 // Both the browser and worker read the same file identities. Drawing revisions
 // have their own approval and storage key, independent of subsequent revisions.
-const files = `
+const legacyFiles = `
   SELECT 'document' AS kind, d.id, d.id AS source_id, d.project_id, d.document_type_id,
          COALESCE(NULLIF(d.filename, ''), d.title) AS name, d.storage_filename,
          IF(v.id IS NULL, d.status = 'approved', v.status = 'approved') AS approved,
          NULL AS phase_code, COALESCE(v.version, d.version) AS revision,
          COALESCE(v.created_at, d.created_at) AS uploaded_at, d.id AS record_id,
-         (v.id IS NOT NULL) AS current_version_alias
+         (v.id IS NOT NULL) AS current_version_alias, FALSE AS build_archive_ready
     FROM documents d
     LEFT JOIN document_versions v ON v.document_id = d.id AND v.storage_filename = d.storage_filename
   UNION ALL
   SELECT 'document-version', v.id, d.id, d.project_id, d.document_type_id,
          COALESCE(NULLIF(v.filename, ''), CONCAT(d.title, ' ', v.version)),
-         v.storage_filename, (v.status = 'approved'), NULL, v.version, v.created_at, d.id, FALSE
+         v.storage_filename, (v.status = 'approved'), NULL, v.version, v.created_at, d.id, FALSE, FALSE
     FROM documents d JOIN document_versions v ON v.document_id = d.id
    WHERE v.storage_filename IS NOT NULL
   UNION ALL
   SELECT 'drawing', r.id, r.id, d.project_id, d.document_type_id,
          COALESCE(NULLIF(r.filename, ''), CONCAT(d.title, ' ', r.revision)),
-         r.storage_filename, (r.status = 'Approved'), d.phase_code, r.revision, r.created_at, d.id, FALSE
+         r.storage_filename, (r.status IN ('Approved', 'For Construction')), d.phase_code, r.revision, r.created_at, d.id, FALSE, FALSE
     FROM drawings d JOIN drawing_revisions r ON r.drawing_id = d.id
   UNION ALL
   SELECT 'brief', b.id, b.id, b.project_id, t.id, CONCAT('Client Brief V', b.version, '.pdf'),
-         'generated-pdf', (b.status = 'SIGNED_OFF'), NULL, NULL, NULL, b.id, FALSE
+         'generated-pdf', (b.status = 'SIGNED_OFF'), NULL, NULL, NULL, b.id, FALSE, FALSE
     FROM project_briefs b JOIN document_types t ON t.code = 'BRIEF_CLIENT_BRIEF'
    WHERE b.deleted_at IS NULL
   UNION ALL
-  SELECT 'recce', r.id, r.id, r.project_id, t.id, 'Site Recce.pdf', 'generated-pdf', FALSE, NULL, NULL, NULL, r.id, FALSE
+  SELECT 'recce', r.id, r.id, r.project_id, t.id, 'Site Recce.pdf', 'generated-pdf', FALSE, NULL, NULL, NULL, r.id, FALSE, FALSE
     FROM site_recces r JOIN document_types t ON t.code = 'RECCE_SITE_RECCE'
    WHERE r.deleted_at IS NULL
   UNION ALL
   SELECT 'scope', s.id, s.id, s.project_id, t.id, 'Scope of Work.pdf', 'generated-pdf',
          (CONVERT(UPPER(TRIM(s.status)) USING utf8mb4) COLLATE utf8mb4_unicode_ci
-           IN ('APPROVED', 'SIGNED_OFF')), NULL, NULL, NULL, s.id, FALSE
+           IN ('APPROVED', 'SIGNED_OFF')), NULL, NULL, NULL, s.id, FALSE, FALSE
     FROM scope_of_work s JOIN document_types t ON t.code = 'BRIEF_SCOPE_OF_WORK'
    WHERE s.deleted_at IS NULL
   UNION ALL
-  SELECT 'payment', s.id, s.id, s.project_id, t.id, 'Payment Schedule.pdf', 'generated-pdf', FALSE, NULL, NULL, NULL, s.id, FALSE
+  SELECT 'payment', s.id, s.id, s.project_id, t.id, 'Payment Schedule.pdf', 'generated-pdf', FALSE, NULL, NULL, NULL, s.id, FALSE, FALSE
     FROM payment_schedules s JOIN document_types t ON t.code = 'PLAN_PAYMENT_SCHEDULE'
    WHERE s.deleted_at IS NULL
   UNION ALL
   SELECT 'plan', a.id, a.id, a.project_id, t.id, 'Plan of Action.pdf',
          CONCAT('generated-pdf:', COALESCE(UNIX_TIMESTAMP(a.published_at), 0)),
-         (a.status = 'PUBLISHED' AND a.published_at IS NOT NULL), NULL, NULL, NULL, a.id, FALSE
+         (a.status = 'PUBLISHED' AND a.published_at IS NOT NULL), NULL, NULL, NULL, a.id, FALSE, FALSE
     FROM plan_of_actions a JOIN document_types t ON t.code = 'PLAN_EXECUTION_PLAN'
    WHERE a.deleted_at IS NULL
 `;
 
+// Normalize string columns before combining the legacy and Build sources.
+// Origin tables need no collation change, and filenames retain Unicode.
+const files = `
+  SELECT kind, ${projectFileText('id')} AS id, ${projectFileText('source_id')} AS source_id,
+         ${projectFileText('project_id')} AS project_id, document_type_id,
+         ${projectFileText('name')} AS name, ${projectFileText('storage_filename')} AS storage_filename,
+         approved, phase_code, ${projectFileText('revision')} AS revision, uploaded_at,
+         ${projectFileText('record_id')} AS record_id, current_version_alias, build_archive_ready
+    FROM (${legacyFiles}) legacy
+  UNION ALL
+  ${buildFileQueries}
+`;
+
 // Once an approved file anchors the archive, keep uploading later revisions
 // beside it. A draft's archive copy does not change its approval state.
-const archiveReady = `(COALESCE(f.approved, FALSE) OR CASE
+const archiveReady = `(COALESCE(f.approved, FALSE) OR f.build_archive_ready OR s.requested_at IS NOT NULL OR CASE
   WHEN f.kind = 'drawing' THEN EXISTS (
     SELECT 1 FROM drawing_revisions previous
-    WHERE previous.drawing_id = f.record_id AND previous.status = 'Approved'
+    WHERE previous.drawing_id = f.record_id AND previous.status IN ('Approved', 'For Construction')
       AND previous.storage_filename IS NOT NULL AND previous.created_at <= f.uploaded_at)
   WHEN f.kind IN ('document', 'document-version') THEN EXISTS (
     SELECT 1 FROM document_versions previous
@@ -93,10 +112,11 @@ const archiveReady = `(COALESCE(f.approved, FALSE) OR CASE
 
 // The union combines IDs from ERP tables and synthetic folder IDs from the connection.
 const fileType = `(COALESCE(CONVERT(f.document_type_id USING utf8mb4) COLLATE utf8mb4_unicode_ci,
+  IF(f.storage_filename LIKE 'generated-xlsx:%', CONCAT('build-', f.kind),
   IF(f.kind = 'drawing',
   IF(COALESCE(f.phase_code, '') REGEXP '^(08|09)_', 'other-build-drawings',
     IF(f.phase_code = '03_PRE_DESIGN', 'other-pre-design-drawings', 'other-drawings')),
-  'other-documents')) COLLATE utf8mb4_unicode_ci)`;
+  'other-documents'))) COLLATE utf8mb4_unicode_ci)`;
 
 export function projectFileKey(file: ProjectFile) {
   return createHash('sha256')
@@ -121,10 +141,11 @@ export function queryProjectFiles(
   let where: string;
   let replacements: Record<string, unknown>;
   let limit = '';
-  const keepCurrentAlias = 'id' in filter && filter.id && filter.kind === 'document';
+  const keepCurrentAlias =
+    'id' in filter && filter.id && filter.kind === 'document';
   if ('pending' in filter) {
     where = `${archiveReady} AND f.storage_filename IS NOT NULL
-      AND (s.file_key IS NULL
+      AND (s.file_key IS NULL OR s.state = 'queued'
         OR (s.state = 'retry' AND s.updated_at < NOW() - INTERVAL 2 MINUTE)
         OR (s.state IN ('staging', 'uploading') AND s.updated_at < NOW() - INTERVAL 30 MINUTE))`;
     replacements = {};
@@ -166,7 +187,7 @@ export function queryProjectFiles(
         SHA2(CONCAT(IF(f.kind = 'document-version', 'document', f.kind), ':', f.source_id, ':', f.storage_filename), 256)
      WHERE (f.document_type_id IS NULL OR dt.id IS NOT NULL) AND (${where})
        ${keepCurrentAlias ? '' : 'AND NOT f.current_version_alias'}
-     ORDER BY ${'pending' in filter ? 's.updated_at, f.uploaded_at, f.id' : 'f.name, f.uploaded_at DESC, f.id'}
+     ORDER BY ${'pending' in filter ? "IF(s.state = 'queued', 0, 1), s.updated_at, f.uploaded_at, f.id" : 'f.name, f.uploaded_at DESC, f.id'}
      ${limit}
   `,
     { type: QueryTypes.SELECT, replacements },

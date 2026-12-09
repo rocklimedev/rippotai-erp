@@ -1,6 +1,6 @@
 // src/store/apis/material-procurement.api.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const materialProcurementApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -16,13 +16,13 @@ export const materialProcurementApi = baseApi.injectEndpoints({
      */
     getMaterialProcurements: builder.query({
       query: ({ projectId } = {}) => ({
-        url: "/material-procurement",
-        method: "GET",
+        url: '/material-procurement',
+        method: 'GET',
         params: {
           ...(projectId && { projectId }),
         },
       }),
-      providesTags: ["MaterialProcurement"],
+      providesTags: ['MaterialProcurement'],
     }),
 
     /**
@@ -31,11 +31,11 @@ export const materialProcurementApi = baseApi.injectEndpoints({
     getMaterialProcurement: builder.query({
       query: (id) => ({
         url: `/material-procurement/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
       providesTags: (result, error, id) => [
         {
-          type: "MaterialProcurement",
+          type: 'MaterialProcurement',
           id,
         },
       ],
@@ -46,11 +46,11 @@ export const materialProcurementApi = baseApi.injectEndpoints({
      */
     createMaterialProcurement: builder.mutation({
       query: (body) => ({
-        url: "/material-procurement",
-        method: "POST",
+        url: '/material-procurement',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialProcurement"],
+      invalidatesTags: ['MaterialProcurement'],
     }),
 
     /**
@@ -59,13 +59,13 @@ export const materialProcurementApi = baseApi.injectEndpoints({
     updateMaterialProcurement: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/material-procurement/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "MaterialProcurement",
+        'MaterialProcurement',
         {
-          type: "MaterialProcurement",
+          type: 'MaterialProcurement',
           id,
         },
       ],
@@ -77,12 +77,12 @@ export const materialProcurementApi = baseApi.injectEndpoints({
     submitMaterialProcurement: builder.mutation({
       query: (id) => ({
         url: `/material-procurement/${id}/submit`,
-        method: "POST",
+        method: 'POST',
       }),
       invalidatesTags: (result, error, id) => [
-        "MaterialProcurement",
+        'MaterialProcurement',
         {
-          type: "MaterialProcurement",
+          type: 'MaterialProcurement',
           id,
         },
       ],
@@ -94,12 +94,12 @@ export const materialProcurementApi = baseApi.injectEndpoints({
     deleteMaterialProcurement: builder.mutation({
       query: (id) => ({
         url: `/material-procurement/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
       invalidatesTags: (result, error, id) => [
-        "MaterialProcurement",
+        'MaterialProcurement',
         {
-          type: "MaterialProcurement",
+          type: 'MaterialProcurement',
           id,
         },
       ],

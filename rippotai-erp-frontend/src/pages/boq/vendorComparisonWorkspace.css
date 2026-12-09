@@ -12,53 +12,7 @@
   font-size: var(--fs-sm);
 }
 
-/* ---------- summary row ---------- */
-.vc-summary {
-  display: grid;
-  grid-template-columns: minmax(280px, 1.6fr) repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.vc-summary .inos-card__body {
-  padding: 14px 16px;
-}
-
-.vc-sheet-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.vc-stat .inos-card__body {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  height: 100%;
-}
-
-.vc-stat span {
-  color: var(--text-3);
-  font-size: var(--fs-cap);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.vc-stat strong {
-  color: var(--text);
-  font-size: 22px;
-  font-weight: 750;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.vc-stat small {
-  color: var(--text-2);
-  font-size: var(--fs-cap);
-  font-weight: 400;
-  line-height: 1.4;
-}
+.vc-add-item-row { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; }
 
 .vc-layout {
   display: grid;
@@ -605,20 +559,8 @@ p.vc-hint[role="alert"] {
   appearance: textfield;
 }
 
-@media (max-width: 850px) {
-  .vc-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vc-summary > :first-child {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 520px) {
   .vc-trades .inos-card__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .vc-sheet-fields {
     grid-template-columns: minmax(0, 1fr);
   }
   .vc-toolbar-actions {

@@ -17,8 +17,11 @@ function AppDialog({ request }) {
   const inputRef = useRef(null);
   const isPrompt = request.type === 'prompt';
   const isAlert = request.type === 'alert';
+  const { title, confirmLabel, tone } = request.options || {};
+  const danger = tone === 'danger';
   const finish = (result) => resolveDialog(request.id, result);
   const cancel = () => finish(isPrompt ? null : false);
+  const cancelRef = useRef(null);
 
   return (
     <AlertDialog
@@ -35,6 +38,11 @@ function AppDialog({ request }) {
             inputRef.current?.focus();
             inputRef.current?.select();
           }
+          // A destructive confirm starts on Cancel, so Enter does not delete by accident.
+          if (danger) {
+            event.preventDefault();
+            cancelRef.current?.focus();
+          }
         }}
         className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg"
       >
@@ -47,7 +55,7 @@ function AppDialog({ request }) {
         >
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {isPrompt ? 'Enter details' : isAlert ? 'Notice' : 'Confirm action'}
+              {title || (isPrompt ? 'Enter details' : isAlert ? 'Notice' : 'Confirm action')}
             </AlertDialogTitle>
             <AlertDialogDescription
               id={`app-dialog-message-${request.id}`}
@@ -67,11 +75,13 @@ function AppDialog({ request }) {
           )}
           <AlertDialogFooter>
             {!isAlert && (
-              <AlertDialogCancel type="button" onClick={cancel}>
+              <AlertDialogCancel ref={cancelRef} type="button" onClick={cancel}>
                 Cancel
               </AlertDialogCancel>
             )}
-            <Button type="submit">{isAlert || isPrompt ? 'OK' : 'Continue'}</Button>
+            <Button type="submit" variant={danger ? 'destructive' : 'default'}>
+              {isAlert || isPrompt ? 'OK' : confirmLabel || 'Continue'}
+            </Button>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>

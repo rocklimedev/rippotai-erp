@@ -12,6 +12,7 @@ import { latestRevision, sortedRevisions } from '@/pages/design-studio/drawingUt
 import { openInNewTab } from '@/components/record-context/openFile';
 import { responseDownloadName } from '@/lib/download-name';
 import { UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
+import { stackDesignRevisions } from '@/lib/design-revisions';
 
 export const asList = (v) =>
   Array.isArray(v)
@@ -29,9 +30,9 @@ const at = (r) => r?.updatedAt || r?.updated_at || r?.createdAt || r?.created_at
 /** Active document types of an upload config (exact codes or a whole phase). */
 export function useFlowTypes(cfg) {
   const { data, isLoading, isError } = useGetDocumentTypesQuery({ isActive: true });
+  const allTypes = useMemo(() => asList(data).filter((t) => t.isActive !== false), [data]);
   const types = useMemo(() => {
-    const all = asList(data).filter((t) => t.isActive !== false);
-    return all
+    return allTypes
       .filter((t) =>
         cfg.typeCodes
           ? cfg.typeCodes.includes(t.code)
@@ -41,8 +42,8 @@ export function useFlowTypes(cfg) {
         cfg.target === 'DRAWING' ? t.targetType === 'DRAWING' : t.targetType !== 'DRAWING',
       )
       .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
-  }, [data, cfg]);
-  return { types, isLoading, isError };
+  }, [allTypes, cfg]);
+  return { types, allTypes, isLoading, isError };
 }
 
 export function useProjectsList() {
@@ -68,7 +69,7 @@ export function useUploadRows(cfg, projectId) {
   const rows = useMemo(() => {
     if (!types.length) return [];
     const src = asList(isDrawing ? drawingsQ.data : docsQ.data);
-    return src
+    const projected = src
       .filter((r) => {
         const typeId = r.documentTypeId || r.document_type_id;
         if (typeIds.has(typeId)) return true;
@@ -86,6 +87,7 @@ export function useUploadRows(cfg, projectId) {
           id: r.id,
           kind: isDrawing ? 'drawing' : 'document',
           typeId,
+          typeCode: typeById[typeId]?.code,
           typeName: typeById[typeId]?.name || (isDrawing && !typeId ? r.title : null) || cfg.name,
           title: isDrawing
             ? `${r.drawingNumber ? `${r.drawingNumber} · ` : ''}${r.title || ''}`
@@ -96,11 +98,21 @@ export function useUploadRows(cfg, projectId) {
           revisions: isDrawing ? sortedRevisions(r).length : Math.max(asList(r.versions).length, 1),
           status: r.status || (isDrawing ? 'Draft' : 'draft'),
           updatedAt: at(isDrawing ? rev || r : r),
-          hasFile: isDrawing ? !!rev : !!(r.storageFilename || r.url),
+          createdAt: isDrawing
+            ? rev?.created_at || rev?.createdAt || null
+            : r.created_at || r.createdAt || null,
+          hasFile: isDrawing
+            ? !!(rev?.storageFilename || rev?.url)
+            : !!(r.storageFilename || r.url),
           record: r,
         };
       })
-      .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      .sort(
+        (a, b) =>
+          new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0) ||
+          String(b.id).localeCompare(String(a.id)),
+      );
+    return cfg.key === 'design' ? stackDesignRevisions(projected) : projected;
   }, [
     types,
     typeIds,
@@ -111,6 +123,7 @@ export function useUploadRows(cfg, projectId) {
     projectId,
     byId,
     cfg.name,
+    cfg.key,
     cfg.phaseCode,
   ]);
 
@@ -124,7 +137,7 @@ export function useUploadRows(cfg, projectId) {
   };
 }
 
-export async function saveBlob(path, fallbackName, options) {
+export async function saveBlob(path, fallbackName, { filename, ...options } = {}) {
   const url = /^https?:\/\//i.test(path) ? path : `${API_URL}${path}`;
   const res = await authenticatedFetch(url, options);
   if (!res.ok) {
@@ -141,7 +154,7 @@ export async function saveBlob(path, fallbackName, options) {
   const blobUrl = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
   a.href = blobUrl;
-  a.download = name;
+  a.download = filename || name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
@@ -156,7 +169,7 @@ export async function downloadRow(row) {
         !rev.storageFilename && rev.url
           ? new URL(rev.url, API_URL).href
           : `/drawings/${row.id}/revisions/${rev.id}/download`;
-      await saveBlob(path, rev.filename || row.title);
+      await saveBlob(path, row.title, { filename: rev.filename });
     } else {
       const path =
         !row.record?.storageFilename && row.record?.url
@@ -173,10 +186,16 @@ export async function downloadRow(row) {
 export function openRow(row) {
   if (row.kind === 'drawing') {
     const rev = latestRevision(row.record);
-    if (!rev) return toast.error('No file uploaded yet.');
-    return openInNewTab(`/drawings/${row.id}/revisions/${rev.id}/download`, {
-      title: rev.filename,
+    if (!rev?.storageFilename && !rev?.url) return toast.error('No file uploaded yet.');
+    const params = new URLSearchParams({
+      revision: rev.id,
+      back: window.location.pathname + window.location.search,
     });
+    return window.open(
+      `/design-studio/${encodeURIComponent(row.id)}?${params}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
   }
   return openInNewTab(`/documents/${row.id}/download`, {
     title: row.record?.filename || row.title,

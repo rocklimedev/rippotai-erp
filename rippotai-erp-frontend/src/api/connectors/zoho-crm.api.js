@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 // ============================================================
 // OWNER KEY
@@ -6,7 +6,7 @@ import { baseApi } from "../../store/baseApi";
 
 const getOwnerKey = () => {
   try {
-    const raw = sessionStorage.getItem("bc_user");
+    const raw = sessionStorage.getItem('bc_user');
 
     if (!raw) {
       return null;
@@ -49,11 +49,11 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/settings/modules`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/settings/modules`,
+          method: 'GET',
         };
       },
-      providesTags: ["ZohoBiginModules"],
+      providesTags: ['ZohoBiginModules'],
     }),
 
     getZohoFields: builder.query({
@@ -61,15 +61,15 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/settings/fields`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/settings/fields`,
+          method: 'GET',
           params: module ? { module } : undefined,
         };
       },
       providesTags: (result, error, { module } = {}) => [
         {
-          type: "ZohoBiginFields",
-          id: module || "ALL",
+          type: 'ZohoBiginFields',
+          id: module || 'ALL',
         },
       ],
     }),
@@ -79,12 +79,12 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/users`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/users`,
+          method: 'GET',
           params: query,
         };
       },
-      providesTags: ["ZohoBiginUsers"],
+      providesTags: ['ZohoBiginUsers'],
     }),
 
     getZohoOrg: builder.query({
@@ -92,11 +92,11 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/org`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/org`,
+          method: 'GET',
         };
       },
-      providesTags: ["ZohoBiginOrg"],
+      providesTags: ['ZohoBiginOrg'],
     }),
 
     // ============================================================
@@ -113,13 +113,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/pipelines`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/pipelines`,
+          method: 'GET',
           params: query,
         };
       },
 
-      providesTags: ["ZohoBiginPipelines"],
+      providesTags: ['ZohoBiginPipelines'],
     }),
 
     /**
@@ -132,14 +132,14 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/pipelines/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/pipelines/${encodeURIComponent(id)}`,
+          method: 'GET',
         };
       },
 
       providesTags: (result, error, id) => [
         {
-          type: "ZohoBiginPipelines",
+          type: 'ZohoBiginPipelines',
           id,
         },
       ],
@@ -150,13 +150,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/pipelines`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/pipelines`,
+          method: 'POST',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginPipelines"],
+      invalidatesTags: ['ZohoBiginPipelines'],
     }),
 
     updateZohoPipeline: builder.mutation({
@@ -164,16 +164,16 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/pipelines/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/pipelines/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
       invalidatesTags: (result, error, { id }) => [
-        "ZohoBiginPipelines",
+        'ZohoBiginPipelines',
         {
-          type: "ZohoBiginPipelines",
+          type: 'ZohoBiginPipelines',
           id,
         },
       ],
@@ -184,22 +184,22 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/pipelines/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/pipelines/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
-      invalidatesTags: ["ZohoBiginPipelines"],
+      invalidatesTags: ['ZohoBiginPipelines'],
     }),
     getZohoPipelineStageMap: builder.query({
       query: () => {
         const ownerKey = getOwnerKey();
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/settings/pipeline-stage-map`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/settings/pipeline-stage-map`,
+          method: 'GET',
         };
       },
-      providesTags: ["ZohoBiginFields"],
+      providesTags: ['ZohoBiginFields'],
     }),
     // ============================================================
     // GENERIC RECORDS
@@ -210,15 +210,15 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}`,
+          method: 'GET',
           params: query,
         };
       },
 
       providesTags: (result, error, { module }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: module,
         },
       ],
@@ -229,15 +229,15 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
+          method: 'GET',
           params: query,
         };
       },
 
       providesTags: (result, error, { module, id }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: `${module}-${id}`,
         },
       ],
@@ -248,15 +248,15 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}/search`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}/search`,
+          method: 'GET',
           params: query,
         };
       },
 
       providesTags: (result, error, { module }) => [
         {
-          type: "ZohoBiginSearch",
+          type: 'ZohoBiginSearch',
           id: module,
         },
       ],
@@ -267,19 +267,19 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}`,
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { module }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: module,
         },
         {
-          type: "ZohoBiginSearch",
+          type: 'ZohoBiginSearch',
           id: module,
         },
       ],
@@ -290,8 +290,8 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}/bulk`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}/bulk`,
+          method: 'POST',
           body: {
             data,
           },
@@ -300,11 +300,11 @@ export const zohoCrmApi = baseApi.injectEndpoints({
 
       invalidatesTags: (result, error, { module }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: module,
         },
         {
-          type: "ZohoBiginSearch",
+          type: 'ZohoBiginSearch',
           id: module,
         },
       ],
@@ -315,23 +315,23 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
       invalidatesTags: (result, error, { module, id }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: module,
         },
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: `${module}-${id}`,
         },
         {
-          type: "ZohoBiginSearch",
+          type: 'ZohoBiginSearch',
           id: module,
         },
       ],
@@ -342,22 +342,22 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/modules/${encodeURIComponent(module)}/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
       invalidatesTags: (result, error, { module, id }) => [
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: module,
         },
         {
-          type: "ZohoBiginRecords",
+          type: 'ZohoBiginRecords',
           id: `${module}-${id}`,
         },
         {
-          type: "ZohoBiginSearch",
+          type: 'ZohoBiginSearch',
           id: module,
         },
       ],
@@ -372,13 +372,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/contacts`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/contacts`,
+          method: 'GET',
           params: query,
         };
       },
 
-      providesTags: ["ZohoBiginContacts"],
+      providesTags: ['ZohoBiginContacts'],
     }),
 
     getZohoContact: builder.query({
@@ -386,14 +386,14 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/contacts/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/contacts/${encodeURIComponent(id)}`,
+          method: 'GET',
         };
       },
 
       providesTags: (result, error, id) => [
         {
-          type: "ZohoBiginContacts",
+          type: 'ZohoBiginContacts',
           id,
         },
       ],
@@ -404,13 +404,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/contacts`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/contacts`,
+          method: 'POST',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginContacts"],
+      invalidatesTags: ['ZohoBiginContacts'],
     }),
 
     updateZohoContact: builder.mutation({
@@ -418,16 +418,16 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/contacts/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/contacts/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
       invalidatesTags: (result, error, { id }) => [
-        "ZohoBiginContacts",
+        'ZohoBiginContacts',
         {
-          type: "ZohoBiginContacts",
+          type: 'ZohoBiginContacts',
           id,
         },
       ],
@@ -438,12 +438,12 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/contacts/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/contacts/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
-      invalidatesTags: ["ZohoBiginContacts"],
+      invalidatesTags: ['ZohoBiginContacts'],
     }),
 
     // ============================================================
@@ -455,13 +455,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/companies`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/companies`,
+          method: 'GET',
           params: query,
         };
       },
 
-      providesTags: ["ZohoBiginCompanies"],
+      providesTags: ['ZohoBiginCompanies'],
     }),
 
     getZohoCompany: builder.query({
@@ -469,14 +469,14 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/companies/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/companies/${encodeURIComponent(id)}`,
+          method: 'GET',
         };
       },
 
       providesTags: (result, error, id) => [
         {
-          type: "ZohoBiginCompanies",
+          type: 'ZohoBiginCompanies',
           id,
         },
       ],
@@ -487,13 +487,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/companies`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/companies`,
+          method: 'POST',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginCompanies"],
+      invalidatesTags: ['ZohoBiginCompanies'],
     }),
 
     updateZohoCompany: builder.mutation({
@@ -501,13 +501,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/companies/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/companies/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginCompanies"],
+      invalidatesTags: ['ZohoBiginCompanies'],
     }),
 
     deleteZohoCompany: builder.mutation({
@@ -515,12 +515,12 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/companies/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/companies/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
-      invalidatesTags: ["ZohoBiginCompanies"],
+      invalidatesTags: ['ZohoBiginCompanies'],
     }),
 
     // ============================================================
@@ -532,13 +532,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/tasks`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/tasks`,
+          method: 'GET',
           params: query,
         };
       },
 
-      providesTags: ["ZohoBiginTasks"],
+      providesTags: ['ZohoBiginTasks'],
     }),
 
     getZohoTask: builder.query({
@@ -546,14 +546,14 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/tasks/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/tasks/${encodeURIComponent(id)}`,
+          method: 'GET',
         };
       },
 
       providesTags: (result, error, id) => [
         {
-          type: "ZohoBiginTasks",
+          type: 'ZohoBiginTasks',
           id,
         },
       ],
@@ -564,13 +564,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/tasks`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/tasks`,
+          method: 'POST',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginTasks"],
+      invalidatesTags: ['ZohoBiginTasks'],
     }),
 
     updateZohoTask: builder.mutation({
@@ -578,13 +578,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/tasks/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/tasks/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginTasks"],
+      invalidatesTags: ['ZohoBiginTasks'],
     }),
 
     deleteZohoTask: builder.mutation({
@@ -592,12 +592,12 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/tasks/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/tasks/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
-      invalidatesTags: ["ZohoBiginTasks"],
+      invalidatesTags: ['ZohoBiginTasks'],
     }),
 
     // ============================================================
@@ -609,13 +609,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/events`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/events`,
+          method: 'GET',
           params: query,
         };
       },
 
-      providesTags: ["ZohoBiginEvents"],
+      providesTags: ['ZohoBiginEvents'],
     }),
 
     getZohoEvent: builder.query({
@@ -623,14 +623,14 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/events/${encodeURIComponent(id)}`,
-          method: "GET",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/events/${encodeURIComponent(id)}`,
+          method: 'GET',
         };
       },
 
       providesTags: (result, error, id) => [
         {
-          type: "ZohoBiginEvents",
+          type: 'ZohoBiginEvents',
           id,
         },
       ],
@@ -641,13 +641,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/events`,
-          method: "POST",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/events`,
+          method: 'POST',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginEvents"],
+      invalidatesTags: ['ZohoBiginEvents'],
     }),
 
     updateZohoEvent: builder.mutation({
@@ -655,13 +655,13 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/events/${encodeURIComponent(id)}`,
-          method: "PUT",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/events/${encodeURIComponent(id)}`,
+          method: 'PUT',
           body,
         };
       },
 
-      invalidatesTags: ["ZohoBiginEvents"],
+      invalidatesTags: ['ZohoBiginEvents'],
     }),
 
     deleteZohoEvent: builder.mutation({
@@ -669,12 +669,12 @@ export const zohoCrmApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/bigin/${encodeURIComponent(ownerKey || "")}/events/${encodeURIComponent(id)}`,
-          method: "DELETE",
+          url: `/zoho/bigin/${encodeURIComponent(ownerKey || '')}/events/${encodeURIComponent(id)}`,
+          method: 'DELETE',
         };
       },
 
-      invalidatesTags: ["ZohoBiginEvents"],
+      invalidatesTags: ['ZohoBiginEvents'],
     }),
   }),
 

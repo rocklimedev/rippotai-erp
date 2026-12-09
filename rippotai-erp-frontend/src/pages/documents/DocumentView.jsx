@@ -10,6 +10,7 @@ import VersionHistory from '@/components/record-context/VersionHistory';
 import OpenFileLink from '@/components/record-context/OpenFileLink';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import RecordEditDelete from '@/components/record-context/RecordEditDelete';
+import RecordComments from '@/components/record-context/RecordComments';
 
 export default function DocumentView() {
   const { id } = useParams();
@@ -20,6 +21,7 @@ export default function DocumentView() {
   const versionTerm = uploadVersionTerm(cfgForRecord('document', document));
   const kind = fileKind({ name: document?.filename, mime: document?.mime });
   const hasFile = !!(document?.storageFilename || document?.url);
+  const hasPreview = hasFile && ['image', 'pdf'].includes(kind);
   const title = document?.documentType?.name || document?.title || 'Document';
   const openPath = `/documents/${id}/download`;
   return (
@@ -45,6 +47,7 @@ export default function DocumentView() {
               </OpenFileLink>
             )}
             {hasFile && <DownloadFileButton kind="document" record={document} />}
+            {document?.id && !hasPreview && <RecordComments type="document" id={id} />}
             {document?.id && <RecordEditDelete kind="document" record={document} backTo={back} />}
           </>
         }
@@ -73,7 +76,7 @@ export default function DocumentView() {
           />
         ) : !hasFile ? (
           <EmptyState title="No file attached" />
-        ) : ['image', 'pdf'].includes(kind) ? (
+        ) : hasPreview ? (
           <div className="ds-preview">
             <DrawingPreview
               key={`${id}:${document.storageFilename}`}
@@ -82,6 +85,7 @@ export default function DocumentView() {
               kind={kind}
               title={document.title}
               downloadPath={openPath}
+              recordType="document"
             />
           </div>
         ) : (

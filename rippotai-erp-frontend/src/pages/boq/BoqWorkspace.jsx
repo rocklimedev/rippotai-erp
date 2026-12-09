@@ -1,5 +1,6 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import ShareDocument from '@/components/record-context/ShareDocument';
+import BoqReview from '@/components/commerce-documents/BoqReview';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import BoqDocument, {
@@ -142,13 +143,15 @@ export default function BoqWorkspace() {
   const [pickerFor, setPickerFor] = useState(null);
 
   const disabled = isBoqDisabled(boq);
-  const canEditCategories = user?.permissions?.includes('boq:update');
-  const canReorderCategories = !disabled && canEditCategories;
-  const { isOwner, canSubmit, canApprove: hasNativeApproval } = getBoqAccess(boq, user);
+  const { canEdit, canCreate, canDelete, canSubmit, canApprove: hasNativeApproval } = getBoqAccess(boq, user);
+  const canReorderCategories = !disabled && canEdit;
   const { data: approval } = useGetDocCapabilitiesQuery({ type: 'boq', id }, { skip: !id });
   const { data: uploadApproval } = useGetDocCapabilitiesQuery('document');
   const canApprove = hasNativeApproval && !!approval?.canReview;
-  const onLockedEdit = useCallback(() => setLockedOpen(true), []);
+  const onLockedEdit = useCallback(() => {
+    if (canCreate) setLockedOpen(true);
+    else toast.info('This BOQ version is locked.');
+  }, [canCreate]);
 
   const withSaveChip = async (promise) => {
     setSaveState('saving');
@@ -189,6 +192,7 @@ export default function BoqWorkspace() {
   // ---- Miscellaneous entries (Contingency, Mobilization, etc.) ----
 
   const handleAddMisc = async (payload) => {
+    if (!canCreate) return toast.error('You do not have permission to add BOQ charges.');
     try {
       await withSaveChip(addMiscellaneous({ boqId: id, ...payload }).unwrap());
       toast.success('Miscellaneous entry added');
@@ -207,6 +211,7 @@ export default function BoqWorkspace() {
   };
 
   const handleDeleteMisc = async (miscId) => {
+    if (!canDelete) return toast.error('You do not have permission to delete BOQ charges.');
     try {
       await withSaveChip(deleteMiscellaneous({ boqId: id, miscId }).unwrap());
       toast.success('Miscellaneous entry removed');
@@ -235,10 +240,13 @@ export default function BoqWorkspace() {
     }
   };
 
-  const handleAddItem = (cid) => setPickerFor({ cid });
+  const handleAddItem = (cid) => {
+    if (!canCreate) return toast.error('You do not have permission to add BOQ items.');
+    setPickerFor({ cid });
+  };
 
   const addItemFromPicker = async ({ payload, targetCategoryId, newCategoryName }) => {
-    if (!pickerFor) return;
+    if (!canCreate || !pickerFor) return;
     try {
       let cid = targetCategoryId || pickerFor.cid;
       if (newCategoryName) {
@@ -260,12 +268,13 @@ export default function BoqWorkspace() {
   };
 
   const handleDeleteItem = async (itemId) => {
+    if (!canDelete) return toast.error('You do not have permission to delete BOQ items.');
     const item = boq.items.find((i) => i.id === itemId);
     if (!item) return;
     try {
       await deleteItem({ boqId: id, itemId }).unwrap();
       toast('Item deleted', {
-        action: {
+        action: canCreate ? {
           label: 'Undo',
           onClick: async () => {
             try {
@@ -287,7 +296,7 @@ export default function BoqWorkspace() {
               toast.error('Undo failed');
             }
           },
-        },
+        } : undefined,
         duration: 5000,
       });
     } catch {
@@ -296,6 +305,7 @@ export default function BoqWorkspace() {
   };
 
   const handleDuplicateItem = async (itemId) => {
+    if (!canCreate) return toast.error('You do not have permission to add BOQ items.');
     const item = boq.items.find((i) => i.id === itemId);
     if (!item) return;
     try {
@@ -373,6 +383,7 @@ export default function BoqWorkspace() {
   };
 
   const handleDeleteCategory = async (cid) => {
+    if (!canDelete) return toast.error('You do not have permission to delete BOQ categories.');
     if (!(await appConfirm('Delete this category and all its items?'))) return;
     try {
       await deleteCategory({ boqId: id, categoryId: cid }).unwrap();
@@ -383,7 +394,7 @@ export default function BoqWorkspace() {
   };
 
   const addCustomCategory = async () => {
-    if (!customCatName.trim()) return;
+    if (!canCreate || !customCatName.trim()) return;
     try {
       await addCategory({ boqId: id, name: customCatName }).unwrap();
       toast.success('Category added');
@@ -524,7 +535,7 @@ export default function BoqWorkspace() {
   // Keyboard shortcuts + click-outside to clear selection
   useEffect(() => {
     const onKey = (e) => {
-      if (!isOwner) return;
+      if (!canEdit || disabled) return;
       const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -559,7 +570,7 @@ export default function BoqWorkspace() {
       window.removeEventListener('click', onClick);
     };
     // eslint-disable-next-line
-  }, [selectedIds, isOwner]);
+  }, [selectedIds, canEdit, disabled]);
 
   if (isLoading || !boq) {
     return (
@@ -605,10 +616,14 @@ export default function BoqWorkspace() {
           <div className="text-[12px] text-[#B5C4B6] hidden md:flex items-center gap-2">
             <span>/</span>
             <span className="text-[#6B7B7C]">BOQ</span>
-            <span>/</span>
-            <span className="text-[#333333] font-medium truncate max-w-[300px]">
-              {boq.project_name}
-            </span>
+            {(boq.project_name?.trim() || boq.project?.name?.trim()) && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span className="text-[#333333] font-medium truncate max-w-[300px]">
+                  {boq.project_name?.trim() || boq.project?.name?.trim()}
+                </span>
+              </>
+            )}
           </div>
           <div className="ml-3">
             <SaveChip state={saveState} />
@@ -620,7 +635,7 @@ export default function BoqWorkspace() {
                 <Lock size={12} /> Locked
               </span>
             )}
-            {isOwner && (
+            {canCreate && (
               <button
                 onClick={() => setDupOpen(true)}
                 className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C] flex items-center gap-1.5"
@@ -681,7 +696,7 @@ export default function BoqWorkspace() {
                 <DropdownMenuItem onClick={() => setPreExportVariant('vendor_enquiry')}>
                   Download vendor enquiry (PDF)
                 </DropdownMenuItem>
-                {isOwner && (
+                {canDelete && !disabled && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -705,12 +720,13 @@ export default function BoqWorkspace() {
       </header>
 
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {isOwner ? (
+        {canEdit ? (
           <>
             <BoqSummaryHeader boq={boq} disabled={disabled} />
 
             <section className="flex items-center gap-3 flex-wrap">
               <button
+                disabled={!canCreate}
                 onClick={() => (disabled ? onLockedEdit() : setAddCatOpen(true))}
                 className="h-10 px-4 rounded-xl border-2 border-[#1F453B] text-[#333333] hover:bg-[#EAEEF0] text-[13px] font-semibold flex items-center gap-2"
                 data-testid="add-category-btn"
@@ -718,6 +734,7 @@ export default function BoqWorkspace() {
                 <Plus size={15} /> Add Category
               </button>
               <button
+                disabled={!canCreate}
                 onClick={() => (disabled ? onLockedEdit() : setCustomCatOpen(true))}
                 className="h-10 px-4 rounded-xl border border-[#B5C4B6] bg-white hover:bg-[#EAEEF0] text-[13px] font-semibold text-[#6B7B7C] flex items-center gap-2"
                 data-testid="add-custom-category-btn"
@@ -758,14 +775,16 @@ export default function BoqWorkspace() {
                 </p>
                 <div className="flex items-center justify-center gap-2">
                   <button
-                    onClick={() => setAddCatOpen(true)}
+                    disabled={!canCreate}
+                    onClick={() => (disabled ? onLockedEdit() : setAddCatOpen(true))}
                     className="h-10 px-4 rounded-xl bg-[#1F453B] hover:bg-[#1F453B] text-white text-[13px] font-semibold"
                     data-testid="empty-add-category"
                   >
                     Add First Category
                   </button>
                   <button
-                    onClick={() => setCustomCatOpen(true)}
+                    disabled={!canCreate}
+                    onClick={() => (disabled ? onLockedEdit() : setCustomCatOpen(true))}
                     className="h-10 px-4 rounded-xl border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[13px] font-semibold text-[#6B7B7C]"
                   >
                     Create Custom Category
@@ -823,7 +842,7 @@ export default function BoqWorkspace() {
                               onAddItem={handleAddItem}
                               onDeleteCat={handleDeleteCategory}
                               onRenameCat={handleRenameCategory}
-                              canRenameCat={canEditCategories}
+                              canRenameCat={canEdit}
                               renamingCategory={renamingCategory}
                               sortableId={catKey(cat.id)}
                               dragDisabled={!canReorderCategories || reorderingCategories}
@@ -865,14 +884,21 @@ export default function BoqWorkspace() {
         ) : (
           <>
             <p className="text-[13px] text-[#6B7B7C]" data-testid="boq-read-only">
-              Read-only — only the BOQ owner can edit or perform workflow actions.
+              You have view access to this BOQ. Editing requires BOQ edit permission.
             </p>
-            <BoqDocument boq={boq} variant="internal" />
+            <div className="boq-workspace-reader">
+              <div className="boq-workspace-reader__screen">
+                <BoqReview boq={boq} variant="internal" />
+              </div>
+              <div className="boq-workspace-reader__print">
+                <BoqDocument boq={boq} variant="internal" />
+              </div>
+            </div>
           </>
         )}
       </main>
 
-      {isOwner && (
+      {(canEdit || canCreate || canApprove) && (
         <>
           <AddCategoryPanel
             open={addCatOpen}
@@ -1053,7 +1079,7 @@ export default function BoqWorkspace() {
         </div>
       )}
 
-      {isOwner && (
+      {canEdit && canCreate && (
         <AddItemPicker
           open={!!pickerFor}
           defaultCategoryId={pickerFor?.cid}

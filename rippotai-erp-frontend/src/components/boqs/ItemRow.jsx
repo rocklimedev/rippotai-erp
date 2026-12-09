@@ -1,14 +1,6 @@
-import { RichText } from "./RichTextEditor";
-import React, { useRef, useState } from "react";
-import {
-  Copy,
-  Trash2,
-  GripVertical,
-  Eye,
-  EyeOff,
-  CheckCircle2,
-  Plus,
-} from "lucide-react";
+import { RichText } from './RichTextEditor';
+import React, { useRef, useState } from 'react';
+import { Copy, Trash2, GripVertical, Eye, EyeOff, CheckCircle2, Plus } from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -16,16 +8,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
-import { formatINR } from "@/lib/format";
-import { UNITS } from "../../hooks/constants";
-import { useGetUnitsQuery } from "../../api/meta/unit.api";
-import { EditableCell } from "./EditableCell";
-import { AddUnitModal } from "./AddUnitModal";
+import { formatINR } from '@/lib/format';
+import { UNITS } from '../../hooks/constants';
+import { useGetUnitsQuery } from '../../api/meta/unit.api';
+import { EditableCell } from './EditableCell';
+import { AddUnitModal } from './AddUnitModal';
 
 export function ItemRow({
   item,
@@ -40,14 +32,7 @@ export function ItemRow({
   onLockedEdit,
   onToggleHide,
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     disabled,
   });
@@ -58,14 +43,14 @@ export function ItemRow({
     opacity: isDragging ? 0.6 : item.hidden ? 0.45 : 1,
   };
 
-  const isL = item.calc_type === "L";
+  const isL = item.calc_type === 'L';
 
   const quantity = Number(item.quantity || 0);
   const rate = Number(item.rate || 0);
 
   const missing = !item.unit || (!isL && (!quantity || !rate));
 
-  const description = item.name || item.notes || "";
+  const description = item.name || item.notes || '';
 
   const guardedFire = (fn) => () => {
     if (disabled) {
@@ -88,16 +73,12 @@ export function ItemRow({
   const [addUnitOpen, setAddUnitOpen] = useState(false);
 
   const unitOptions =
-    fetchedUnits && fetchedUnits.length > 0
-      ? fetchedUnits.map((u) => u.code)
-      : UNITS;
+    fetchedUnits && fetchedUnits.length > 0 ? fetchedUnits.map((u) => u.code) : UNITS;
 
   // Make sure the item's current unit is always selectable, even if it
   // isn't (yet) in the fetched/static list.
   const allUnitOptions =
-    item.unit && !unitOptions.includes(item.unit)
-      ? [item.unit, ...unitOptions]
-      : unitOptions;
+    item.unit && !unitOptions.includes(item.unit) ? [item.unit, ...unitOptions] : unitOptions;
 
   return (
     <tr
@@ -108,8 +89,8 @@ export function ItemRow({
         border-b 
         border-[#B5C4B6] 
         group 
-        ${missing ? "boq-row-attention" : ""}
-        ${item.hidden ? "boq-row-hidden" : ""}
+        ${missing ? 'boq-row-attention' : ''}
+        ${item.hidden ? 'boq-row-hidden' : ''}
       `}
       data-testid={`item-row-${item.id}`}
     >
@@ -127,7 +108,7 @@ export function ItemRow({
                 openMenu();
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
+                if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   openMenu();
                 }
@@ -154,19 +135,15 @@ export function ItemRow({
             <DropdownMenuItem onSelect={() => onSelect(item.id, !selected)}>
               <CheckCircle2 size={13} className="mr-2" />
 
-              {selected ? "Deselect" : "Select"}
+              {selected ? 'Deselect' : 'Select'}
             </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onSelect={guardedFire(() => onDuplicate(item.id))}
-            >
+            <DropdownMenuItem onSelect={guardedFire(() => onDuplicate(item.id))}>
               <Copy size={13} className="mr-2" />
               Copy
             </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onSelect={guardedFire(() => onToggleHide(item.id, !item.hidden))}
-            >
+            <DropdownMenuItem onSelect={guardedFire(() => onToggleHide(item.id, !item.hidden))}>
               {item.hidden ? (
                 <>
                   <Eye size={13} className="mr-2" />
@@ -220,15 +197,24 @@ export function ItemRow({
       {/* NOTES */}
 
       <td className="boq-cell min-w-[280px]" data-testid={`item-notes-${item.id}`}>
-        <button type="button" className="text-left w-full" onClick={() => disabled ? onLockedEdit?.() : onOpenDetail(item)} aria-label={`Edit notes for ${item.name}`}>
-          {item.notes ? <RichText value={item.notes} /> : <span className="text-[#B5C4B6]">Add notes</span>}
+        <button
+          type="button"
+          className="text-left w-full"
+          onClick={() => (disabled ? onLockedEdit?.() : onOpenDetail(item))}
+          aria-label={`Edit notes for ${item.name}`}
+        >
+          {item.notes ? (
+            <RichText value={item.notes} />
+          ) : (
+            <span className="text-[#B5C4B6]">Add notes</span>
+          )}
         </button>
       </td>
 
       {/* LOCATION */}
 
       <EditableCell
-        value={item.location || ""}
+        value={item.location || ''}
         onChange={(v) =>
           onPatch({
             location: v,
@@ -248,12 +234,12 @@ export function ItemRow({
         }}
       >
         {disabled ? (
-          <span>{item.unit || "—"}</span>
+          <span>{item.unit || '—'}</span>
         ) : (
           <div className="flex items-center gap-1">
             <select
               className="w-full bg-transparent outline-none"
-              value={item.unit || ""}
+              value={item.unit || ''}
               onChange={(e) =>
                 onPatch({
                   unit: e.target.value,
@@ -319,9 +305,7 @@ export function ItemRow({
       {/* RATE */}
 
       {isL ? (
-        <td className="boq-cell text-[#B5C4B6] italic text-right w-[100px]">
-          Lump sum
-        </td>
+        <td className="boq-cell text-[#B5C4B6] italic text-right w-[100px]">Lump sum</td>
       ) : (
         <EditableCell
           value={item.rate}
@@ -348,18 +332,14 @@ export function ItemRow({
         }}
       >
         {disabled ? (
-          <span className="text-[10.5px] text-[#B5C4B6]">
-            {isL ? "L" : "M"}
-          </span>
+          <span className="text-[10.5px] text-[#B5C4B6]">{isL ? 'L' : 'M'}</span>
         ) : (
           <button
             onClick={() => {
               onPatch({
-                calc_type: isL ? "M" : "L",
+                calc_type: isL ? 'M' : 'L',
 
-                amount: isL
-                  ? Math.round(quantity * rate * 100) / 100
-                  : Number(item.amount || 0),
+                amount: isL ? Math.round(quantity * rate * 100) / 100 : Number(item.amount || 0),
               });
             }}
             className="
@@ -371,7 +351,7 @@ export function ItemRow({
               bg-[#EAEEF0]
             "
           >
-            {isL ? "L" : "M"}
+            {isL ? 'L' : 'M'}
           </button>
         )}
       </td>

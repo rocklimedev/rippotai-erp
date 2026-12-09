@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const siteVisitApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,20 +11,19 @@ export const siteVisitApi = baseApi.injectEndpoints({
      */
     createVisitAssignment: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/visits/assignments",
-        method: "POST",
+        url: '/site-ops/visits/assignments',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteVisitAssignments"],
+      invalidatesTags: ['SiteVisitAssignments'],
     }),
 
     /**
      * GET /site-ops/visits/assignments/projects/:projectId
      */
     getVisitAssignmentsByProject: builder.query({
-      query: (projectId) =>
-        `/site-ops/visits/assignments/projects/${projectId}`,
-      providesTags: ["SiteVisitAssignments"],
+      query: (projectId) => `/site-ops/visits/assignments/projects/${projectId}`,
+      providesTags: ['SiteVisitAssignments'],
     }),
 
     /**
@@ -33,9 +32,9 @@ export const siteVisitApi = baseApi.injectEndpoints({
     deactivateVisitAssignment: builder.mutation({
       query: (id) => ({
         url: `/site-ops/visits/assignments/${id}/deactivate`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["SiteVisitAssignments"],
+      invalidatesTags: ['SiteVisitAssignments'],
     }),
 
     // ============================================================
@@ -47,11 +46,11 @@ export const siteVisitApi = baseApi.injectEndpoints({
      */
     logSiteVisit: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/visits/log",
-        method: "POST",
+        url: '/site-ops/visits/log',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     /**
@@ -60,10 +59,10 @@ export const siteVisitApi = baseApi.injectEndpoints({
     updateSiteVisit: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/visits/log/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     /**
@@ -72,9 +71,9 @@ export const siteVisitApi = baseApi.injectEndpoints({
     checkInSiteVisit: builder.mutation({
       query: (id) => ({
         url: `/site-ops/visits/log/${id}/check-in`,
-        method: "POST",
+        method: 'POST',
       }),
-      invalidatesTags: ["SiteVisits"],
+      invalidatesTags: ['SiteVisits'],
     }),
 
     /**
@@ -84,16 +83,14 @@ export const siteVisitApi = baseApi.injectEndpoints({
       query: ({ projectId, from, to }) => {
         const params = new URLSearchParams();
 
-        if (from) params.set("from", from);
-        if (to) params.set("to", to);
+        if (from) params.set('from', from);
+        if (to) params.set('to', to);
 
         const queryString = params.toString();
 
-        return `/site-ops/visits/log/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
-        }`;
+        return `/site-ops/visits/log/projects/${projectId}${queryString ? `?${queryString}` : ''}`;
       },
-      providesTags: ["SiteVisits"],
+      providesTags: ['SiteVisits'],
     }),
   }),
 

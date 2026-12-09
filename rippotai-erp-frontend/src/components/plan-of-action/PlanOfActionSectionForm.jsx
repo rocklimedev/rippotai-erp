@@ -28,7 +28,7 @@ export function PlanOfActionSectionForm({
   sections,
   values,
   onFieldChange,
-  projects,
+  projectOptions,
   projectId,
   onProjectChange,
   onSubmit,
@@ -147,7 +147,14 @@ export function PlanOfActionSectionForm({
         description="Which project is this document for?"
         done={Boolean(projectId)}
       >
-        <ProjectPicker projects={projects || []} value={projectId} onChange={onProjectChange} />
+        <ProjectPicker
+          projects={projectOptions.data}
+          value={projectId}
+          onChange={onProjectChange}
+          loading={projectOptions.isFetching && !projectOptions.data}
+          loadError={projectOptions.isError && !projectOptions.data && !projectOptions.isFetching}
+          onRetry={projectOptions.refetch}
+        />
       </DocSection>
 
       {(sections || []).map((section, index) => {

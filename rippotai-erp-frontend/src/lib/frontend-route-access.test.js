@@ -122,3 +122,16 @@ test('File Manager and Templates have separate route restrictions and respect hi
   assert.equal(canOpenFrontendRoute(projectBlocked, '/projects/templates'), true);
   assert.equal(canOpenFrontendRoute(projectBlocked, '/projects/file-manager'), true);
 });
+
+test('approvals have an independent route and preserve explicit restrictions on the former page', (t) => {
+  setFrontendRouteCatalogue([
+    { path: '/approvals', children: [{ index: true, handle: { restrictable: true } }] },
+    { path: '/settings', children: [{ path: 'my-approvals' }] },
+  ]);
+  t.after(() => setFrontendRouteCatalogue([]));
+
+  assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: ['/settings/*'] }, '/approvals'), true);
+  for (const route of ['/approvals', '/settings/my-approvals']) {
+    assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: [route] }, '/approvals'), false);
+  }
+});

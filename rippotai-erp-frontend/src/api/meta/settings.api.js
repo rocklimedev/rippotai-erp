@@ -1,68 +1,62 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const settingsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // POST /settings
     createSetting: builder.mutation({
       query: (body) => ({
-        url: "/settings",
-        method: "POST",
+        url: '/settings',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["Settings"],
+      invalidatesTags: ['Settings'],
     }),
 
     // GET /settings
     getSettings: builder.query({
       query: () => ({
-        url: "/settings",
-        method: "GET",
+        url: '/settings',
+        method: 'GET',
       }),
-      providesTags: ["Settings"],
+      providesTags: ['Settings'],
     }),
 
     // GET /settings/:key
     getSettingByKey: builder.query({
       query: (key) => ({
         url: `/settings/${key}`,
-        method: "GET",
+        method: 'GET',
       }),
-      providesTags: (result, error, key) => [{ type: "Settings", id: key }],
+      providesTags: (result, error, key) => [{ type: 'Settings', id: key }],
     }),
 
     // PATCH /settings/:key
     updateSetting: builder.mutation({
       query: ({ key, ...body }) => ({
         url: `/settings/${key}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: (result, error, { key }) => [
-        "Settings",
-        { type: "Settings", id: key },
-      ],
+      invalidatesTags: (result, error, { key }) => ['Settings', { type: 'Settings', id: key }],
     }),
 
     // PUT /settings/:key
     upsertSetting: builder.mutation({
       query: ({ key, ...body }) => ({
         url: `/settings/${key}`,
-        method: "PUT",
+        method: 'PUT',
         body,
       }),
-      invalidatesTags: (result, error, { key }) => [
-        "Settings",
-        { type: "Settings", id: key },
-      ],
+      invalidatesTags: (result, error, { key }) => ['Settings', { type: 'Settings', id: key }],
     }),
 
     // DELETE /settings/:key
     deleteSetting: builder.mutation({
       query: (key) => ({
         url: `/settings/${key}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Settings"],
+      invalidatesTags: ['Settings'],
     }),
   }),
   overrideExisting: false,

@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,17 +32,25 @@ export default function DeleteMaterialProcurement({ procurement, onDeleted, icon
   };
   return (
     <>
-      <Button
-        variant={iconOnly ? 'ghost' : 'destructive'}
-        size={iconOnly ? 'icon' : 'default'}
-        title="Delete material procurement"
-        aria-label="Delete material procurement"
-        disabled={isLoading}
-        onClick={() => setOpen(true)}
-      >
-        <Trash2 className={iconOnly ? 'h-4 w-4 text-red-600' : 'mr-2 h-4 w-4'} />
-        {!iconOnly && 'Delete'}
-      </Button>
+      {iconOnly ? (
+        <Button
+          variant={iconOnly ? 'ghost' : 'destructive'}
+          size={iconOnly ? 'icon' : 'default'}
+          title="Delete material procurement"
+          aria-label="Delete material procurement"
+          disabled={isLoading}
+          onClick={() => setOpen(true)}
+        >
+          <Trash2 className={iconOnly ? 'h-4 w-4 text-red-600' : 'mr-2 h-4 w-4'} />
+          {!iconOnly && 'Delete'}
+        </Button>
+      ) : (
+        <DestructiveActionMenu
+          label="Delete material procurement"
+          onSelect={() => setOpen(true)}
+          disabled={isLoading}
+        />
+      )}
       <AlertDialog
         open={open}
         onOpenChange={(value) => {

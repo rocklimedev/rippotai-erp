@@ -3,10 +3,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import * as ts from 'typescript';
 import { FrontendNotificationsInterceptor } from './frontend-notifications.interceptor';
-import {
-  FRONTEND_NOTIFICATION_SOURCES,
-  frontendNotificationSource,
-} from './frontend-notification-sources';
+import { FRONTEND_NOTIFICATION_SOURCES } from './frontend-notification-sources';
 
 function setup(
   controller = 'PurchaseOrderController',
@@ -54,7 +51,16 @@ describe('Frontend notification integration', () => {
         entity_type: 'purchase_order',
         entity_id: 'po',
         title: 'Purchase Order approved',
+        message: '“Kitchen materials” approved.',
       }),
+    );
+  });
+
+  it('humanizes status codes in operational notifications', async () => {
+    const { run, broadcast } = setup('SiteVisitController', 'createAssignment');
+    await run({ id: 'visit', status: 'NOT_STARTED' });
+    expect(broadcast.broadcast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Site Visit Assignment created (Not started).' }),
     );
   });
 
@@ -156,49 +162,39 @@ describe('Frontend notification integration', () => {
     expect(auth.getCurrentUser).not.toHaveBeenCalled();
   });
 
-  it('preserves parent IDs for milestone and BOQ item edits', async () => {
-    for (const controller of ['PaymentSchedulesController', 'BoqController']) {
-      const handler =
-        controller === 'BoqController' ? 'updateItem' : 'updateMilestone';
-      const { run, broadcast } = setup(controller, handler, {
-        method: 'PATCH',
-        params: { id: 'parent', itemId: 'child' },
-      });
-      await run({ id: 'child' });
-      expect(broadcast.broadcast).toHaveBeenCalledWith(
-        expect.objectContaining({ entity_id: 'parent' }),
-      );
-    }
+  it.each([
+    ['BoqController', 'update', 'PATCH'],
+    ['BoqController', 'updateItem', 'PATCH'],
+    ['BoqController', 'bulkUpdateItems', 'PATCH'],
+    ['BoqController', 'newVersion', 'POST'],
+    ['BoqController', 'renameVersion', 'PATCH'],
+    ['BoqController', 'applyTerms', 'POST'],
+    ['BoqTemplateController', 'updateItem', 'PATCH'],
+    ['LibraryController', 'createItem', 'POST'],
+    ['RoleAppsController', 'setForRole', 'PUT'],
+    ['RolePermissionsController', 'bulkAssign', 'POST'],
+    ['SettingsController', 'upsert', 'PUT'],
+    ['AutomationController', 'updateEscalation', 'PATCH'],
+    ['DocumentTypesController', 'update', 'PATCH'],
+    ['PaymentSchedulesController', 'updateMilestone', 'PATCH'],
+    ['ProjectPlannerController', 'updatePlannerItem', 'PATCH'],
+  ])('keeps repeated routine writes silent for %s.%s', async (controller, handler, method) => {
+    const { run, broadcast } = setup(controller, handler, { method, params: { id: 'record' } });
+    const result = { id: 'record', status: 'draft' };
+    await expect(run(result)).resolves.toBe(result);
+    await expect(run(result)).resolves.toBe(result);
+    expect(broadcast.broadcast).not.toHaveBeenCalled();
   });
 
-  it('avoids passing child IDs as planner IDs', async () => {
-    const { run, broadcast } = setup(
-      'ProjectPlannerController',
-      'updatePlannerItem',
-      { method: 'PATCH', params: { itemId: 'child' } },
-    );
-    await run({ id: 'child', planner_id: 'parent' });
+  it.each([
+    ['submitForApproval', 'submitted for approval'],
+    ['approve', 'approved'],
+  ])('announces BOQ %s once and links to the BOQ', async (handler, action) => {
+    const { run, broadcast } = setup('BoqController', handler, { params: { id: 'boq' } });
+    await run({ id: 'boq' });
+    expect(broadcast.broadcast).toHaveBeenCalledTimes(1);
     expect(broadcast.broadcast).toHaveBeenCalledWith(
-      expect.objectContaining({ entity_id: 'parent' }),
-    );
-  });
-
-  it('links deleted records and renamed versions to their registers', async () => {
-    const deleted = setup('PurchaseOrderController', 'remove', {
-      method: 'DELETE',
-      params: { id: 'deleted' },
-    });
-    await deleted.run(undefined);
-    expect(deleted.broadcast.broadcast).toHaveBeenCalledWith(
-      expect.objectContaining({ entity_id: undefined }),
-    );
-    const renamed = setup('BoqController', 'renameVersion', {
-      method: 'PATCH',
-      params: { versionId: 'version' },
-    });
-    await renamed.run({ id: 'version' });
-    expect(renamed.broadcast.broadcast).toHaveBeenCalledWith(
-      expect.objectContaining({ entity_id: undefined }),
+      expect.objectContaining({ entity_type: 'boq', entity_id: 'boq', title: `BOQ ${action}` }),
     );
   });
 
@@ -225,25 +221,8 @@ describe('Frontend notification integration', () => {
     );
   });
 
-  it('distinguishes BOQ and workflow library controllers with the same class name', () => {
-    expect(
-      frontendNotificationSource('LibraryController', 'library', 'createItem')
-        ?.entity,
-    ).toBe('boq_library');
-    expect(
-      frontendNotificationSource(
-        'LibraryController',
-        'workflow/library',
-        'createPhase',
-      )?.entity,
-    ).toBe('workflow_library');
-    expect(
-      frontendNotificationSource('LibraryController', 'library', 'createPhase'),
-    ).toBeUndefined();
-  });
-
   it('every enabled handler exists on a real controller and is a write route', () => {
-    const controllers: { name: string; path: string; writes: Set<string> }[] =
+    const controllers: { name: string; writes: Set<string> }[] =
       [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -267,8 +246,6 @@ describe('Frontend notification integration', () => {
           );
           if (!decorator || !ts.isCallExpression(decorator.expression))
             continue;
-          const path =
-            (decorator.expression.arguments[0] as ts.StringLiteral)?.text || '';
           const writes = new Set<string>();
           for (const m of c.members.filter(ts.isMethodDeclaration)) {
             if (
@@ -282,17 +259,13 @@ describe('Frontend notification integration', () => {
             )
               writes.add(m.name.getText(src));
           }
-          controllers.push({ name: c.name!.text, path, writes });
+          controllers.push({ name: c.name!.text, writes });
         }
       }
     };
     walk(join(__dirname, '..'));
     for (const source of FRONTEND_NOTIFICATION_SOURCES) {
-      const controller = controllers.find(
-        (c) =>
-          c.name === source.controller &&
-          (source.path === undefined || source.path === c.path),
-      );
+      const controller = controllers.find((c) => c.name === source.controller);
       expect(controller).toBeDefined();
       for (const handler of Object.keys(source.actions))
         expect({

@@ -1,18 +1,18 @@
-import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import { MODULE_ICONS } from "@/components/icons/ModuleIcons";
-import { APP_META, APP_MENUS, navigationPath } from "@/config/appNav";
-import { filterMenus } from "@/lib/permissions";
-import { useAuth } from "@/context/AuthContext";
-import CommandShellSearch from "../search/CommandShellSearch";
-import AppSwitcher from "./AppSwitcher";
-import MenuDropdown from "./MenuDropdown";
-import NotificationsBell from "./NotificationsBell";
-import UserMenu from "../users/UserMenu";
-import CliqIcon from "../icons/ChatIcon";
+import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
+import { APP_META, APP_MENUS, navigationPath } from '@/config/appNav';
+import { filterMenus } from '@/lib/permissions';
+import { useAuth } from '@/context/AuthContext';
+import CommandShellSearch from '../search/CommandShellSearch';
+import AppSwitcher from './AppSwitcher';
+import MenuDropdown from './MenuDropdown';
+import NotificationsBell from './NotificationsBell';
+import UserMenu from '../users/UserMenu';
+import CliqIcon from '../icons/ChatIcon';
 // ✅ correct import from the modular Cliq package
-import { useCliqChat } from "../cliq/context";
+import { useCliqChat } from '../cliq/context';
 // or, if you re-export from an index: import { useCliqChat } from "../cliq";
 
 export default function TopHeader({ app }) {
@@ -57,26 +57,19 @@ export default function TopHeader({ app }) {
           <span className="inos-topbar__app-icon">
             <Icon />
           </span>
-          <span className="inos-topbar__app-name hidden md:inline">
-            {meta.name}
-          </span>
+          <span className="inos-topbar__app-name hidden md:inline">{meta.name}</span>
         </button>
 
         {/* DESKTOP NAVIGATION */}
         <nav className="hidden lg:flex items-center gap-0.5 flex-shrink min-w-0 overflow-hidden">
           {menus.map((g) =>
             g.items ? (
-              <MenuDropdown
-                key={g.label}
-                app={app}
-                label={g.label}
-                items={g.items}
-              />
+              <MenuDropdown key={g.label} app={app} label={g.label} items={g.items} />
             ) : (
               <button
                 key={g.label}
                 onClick={() => navigateTo(g.slug)}
-                className={`inos-nav-btn ${location.pathname === navigationPath(app, g.slug) ? "is-active" : ""}`}
+                className={`inos-nav-btn ${location.pathname === navigationPath(app, g.slug) ? 'is-active' : ''}`}
               >
                 {g.label}
               </button>
@@ -95,19 +88,15 @@ export default function TopHeader({ app }) {
           onClick={toggleChat}
           aria-label="Toggle Cliq chat"
           aria-pressed={open}
-          title={cliqConnected ? "Cliq" : "Cliq (not connected)"}
+          title={cliqConnected ? 'Cliq' : 'Cliq (not connected)'}
           className="inos-topbar__icon-btn"
-          style={
-            open
-              ? { color: "var(--brand)", background: "var(--brand-50)" }
-              : undefined
-          }
+          style={open ? { color: 'var(--brand)', background: 'var(--brand-50)' } : undefined}
         >
           <CliqIcon size={18} />
           <span
             className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ring-2 ring-white"
             style={{
-              background: cliqConnected ? "var(--ok-dot)" : "var(--bad-dot)",
+              background: cliqConnected ? 'var(--ok-dot)' : 'var(--bad-dot)',
             }}
           />
         </button>
@@ -122,15 +111,12 @@ export default function TopHeader({ app }) {
       {/* MOBILE SIDEBAR */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/30"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/30" onClick={() => setMobileMenuOpen(false)} />
 
           <aside
             className="relative h-full w-[290px] max-w-[85vw] bg-white shadow-2xl flex flex-col"
             style={{
-              animation: "slideIn 180ms ease-out",
+              animation: 'slideIn 180ms ease-out',
             }}
           >
             <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-[#E8ECEA]">
@@ -142,8 +128,8 @@ export default function TopHeader({ app }) {
                 <span
                   className="text-[16px] font-semibold"
                   style={{
-                    color: "#333333",
-                    fontFamily: "Poppins",
+                    color: '#333333',
+                    fontFamily: 'Poppins',
                   }}
                 >
                   {meta.name}
@@ -168,8 +154,8 @@ export default function TopHeader({ app }) {
                         <div
                           className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider"
                           style={{
-                            color: "#7A8983",
-                            fontFamily: "Poppins",
+                            color: '#7A8983',
+                            fontFamily: 'Poppins',
                           }}
                         >
                           {g.label}
@@ -183,8 +169,8 @@ export default function TopHeader({ app }) {
                               onClick={() => navigateTo(item.slug)}
                               className="w-full flex items-center h-10 px-3 rounded-lg text-left text-[14px] font-medium hover:bg-[#F4F6F7]"
                               style={{
-                                color: "#1F453B",
-                                fontFamily: "Poppins",
+                                color: '#1F453B',
+                                fontFamily: 'Poppins',
                               }}
                             >
                               {item.label}
@@ -202,8 +188,8 @@ export default function TopHeader({ app }) {
                       onClick={() => navigateTo(g.slug)}
                       className="w-full flex items-center h-10 px-3 rounded-lg text-left text-[14px] font-semibold hover:bg-[#F4F6F7]"
                       style={{
-                        color: "#1F453B",
-                        fontFamily: "Poppins",
+                        color: '#1F453B',
+                        fontFamily: 'Poppins',
                       }}
                     >
                       {g.label}

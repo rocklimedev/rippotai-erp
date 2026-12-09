@@ -1,24 +1,21 @@
-import { RichTextEditor } from "./RichTextEditor";
-import React, { useState } from "react";
-import { toast } from "sonner";
+import { RichTextEditor } from './RichTextEditor';
+import React, { useState } from 'react';
+import { toast } from 'sonner';
 import {
   useCreateLibraryCategoryMutation,
   useCreateLibraryItemMutation,
   useUpdateLibraryItemMutation,
-} from "../../api/boq/boq.api";
-import {
-  useGetUnitsQuery,
-  useCreateUnitMutation,
-} from "../../api/meta/unit.api";
+} from '../../api/boq/boq.api';
+import { useGetUnitsQuery, useCreateUnitMutation } from '../../api/meta/unit.api';
 
-import { Button, Field, TextInput, SelectInput, TextArea } from "@/components/inos";
-import { Modal, Affix } from "@/components/forms/commerce-form-ui";
+import { Button, Field, TextInput, SelectInput, TextArea } from '@/components/inos';
+import { Modal, Affix } from '@/components/forms/commerce-form-ui';
 
-const ADD_NEW = "__add_new__";
+const ADD_NEW = '__add_new__';
 
 /* ============ Add Category Modal ============ */
 function AddCategoryModal({ onClose, onAdded }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState('');
   const [createLibraryCategory] = useCreateLibraryCategoryMutation();
 
   const handleAdd = async () => {
@@ -27,11 +24,11 @@ function AddCategoryModal({ onClose, onAdded }) {
 
     try {
       const created = await createLibraryCategory({ name: trimmed }).unwrap();
-      toast.success("Category added successfully");
+      toast.success('Category added successfully');
       onAdded(created);
       onClose();
     } catch (err) {
-      toast.error("Failed to add category");
+      toast.error('Failed to add category');
     }
   };
 
@@ -56,7 +53,7 @@ function AddCategoryModal({ onClose, onAdded }) {
           placeholder="e.g. False ceiling"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
       </Field>
     </Modal>
@@ -65,9 +62,9 @@ function AddCategoryModal({ onClose, onAdded }) {
 
 /* ============ Add Unit Modal (Corrected) ============ */
 function AddUnitModal({ onClose, onAdded }) {
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [description, setDescription] = useState('');
   const [createUnit] = useCreateUnitMutation();
 
   const handleAdd = async () => {
@@ -75,7 +72,7 @@ function AddUnitModal({ onClose, onAdded }) {
     const trimmedCode = code.trim().toUpperCase();
 
     if (!trimmedName || !trimmedCode) {
-      toast.error("Name and Code are required");
+      toast.error('Name and Code are required');
       return;
     }
 
@@ -86,11 +83,11 @@ function AddUnitModal({ onClose, onAdded }) {
         description: description.trim() || null,
       }).unwrap();
 
-      toast.success("Unit added successfully");
+      toast.success('Unit added successfully');
       onAdded(created);
       onClose();
     } catch (err) {
-      const message = err?.data?.message || "Failed to add unit";
+      const message = err?.data?.message || 'Failed to add unit';
       toast.error(message);
     }
   };
@@ -113,11 +110,16 @@ function AddUnitModal({ onClose, onAdded }) {
     >
       <div className="inos-form-grid">
         <Field label="Unit name" required>
-          <TextInput autoFocus placeholder="e.g. Cubic metre" value={name} onChange={(e) => setName(e.target.value)} />
+          <TextInput
+            autoFocus
+            placeholder="e.g. Cubic metre"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </Field>
         <Field label="Code" required hint="Saved in capitals.">
           <TextInput
-            style={{ textTransform: "uppercase" }}
+            style={{ textTransform: 'uppercase' }}
             placeholder="e.g. M3, KG, PCS"
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -126,7 +128,12 @@ function AddUnitModal({ onClose, onAdded }) {
         </Field>
       </div>
       <Field label="Description" optional>
-        <TextArea rows={2} placeholder="Anything worth noting" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <TextArea
+          rows={2}
+          placeholder="Anything worth noting"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
       </Field>
     </Modal>
   );
@@ -140,17 +147,17 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
     item
       ? {
           name: item.name,
-          category_id: item.category_id || "",
-          unit_id: item.unit_id || "",
+          category_id: item.category_id || '',
+          unit_id: item.unit_id || '',
           default_rate: item.default_rate || 0,
-          notes: item.notes || "",
+          notes: item.notes || '',
         }
       : {
-          name: "",
-          category_id: cats[0]?.id || "",
-          unit_id: "",
+          name: '',
+          category_id: cats[0]?.id || '',
+          unit_id: '',
           default_rate: 0,
-          notes: "",
+          notes: '',
         },
   );
 
@@ -210,17 +217,17 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
         await createLibraryItem(body).unwrap();
       }
 
-      toast.success(isEdit ? "Item updated" : "Item added to library");
+      toast.success(isEdit ? 'Item updated' : 'Item added to library');
       onSaved();
     } catch {
-      toast.error("Save failed");
+      toast.error('Save failed');
     }
   };
 
   return (
     <>
       <Modal
-        title={isEdit ? "Edit library item" : "New library item"}
+        title={isEdit ? 'Edit library item' : 'New library item'}
         subtitle="Reusable item with a default rate for BOQs and estimates."
         onClose={onClose}
         footer={
@@ -229,7 +236,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
               Cancel
             </Button>
             <Button variant="primary" onClick={save} disabled={!form.name.trim()}>
-              {isEdit ? "Save changes" : "Add to library"}
+              {isEdit ? 'Save changes' : 'Add to library'}
             </Button>
           </>
         }
@@ -243,9 +250,12 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
           />
         </Field>
         <Field label="Category">
-          <SelectInput value={form.category_id} onChange={(e) => handleCategorySelect(e.target.value)}>
+          <SelectInput
+            value={form.category_id}
+            onChange={(e) => handleCategorySelect(e.target.value)}
+          >
             <option value="" disabled>
-              {localCats.length ? "Select category" : "No categories yet"}
+              {localCats.length ? 'Select category' : 'No categories yet'}
             </option>
             {localCats.map((c) => (
               <option key={c.id} value={c.id}>
@@ -275,7 +285,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
                 type="number"
                 step="0.01"
                 inputMode="decimal"
-                style={{ textAlign: "right" }}
+                style={{ textAlign: 'right' }}
                 value={form.default_rate}
                 onChange={(e) =>
                   setForm({
@@ -288,22 +298,20 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
           </Field>
         </div>
         <Field label="Notes" optional>
-          <RichTextEditor value={form.notes} onChange={(notes) => setForm({ ...form, notes })} label="Library item notes" />
+          <RichTextEditor
+            value={form.notes}
+            onChange={(notes) => setForm({ ...form, notes })}
+            label="Library item notes"
+          />
         </Field>
       </Modal>
 
       {/* Sub Modals */}
       {showAddCategory && (
-        <AddCategoryModal
-          onClose={() => setShowAddCategory(false)}
-          onAdded={handleCategoryAdded}
-        />
+        <AddCategoryModal onClose={() => setShowAddCategory(false)} onAdded={handleCategoryAdded} />
       )}
       {showAddUnit && (
-        <AddUnitModal
-          onClose={() => setShowAddUnit(false)}
-          onAdded={handleUnitAdded}
-        />
+        <AddUnitModal onClose={() => setShowAddUnit(false)} onAdded={handleUnitAdded} />
       )}
     </>
   );

@@ -1,10 +1,12 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
+import { useGetDocReviewsQuery } from '@/api/doc-flow/doc-flow.api';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Edit3, Trash2, Download, FileText } from 'lucide-react';
+import { Edit3, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
 import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
@@ -18,6 +20,10 @@ export function SiteRekiView() {
   const recordInfo = useRecordInfo('site-recce', id);
   const nav = useNavigate();
   const { data: recce, isFetching, isError } = useGetSiteRecceQuery(id, { skip: !id });
+  const { currentData: review, isFetching: checkingApproval, isError: approvalError } =
+    useGetDocReviewsQuery({ type: 'site-recce', id }, { skip: !id, refetchOnMountOrArgChange: true });
+  const canChange = !checkingApproval && !approvalError &&
+    review?.reviews?.every(({ action }) => action !== 'approve');
   const pdf = useDocumentPdf('/site-recces', id, recce, 'Site Recce');
   const [deleteSiteRecce, { isLoading: deleting }] = useDeleteSiteRecceMutation();
 
@@ -28,7 +34,9 @@ export function SiteRekiView() {
   ];
 
   const removeRecce = async () => {
-    if (!(await appConfirm('Delete this site recce? This cannot be undone.'))) return;
+    if (!(await appConfirm('This permanently removes the site recce.', {
+      title: 'Delete site recce?', confirmLabel: 'Delete site recce', tone: 'danger',
+    }))) return;
     try {
       await deleteSiteRecce(id).unwrap();
       toast.success('Site recce deleted');
@@ -69,12 +77,14 @@ export function SiteRekiView() {
         title={projectName}
         actions={
           <>
-            <Button variant="ghost" icon={Trash2} onClick={removeRecce} disabled={deleting}>
-              Delete
-            </Button>
-            <Button variant="secondary" icon={Edit3} onClick={() => nav(`/crm/recce/${id}/edit`)}>
-              Edit
-            </Button>
+            {canChange && (
+              <>
+                <DestructiveActionMenu label="Delete site recce" onSelect={removeRecce} disabled={deleting} />
+                <Button variant="secondary" icon={Edit3} onClick={() => nav(`/crm/recce/${id}/edit`)}>
+                  Edit
+                </Button>
+              </>
+            )}
             <Button variant="primary" icon={Download} disabled={!pdf.url} onClick={pdf.download}>
               Download PDF
             </Button>

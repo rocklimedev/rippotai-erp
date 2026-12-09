@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 // ============================================================
 // OWNER KEY
@@ -6,7 +6,7 @@ import { baseApi } from "../../store/baseApi";
 
 const getOwnerKey = () => {
   try {
-    const raw = sessionStorage.getItem("bc_user");
+    const raw = sessionStorage.getItem('bc_user');
 
     if (!raw) {
       return null;
@@ -25,31 +25,27 @@ const getOwnerKey = () => {
 // ============================================================
 
 const isPlainObject = (value) =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
+  value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * Convert ANY value to something React-safe.
  *
  * Never return an object from this function.
  */
-const toText = (value, fallback = "") => {
+const toText = (value, fallback = '') => {
   if (value === undefined || value === null) {
     return fallback;
   }
 
-  if (
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  ) {
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
     return String(value);
   }
 
   if (Array.isArray(value)) {
     const text = value
-      .map((item) => toText(item, ""))
+      .map((item) => toText(item, ''))
       .filter(Boolean)
-      .join(", ");
+      .join(', ');
 
     return text || fallback;
   }
@@ -79,8 +75,8 @@ const toText = (value, fallback = "") => {
     ];
 
     for (const candidate of candidates) {
-      if (candidate !== undefined && candidate !== null && candidate !== "") {
-        const result = toText(candidate, "");
+      if (candidate !== undefined && candidate !== null && candidate !== '') {
+        const result = toText(candidate, '');
 
         if (result) {
           return result;
@@ -102,7 +98,7 @@ const getId = (value) => {
     return null;
   }
 
-  if (typeof value === "string" || typeof value === "number") {
+  if (typeof value === 'string' || typeof value === 'number') {
     return String(value);
   }
 
@@ -120,7 +116,7 @@ const getId = (value) => {
       value.file_id ??
       value.fileId;
 
-    if (id !== undefined && id !== null && id !== "") {
+    if (id !== undefined && id !== null && id !== '') {
       return String(id);
     }
   }
@@ -132,14 +128,14 @@ const getId = (value) => {
  * Get first available value.
  */
 const getValue = (record, ...keys) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
   for (const key of keys) {
     const value = record[key];
 
-    if (value !== undefined && value !== null && value !== "") {
+    if (value !== undefined && value !== null && value !== '') {
       return value;
     }
   }
@@ -155,7 +151,7 @@ const flattenRef = (ref) => {
     return null;
   }
 
-  if (typeof ref === "string" || typeof ref === "number") {
+  if (typeof ref === 'string' || typeof ref === 'number') {
     return String(ref);
   }
 
@@ -191,35 +187,31 @@ const flattenRef = (ref) => {
 // ============================================================
 
 const normalizeChannel = (record = {}, index = 0) => {
-  const chatIdValue = getValue(record, "chat_id", "chatId");
+  const chatIdValue = getValue(record, 'chat_id', 'chatId');
 
-  const channelIdValue = getValue(record, "channel_id", "channelId", "id");
+  const channelIdValue = getValue(record, 'channel_id', 'channelId', 'id');
 
   // Prefer chat_id for the message stream identifier.
-  const chatId =
-    getId(chatIdValue) || getId(channelIdValue) || `channel-${index}`;
+  const chatId = getId(chatIdValue) || getId(channelIdValue) || `channel-${index}`;
 
   const channelId = getId(channelIdValue) || chatId;
 
   const name = toText(
     getValue(
       record,
-      "title",
-      "channel_name",
-      "channelName",
-      "name",
-      "display_name",
-      "displayName",
-      "unique_name",
-      "uniqueName",
+      'title',
+      'channel_name',
+      'channelName',
+      'name',
+      'display_name',
+      'displayName',
+      'unique_name',
+      'uniqueName',
     ),
     `Channel ${index + 1}`,
   );
 
-  const uniqueName = toText(
-    getValue(record, "unique_name", "uniqueName", "name"),
-    "",
-  );
+  const uniqueName = toText(getValue(record, 'unique_name', 'uniqueName', 'name'), '');
 
   return {
     // Primary list key + message-stream id used by the widget.
@@ -234,15 +226,13 @@ const normalizeChannel = (record = {}, index = 0) => {
     // Required by sendCliqChannelMessage → POST .../channels/:channelUniqueName/message
     uniqueName: String(uniqueName),
 
-    isPrivate: Boolean(getValue(record, "is_private", "private", "isPrivate")),
+    isPrivate: Boolean(getValue(record, 'is_private', 'private', 'isPrivate')),
 
-    unreadCount: Number(getValue(record, "unread_count", "unreadCount")) || 0,
+    unreadCount: Number(getValue(record, 'unread_count', 'unreadCount')) || 0,
 
-    participantCount:
-      Number(getValue(record, "participants_count", "participantCount")) ||
-      null,
+    participantCount: Number(getValue(record, 'participants_count', 'participantCount')) || null,
 
-    type: "channel",
+    type: 'channel',
 
     raw: record,
   };
@@ -253,14 +243,14 @@ const normalizeChannel = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizeChat = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return {
       id: `chat-${index}`,
       chatId: `chat-${index}`,
       name: `Chat ${index + 1}`,
-      type: "chat",
+      type: 'chat',
       participantId: null,
-      participantName: "Unknown",
+      participantName: 'Unknown',
       isPrivate: false,
       unreadCount: 0,
       participantCount: null,
@@ -268,57 +258,39 @@ const normalizeChat = (record = {}, index = 0) => {
     };
   }
 
-  const participant =
-    record.participant ??
-    record.user ??
-    record.contact ??
-    record.member ??
-    null;
+  const participant = record.participant ?? record.user ?? record.contact ?? record.member ?? null;
 
   const participantName =
     flattenRef(participant) ||
     toText(
       getValue(
         record,
-        "participant_name",
-        "participantName",
-        "user_name",
-        "userName",
-        "name",
-        "title",
-        "display_name",
-        "displayName",
+        'participant_name',
+        'participantName',
+        'user_name',
+        'userName',
+        'name',
+        'title',
+        'display_name',
+        'displayName',
       ),
-      "Unknown",
+      'Unknown',
     );
 
   const participantId =
     getId(participant) ||
-    getId(
-      getValue(record, "participant_id", "participantId", "user_id", "userId"),
-    );
+    getId(getValue(record, 'participant_id', 'participantId', 'user_id', 'userId'));
 
-  const rawId = getValue(record, "chat_id", "chatId", "id");
+  const rawId = getValue(record, 'chat_id', 'chatId', 'id');
 
   const chatId = getId(rawId) || `chat-${index}`;
 
   const name = toText(
-    getValue(
-      record,
-      "name",
-      "title",
-      "display_name",
-      "displayName",
-      "chat_name",
-      "chatName",
-    ),
+    getValue(record, 'name', 'title', 'display_name', 'displayName', 'chat_name', 'chatName'),
     participantName || `Chat ${index + 1}`,
   );
 
-  const type = toText(
-    getValue(record, "type", "chat_type", "chatType"),
-    "chat",
-  );
+  const type = toText(getValue(record, 'type', 'chat_type', 'chatType'), 'chat');
 
   return {
     id: String(chatId),
@@ -331,15 +303,13 @@ const normalizeChat = (record = {}, index = 0) => {
 
     participantId: participantId ? String(participantId) : null,
 
-    participantName: String(participantName || "Unknown"),
+    participantName: String(participantName || 'Unknown'),
 
-    isPrivate: Boolean(getValue(record, "is_private", "private", "isPrivate")),
+    isPrivate: Boolean(getValue(record, 'is_private', 'private', 'isPrivate')),
 
-    unreadCount: Number(getValue(record, "unread_count", "unreadCount")) || 0,
+    unreadCount: Number(getValue(record, 'unread_count', 'unreadCount')) || 0,
 
-    participantCount:
-      Number(getValue(record, "participants_count", "participantCount")) ||
-      null,
+    participantCount: Number(getValue(record, 'participants_count', 'participantCount')) || null,
 
     raw: record,
   };
@@ -355,16 +325,16 @@ const normalizeChat = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizePin = (chatRecord = {}, category = {}, index = 0) => {
-  const rawId = getValue(chatRecord, "chat_id", "chatId", "id");
+  const rawId = getValue(chatRecord, 'chat_id', 'chatId', 'id');
 
   const chatId = getId(rawId) || `pin-${index}`;
 
   const name = toText(
-    getValue(chatRecord, "name", "title", "display_name", "displayName"),
+    getValue(chatRecord, 'name', 'title', 'display_name', 'displayName'),
     `Pinned chat ${index + 1}`,
   );
 
-  const type = toText(getValue(chatRecord, "chat_type", "type"), "chat");
+  const type = toText(getValue(chatRecord, 'chat_type', 'type'), 'chat');
 
   return {
     id: String(chatId),
@@ -374,16 +344,11 @@ const normalizePin = (chatRecord = {}, category = {}, index = 0) => {
 
     type: String(type),
 
-    categoryId: toText(
-      getValue(category, "category_id", "categoryId"),
-      "default",
-    ),
+    categoryId: toText(getValue(category, 'category_id', 'categoryId'), 'default'),
 
-    categoryTitle: toText(getValue(category, "title"), "My Pins"),
+    categoryTitle: toText(getValue(category, 'title'), 'My Pins'),
 
-    participantCount:
-      Number(getValue(chatRecord, "participant_count", "participantCount")) ||
-      null,
+    participantCount: Number(getValue(chatRecord, 'participant_count', 'participantCount')) || null,
 
     raw: chatRecord,
   };
@@ -394,23 +359,15 @@ const normalizePin = (chatRecord = {}, category = {}, index = 0) => {
 // ============================================================
 
 const normalizeThread = (record = {}, index = 0) => {
-  const rawId = getValue(record, "chat_id", "chatId", "id");
+  const rawId = getValue(record, 'chat_id', 'chatId', 'id');
 
   const chatId = getId(rawId) || `thread-${index}`;
 
-  const parentChatId = getId(
-    getValue(record, "parent_chat_id", "parentChatId"),
-  );
+  const parentChatId = getId(getValue(record, 'parent_chat_id', 'parentChatId'));
 
-  const parentName = toText(
-    getValue(record, "parent_name", "parentName"),
-    "Thread",
-  );
+  const parentName = toText(getValue(record, 'parent_name', 'parentName'), 'Thread');
 
-  const parentType = toText(
-    getValue(record, "parent_type", "parentType"),
-    "chat",
-  );
+  const parentType = toText(getValue(record, 'parent_type', 'parentType'), 'chat');
 
   return {
     id: String(chatId),
@@ -423,14 +380,13 @@ const normalizeThread = (record = {}, index = 0) => {
 
     parentType: String(parentType),
 
-    type: "thread",
+    type: 'thread',
 
     name: String(parentName),
 
-    followerCount:
-      Number(getValue(record, "follower_count", "followerCount")) || 0,
+    followerCount: Number(getValue(record, 'follower_count', 'followerCount')) || 0,
 
-    isFollower: Boolean(getValue(record, "is_follower", "isFollower")),
+    isFollower: Boolean(getValue(record, 'is_follower', 'isFollower')),
 
     raw: record,
   };
@@ -441,29 +397,22 @@ const normalizeThread = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizePerson = (record = {}, index = 0) => {
-  const rawId = getValue(record, "id", "zuid");
+  const rawId = getValue(record, 'id', 'zuid');
 
   const id = getId(rawId) || `person-${index}`;
 
   const name = toText(
-    getValue(
-      record,
-      "full_name",
-      "fullName",
-      "display_name",
-      "displayName",
-      "name",
-    ),
+    getValue(record, 'full_name', 'fullName', 'display_name', 'displayName', 'name'),
     `Person ${index + 1}`,
   );
 
   // Controller: POST :ownerKey/people/:emailId/message
   // Widget passes email into sendCliqPersonMessage.
-  const email = toText(getValue(record, "email_id", "emailId", "email"), "");
+  const email = toText(getValue(record, 'email_id', 'emailId', 'email'), '');
 
-  const designation = toText(getValue(record, "designation"), "");
+  const designation = toText(getValue(record, 'designation'), '');
 
-  const status = toText(getValue(record, "status"), "");
+  const status = toText(getValue(record, 'status'), '');
 
   return {
     id: String(id),
@@ -474,7 +423,7 @@ const normalizePerson = (record = {}, index = 0) => {
 
     designation: String(designation),
 
-    isActive: status === "active",
+    isActive: status === 'active',
 
     // People are not chats until a conversation exists.
     chatId: null,
@@ -487,51 +436,40 @@ const normalizePerson = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizeChannelMember = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return {
       id: `member-${index}`,
       userId: null,
       name: `Member ${index + 1}`,
-      email: "",
-      role: "member",
-      status: "",
+      email: '',
+      role: 'member',
+      status: '',
       isExternal: false,
       raw: record,
     };
   }
 
-  const userId =
-    getId(getValue(record, "user_id", "userId", "zuid", "id")) ||
-    `member-${index}`;
+  const userId = getId(getValue(record, 'user_id', 'userId', 'zuid', 'id')) || `member-${index}`;
 
   const name = toText(
     getValue(
       record,
-      "name",
-      "full_name",
-      "fullName",
-      "display_name",
-      "displayName",
-      "username",
-      "user_name",
+      'name',
+      'full_name',
+      'fullName',
+      'display_name',
+      'displayName',
+      'username',
+      'user_name',
     ),
     `Member ${index + 1}`,
   );
 
-  const email = toText(
-    getValue(record, "email_id", "emailId", "email", "email_address"),
-    "",
-  );
+  const email = toText(getValue(record, 'email_id', 'emailId', 'email', 'email_address'), '');
 
-  const role = toText(
-    getValue(record, "user_role", "role", "member_role", "memberRole"),
-    "member",
-  );
+  const role = toText(getValue(record, 'user_role', 'role', 'member_role', 'memberRole'), 'member');
 
-  const status = toText(
-    getValue(record, "status", "member_status", "memberStatus"),
-    "",
-  );
+  const status = toText(getValue(record, 'status', 'member_status', 'memberStatus'), '');
 
   /*
    * Do NOT assume every member returned by Zoho is external.
@@ -541,18 +479,13 @@ const normalizeChannelMember = (record = {}, index = 0) => {
    * preserve it. Otherwise leave it false/unknown rather than
    * incorrectly classifying internal users.
    */
-  const explicitExternal = getValue(
-    record,
-    "is_external",
-    "isExternal",
-    "external",
-  );
+  const explicitExternal = getValue(record, 'is_external', 'isExternal', 'external');
 
   const isExternal =
     explicitExternal === true ||
     explicitExternal === 1 ||
-    explicitExternal === "true" ||
-    explicitExternal === "1";
+    explicitExternal === 'true' ||
+    explicitExternal === '1';
 
   return {
     id: String(userId),
@@ -568,7 +501,7 @@ const normalizeChannelMember = (record = {}, index = 0) => {
 
     isExternal,
 
-    type: "channel_member",
+    type: 'channel_member',
 
     raw: record,
   };
@@ -578,40 +511,35 @@ const normalizeChannelMember = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizeAttachment = (record = {}) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
   // Prefer nested content.file (Cliq file messages).
-  const nestedFile =
-    record?.content?.file ?? (isPlainObject(record?.file) ? record.file : null);
+  const nestedFile = record?.content?.file ?? (isPlainObject(record?.file) ? record.file : null);
 
-  if (nestedFile && typeof nestedFile === "object") {
+  if (nestedFile && typeof nestedFile === 'object') {
     const fileId = getId(nestedFile.id) || getId(nestedFile.file_id);
-    const fileName = toText(
-      nestedFile.name ?? nestedFile.filename ?? nestedFile.file_name,
-      "",
-    );
-    const mime = toText(nestedFile.type ?? nestedFile.mime_type, "");
-    const size =
-      Number(nestedFile?.dimensions?.size ?? nestedFile?.size) || null;
+    const fileName = toText(nestedFile.name ?? nestedFile.filename ?? nestedFile.file_name, '');
+    const mime = toText(nestedFile.type ?? nestedFile.mime_type, '');
+    const size = Number(nestedFile?.dimensions?.size ?? nestedFile?.size) || null;
     const thumbnail = toText(
       record?.content?.thumbnail?.url ??
         record?.content?.thumbnail ??
         nestedFile.thumbnail ??
         nestedFile.url,
-      "",
+      '',
     );
 
     if (fileId || fileName || thumbnail) {
       return {
         fileId: fileId ? String(fileId) : null,
-        file: String(fileName || "file"),
+        file: String(fileName || 'file'),
         mimeType: String(mime),
         size,
         thumbnail: String(thumbnail),
         downloadPath: fileId
-          ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || "")}/files/${encodeURIComponent(fileId)}`
+          ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || '')}/files/${encodeURIComponent(fileId)}`
           : null,
         cliqOpenUrl: null,
         raw: nestedFile,
@@ -639,7 +567,7 @@ const normalizeAttachment = (record = {}) => {
 
       const first = candidate[0];
 
-      if (!first || typeof first !== "object") {
+      if (!first || typeof first !== 'object') {
         continue;
       }
 
@@ -651,27 +579,23 @@ const normalizeAttachment = (record = {}) => {
           first.fileName ??
           first.name ??
           first.title,
-        "",
+        '',
       );
 
       const thumbnail = toText(
-        first.thumbnail ??
-          first.thumbnail_url ??
-          first.thumbnailUrl ??
-          first.preview ??
-          first.url,
-        "",
+        first.thumbnail ?? first.thumbnail_url ?? first.thumbnailUrl ?? first.preview ?? first.url,
+        '',
       );
 
       if (file || thumbnail || fileId) {
         return {
           fileId: fileId ? String(fileId) : null,
           file: String(file),
-          mimeType: toText(first.type, ""),
+          mimeType: toText(first.type, ''),
           size: Number(first.size) || null,
           thumbnail: String(thumbnail),
           downloadPath: fileId
-            ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || "")}/files/${encodeURIComponent(fileId)}`
+            ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || '')}/files/${encodeURIComponent(fileId)}`
             : null,
           cliqOpenUrl: null,
           raw: first,
@@ -681,7 +605,7 @@ const normalizeAttachment = (record = {}) => {
       continue;
     }
 
-    if (typeof candidate === "object") {
+    if (typeof candidate === 'object') {
       const fileId = getId(candidate.id) || getId(candidate.file_id);
       const file = toText(
         candidate.file ??
@@ -690,7 +614,7 @@ const normalizeAttachment = (record = {}) => {
           candidate.fileName ??
           candidate.name ??
           candidate.title,
-        "",
+        '',
       );
 
       const thumbnail = toText(
@@ -699,18 +623,18 @@ const normalizeAttachment = (record = {}) => {
           candidate.thumbnailUrl ??
           candidate.preview ??
           candidate.url,
-        "",
+        '',
       );
 
       if (file || thumbnail || fileId) {
         return {
           fileId: fileId ? String(fileId) : null,
           file: String(file),
-          mimeType: toText(candidate.type, ""),
+          mimeType: toText(candidate.type, ''),
           size: Number(candidate.size) || null,
           thumbnail: String(thumbnail),
           downloadPath: fileId
-            ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || "")}/files/${encodeURIComponent(fileId)}`
+            ? `/zoho/cliq/${encodeURIComponent(getOwnerKey() || '')}/files/${encodeURIComponent(fileId)}`
             : null,
           cliqOpenUrl: null,
           raw: candidate,
@@ -727,73 +651,54 @@ const normalizeAttachment = (record = {}) => {
 // ============================================================
 
 const normalizeFileItem = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
   // Service returns { message_id, time, sender, comment, chat_id, file: {...}, ... }
   const fileMeta = isPlainObject(record.file) ? record.file : {};
 
-  const fileId =
-    getId(fileMeta.id) || getId(record.file_id) || getId(record.fileId) || null;
+  const fileId = getId(fileMeta.id) || getId(record.file_id) || getId(record.fileId) || null;
 
   const messageId =
-    getId(record.message_id) ||
-    getId(record.messageId) ||
-    getId(record.id) ||
-    `file-msg-${index}`;
+    getId(record.message_id) || getId(record.messageId) || getId(record.id) || `file-msg-${index}`;
 
   const chatId = getId(record.chat_id) || getId(record.chatId) || null;
 
   const name = toText(
-    fileMeta.name ??
-      record.name ??
-      record.file_name ??
-      record.fileName ??
-      "file",
-    "file",
+    fileMeta.name ?? record.name ?? record.file_name ?? record.fileName ?? 'file',
+    'file',
   );
 
-  const mimeType = toText(fileMeta.type ?? record.type, "");
+  const mimeType = toText(fileMeta.type ?? record.type, '');
 
-  const size =
-    Number(fileMeta.size ?? fileMeta?.dimensions?.size ?? record.size) || null;
+  const size = Number(fileMeta.size ?? fileMeta?.dimensions?.size ?? record.size) || null;
 
-  const comment = toText(record.comment, "");
+  const comment = toText(record.comment, '');
 
   const sender = record.sender ?? record.from ?? record.user ?? null;
 
   const senderName =
-    flattenRef(sender) ||
-    toText(getValue(record, "sender_name", "senderName"), "Unknown");
+    flattenRef(sender) || toText(getValue(record, 'sender_name', 'senderName'), 'Unknown');
 
   const senderId = getId(sender) || null;
 
-  const createdAt = getValue(
-    record,
-    "time",
-    "created_time",
-    "createdAt",
-    "timestamp",
-  );
+  const createdAt = getValue(record, 'time', 'created_time', 'createdAt', 'timestamp');
 
-  const ownerKey = getOwnerKey() || "";
+  const ownerKey = getOwnerKey() || '';
 
   const downloadPath =
-    toText(record.download_path, "") ||
+    toText(record.download_path, '') ||
     (fileId
       ? `/zoho/cliq/${encodeURIComponent(ownerKey)}/files/${encodeURIComponent(fileId)}`
       : null);
 
   const cliqOpenUrl = toText(
     record.cliq_open_url ?? record.cliqOpenUrl,
-    chatId ? `https://cliq.zoho.in/chats/${encodeURIComponent(chatId)}` : "",
+    chatId ? `https://cliq.zoho.in/chats/${encodeURIComponent(chatId)}` : '',
   );
 
-  const thumbnail = toText(
-    fileMeta.thumbnail ?? record?.file?.thumbnail ?? record.thumbnail,
-    "",
-  );
+  const thumbnail = toText(fileMeta.thumbnail ?? record?.file?.thumbnail ?? record.thumbnail, '');
 
   return {
     id: String(messageId),
@@ -816,7 +721,7 @@ const normalizeFileItem = (record = {}, index = 0) => {
     downloadPath: downloadPath ? String(downloadPath) : null,
     cliqOpenUrl: cliqOpenUrl ? String(cliqOpenUrl) : null,
 
-    type: "file",
+    type: 'file',
 
     raw: record,
   };
@@ -827,7 +732,7 @@ const normalizeFileItem = (record = {}, index = 0) => {
 // ============================================================
 
 const normalizeMessage = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
@@ -835,24 +740,23 @@ const normalizeMessage = (record = {}, index = 0) => {
   // SENDER
   // ----------------------------------------------------------
 
-  const sender =
-    record.sender ?? record.from ?? record.user ?? record.author ?? null;
+  const sender = record.sender ?? record.from ?? record.user ?? record.author ?? null;
 
   const senderName =
     flattenRef(sender) ||
     toText(
       getValue(
         record,
-        "sender_name",
-        "senderName",
-        "from_name",
-        "fromName",
-        "user_name",
-        "userName",
-        "author_name",
-        "authorName",
+        'sender_name',
+        'senderName',
+        'from_name',
+        'fromName',
+        'user_name',
+        'userName',
+        'author_name',
+        'authorName',
       ),
-      "Unknown",
+      'Unknown',
     );
 
   const senderId =
@@ -860,14 +764,14 @@ const normalizeMessage = (record = {}, index = 0) => {
     getId(
       getValue(
         record,
-        "sender_id",
-        "senderId",
-        "from_id",
-        "fromId",
-        "user_id",
-        "userId",
-        "author_id",
-        "authorId",
+        'sender_id',
+        'senderId',
+        'from_id',
+        'fromId',
+        'user_id',
+        'userId',
+        'author_id',
+        'authorId',
       ),
     );
 
@@ -877,21 +781,21 @@ const normalizeMessage = (record = {}, index = 0) => {
 
   const createdAt = getValue(
     record,
-    "time",
-    "created_time",
-    "createdTime",
-    "createdAt",
-    "timestamp",
-    "created_at",
+    'time',
+    'created_time',
+    'createdTime',
+    'createdAt',
+    'timestamp',
+    'created_at',
   );
 
   // ----------------------------------------------------------
   // TEXT
   // ----------------------------------------------------------
 
-  const rawText = getValue(record, "text", "message", "content", "body");
+  const rawText = getValue(record, 'text', 'message', 'content', 'body');
 
-  let text = toText(rawText, "");
+  let text = toText(rawText, '');
 
   // ----------------------------------------------------------
   // ATTACHMENT / FILE
@@ -904,46 +808,41 @@ const normalizeMessage = (record = {}, index = 0) => {
   }
 
   if (!text && attachment?.thumbnail) {
-    text = "Attachment";
+    text = 'Attachment';
   }
 
   const messageType = toText(
-    getValue(record, "type", "message_type", "messageType"),
-    attachment?.fileId || attachment?.file ? "file" : "text",
+    getValue(record, 'type', 'message_type', 'messageType'),
+    attachment?.fileId || attachment?.file ? 'file' : 'text',
   );
 
   // ----------------------------------------------------------
   // ID
   // ----------------------------------------------------------
 
-  const rawId = getValue(record, "message_id", "messageId", "id");
+  const rawId = getValue(record, 'message_id', 'messageId', 'id');
 
-  const id =
-    getId(rawId) || toText(createdAt, "") || `message-${index}-${Date.now()}`;
+  const id = getId(rawId) || toText(createdAt, '') || `message-${index}-${Date.now()}`;
 
   // ----------------------------------------------------------
   // OWN MESSAGE
   // ----------------------------------------------------------
 
-  const ownValue = getValue(record, "is_own", "isOwn", "is_mine", "isMine");
+  const ownValue = getValue(record, 'is_own', 'isOwn', 'is_mine', 'isMine');
 
-  const isOwn =
-    ownValue === true ||
-    ownValue === 1 ||
-    ownValue === "true" ||
-    ownValue === "1";
+  const isOwn = ownValue === true || ownValue === 1 || ownValue === 'true' || ownValue === '1';
 
   return {
     id: String(id),
 
     // ALWAYS a string.
-    text: String(text || ""),
+    text: String(text || ''),
 
     type: String(messageType),
 
     senderId: senderId ? String(senderId) : null,
 
-    senderName: String(senderName || "Unknown"),
+    senderName: String(senderName || 'Unknown'),
 
     createdAt,
 
@@ -952,7 +851,7 @@ const normalizeMessage = (record = {}, index = 0) => {
     attachment,
 
     // Convenience for UI: true when this is a file message
-    isFile: messageType === "file" || Boolean(attachment?.fileId),
+    isFile: messageType === 'file' || Boolean(attachment?.fileId),
 
     raw: record,
   };
@@ -972,15 +871,15 @@ const extractRecords = (response) => {
   }
 
   const keys = [
-    "data",
-    "channels",
-    "chats",
-    "messages",
-    "files",
-    "members",
-    "items",
-    "results",
-    "records",
+    'data',
+    'channels',
+    'chats',
+    'messages',
+    'files',
+    'members',
+    'items',
+    'results',
+    'records',
   ];
   for (const key of keys) {
     if (Array.isArray(response?.[key])) {
@@ -988,11 +887,7 @@ const extractRecords = (response) => {
     }
   }
 
-  if (
-    response?.data &&
-    typeof response.data === "object" &&
-    !Array.isArray(response.data)
-  ) {
+  if (response?.data && typeof response.data === 'object' && !Array.isArray(response.data)) {
     for (const key of keys) {
       if (Array.isArray(response.data?.[key])) {
         return response.data[key];
@@ -1008,7 +903,7 @@ const extractRecords = (response) => {
 // ============================================================
 
 const getTimestamp = (value) => {
-  if (value === undefined || value === null || value === "") {
+  if (value === undefined || value === null || value === '') {
     return 0;
   }
 
@@ -1028,15 +923,11 @@ const getTimestamp = (value) => {
 // ============================================================
 
 const sortMessages = (messages) => {
-  return [...messages].sort(
-    (a, b) => getTimestamp(a.createdAt) - getTimestamp(b.createdAt),
-  );
+  return [...messages].sort((a, b) => getTimestamp(a.createdAt) - getTimestamp(b.createdAt));
 };
 
 const sortFiles = (files) => {
-  return [...files].sort(
-    (a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt),
-  );
+  return [...files].sort((a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt));
 };
 
 // ============================================================
@@ -1073,8 +964,8 @@ export const cliqApi = baseApi.injectEndpoints({
         const ownerKey = getOwnerKey();
 
         return {
-          url: `/zoho/cliq/${encodeURIComponent(ownerKey || "")}/status`,
-          method: "GET",
+          url: `/zoho/cliq/${encodeURIComponent(ownerKey || '')}/status`,
+          method: 'GET',
         };
       },
 
@@ -1082,10 +973,10 @@ export const cliqApi = baseApi.injectEndpoints({
         connected:
           response?.connected === true ||
           response?.isConnected === true ||
-          response?.status === "connected",
+          response?.status === 'connected',
       }),
 
-      providesTags: ["CliqStatus"],
+      providesTags: ['CliqStatus'],
     }),
 
     // ======================================================
@@ -1099,15 +990,15 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/channels`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1123,7 +1014,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CliqChannels"],
+      providesTags: ['CliqChannels'],
     }),
     // ======================================================
     // CHANNEL MEMBERS
@@ -1137,8 +1028,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Zoho Cliq owner key is missing.",
+              status: 'CUSTOM_ERROR',
+              error: 'Zoho Cliq owner key is missing.',
             },
           };
         }
@@ -1146,8 +1037,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!channelId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Channel ID is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Channel ID is required.',
             },
           };
         }
@@ -1156,7 +1047,7 @@ export const cliqApi = baseApi.injectEndpoints({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/channels/${encodeURIComponent(channelId)}/members`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1174,7 +1065,7 @@ export const cliqApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, channelId) => [
         {
-          type: "CliqChannelMembers",
+          type: 'CliqChannelMembers',
           id: channelId,
         },
       ],
@@ -1191,8 +1082,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1200,8 +1091,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!channelId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "channelId is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'channelId is required.',
             },
           };
         }
@@ -1210,7 +1101,7 @@ export const cliqApi = baseApi.injectEndpoints({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/channels/${encodeURIComponent(channelId)}/members/external`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1228,7 +1119,7 @@ export const cliqApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, channelId) => [
         {
-          type: "CliqChannelMembers",
+          type: 'CliqChannelMembers',
           id: `${channelId}-external`,
         },
       ],
@@ -1244,8 +1135,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1253,8 +1144,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!channelId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "channelId is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'channelId is required.',
             },
           };
         }
@@ -1263,7 +1154,7 @@ export const cliqApi = baseApi.injectEndpoints({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/channels/${encodeURIComponent(channelId)}/details`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1279,11 +1170,11 @@ export const cliqApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, channelId) => [
         {
-          type: "CliqChannel",
+          type: 'CliqChannel',
           id: channelId,
         },
         {
-          type: "CliqChannelMembers",
+          type: 'CliqChannelMembers',
           id: channelId,
         },
       ],
@@ -1299,15 +1190,15 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/chats`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1323,7 +1214,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CliqChats"],
+      providesTags: ['CliqChats'],
     }),
 
     // ======================================================
@@ -1337,8 +1228,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1346,17 +1237,15 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!chatId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "chatId is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'chatId is required.',
             },
           };
         }
 
         const result = await fetchWithBQ({
-          url: `/zoho/cliq/${encodeURIComponent(
-            ownerKey,
-          )}/chats/${encodeURIComponent(chatId)}`,
-          method: "GET",
+          url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/chats/${encodeURIComponent(chatId)}`,
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1374,7 +1263,7 @@ export const cliqApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, chatId) => [
         {
-          type: "CliqChat",
+          type: 'CliqChat',
           id: chatId,
         },
       ],
@@ -1386,19 +1275,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     getCliqMessages: builder.query({
-      async queryFn(
-        { chatId, limit = 50, fromtime },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ chatId, limit = 50, fromtime }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1418,7 +1302,7 @@ export const cliqApi = baseApi.injectEndpoints({
         if (
           fromtime !== undefined &&
           fromtime !== null &&
-          fromtime !== "" &&
+          fromtime !== '' &&
           Number.isFinite(Number(fromtime))
         ) {
           params.fromtime = Number(fromtime);
@@ -1429,7 +1313,7 @@ export const cliqApi = baseApi.injectEndpoints({
             ownerKey,
           )}/chats/${encodeURIComponent(chatId)}/messages`,
 
-          method: "GET",
+          method: 'GET',
 
           params,
         });
@@ -1451,7 +1335,7 @@ export const cliqApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, args) => [
         {
-          type: "CliqMessages",
+          type: 'CliqMessages',
           id: args?.chatId,
         },
       ],
@@ -1469,8 +1353,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1478,20 +1362,19 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!chatId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "A chat is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'A chat is required.',
             },
           };
         }
 
-        const messageText =
-          typeof text === "string" ? text.trim() : String(text ?? "").trim();
+        const messageText = typeof text === 'string' ? text.trim() : String(text ?? '').trim();
 
         if (!messageText) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Message text is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Message text is required.',
             },
           };
         }
@@ -1501,7 +1384,7 @@ export const cliqApi = baseApi.injectEndpoints({
             ownerKey,
           )}/chats/${encodeURIComponent(chatId)}/message`,
 
-          method: "POST",
+          method: 'POST',
 
           body: {
             text: messageText,
@@ -1521,14 +1404,14 @@ export const cliqApi = baseApi.injectEndpoints({
 
       invalidatesTags: (result, error, { chatId }) => [
         {
-          type: "CliqMessages",
+          type: 'CliqMessages',
           id: chatId,
         },
         {
-          type: "CliqFiles",
+          type: 'CliqFiles',
           id: chatId,
         },
-        "CliqChats",
+        'CliqChats',
       ],
     }),
 
@@ -1538,19 +1421,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     sendCliqChannelMessage: builder.mutation({
-      async queryFn(
-        { channelUniqueName, text },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ channelUniqueName, text }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1558,20 +1436,19 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!channelUniqueName) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Channel name is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Channel name is required.',
             },
           };
         }
 
-        const messageText =
-          typeof text === "string" ? text.trim() : String(text ?? "").trim();
+        const messageText = typeof text === 'string' ? text.trim() : String(text ?? '').trim();
 
         if (!messageText) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Message text is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Message text is required.',
             },
           };
         }
@@ -1581,7 +1458,7 @@ export const cliqApi = baseApi.injectEndpoints({
             ownerKey,
           )}/channels/${encodeURIComponent(channelUniqueName)}/message`,
 
-          method: "POST",
+          method: 'POST',
 
           body: {
             text: messageText,
@@ -1599,7 +1476,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      invalidatesTags: ["CliqChannels", "CliqChats"],
+      invalidatesTags: ['CliqChannels', 'CliqChats'],
     }),
 
     // ======================================================
@@ -1608,19 +1485,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     getCliqChatFiles: builder.query({
-      async queryFn(
-        { chatId, limit = 50, fromtime },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ chatId, limit = 50, fromtime }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1636,7 +1508,7 @@ export const cliqApi = baseApi.injectEndpoints({
         if (
           fromtime !== undefined &&
           fromtime !== null &&
-          fromtime !== "" &&
+          fromtime !== '' &&
           Number.isFinite(Number(fromtime))
         ) {
           params.fromtime = Number(fromtime);
@@ -1646,7 +1518,7 @@ export const cliqApi = baseApi.injectEndpoints({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/chats/${encodeURIComponent(chatId)}/files`,
-          method: "GET",
+          method: 'GET',
           params,
         });
 
@@ -1665,9 +1537,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: (result, error, args) => [
-        { type: "CliqFiles", id: args?.chatId },
-      ],
+      providesTags: (result, error, args) => [{ type: 'CliqFiles', id: args?.chatId }],
     }),
 
     // ======================================================
@@ -1677,19 +1547,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     uploadCliqChatFile: builder.mutation({
-      async queryFn(
-        { chatId, file, comment },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ chatId, file, comment }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1697,8 +1562,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!chatId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "A chat is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'A chat is required.',
             },
           };
         }
@@ -1706,24 +1571,24 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!file) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "A file is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'A file is required.',
             },
           };
         }
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
-        if (typeof comment === "string" && comment.trim()) {
-          formData.append("comment", comment.trim());
+        if (typeof comment === 'string' && comment.trim()) {
+          formData.append('comment', comment.trim());
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/chats/${encodeURIComponent(chatId)}/files`,
-          method: "POST",
+          method: 'POST',
           body: formData,
           // Do not set Content-Type — browser/FormData sets multipart boundary.
         });
@@ -1736,9 +1601,9 @@ export const cliqApi = baseApi.injectEndpoints({
       },
 
       invalidatesTags: (result, error, { chatId }) => [
-        { type: "CliqMessages", id: chatId },
-        { type: "CliqFiles", id: chatId },
-        "CliqChats",
+        { type: 'CliqMessages', id: chatId },
+        { type: 'CliqFiles', id: chatId },
+        'CliqChats',
       ],
     }),
 
@@ -1748,19 +1613,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     uploadCliqChannelFile: builder.mutation({
-      async queryFn(
-        { channelUniqueName, file, comment },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ channelUniqueName, file, comment }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1768,8 +1628,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!channelUniqueName) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Channel name is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Channel name is required.',
             },
           };
         }
@@ -1777,24 +1637,24 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!file) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "A file is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'A file is required.',
             },
           };
         }
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
-        if (typeof comment === "string" && comment.trim()) {
-          formData.append("comment", comment.trim());
+        if (typeof comment === 'string' && comment.trim()) {
+          formData.append('comment', comment.trim());
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/channels/${encodeURIComponent(channelUniqueName)}/files`,
-          method: "POST",
+          method: 'POST',
           body: formData,
         });
 
@@ -1805,7 +1665,7 @@ export const cliqApi = baseApi.injectEndpoints({
         return { data: result.data };
       },
 
-      invalidatesTags: ["CliqChannels", "CliqChats", "CliqFiles"],
+      invalidatesTags: ['CliqChannels', 'CliqChats', 'CliqFiles'],
     }),
 
     // ======================================================
@@ -1814,19 +1674,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     uploadCliqPersonFile: builder.mutation({
-      async queryFn(
-        { email, file, comment },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ email, file, comment }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1834,7 +1689,7 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!email) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
+              status: 'CUSTOM_ERROR',
               error: "A person's email is required.",
             },
           };
@@ -1843,24 +1698,24 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!file) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "A file is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'A file is required.',
             },
           };
         }
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
-        if (typeof comment === "string" && comment.trim()) {
-          formData.append("comment", comment.trim());
+        if (typeof comment === 'string' && comment.trim()) {
+          formData.append('comment', comment.trim());
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/people/${encodeURIComponent(email)}/files`,
-          method: "POST",
+          method: 'POST',
           body: formData,
         });
 
@@ -1871,7 +1726,7 @@ export const cliqApi = baseApi.injectEndpoints({
         return { data: result.data };
       },
 
-      invalidatesTags: ["CliqChats", "CliqFiles"],
+      invalidatesTags: ['CliqChats', 'CliqFiles'],
     }),
 
     // ======================================================
@@ -1880,19 +1735,14 @@ export const cliqApi = baseApi.injectEndpoints({
     // ======================================================
 
     downloadCliqFile: builder.mutation({
-      async queryFn(
-        { fileId, filename },
-        _queryApi,
-        _extraOptions,
-        fetchWithBQ,
-      ) {
+      async queryFn({ fileId, filename }, _queryApi, _extraOptions, fetchWithBQ) {
         const ownerKey = getOwnerKey();
 
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -1900,8 +1750,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!fileId) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "fileId is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'fileId is required.',
             },
           };
         }
@@ -1912,17 +1762,13 @@ export const cliqApi = baseApi.injectEndpoints({
         }
 
         const result = await fetchWithBQ({
-          url: `/zoho/cliq/${encodeURIComponent(
-            ownerKey,
-          )}/files/${encodeURIComponent(fileId)}`,
-          method: "GET",
+          url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/files/${encodeURIComponent(fileId)}`,
+          method: 'GET',
           params,
           responseHandler: async (response) => {
             if (!response.ok) {
-              const errText = await response.text().catch(() => "");
-              throw new Error(
-                errText || `Download failed (${response.status})`,
-              );
+              const errText = await response.text().catch(() => '');
+              throw new Error(errText || `Download failed (${response.status})`);
             }
             return response.blob();
           },
@@ -1939,7 +1785,7 @@ export const cliqApi = baseApi.injectEndpoints({
           data: {
             blob,
             objectUrl,
-            filename: filename || "download",
+            filename: filename || 'download',
             fileId: String(fileId),
           },
         };
@@ -1957,15 +1803,15 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/pins`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -1979,9 +1825,7 @@ export const cliqApi = baseApi.injectEndpoints({
         const pins = categories.flatMap((category) => {
           const chats = Array.isArray(category?.chats) ? category.chats : [];
 
-          return chats.map((chat, index) =>
-            normalizePin(chat, category, index),
-          );
+          return chats.map((chat, index) => normalizePin(chat, category, index));
         });
 
         return {
@@ -1989,7 +1833,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CliqPins"],
+      providesTags: ['CliqPins'],
     }),
 
     // ======================================================
@@ -2003,8 +1847,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -2017,7 +1861,7 @@ export const cliqApi = baseApi.injectEndpoints({
           url: `/zoho/cliq/${encodeURIComponent(
             ownerKey,
           )}/chats/${encodeURIComponent(chatId)}/threads`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -2033,9 +1877,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: (result, error, chatId) => [
-        { type: "CliqThreads", id: chatId },
-      ],
+      providesTags: (result, error, chatId) => [{ type: 'CliqThreads', id: chatId }],
     }),
 
     // ======================================================
@@ -2049,15 +1891,15 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/threads`,
-          method: "GET",
+          method: 'GET',
         });
 
         if (result.error) {
@@ -2073,7 +1915,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CliqThreads"],
+      providesTags: ['CliqThreads'],
     }),
 
     // ======================================================
@@ -2087,8 +1929,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -2097,7 +1939,7 @@ export const cliqApi = baseApi.injectEndpoints({
 
         const result = await fetchWithBQ({
           url: `/zoho/cliq/${encodeURIComponent(ownerKey)}/people`,
-          method: "GET",
+          method: 'GET',
           params: { limit: safeLimit },
         });
 
@@ -2114,7 +1956,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      providesTags: ["CliqPeople"],
+      providesTags: ['CliqPeople'],
     }),
 
     // ======================================================
@@ -2128,8 +1970,8 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!ownerKey) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "No authenticated user found. Please log in again.",
+              status: 'CUSTOM_ERROR',
+              error: 'No authenticated user found. Please log in again.',
             },
           };
         }
@@ -2137,20 +1979,19 @@ export const cliqApi = baseApi.injectEndpoints({
         if (!email) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
+              status: 'CUSTOM_ERROR',
               error: "A person's email is required.",
             },
           };
         }
 
-        const messageText =
-          typeof text === "string" ? text.trim() : String(text ?? "").trim();
+        const messageText = typeof text === 'string' ? text.trim() : String(text ?? '').trim();
 
         if (!messageText) {
           return {
             error: {
-              status: "CUSTOM_ERROR",
-              error: "Message text is required.",
+              status: 'CUSTOM_ERROR',
+              error: 'Message text is required.',
             },
           };
         }
@@ -2160,7 +2001,7 @@ export const cliqApi = baseApi.injectEndpoints({
             ownerKey,
           )}/people/${encodeURIComponent(email)}/message`,
 
-          method: "POST",
+          method: 'POST',
 
           body: {
             text: messageText,
@@ -2178,7 +2019,7 @@ export const cliqApi = baseApi.injectEndpoints({
         };
       },
 
-      invalidatesTags: ["CliqChats"],
+      invalidatesTags: ['CliqChats'],
     }),
   }),
 

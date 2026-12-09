@@ -1,6 +1,6 @@
 // src/store/apis/material-master.api.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const materialMasterApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -18,8 +18,8 @@ export const materialMasterApi = baseApi.injectEndpoints({
      */
     getMaterials: builder.query({
       query: ({ search, category, isActive } = {}) => ({
-        url: "/materials",
-        method: "GET",
+        url: '/materials',
+        method: 'GET',
         params: {
           ...(search && { search }),
           ...(category && { category }),
@@ -28,7 +28,7 @@ export const materialMasterApi = baseApi.injectEndpoints({
           }),
         },
       }),
-      providesTags: ["MaterialMaster"],
+      providesTags: ['MaterialMaster'],
     }),
 
     /**
@@ -37,9 +37,9 @@ export const materialMasterApi = baseApi.injectEndpoints({
     getMaterial: builder.query({
       query: (id) => ({
         url: `/materials/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
-      providesTags: (result, error, id) => [{ type: "MaterialMaster", id }],
+      providesTags: (result, error, id) => [{ type: 'MaterialMaster', id }],
     }),
 
     /**
@@ -47,11 +47,11 @@ export const materialMasterApi = baseApi.injectEndpoints({
      */
     createMaterial: builder.mutation({
       query: (body) => ({
-        url: "/materials",
-        method: "POST",
+        url: '/materials',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["MaterialMaster"],
+      invalidatesTags: ['MaterialMaster'],
     }),
 
     /**
@@ -60,12 +60,12 @@ export const materialMasterApi = baseApi.injectEndpoints({
     updateMaterial: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/materials/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (result, error, { id }) => [
-        "MaterialMaster",
-        { type: "MaterialMaster", id },
+        'MaterialMaster',
+        { type: 'MaterialMaster', id },
       ],
     }),
 
@@ -77,12 +77,9 @@ export const materialMasterApi = baseApi.injectEndpoints({
     deactivateMaterial: builder.mutation({
       query: (id) => ({
         url: `/materials/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: (result, error, id) => [
-        "MaterialMaster",
-        { type: "MaterialMaster", id },
-      ],
+      invalidatesTags: (result, error, id) => ['MaterialMaster', { type: 'MaterialMaster', id }],
     }),
   }),
 });

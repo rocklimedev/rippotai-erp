@@ -1,4 +1,4 @@
-import { T, TAB_LABELS } from "../theme";
+import { T, TAB_LABELS } from '../theme';
 import {
   ChatBubbleIcon,
   CloseIcon,
@@ -8,10 +8,10 @@ import {
   AtIcon,
   StarIcon,
   PlusIcon,
-} from "../icons";
-import { IconButton, CenterState, TabButton } from "./shared";
-import { ChatRow } from "./ChatRow";
-import { BottomNav } from "./BottomNav";
+} from '../icons';
+import { IconButton, CenterState, TabButton } from './shared';
+import { ChatRow } from './ChatRow';
+import { BottomNav } from './BottomNav';
 
 export function ListScreen({
   cliqConnected,
@@ -37,21 +37,21 @@ export function ListScreen({
     <>
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
+          display: 'flex',
+          alignItems: 'center',
           gap: 10,
-          padding: "10px 12px",
+          padding: '10px 12px',
           borderBottom: `1px solid ${T.border}`,
         }}
       >
         <div
           style={{
-            display: "flex",
+            display: 'flex',
             height: 28,
             width: 28,
             flexShrink: 0,
-            alignItems: "center",
-            justifyContent: "center",
+            alignItems: 'center',
+            justifyContent: 'center',
             borderRadius: 8,
             background: T.accentSoft,
             color: T.accent,
@@ -73,8 +73,8 @@ export function ListScreen({
           </div>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
+              display: 'flex',
+              alignItems: 'center',
               gap: 5,
               fontSize: 11,
               color: T.muted,
@@ -84,23 +84,16 @@ export function ListScreen({
               style={{
                 width: 6,
                 height: 6,
-                borderRadius: "50%",
+                borderRadius: '50%',
                 background: cliqConnected ? T.online : T.muted,
                 flexShrink: 0,
               }}
             />
-            {isStatusLoading
-              ? "Checking…"
-              : cliqConnected
-                ? "Connected"
-                : "Not connected"}
+            {isStatusLoading ? 'Checking…' : cliqConnected ? 'Connected' : 'Not connected'}
           </div>
         </div>
 
-        <IconButton
-          label={expanded ? "Reduce size" : "Expand"}
-          onClick={onExpand}
-        >
+        <IconButton label={expanded ? 'Reduce size' : 'Expand'} onClick={onExpand}>
           <ExpandIcon />
         </IconButton>
         <IconButton label="Close Cliq" onClick={onClose}>
@@ -108,16 +101,16 @@ export function ListScreen({
         </IconButton>
       </div>
 
-      <div style={{ padding: "10px 12px 6px" }}>
+      <div style={{ padding: '10px 12px 6px' }}>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
+            display: 'flex',
+            alignItems: 'center',
             gap: 8,
             borderRadius: 10,
             border: `1px solid ${T.border}`,
             background: T.surfaceAlt,
-            padding: "7px 9px",
+            padding: '7px 9px',
           }}
         >
           <SearchIcon />
@@ -130,25 +123,25 @@ export function ListScreen({
             style={{
               flex: 1,
               minWidth: 0,
-              border: "none",
-              outline: "none",
-              background: "transparent",
+              border: 'none',
+              outline: 'none',
+              background: 'transparent',
               fontSize: 12,
               color: T.ink,
-              fontFamily: "inherit",
+              fontFamily: 'inherit',
             }}
           />
-          <span style={{ color: T.muted, display: "flex", gap: 6 }}>
+          <span style={{ color: T.muted, display: 'flex', gap: 6 }}>
             <button
               type="button"
               aria-label="Toggle unread filter"
-              disabled={section === "people"}
-              onClick={() => setTab(tab === "unread" ? "recent" : "unread")}
+              disabled={section === 'people'}
+              onClick={() => setTab(tab === 'unread' ? 'recent' : 'unread')}
               style={{
                 border: 0,
-                background: "transparent",
-                color: "inherit",
-                cursor: "pointer",
+                background: 'transparent',
+                color: 'inherit',
+                cursor: 'pointer',
               }}
             >
               <SlidersIcon />
@@ -160,8 +153,8 @@ export function ListScreen({
               disabled
               style={{
                 border: 0,
-                background: "transparent",
-                color: "inherit",
+                background: 'transparent',
+                color: 'inherit',
                 opacity: 0.4,
               }}
             >
@@ -170,12 +163,12 @@ export function ListScreen({
             <button
               type="button"
               aria-label="Open My Pins"
-              onClick={() => switchSection("pins")}
+              onClick={() => switchSection('pins')}
               style={{
                 border: 0,
-                background: "transparent",
-                color: "inherit",
-                cursor: "pointer",
+                background: 'transparent',
+                color: 'inherit',
+                cursor: 'pointer',
               }}
             >
               <StarIcon />
@@ -184,16 +177,14 @@ export function ListScreen({
         </div>
       </div>
 
-      <div style={{ padding: "3px 12px", fontSize: 11, color: T.muted }}>
-        {TAB_LABELS[section]}
-      </div>
+      <div style={{ padding: '3px 12px', fontSize: 11, color: T.muted }}>{TAB_LABELS[section]}</div>
 
-      {section === "threads" && (
+      {section === 'threads' && (
         <div className="cliq-notice">
           Followed threads from a limited set of recent conversations.
         </div>
       )}
-      {section === "people" && (
+      {section === 'people' && (
         <div className="cliq-notice">
           Showing up to 200 directory entries. Choose someone to message.
         </div>
@@ -201,25 +192,23 @@ export function ListScreen({
 
       <div
         style={{
-          display: "flex",
+          display: 'flex',
           gap: 6,
-          padding: "6px 12px 8px",
+          padding: '6px 12px 8px',
         }}
       >
-        <TabButton active={tab === "recent"} onClick={() => setTab("recent")}>
-          {section === "people" ? "All people" : "Recent"}
+        <TabButton active={tab === 'recent'} onClick={() => setTab('recent')}>
+          {section === 'people' ? 'All people' : 'Recent'}
         </TabButton>
-        {section !== "people" && (
-          <TabButton active={tab === "unread"} onClick={() => setTab("unread")}>
+        {section !== 'people' && (
+          <TabButton active={tab === 'unread'} onClick={() => setTab('unread')}>
             Unread
-            {section === "chats" && unreadCount > 0 ? ` (${unreadCount})` : ""}
+            {section === 'chats' && unreadCount > 0 ? ` (${unreadCount})` : ''}
           </TabButton>
         )}
       </div>
 
-      <div
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: 56 }}
-      >
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: 56 }}>
         {isStatusLoading || isChatsLoading ? (
           <CenterState text="Loading your chats…" />
         ) : !cliqConnected ? (
@@ -229,10 +218,7 @@ export function ListScreen({
           />
         ) : isChatsError ? (
           <>
-            <CenterState
-              title={`Couldn't load ${TAB_LABELS[section]}`}
-              text="Please try again."
-            />
+            <CenterState title={`Couldn't load ${TAB_LABELS[section]}`} text="Please try again." />
             <button className="cliq-control" type="button" onClick={onRetry}>
               Retry
             </button>
@@ -241,7 +227,7 @@ export function ListScreen({
           <CenterState
             title="Nothing here"
             text={
-              tab === "unread"
+              tab === 'unread'
                 ? "You're all caught up."
                 : `No matching items in ${TAB_LABELS[section]}.`
             }
@@ -249,7 +235,7 @@ export function ListScreen({
         ) : (
           chats.map((chat) => (
             <ChatRow
-              key={`${chat.categoryId || ""}:${chat.id}`}
+              key={`${chat.categoryId || ''}:${chat.id}`}
               chat={chat}
               onClick={() => onSelectChat(chat)}
             />
@@ -260,35 +246,31 @@ export function ListScreen({
       <button
         type="button"
         onClick={() => {
-          switchSection("people");
+          switchSection('people');
           requestAnimationFrame(() => searchRef.current?.focus());
         }}
         aria-label="New chat"
         style={{
-          position: "absolute",
+          position: 'absolute',
           right: 14,
           bottom: 64,
           width: 40,
           height: 40,
-          borderRadius: "50%",
-          border: "none",
+          borderRadius: '50%',
+          border: 'none',
           background: T.accent,
-          color: "#fff",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0 8px 18px rgba(31, 69, 59, 0.35)",
-          cursor: "pointer",
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: '0 8px 18px rgba(31, 69, 59, 0.35)',
+          cursor: 'pointer',
         }}
       >
         <PlusIcon />
       </button>
 
-      <BottomNav
-        unreadCount={unreadCount}
-        active={section}
-        setActive={switchSection}
-      />
+      <BottomNav unreadCount={unreadCount} active={section} setActive={switchSection} />
     </>
   );
 }

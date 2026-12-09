@@ -237,6 +237,16 @@
 .planner-sheet .planner-new-row td { background: var(--brand-50); }
 .planner-new-row select + input { margin-top: 6px; }
 .planner-sheet .planner-row-action { text-align: center; }
+@media screen and (max-width: 1023px) {
+  .planner-sheet :is(th, td).planner-row-action,
+  .planner-sheet .planner-new-row td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--surface-2);
+    box-shadow: -1px 0 var(--line);
+  }
+}
 @media print {
   .planner-sheet .planner-new-row,
   .planner-sheet .planner-row-action { display: none; }

@@ -1,3 +1,5 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
+import { appConfirm } from '@/lib/app-dialog';
 import React, { useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -42,7 +44,6 @@ import {
   ChevronDown,
   ChevronRight,
   RotateCcw,
-  Archive,
 } from 'lucide-react';
 
 const TABS = ['Items', 'Commercial Terms', 'Document', 'Approval History', 'Versions'];
@@ -114,10 +115,17 @@ export default function QuotationDetail() {
   const handleReturn = (remarks) =>
     runAction(returnQuotation, { id, remarks }, 'Returned for revision');
   const handleDecline = (remarks) => runAction(declineQuotation, { id, remarks }, 'Declined');
-  const handleCancel = () => runAction(cancelQuotation, { id, updated_by: user?.id }, 'Cancelled');
+  const handleCancel = async () => {
+    if (!(await appConfirm('This will change the quotation status to Cancelled.', {
+      title: 'Cancel quotation?', confirmLabel: 'Cancel quotation', tone: 'danger',
+    }))) return;
+    await runAction(cancelQuotation, { id, updated_by: user?.id }, 'Cancelled');
+  };
   const handleRestore = () => runAction(restoreQuotation, id, 'Restored');
-  const handleSoftDelete = () =>
-    runAction(softDeleteQuotation, { id, deleted_by: user?.id }, 'Moved to trash');
+  const handleSoftDelete = async () => {
+    if (!(await appConfirm('Move this quotation out of active quotations?', { title: 'Move quotation to trash?', confirmLabel: 'Move to trash', tone: 'danger' }))) return;
+    await runAction(softDeleteQuotation, { id, deleted_by: user?.id }, 'Moved to trash');
+  };
 
   const addItem = async () => {
     try {
@@ -358,13 +366,7 @@ export default function QuotationDetail() {
               </button>
             )}
             {isAdmin && !isDeleted && (
-              <button
-                onClick={handleSoftDelete}
-                className="px-3 py-1.5 rounded-lg border border-[#B5C4B6] text-[12.5px] font-semibold inline-flex items-center gap-1 text-[#333333]"
-                title="Move to trash"
-              >
-                <Archive size={13} /> Delete
-              </button>
+              <DestructiveActionMenu label="Move quotation to trash" onSelect={handleSoftDelete} disabled={busy} />
             )}
           </div>
         </div>
@@ -691,6 +693,7 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
   };
 
   const handleDeleteVersion = async (versionId) => {
+    if (!(await appConfirm('This quotation version will be permanently removed.', { title: 'Delete quotation version?', confirmLabel: 'Delete version', tone: 'danger' }))) return;
     try {
       await deleteQuotationVersion(versionId).unwrap();
       toast.success('Version deleted');

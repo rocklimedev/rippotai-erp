@@ -792,7 +792,14 @@ export class ScopeOfWorkService {
   // GET ALL SCOPE OF WORK
   // ============================================================
 
-  async getAllScopeOfWork() {
+  async getAllScopeOfWork(listOnly = false) {
+    if (listOnly) {
+      return this.scopeOfWorkModel.findAll({
+        attributes: ['id', 'projectId', 'projectMode', 'status', 'version', 'createdAt', 'updatedAt'],
+        include: [{ association: 'project', attributes: ['id', 'name'], required: false }],
+        order: [['version', 'DESC'], ['createdAt', 'DESC']],
+      });
+    }
     return this.scopeOfWorkModel.findAll({
       include: [
         {

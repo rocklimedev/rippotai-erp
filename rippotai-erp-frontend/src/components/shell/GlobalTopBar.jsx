@@ -9,6 +9,7 @@ import { useAccess } from '@/hooks/use-permission';
 import { useAuth } from '@/context/AuthContext';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import { canAccessMyApprovals } from '@/lib/permissions';
 import CommandShellSearch from '../search/CommandShellSearch';
 import NotificationsBell from '../dashboard/NotificationsBell';
 import CliqIcon from '../icons/ChatIcon';
@@ -91,17 +92,19 @@ function ChatButton() {
 
 export function ApprovalsButton() {
   const { user } = useAuth();
-  const count = useMyApprovalsCount(!user?.id);
-  if (count == null) return null;
+  const allowed = canAccessMyApprovals(user);
+  const count = useMyApprovalsCount(!allowed);
+  if (!allowed) return null;
   return (
     <Link
-      to="/settings/my-approvals"
-      className="inos-topbar__tool"
-      title={`My approvals (${count})`}
-      aria-label={`My approvals: ${count} waiting`}
+      to="/approvals"
+      className="inos-topbar__tool inos-topbar__approvals"
+      title="My approvals"
+      aria-label={count == null ? 'My approvals' : `My approvals, ${count} pending`}
       data-testid="topbar-approvals"
     >
       <CheckCircle2 size={19} aria-hidden />
+      <span className="inos-topbar__approvals-label">Approvals</span>
       {count > 0 && <span className="inos-topbar__badge">{count > 99 ? '99+' : count}</span>}
     </Link>
   );
@@ -129,7 +132,13 @@ export default function GlobalTopBar({ app = 'dashboard', onOpenMenu, menuHidden
         data-testid="rippotai-logo"
       >
         <img className="inos-topbar__monogram" src={monogram} alt="" width={30} height={30} />
-        <img className="inos-topbar__wordmark" src={`${import.meta.env.BASE_URL}rippotai-wordmark.png`} alt="" width={1456} height={342} />
+        <img
+          className="inos-topbar__wordmark"
+          src={`${import.meta.env.BASE_URL}rippotai-wordmark.png`}
+          alt=""
+          width={1456}
+          height={342}
+        />
       </Link>
       {app !== 'dashboard' && (
         <>

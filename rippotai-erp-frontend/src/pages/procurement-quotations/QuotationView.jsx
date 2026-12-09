@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 // Build › Procurement › Quotation — one quotation: the QUOTATION TEMPLATE sheet (PDF / Excel),
 // status, versions, and the one-click Raise PO (material vendor) / Raise WO (labour vendor).
@@ -12,7 +13,6 @@ import {
   Pencil,
   Send,
   ShoppingCart,
-  Trash2,
   Wrench,
   XCircle,
 } from 'lucide-react';
@@ -172,9 +172,7 @@ export default function QuotationView() {
         actions={
           <>
             {canDelete && !order && (
-              <Button variant="ghost" icon={Trash2} loading={deleting} onClick={del}>
-                Delete
-              </Button>
+              <DestructiveActionMenu label="Delete quotation" onSelect={del} disabled={deleting} />
             )}
             {canUpdate && (
               <Button

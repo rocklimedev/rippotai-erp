@@ -1,0 +1,274 @@
+/* BOQ review: screen-first reading of the same budget model the PDF uses. Tokens from inos-theme. */
+.bq-review {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  container: boq-review / inline-size;
+}
+
+.bq-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  padding: 20px 22px;
+  align-items: end;
+}
+.bq-hero__label {
+  font-size: 12px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bq-hero__total {
+  margin-top: 6px;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bq-hero__sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.bq-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.bq-facts div {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+  min-width: 0;
+}
+.bq-facts dt {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.bq-facts dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bq-mix {
+  padding: 16px 20px;
+  display: grid;
+  gap: 12px;
+}
+.bq-mix__bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.bq-mix__bar span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+.bq-mix__legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bq-mix__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.bq-mix__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.bq-mix__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.bq-mix__pct {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.bq-section__toggle {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.bq-section__toggle:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.bq-section__name {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bq-section__count {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-left: 8px;
+  font-weight: 400;
+}
+.bq-section__sum {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.bq-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.bq-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--surface-2);
+}
+.bq-table td {
+  padding: 10px 12px;
+  font-size: 13.5px;
+  color: var(--text);
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.bq-table .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bq-table .sno {
+  width: 48px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.bq-table .muted {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.bq-empty-note {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.bq-summary {
+  padding: 16px 20px;
+}
+.bq-summary__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  font-size: 14px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.bq-summary__line span:last-child {
+  color: var(--text);
+  white-space: nowrap;
+}
+.bq-summary__final {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+@container boq-review (max-width: 720px) {
+  .bq-hero {
+    grid-template-columns: 1fr;
+  }
+  .bq-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bq-section__toggle {
+    padding-inline: 14px;
+  }
+  .bq-section__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container inos-table (max-width: 840px) {
+  .bq-table colgroup,
+  .bq-table .sno {
+    display: none;
+  }
+  .bq-table td {
+    font-size: 14px;
+  }
+  .bq-table .num {
+    text-align: left;
+  }
+  .bq-table .bq-table__item {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .bq-table__item .muted {
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .bq-table__amount {
+    font-weight: 600;
+  }
+}
+
+.boq-workspace-reader {
+  container: boq-workspace-reader / inline-size;
+}
+.boq-workspace-reader__screen {
+  display: none;
+}
+@container boq-workspace-reader (max-width: 840px) {
+  .boq-workspace-reader__screen {
+    display: block;
+  }
+  .boq-workspace-reader__print {
+    display: none;
+  }
+}

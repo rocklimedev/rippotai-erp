@@ -98,12 +98,8 @@ export class VendorsService {
     await vendor.update({ ...dto });
     const updated = await this.findOne(id);
 
-    // === Activity Log & Notification ===
+    // === Activity Log ===
     await this.activityLogForVendorService.logVendorUpdated(updated, user, dto);
-    await this.notificationForVendorService.notifyVendorUpdated(
-      updated,
-      user?.id,
-    );
 
     // Status Change Notification
     if (oldStatus !== updated.status) {

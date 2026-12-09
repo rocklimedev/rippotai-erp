@@ -602,7 +602,10 @@ export class GateEngineService {
         !readiness.isReady &&
         (!!opts.direct || (!!opts.override && gate.allowsOverride));
       if (isOverride && opts.direct && !opts.remarks?.trim())
-        opts = { ...opts, remarks: 'Cleared directly from the phase (conditions not all met).' };
+        opts = {
+          ...opts,
+          remarks: 'Cleared directly from the phase (conditions not all met).',
+        };
       if (!readiness.isReady && !isOverride) {
         const failed = readiness.conditions
           .filter((c) => !c.optional && !c.passed)

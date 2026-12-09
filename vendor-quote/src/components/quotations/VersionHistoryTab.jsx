@@ -63,14 +63,14 @@ export default function VersionHistoryTab({ quotationId }) {
                   <FileText className="w-4 h-4 text-[#1A3C34]" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {/* Use the audit record's own version number, not snapshot.currentVersion */}
                     <span className="text-sm font-semibold text-[#333333]">
                       Version {v.version}
                     </span>
                     {isLatest && (
-                      <span className="text-xs bg-[#1A3C34] text-white px-1.5 py-0.5 rounded font-medium">
-                        Latest
+                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">
+                        Latest entry
                       </span>
                     )}
                     <span

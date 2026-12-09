@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import {
   comparisonTrades,
+  comparisonTradesFromProcurement,
   quoteAmount,
   quoteTotal,
   completeQuote,
@@ -18,6 +19,18 @@ const vendor = {
     { id: "i2", description: "Discount", quantity: null, rate: -1000 },
   ],
 };
+test("copies procurement items into matching trades with blank quote rates", () => {
+  const trades = comparisonTradesFromProcurement([{ id: "tile", name: "Flooring" }], {
+    items: [
+      { id: "source-a", materialMaster: { name: "Oak flooring", unit: "SQFT" }, sheetName: "flooring", quantity: "0", price: 25 },
+      { id: "source-b", materialMaster: { name: "Primer" }, sheetName: "Paint", quantity: 5 },
+    ],
+  });
+  assert.deepEqual(trades.map(({ name }) => name), ["Flooring", "Paint"]);
+  assert.deepEqual(trades[0].items, [{ id: "source-a", description: "Oak flooring", quantity: 0, unit: "SQFT" }]);
+  assert.deepEqual(trades[0].vendors, []);
+  assert.equal(trades[1].items[0].description, "Primer");
+});
 test("lump sums, discounts, explicit zero and incomplete quotes", () => {
   assert.equal(quoteTotal(vendor), 129000);
   assert.equal(quoteAmount({ quantity: 0, rate: 100 }), 0);

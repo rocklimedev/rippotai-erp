@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 // Edit + Delete actions for an uploaded document or drawing, used on the
 // document / drawing view pages (Pre Design and every other upload).
 import { useState } from 'react';
@@ -23,7 +24,11 @@ function EditModal({ kind, record, focusFile, onClose }) {
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title={focusFile ? `Upload new ${uploadVersionTerm(cfg).toLowerCase()} — ${record.title || cfg.name}` : `Edit ${record.title || cfg.name}`}
+      title={
+        focusFile
+          ? `Upload new ${uploadVersionTerm(cfg).toLowerCase()} — ${record.title || cfg.name}`
+          : `Edit ${record.title || cfg.name}`
+      }
       width={680}
       testId={kind === 'drawing' ? 'edit-drawing-modal' : 'edit-document-modal'}
     >
@@ -78,8 +83,9 @@ function DeleteModal({ kind, record, backTo, onClose }) {
       }
     >
       <p style={{ margin: 0, lineHeight: 1.5 }}>
-        <strong>{name}</strong> and all its {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}s will be
-        removed from the project. This can’t be undone.
+        <strong>{name}</strong> and all its{' '}
+        {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}s will be removed from the
+        project. This can’t be undone.
       </p>
     </Modal>
   );
@@ -90,6 +96,16 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
   const access = useDocumentAccess(kind === 'drawing' ? 'drawings' : 'documents');
   const [open, setOpen] = useState(null);
   if (!record?.id) return null;
+  const hasApproval =
+    kind === 'drawing'
+      ? ['Approved', 'For Construction'].includes(record.status) ||
+        record.approvedBy ||
+        record.revisions?.some((revision) =>
+          ['Approved', 'For Construction'].includes(revision.status),
+        )
+      : record.status === 'approved' ||
+        record.versions?.some((version) => version.status === 'approved');
+  const canDelete = access.canDelete && !hasApproval && !record.isLocked;
   return (
     <>
       {(access.canEdit || access.canCreate) && (
@@ -102,25 +118,32 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
           Edit
         </Button>
       )}
-      {access.canDelete && (
-        <Button
-          variant="ghost"
-          icon={Trash2}
-          onClick={() => setOpen('delete')}
-          data-testid="record-delete"
-        >
-          Delete
-        </Button>
-      )}
       {withNewVersion && (access.canEdit || access.canCreate) && (
-        <Button variant="primary" icon={CloudUpload} onClick={() => setOpen('version')} data-testid="record-new-version">
+        <Button
+          variant="primary"
+          icon={CloudUpload}
+          onClick={() => setOpen('version')}
+          data-testid="record-new-version"
+        >
           Upload new {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}
         </Button>
       )}
-      {(open === 'edit' || open === 'version') && (
-        <EditModal kind={kind} record={record} focusFile={open === 'version'} onClose={() => setOpen(null)} />
+      {canDelete && (
+        <DestructiveActionMenu
+          label={`Delete ${kind}`}
+          onSelect={() => setOpen('delete')}
+          actionTestId="record-delete"
+        />
       )}
-      {open === 'delete' && (
+      {(open === 'edit' || open === 'version') && (
+        <EditModal
+          kind={kind}
+          record={record}
+          focusFile={open === 'version'}
+          onClose={() => setOpen(null)}
+        />
+      )}
+      {open === 'delete' && canDelete && (
         <DeleteModal kind={kind} record={record} backTo={backTo} onClose={() => setOpen(null)} />
       )}
     </>

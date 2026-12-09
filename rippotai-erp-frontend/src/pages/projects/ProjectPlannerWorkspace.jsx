@@ -180,11 +180,22 @@ export function ProjectPlannerWorkspace() {
   // STATE
   // ==========================================================
 
-  const [searchParams] = useSearchParams();
-  const [selectedProject, setSelectedProject] = useState(
-    () => searchParams.get('projectId') || searchParams.get('project_id') || '',
-  );
-  const [view, setView] = useState(() => normalizeView(searchParams.get('view')));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedProject = searchParams.get('projectId') || searchParams.get('project_id') || '';
+  const view = normalizeView(searchParams.get('view'));
+  const setSelectedProject = (id) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.delete('project_id');
+    if (id) next.set('projectId', id);
+    else next.delete('projectId');
+    return next;
+  }, { replace: true });
+  const setView = (name) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.delete('sequence');
+    next.set('view', name);
+    return next;
+  }, { replace: true });
 
   const [busy, setBusy] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);

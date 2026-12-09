@@ -230,7 +230,9 @@ export class DocumentsDashboardService {
         // DOCUMENTS
         // --------------------------------------------------------
 
-        this.documentModel.count({ where: visibleDocumentTypeWhere(hiddenTypes) }),
+        this.documentModel.count({
+          where: visibleDocumentTypeWhere(hiddenTypes),
+        }),
 
         // --------------------------------------------------------
         // DRAWINGS
@@ -270,7 +272,8 @@ export class DocumentsDashboardService {
 
   async getProjectWiseDocuments(limit: number = 5, hiddenTypes: string[] = []) {
     const safeLimit = Math.min(Math.max(Number(limit) || 5, 1), 50);
-    const restrictedProjects = projectAccessContext.getStore()?.projectIds ?? [];
+    const restrictedProjects =
+      projectAccessContext.getStore()?.projectIds ?? [];
     const [rows] = await this.projectModel.sequelize!.query(
       `
       SELECT p.id, p.name,

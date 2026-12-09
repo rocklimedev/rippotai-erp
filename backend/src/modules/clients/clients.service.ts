@@ -72,9 +72,8 @@ export class ClientsService {
     const client = await this.findOne(id);
     await client.update({ ...dto });
 
-    // === Activity Log + Notification ===
+    // === Activity Log ===
     await this.activityLogService.logClientUpdated(client, user);
-    await this.notificationService.notifyClientUpdated(client, user?.id);
 
     return client;
   }

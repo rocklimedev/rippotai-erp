@@ -73,7 +73,7 @@ export default function ClientDetail() {
           </>
         }
       />
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 3fr)", gap: 20, alignItems: "start" }}>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)] [&>*]:min-w-0">
         <Card title="Contact">
           <div style={{ display: "grid", gap: 12, fontSize: "var(--fs-body)" }}>
             <span style={{ display: "flex", gap: 10 }}><Phone size={16} color="var(--text-3)" />{c.phone ? <a href={`tel:${c.phone}`} style={{ color: "var(--text)" }}>{c.phone}</a> : <Meta>No phone</Meta>}</span>
@@ -167,7 +167,7 @@ export default function ClientDetail() {
               {!data.notes.length ? (
                 <EmptyState icon={StickyNote} title="No notes yet" text="Keep call notes and decisions with the client." />
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-3">
                   {data.notes.map((n) => <NoteCard key={n.id} note={{ ...n, is_shared: true }} onOpen={setNote} />)}
                 </div>
               )}

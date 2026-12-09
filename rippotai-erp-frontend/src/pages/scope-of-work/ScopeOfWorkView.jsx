@@ -1,10 +1,11 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Edit3, Trash2, Download, FileText } from 'lucide-react';
+import { Edit3, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
 import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
@@ -28,7 +29,9 @@ export function ScopeOfWorkView() {
   ];
 
   const remove = async () => {
-    if (!(await appConfirm('Delete this scope of work? This cannot be undone.'))) return;
+    if (!(await appConfirm('This permanently removes the scope of work.', {
+      title: 'Delete scope of work?', confirmLabel: 'Delete scope of work', tone: 'danger',
+    }))) return;
     try {
       await deleteScopeOfWork(id).unwrap();
       toast.success('Scope of work deleted');
@@ -68,9 +71,7 @@ export function ScopeOfWorkView() {
         title={projectName}
         actions={
           <>
-            <Button variant="ghost" icon={Trash2} onClick={remove} disabled={deleting}>
-              Delete
-            </Button>
+            <DestructiveActionMenu label="Delete scope of work" onSelect={remove} disabled={deleting} />
             <Button
               variant="secondary"
               icon={Edit3}

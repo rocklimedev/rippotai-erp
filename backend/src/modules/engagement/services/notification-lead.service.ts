@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { NotificationBroadcastService } from '../notification-broadcast.service';
+import { notificationLeadStageLabel } from '../notification-labels';
 import { NotificationType } from '@/common/enums';
 import { Lead } from '@/modules/leads/models/lead.model';
 import { LeadStage } from '@/common/enums/leads.enums';
@@ -45,7 +46,7 @@ export class NotificationForLeadService {
       excludedUserId: actorId,
       type: NotificationType.LEAD_STAGE_CHANGED,
       title: 'Lead Stage Changed',
-      message: `Lead "${lead.name}" moved from ${fromStage} → ${toStage}.`,
+      message: `Lead "${lead.name}" moved from ${notificationLeadStageLabel(fromStage)} to ${notificationLeadStageLabel(toStage)}.`,
     });
   }
 

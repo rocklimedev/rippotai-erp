@@ -14,15 +14,21 @@ export const protectedProjectRoleSql =
   "LOWER(tm.role_label) REGEXP '^[[:space:]]*(project[[:space:]]+lead|principal[[:space:]]+architect)[[:space:]]*$'";
 
 export function assertProjectAccess(projectId: unknown) {
-  if (typeof projectId === 'string' &&
-      projectAccessContext.getStore()?.projectIds.includes(projectId.toLowerCase())) {
+  if (
+    typeof projectId === 'string' &&
+    projectAccessContext
+      .getStore()
+      ?.projectIds.includes(projectId.toLowerCase())
+  ) {
     throw new ForbiddenException('You do not have access to this project');
   }
 }
 
 export function assertClientAccess(clientId: unknown) {
-  if (typeof clientId === 'string' &&
-      projectAccessContext.getStore()?.clientIds.includes(clientId.toLowerCase())) {
+  if (
+    typeof clientId === 'string' &&
+    projectAccessContext.getStore()?.clientIds.includes(clientId.toLowerCase())
+  ) {
     throw new NotFoundException('Client not found');
   }
 }

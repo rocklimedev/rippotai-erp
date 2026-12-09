@@ -10,7 +10,7 @@ async function download(src) {
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       const response = await fetch(src, {
-        credentials: "omit",
+        credentials: 'omit',
         signal: AbortSignal.timeout(20000),
       });
       if (response.ok) return URL.createObjectURL(await response.blob());
@@ -32,13 +32,15 @@ export function acquirePrivateImage(src) {
   let entry = images.get(src);
   if (!entry) {
     entry = { users: 0, objectUrl: null, settled: false };
-    entry.promise = download(src).then((url) => {
-      entry.objectUrl = url;
-      return url;
-    }).finally(() => {
-      entry.settled = true;
-      dispose();
-    });
+    entry.promise = download(src)
+      .then((url) => {
+        entry.objectUrl = url;
+        return url;
+      })
+      .finally(() => {
+        entry.settled = true;
+        dispose();
+      });
     images.set(src, entry);
   }
   function dispose() {

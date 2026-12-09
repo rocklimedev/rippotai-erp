@@ -20,37 +20,6 @@ export class NotificationForUserService {
     });
   }
 
-  async notifyUserUpdated(user: User, actorId?: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'user',
-      entity_id: user.id,
-      excludedUserId: actorId,
-      type: NotificationType.USER_UPDATED,
-      title: 'User Updated',
-      message: `User "${user.name}" has been updated.`,
-    });
-  }
-
-  async notifyUserProfileUpdated(user: User, actorId: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      excludedUserId: actorId,
-      type: NotificationType.USER_PROFILE_UPDATED,
-      title: 'Profile Updated',
-      message: `Your profile has been updated successfully.`,
-    });
-  }
-
-  async notifyAvatarUpdated(user: User, actorId: string): Promise<void> {
-    await this.notificationBroadcastService.broadcast({
-      entity_type: 'user',
-      entity_id: user.id,
-      excludedUserId: actorId,
-      type: NotificationType.USER_AVATAR_UPDATED,
-      title: 'Avatar Updated',
-      message: `Avatar for user "${user.name}" has been updated.`,
-    });
-  }
-
   async notifyUserDeactivated(user: User, actorId?: string): Promise<void> {
     await this.notificationBroadcastService.broadcast({
       entity_type: 'user',

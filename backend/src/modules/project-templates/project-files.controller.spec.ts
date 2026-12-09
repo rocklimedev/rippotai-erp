@@ -102,6 +102,32 @@ describe('Project file manager', () => {
     expect(query).not.toHaveBeenCalled();
   });
 
+  it('queues only a visible Build file for the requested project', async () => {
+    const previous = process.env.NAS_PROJECT_FILES_ENABLED;
+    process.env.NAS_PROJECT_FILES_ENABLED = 'true';
+    try {
+      const actor = { ...user, permissions: ['inventory:read', 'settings:update'] };
+      const file = { id: project, kind: 'site-inventory', sourceId: project, storageFilename: 'generated-xlsx:1:100' };
+      query.mockResolvedValueOnce([file]).mockResolvedValueOnce([]);
+      await expect(controller.archive(project, file.kind, project, { user: actor })).resolves.toEqual({ queued: true });
+      expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining('f.project_id = :projectId'), expect.objectContaining({
+        replacements: { projectId: project, kind: file.kind, id: project, typeIds: ['build-site-inventory'] },
+      }));
+      expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("'queued'"), {
+        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/) },
+      });
+
+      await expect(controller.archive(project, file.kind, project, { user })).rejects.toMatchObject({ status: 403 });
+      await expect(controller.archive(project, 'delivery-challan', project, {
+        user: { ...user, permissions: ['settings:update'] },
+      })).rejects.toMatchObject({ status: 404 });
+      expect(query).toHaveBeenCalledTimes(2);
+    } finally {
+      if (previous === undefined) delete process.env.NAS_PROJECT_FILES_ENABLED;
+      else process.env.NAS_PROJECT_FILES_ENABLED = previous;
+    }
+  });
+
   it('excludes hidden document types from direct download lookups', async () => {
     query.mockResolvedValue([]);
     await expect(

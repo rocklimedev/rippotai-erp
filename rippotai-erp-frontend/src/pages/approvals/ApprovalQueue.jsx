@@ -8,6 +8,7 @@ import {
 } from '@/api/doc-flow/approvals.api';
 import { Button, Card, EmptyState, Page, PageHeader, Pill, prettyStatus } from '@/components/inos';
 import { fmtDate } from '@/components/doc-list/doc-utils';
+import FileThumbnail, { approvalThumbnail } from '@/pages/design-studio/FileThumbnail';
 import { HistoryDrawer, ReviewMenu } from '@/components/doc-list/review';
 import { usePermission } from '@/hooks/use-permission';
 import { useAuth } from '@/context/AuthContext';
@@ -233,8 +234,8 @@ export default function ApprovalQueue() {
                 </select>
               </div>
               {pending.length ? (
-                <div className="inos-table-wrap">
-                  <table className="inos-table">
+                <div className="inos-table-wrap inos-table-wrap--stacked">
+                  <table className="inos-table inos-table--stacked" role="table">
                     <thead>
                       <tr>
                         <th>Document</th>
@@ -246,25 +247,26 @@ export default function ApprovalQueue() {
                         <th>Review</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {pending.map((row) => {
                         const path = approvalPath(row);
-                        const code = [row.code, row.name].filter(Boolean).join(' · ');
+                        const code = [row.code, row.name, row.revision_label].filter(Boolean).join(' · ');
                         const assignment = assignee(row);
+                        const canOpen = path && canUseDocumentRoute(user, path);
+                        const file = canOpen ? approvalThumbnail(row) : null;
                         return (
-                          <tr key={row.type + ':' + row.id}>
-                            <td>
-                              {path && canUseDocumentRoute(user, path) ? (
-                                <Link to={path}>{code}</Link>
-                              ) : (
-                                code
-                              )}
+                          <tr key={row.type + ':' + row.id} role="row">
+                            <td className="inos-table__record">
+                              <div className="dl-name-with-thumbnail">
+                                {file && <FileThumbnail file={file} />}
+                                {canOpen ? <Link to={path}>{code}</Link> : code}
+                              </div>
                             </td>
-                            <td>{row.project_name || '—'}</td>
-                            <td>{row.submitted_by_name || '—'}</td>
-                            <td>{fmtDate(row.since) || '—'}</td>
-                            <td>{prettyStatus(row.status)}</td>
-                            <td>
+                            <td data-column-label="Project">{row.project_name || '—'}</td>
+                            <td data-column-label="Submitted by">{row.submitted_by_name || '—'}</td>
+                            <td data-column-label="Waiting since">{fmtDate(row.since) || '—'}</td>
+                            <td className="inos-table__status" data-column-label="Status">{prettyStatus(row.status)}</td>
+                            <td data-column-label="Approver">
                               {assignment || <Pill tone="warn">Unassigned</Pill>}{' '}
                               <Button
                                 variant="ghost"
@@ -275,12 +277,14 @@ export default function ApprovalQueue() {
                                 Assign
                               </Button>
                             </td>
-                            <td>
+                            <td className="inos-table__actions">
                               {row.can_decide && (
                                 <ReviewMenu
                                   type={row.type}
                                   id={row.id}
                                   name={code}
+                                  version={row.version}
+                                  revisionLabel={row.revision_label}
                                   onOpenHistory={() => setHistory(row)}
                                   onDone={refetch}
                                 />
@@ -305,6 +309,7 @@ export default function ApprovalQueue() {
           id={history.id}
           name={history.name || history.type_label}
           version={history.version}
+          revisionLabel={history.revision_label}
           onClose={() => {
             setHistory(null);
             refetch();

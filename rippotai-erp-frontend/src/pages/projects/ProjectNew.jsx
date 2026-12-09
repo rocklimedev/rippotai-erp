@@ -15,7 +15,7 @@ import {
   ChoiceGroup,
 } from '@/components/inos';
 import { Skeleton } from '@/components/projects/_projects-ui';
-import ProjectCreationTeam from '@/components/projects/ProjectCreationTeam';
+import { useAccess } from '@/hooks/use-permission';
 
 import {
   useCreateProjectMutation,
@@ -60,6 +60,7 @@ const todayInput = () => new Date().toISOString().slice(0, 10);
 
 export default function ProjectNew() {
   const nav = useNavigate();
+  const access = useAccess();
   const { id: projectId } = useParams();
   const isEdit = Boolean(projectId);
   const [searchParams] = useSearchParams();
@@ -76,7 +77,6 @@ export default function ProjectNew() {
     description: '',
   });
   const [errors, setErrors] = useState({});
-  const [team, setTeam] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
   const set = (key, value) => {
@@ -234,9 +234,10 @@ export default function ProjectNew() {
         toast.success('Project updated');
         nav(`/projects/${data?.id || projectId}`);
       } else {
-        const data = await createProject({ ...payload, team_members: team }).unwrap();
+        const data = await createProject(payload).unwrap();
         toast.success('Project created');
-        nav(`/projects/${data.id}`);
+        const canManageAccess = access.can('projects', 'update') && access.can('users', 'read');
+        nav(`/projects/${data.id}${canManageAccess ? '?tab=access' : ''}`);
       }
     } catch (e) {
       const messages = e?.data?.message;
@@ -559,12 +560,6 @@ export default function ProjectNew() {
             />
           </Field>
         </FormSection>
-
-        {!isEdit && (
-          <FormSection step={4} title="Team">
-            <ProjectCreationTeam members={team} onChange={setTeam} disabled={busy} />
-          </FormSection>
-        )}
 
         <div className="inos-form-actions">
           <span className="inos-form-actions__note">

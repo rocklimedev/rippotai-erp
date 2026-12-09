@@ -221,6 +221,15 @@ export class DocumentsService {
     const document = await this.findOne(id);
 
     this.assertNotLocked(document);
+    if (
+      document.status === 'approved' &&
+      dto.status !== undefined &&
+      dto.status !== 'approved'
+    ) {
+      throw new ForbiddenException(
+        'Upload a new version to change the status of an approved document',
+      );
+    }
     const floorId = dto.floorId === undefined ? document.floorId : dto.floorId;
     if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
       const projectId =
@@ -239,7 +248,7 @@ export class DocumentsService {
     return this.findOne(id);
   }
 
-  async approveUploaded(id: string): Promise<Document> {
+  async approveUploaded(id: string, reviewerId?: string): Promise<Document> {
     const document = await this.documentModel.sequelize!.transaction(
       async (transaction) => {
         const current = await this.findOne(id, transaction);
@@ -279,6 +288,26 @@ export class DocumentsService {
         else if (current.storageFilename)
           await this.recordCurrentVersion(current, 'approved', transaction);
         await current.update({ status: 'approved' }, { transaction });
+        if (reviewerId) {
+          const version = /^v?(\d+)$/i.exec(current.version ?? '')?.[1];
+          await this.documentModel.sequelize!.query(
+            `INSERT INTO document_reviews (id, entity_type, entity_id, project_id, action, version, user_id, created_at)
+             VALUES (UUID(), 'document', :id, :projectId, 'approve', :version, :reviewerId, NOW())`,
+            {
+              replacements: {
+                id,
+                projectId: current.projectId ?? null,
+                version: version == null ? null : Number(version),
+                reviewerId,
+              },
+              transaction,
+            },
+          );
+          await this.documentModel.sequelize!.query(
+            "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :id",
+            { replacements: { id }, transaction },
+          );
+        }
         if (current.requirementId) {
           const requirement = await this.requirementModel.findByPk(
             current.requirementId,
@@ -356,19 +385,30 @@ export class DocumentsService {
   // ============================================================
 
   async remove(id: string): Promise<void> {
-    const document = await this.findOne(id);
+    const storageFilenames = await this.documentModel.sequelize!.transaction(
+      async (transaction) => {
+        const document = await this.findOne(id, transaction);
+        this.assertNotLocked(document);
+        if (
+          document.status === 'approved' ||
+          document.versions.some((version) => version.status === 'approved')
+        ) {
+          throw new ForbiddenException(
+            'Approved documents and their versions cannot be deleted',
+          );
+        }
 
-    this.assertNotLocked(document);
-
-    const storageFilenames = [
-      document.storageFilename,
-
-      ...document.versions.map((version) => version.storageFilename),
-
-      ...document.attachments.map((attachment) => attachment.storageFilename),
-    ].filter((name): name is string => Boolean(name));
-
-    await document.destroy();
+        const filenames = [
+          document.storageFilename,
+          ...document.versions.map((version) => version.storageFilename),
+          ...document.attachments.map(
+            (attachment) => attachment.storageFilename,
+          ),
+        ].filter((name): name is string => Boolean(name));
+        await document.destroy({ transaction });
+        return filenames;
+      },
+    );
 
     await Promise.all(
       storageFilenames.map((name) => this.cdnService.deleteFile(name)),
@@ -449,6 +489,10 @@ export class DocumentsService {
             { ...fileFields, version: versionLabel, status },
             { transaction },
           );
+          await this.documentModel.sequelize!.query(
+            "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :documentId",
+            { replacements: { documentId }, transaction },
+          );
           if (document.requirementId) {
             const requirement = await this.requirementModel.findByPk(
               document.requirementId,
@@ -484,28 +528,34 @@ export class DocumentsService {
   }
 
   async removeVersion(documentId: string, versionId: string): Promise<void> {
-    const document = await this.findOne(documentId);
-    const version = await this.versionModel.findOne({
-      where: {
-        id: versionId,
-        documentId,
+    const storageFilename = await this.documentModel.sequelize!.transaction(
+      async (transaction) => {
+        const document = await this.findOne(documentId, transaction);
+        this.assertNotLocked(document);
+        const version = document.versions.find((row) => row.id === versionId);
+        if (!version) {
+          throw new NotFoundException(
+            `Version ${versionId} not found for document ${documentId}`,
+          );
+        }
+        if (version.status === 'approved') {
+          throw new ForbiddenException(
+            'Approved document versions cannot be deleted',
+          );
+        }
+        if (
+          version.storageFilename &&
+          version.storageFilename === document.storageFilename
+        ) {
+          throw new BadRequestException(
+            'The current document version cannot be deleted',
+          );
+        }
+
+        await version.destroy({ transaction });
+        return version.storageFilename;
       },
-    });
-
-    if (!version) {
-      throw new NotFoundException(
-        `Version ${versionId} not found for document ${documentId}`,
-      );
-    }
-
-    const storageFilename = version.storageFilename;
-    if (storageFilename && storageFilename === document.storageFilename) {
-      throw new BadRequestException(
-        'The current document version cannot be deleted',
-      );
-    }
-
-    await version.destroy();
+    );
 
     if (storageFilename) {
       await this.cdnService.deleteFile(storageFilename);

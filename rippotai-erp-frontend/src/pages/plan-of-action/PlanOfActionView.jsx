@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
@@ -5,7 +6,7 @@ import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Edit3, Trash2, Download, CheckCircle2, FileText } from 'lucide-react';
+import { Edit3, Download, CheckCircle2, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
 import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
@@ -35,7 +36,14 @@ export function PlanOfActionView() {
   ];
 
   const removePlan = async () => {
-    if (!(await appConfirm('Delete this Plan of Action? This cannot be undone.'))) return;
+    if (
+      !(await appConfirm('This permanently removes the plan of action.', {
+        title: 'Delete plan of action?',
+        confirmLabel: 'Delete plan of action',
+        tone: 'danger',
+      }))
+    )
+      return;
     try {
       await deletePlanOfAction(id).unwrap();
       toast.success('Plan of Action deleted');
@@ -85,9 +93,11 @@ export function PlanOfActionView() {
         title={projectName}
         actions={
           <>
-            <Button variant="ghost" icon={Trash2} onClick={removePlan} disabled={deleting}>
-              Delete
-            </Button>
+            <DestructiveActionMenu
+              label="Delete plan of action"
+              onSelect={removePlan}
+              disabled={deleting}
+            />
             <Button
               variant="secondary"
               icon={Edit3}

@@ -20,7 +20,9 @@ import {
 } from '@/common/security/document-type-access';
 import { ApprovalPolicyService } from './approval-policy.service';
 import { approvalText } from './approval-sql';
-import { BoqService } from '../boqs/boq.service';
+import { loadDocumentReviewStates } from './document-review-state';
+import { BoqService, LOCKED_STATUSES } from '../boqs/boq.service';
+import { assertSiteRecceNotApproved } from '../reki/site-recce-approval';
 import { DocumentsService } from '../documents/document.service';
 import { DrawingsService } from '../documents/drawing.service';
 import { NotificationsService } from '../engagement/notifications.service';
@@ -119,10 +121,13 @@ export class DocFlowService {
     if (
       LEVEL_RANK[await this.levelOf(actor, d)] < LEVEL_RANK.view ||
       !(await this.approvalPolicy.mayDecide(actor, d.key, id))
-    ) return false;
+    )
+      return false;
     if (
-      id && ['document', 'drawing'].includes(d.key) &&
-      (hiddenDocumentTypes(actor).length || projectAccessContext.getStore()?.projectIds.length)
+      id &&
+      ['document', 'drawing'].includes(d.key) &&
+      (hiddenDocumentTypes(actor).length ||
+        projectAccessContext.getStore()?.projectIds.length)
     ) {
       try {
         const row = await this.row(d, id);
@@ -238,6 +243,52 @@ export class DocFlowService {
 
   /* ------------------------------------------------------------ reviews */
 
+  private async assertCommentAccess(actor: Actor, type: string, id: string) {
+    if (type !== 'drawing' && type !== 'document')
+      throw new BadRequestException('Comments are available on drawings and uploaded documents.');
+    const d = this.type(type);
+    await this.assertRead(actor, d);
+    const row = await this.row(d, id);
+    if (!row || row[d.deletedCol ?? 'deleted_at'])
+      throw new NotFoundException(`${d.label} not found.`);
+    assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+  }
+
+  async listComments(actor: Actor, type: string, id: string) {
+    await this.assertCommentAccess(actor, type, id);
+    return this.sequelize.query(
+      `SELECT c.id, c.parent_id, c.comment, c.created_at, u.name AS user_name, u.avatar_url
+         FROM document_comments c LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('c.user_id')}
+        WHERE c.entity_type = :type AND c.entity_id = :id
+        ORDER BY c.created_at, c.id`,
+      { replacements: { type, id }, type: QueryTypes.SELECT },
+    );
+  }
+
+  async addComment(actor: Actor, type: string, id: string, input: unknown, parentId?: unknown) {
+    const comment = typeof input === 'string' ? input.trim() : '';
+    if (!comment) throw new BadRequestException('A comment is required.');
+    if (comment.length > 4000) throw new BadRequestException('Comment is too long.');
+    await this.assertCommentAccess(actor, type, id);
+    if (parentId != null) {
+      if (typeof parentId !== 'string' || parentId.length !== 36)
+        throw new BadRequestException('Invalid comment thread.');
+      const [parent] = await this.sequelize.query(
+        `SELECT id FROM document_comments
+          WHERE id = :parentId AND entity_type = :type AND entity_id = :id AND parent_id IS NULL`,
+        { replacements: { parentId, type, id }, type: QueryTypes.SELECT },
+      );
+      if (!parent) throw new NotFoundException('Comment thread not found.');
+    }
+    const commentId = randomUUID();
+    await this.sequelize.query(
+      `INSERT INTO document_comments (id, entity_type, entity_id, user_id, comment, parent_id)
+       VALUES (:commentId, :type, :id, :userId, :comment, :parentId)`,
+      { replacements: { commentId, type, id, userId: actor.id, parentId: parentId ?? null, comment } },
+    );
+    return { id: commentId };
+  }
+
   async listReviews(actor: Actor, type: string, entityId: string) {
     const d = this.type(type);
     await this.assertRead(actor, d);
@@ -247,7 +298,7 @@ export class DocFlowService {
               r.user_id, u.name AS user_name
          FROM document_reviews r LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('r.user_id')}
         WHERE r.entity_type = :type AND r.entity_id = :entityId
-        ORDER BY r.created_at DESC`,
+        ORDER BY r.created_at DESC, r.id DESC`,
       { replacements: { type, entityId }, type: QueryTypes.SELECT },
     );
     const revisions = await this.sequelize.query(
@@ -339,6 +390,7 @@ export class DocFlowService {
       entity_id?: string;
       action?: string;
       comment?: string;
+      revision_id?: string;
     },
   ) {
     const d = this.type(String(body.entity_type ?? ''));
@@ -351,13 +403,14 @@ export class DocFlowService {
     if (comment.length > 4000)
       throw new BadRequestException('Comment is too long.');
     const entityId = String(body.entity_id ?? '');
+    const expectedRevision = d.key === 'drawing' ? body.revision_id : undefined;
     if (!(await this.canReview(actor, d, entityId)))
       throw new ForbiddenException(
         `Only the assigned approver of ${d.label} can review it.`,
       );
     const nativeApproval =
       action === 'approve' && ['boq', 'document', 'drawing'].includes(d.key);
-    if (nativeApproval) {
+    if (nativeApproval && d.key !== 'drawing') {
       const row = await this.row(d, entityId);
       if (!row || row[d.deletedCol ?? 'deleted_at'])
         throw new NotFoundException(`${d.label} not found.`);
@@ -370,7 +423,6 @@ export class DocFlowService {
         );
       else if (d.key === 'document')
         await this.documents.approveUploaded(entityId);
-      else await this.drawings.approveUploaded(entityId, actor.id);
     }
     const owner = await this.sequelize.transaction(async (transaction) => {
       const [row] = await this.sequelize.query<any>(
@@ -395,7 +447,20 @@ export class DocFlowService {
             'Only the latest brief version can progress.',
           );
       }
-      const version = (await this.versionOf(d, row)) ?? null;
+      let version: number | null;
+      if (d.key === 'drawing') {
+        const { revision } = await this.drawings.recordReviewDecision(
+          entityId,
+          actor.id,
+          action,
+          transaction,
+          expectedRevision,
+        );
+        const number = /^v?(\d+)$/i.exec(revision.revision)?.[1];
+        version = number === undefined ? null : Number(number);
+      } else {
+        version = (await this.versionOf(d, row)) ?? null;
+      }
       const projectId = d.projectCol ? (row[d.projectCol] ?? null) : null;
       await this.sequelize.query(
         'DELETE FROM document_approval_requests WHERE entity_type = :type AND entity_id = :entityId',
@@ -488,71 +553,7 @@ export class DocFlowService {
     await this.assertRead(actor, d);
     const restrictedProjects =
       projectAccessContext.getStore()?.projectIds ?? [];
-    const scope = d.projectLevel ? 'id' : d.projectCol;
-    const visible =
-      scope && restrictedProjects.length
-        ? `AND entity_id IN (SELECT id FROM ${q(d.table)}
-           WHERE ${q(scope)} IS NULL OR ${q(scope)} NOT IN (:restrictedProjects))`
-        : '';
-    const filter = `${ids?.length ? 'AND entity_id IN (:ids)' : ''} ${visible}`;
-    const reviews: any[] = await this.sequelize.query(
-      `SELECT r.entity_id, r.action, r.comment, r.created_at, u.name AS user_name, c.n
-         FROM document_reviews r
-         JOIN (SELECT entity_id, MAX(created_at) AS at, COUNT(*) AS n
-                 FROM document_reviews WHERE entity_type = :type ${filter}
-                GROUP BY entity_id) c
-           ON c.entity_id = r.entity_id AND c.at = r.created_at
-         LEFT JOIN users u ON ${approvalText('u.id')} = ${approvalText('r.user_id')}
-        WHERE r.entity_type = :type`,
-      {
-        replacements: { type, ids, restrictedProjects },
-        type: QueryTypes.SELECT,
-      },
-    );
-    const snaps: any[] = await this.sequelize.query(
-      `SELECT entity_id, COUNT(*) AS n, MAX(version) AS v, MAX(created_at) AS at
-         FROM document_snapshots WHERE entity_type = :type ${filter}
-        GROUP BY entity_id`,
-      {
-        replacements: { type, ids, restrictedProjects },
-        type: QueryTypes.SELECT,
-      },
-    );
-    const out: Record<string, any> = {};
-    const entry = (id: string) =>
-      (out[id] ??= { reviews: 0, revisions: 0, state: null });
-    for (const s of snaps) {
-      const e = entry(s.entity_id);
-      e.revisions = Number(s.n);
-      e.snapshotVersion = Number(s.v) + 1;
-      e.savedAt = s.at;
-    }
-    for (const r of reviews) {
-      const e = entry(r.entity_id);
-      e.reviews = Number(r.n);
-      e.last = {
-        action: r.action,
-        comment: r.comment,
-        at: r.created_at,
-        by: r.user_name,
-      };
-      e.state = r.action;
-      if (
-        r.action !== 'archive' &&
-        e.savedAt &&
-        new Date(e.savedAt) > new Date(r.created_at)
-      )
-        e.state = 'revised';
-    }
-    const pending = await this.sequelize.query<{ entity_id: string }>(
-      `SELECT a.entity_id FROM document_approval_requests a
-       JOIN ${q(d.table)} t ON ${approvalText('t.id')} = ${approvalText('a.entity_id')}
-       WHERE a.entity_type = :type ${ids?.length ? 'AND a.entity_id IN (:ids)' : ''}
-         AND (${approvalText('a.source_status')} <=> ${approvalText(d.statusCol ? `t.${q(d.statusCol)}` : 'NULL')})`,
-      { replacements: { type, ids }, type: QueryTypes.SELECT },
-    );
-    for (const request of pending) entry(request.entity_id).state = 'pending';
-    return out;
+    return loadDocumentReviewStates(this.sequelize, d, ids, restrictedProjects);
   }
 
   async capabilities(actor: Actor, type: string, id?: string) {
@@ -790,6 +791,28 @@ export class DocFlowService {
 
     await this.sequelize.transaction(async (transaction) => {
       // 1. the document row
+      if (d.key === 'site-recce' || d.key === 'boq') {
+        const [row] = await this.sequelize.query<any>(
+          `SELECT * FROM ${q(d.table)} WHERE id = :id AND deleted_at IS NULL FOR UPDATE`,
+          {
+            replacements: { id: main.id },
+            transaction,
+            type: QueryTypes.SELECT,
+          },
+        );
+        if (!row) throw new NotFoundException(`${d.label} no longer exists.`);
+        if (d.key === 'site-recce') {
+          await assertSiteRecceNotApproved(
+            this.sequelize,
+            main.id,
+            transaction,
+          );
+        } else if (row.locked || LOCKED_STATUSES.includes(row.status)) {
+          throw new ForbiddenException(
+            'A locked BOQ cannot be restored to an earlier revision',
+          );
+        }
+      }
       const cols = await columnsOf(d.table);
       const sets = Object.keys(main).filter(
         (k) => cols.has(k) && !KEEP.has(k) && ident.test(k),

@@ -148,7 +148,7 @@ export const APP_MENUS = {
     {
       label: 'Procurement',
       items: [
-        I('Vendor Comparison Sheet', '/procurement/vendors/rate-comparison'),
+        I('Vendor Comparison', '/procurement/vendors/rate-comparison'),
         I('Quotation', '/procurement/quotations'),
         I('Procurement Sheet', '/procurement/material-procurement/list'),
       ],
@@ -192,7 +192,7 @@ export const APP_MENUS = {
         I('Drawing Categories', 'drawing-categories'),
         I('Project Structure', 'project-structure'),
         I('BOQ Categories', 'boq-categories'),
-        I('Vendor List', 'vendor-database'),
+        I('Vendors', 'vendor-database'),
       ],
     },
     {
@@ -252,7 +252,6 @@ export const APP_MENUS = {
       label: 'Account',
       items: [
         I('Edit Profile', '/settings'),
-        I('My Approvals', 'my-approvals'),
         I('Estimate Signature', 'my-approvals/estimate-signature'),
         I('Security', 'security'),
         I('Connectors', 'connectors'),

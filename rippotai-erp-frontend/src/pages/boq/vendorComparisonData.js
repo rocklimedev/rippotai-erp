@@ -114,3 +114,24 @@ export const createDefaultTrades = (catalogue) =>
     items: [],
     finalised_vendor_id: "",
   }));
+
+export function comparisonTradesFromProcurement(catalogue, procurement) {
+  const trades = new Map(createDefaultTrades(catalogue).map((trade) => [tradeNameKey(trade.name), trade]));
+  for (const item of procurement?.items || []) {
+    const description = (item.materialMaster?.name || item.description || item.name || '').trim();
+    if (!description) continue;
+    const name = item.sheetName?.trim() || 'Materials';
+    const key = tradeNameKey(name);
+    if (!trades.has(key)) trades.set(key, {
+      id: `procurement-${item.id}`, name, vendors: [], items: [], finalised_vendor_id: '',
+    });
+    const quantity = Number(item.quantity);
+    trades.get(key).items.push({
+      id: item.id,
+      description,
+      quantity: item.quantity != null && item.quantity !== '' && Number.isFinite(quantity) && quantity >= 0 ? quantity : null,
+      unit: typeof item.materialMaster?.unit === 'string' ? item.materialMaster.unit : '',
+    });
+  }
+  return [...trades.values()];
+}

@@ -15,11 +15,11 @@ const pq = () => {
   const p = new URLSearchParams(window.location.search).get("project");
   return p ? `?project=${encodeURIComponent(p)}` : "";
 };
-const POLL = { pollingInterval: 60000, refetchOnFocus: true };
+const POLL = { pollingInterval: 60000, refetchOnFocus: true, refetchOnMountOrArgChange: true };
 // The dashboard header's project picker writes ?project=<uuid>; every widget follows it.
 const useDash = () => {
   const [sp] = useSearchParams();
-  return useGetSiteOpsDashboardQuery({ projectId: sp.get("project") || undefined }, POLL).data;
+  return useGetSiteOpsDashboardQuery({ projectId: sp.get("project") || undefined }, POLL).currentData;
 };
 
 function BigNumber({ value, caption, tone }) {

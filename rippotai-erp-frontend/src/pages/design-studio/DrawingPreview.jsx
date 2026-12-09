@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, EmptyState } from "@/components/inos";
 import { authenticatedFetch } from "@/lib/http-client";
 import { API_URL } from "@/lib/config";
-import PdfPreview from "@/components/print-document/PdfPreview";
+import DrawingReview from "./DrawingReview";
+import RecordComments from "@/components/record-context/RecordComments";
+
+const DrawingModel = lazy(() => import("./DrawingModel"));
 
 // Fetch authorized bytes instead of framing the CDN's protected response.
-export default function DrawingPreview({ drawingId, revision, kind, title, downloadPath }) {
+export default function DrawingPreview({ drawingId, revision, kind, title, downloadPath, isLatest, onSaved, recordType = 'drawing' }) {
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
@@ -21,14 +24,15 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
         if (!response.ok) throw new Error("Could not load the drawing preview. Try again or download the file.");
         const bytes = await response.blob();
         if (controller.signal.aborted) return;
-        if (kind === "pdf") {
+        if (kind !== "image") {
           setPreview({ identity, bytes });
           return;
         }
         const extension = revision.filename?.split(".").pop()?.toLowerCase();
         const mime = ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", bmp: "image/bmp", svg: "image/svg+xml", avif: "image/avif" })[extension] || revision.mime || bytes.type;
-        objectUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
-        setPreview({ identity, url: objectUrl });
+        const image = new Blob([bytes], { type: mime });
+        objectUrl = URL.createObjectURL(image);
+        setPreview({ identity, url: objectUrl, bytes: image });
       } catch (failure) {
         if (!controller.signal.aborted) setError(failure.message);
       }
@@ -39,11 +43,44 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
     };
   }, [drawingId, revision.id, revision.storageFilename, revision.updatedAt, revision.filename, revision.mime, kind, identity, attempt, downloadPath]);
 
-  if (error) return <EmptyState title="Preview unavailable" text={error} action={<Button variant="secondary" onClick={() => { setError(""); setPreview(null); setAttempt((value) => value + 1); }}>Retry preview</Button>} />;
+  if (error) {
+    return (
+      <EmptyState
+        title="Preview unavailable"
+        text={error}
+        action={
+          <div className="flex justify-center gap-2">
+            <Button variant="secondary" onClick={() => {
+              setError("");
+              setPreview(null);
+              setAttempt((value) => value + 1);
+            }}>
+              Retry preview
+            </Button>
+            {kind !== 'model' && <RecordComments type={recordType} id={drawingId} />}
+          </div>
+        }
+      />
+    );
+  }
   if (preview?.identity !== identity || (kind === "pdf" && !preview.bytes)) {
     return <p role="status">Loading drawing preview…</p>;
   }
-  return kind === "image"
-    ? <img src={preview.url} alt={title} />
-    : <PdfPreview key={identity} bytes={preview.bytes} title={title} />;
+  return kind === "model" ? (
+    <Suspense fallback={<p role="status">Loading 3D viewer…</p>}>
+      <DrawingModel bytes={preview.bytes} title={title} />
+    </Suspense>
+  ) : (
+    <DrawingReview
+      drawingId={drawingId}
+      revisionId={revision.id}
+      kind={kind}
+      bytes={preview.bytes}
+      url={preview.url}
+      title={title}
+      isLatest={isLatest}
+      onSaved={onSaved}
+      recordType={recordType}
+    />
+  );
 }

@@ -38,6 +38,7 @@ function useInventoryData() {
   const { data, isLoading } = useGetWsInventoryOverviewQuery(undefined, {
     pollingInterval: 60000,
     refetchOnFocus: true,
+    refetchOnMountOrArgChange: true,
   });
   return useMemo(() => {
     const stock = Array.isArray(data?.stock) ? data.stock : [];

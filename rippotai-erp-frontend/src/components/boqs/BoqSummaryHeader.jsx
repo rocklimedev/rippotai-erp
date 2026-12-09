@@ -1,14 +1,14 @@
-import React from "react";
-import { Lock } from "lucide-react";
-import { formatINR, formatDate } from "@/lib/format";
-import { StatusChip } from "./StatusIndicators";
+import React from 'react';
+import { Lock } from 'lucide-react';
+import { formatINR, formatDate } from '@/lib/format';
+import { StatusChip } from './StatusIndicators';
 
 export function BoqSummaryHeader({ boq, disabled }) {
-  const projectName = boq.project?.name || boq.title || "Untitled BOQ";
+  const projectName = boq.project?.name || boq.title || 'Untitled BOQ';
 
-  const clientName = boq.client_name || boq.project?.client?.name || "—";
+  const clientName = boq.client_name || boq.project?.client?.name || '—';
 
-  const location = boq.location || boq.project?.site_location || "—";
+  const location = boq.location || boq.project?.site_location || '—';
 
   const total = boq.final_total ?? boq.total_value ?? 0;
 
@@ -49,16 +49,12 @@ export function BoqSummaryHeader({ boq, disabled }) {
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-2 mt-5 text-[13px]">
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                Client
-              </div>
+              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Client</div>
               <div className="text-[#333333] mt-0.5">{clientName}</div>
             </div>
 
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                Location
-              </div>
+              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Location</div>
               <div className="text-[#333333] mt-0.5">{location}</div>
             </div>
 
@@ -66,17 +62,13 @@ export function BoqSummaryHeader({ boq, disabled }) {
               <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
                 Prepared By
               </div>
-              <div className="text-[#333333] mt-0.5">
-                {boq?.project?.creator?.name || "—"}
-              </div>
+              <div className="text-[#333333] mt-0.5">{boq?.project?.creator?.name || '—'}</div>
             </div>
 
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                Date
-              </div>
+              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Date</div>
               <div className="text-[#333333] mt-0.5">
-                {formatDate(boq.date || boq.created_at) || "—"}
+                {formatDate(boq.date || boq.created_at) || '—'}
               </div>
             </div>
           </div>
@@ -100,7 +92,7 @@ export function BoqSummaryHeader({ boq, disabled }) {
 
           <div className="text-[11.5px] text-[#6B7B7C] mt-1">
             Project Total {formatINR(projectTotal)}
-            {" · "}
+            {' · '}
             {/* Miscellaneous {boq.misc_pct || 0}% {formatINR(miscAmount)} */}
           </div>
         </div>

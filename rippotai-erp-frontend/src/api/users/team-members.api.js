@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const teamApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -8,42 +8,42 @@ export const teamApi = baseApi.injectEndpoints({
 
     getTeamMembers: builder.query({
       query: ({ ownerType, ownerId }) => `/team/${ownerType}/${ownerId}`,
-      providesTags: ["TeamMembers"],
+      providesTags: ['TeamMembers'],
     }),
 
     addTeamMember: builder.mutation({
       query: ({ ownerType, ownerId, ...body }) => ({
         url: `/team/${ownerType}/${ownerId}`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["TeamMembers"],
+      invalidatesTags: ['TeamMembers'],
     }),
 
     replaceTeamMembers: builder.mutation({
       query: ({ ownerType, ownerId, members }) => ({
         url: `/team/${ownerType}/${ownerId}`,
-        method: "PUT",
+        method: 'PUT',
         body: members,
       }),
-      invalidatesTags: ["TeamMembers"],
+      invalidatesTags: ['TeamMembers'],
     }),
 
     updateTeamMember: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/team/members/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
-      invalidatesTags: ["TeamMembers"],
+      invalidatesTags: ['TeamMembers'],
     }),
 
     deleteTeamMember: builder.mutation({
       query: (id) => ({
         url: `/team/members/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["TeamMembers"],
+      invalidatesTags: ['TeamMembers'],
     }),
   }),
 

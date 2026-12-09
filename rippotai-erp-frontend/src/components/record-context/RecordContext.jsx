@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 // Document page actions (replaces the old "Record context" card):
 // Version (opens revisions & reviews) · Edit · Delete — one slim bar under the
 // page title. Lists only show S.No / Project / Date / Review; editing and
@@ -9,10 +10,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { History, Pencil, Trash2 } from 'lucide-react';
-import { Button } from '@/components/inos';
+import { History, Pencil } from 'lucide-react';
+import { Button, prettyStatus, toneFor } from '@/components/inos';
 import { appConfirm } from '@/lib/app-dialog';
-import { HistoryDrawer, ReviewMenu } from '@/components/doc-list/review';
+import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from '@/components/doc-list/review';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useDeletePaymentScheduleMutation } from '@/api/documents/payment-schedules.api';
 import { useDeletePlannerMutation } from '@/api/documents/project-planner.api';
@@ -70,6 +71,11 @@ export default function RecordContext({
   actions,
   deleteArg,
   onDeleted,
+  locked = false,
+  drawingRevision,
+  drawingStatus,
+  drawingTone,
+  historicalDrawing = false,
   versionTerm = type === 'drawing' ? 'Revision' : 'Version',
 }) {
   const nav = useNavigate();
@@ -78,17 +84,29 @@ export default function RecordContext({
   const cfg = DOC_ACTIONS[type] || {};
   const useDel = cfg.del || useNone;
   const [del, { isLoading: deleting }] = useDel();
-  const [history, setHistory] = useState(false);
+  const [history, setHistory] = useState(null);
   if (!type || !id) return null;
 
   const meta = docMeta(type);
   const level = RANK[caps?.level ?? 'view'] ?? 1;
-  const canEdit = !!cfg.edit && level >= RANK.edit;
-  const canDelete = !!del && level >= RANK.full;
+  const canEdit = !locked && !!cfg.edit && level >= RANK.edit;
+  const canDelete = !locked && !!del && level >= RANK.full;
   const name = ctx ? docCode(ctx.number) || meta.label : meta.label;
+  const drawingState = drawingStatus === 'For Construction' ? undefined : reviews?.state?.state;
 
+  // Delete is destructive, so it lives in the overflow menu, away from Edit, and
+  // the confirmation names the record and the action it will take.
   const remove = async () => {
-    if (!(await appConfirm(`Delete ${name}? This cannot be undone.`))) return;
+    const noun = meta.label.toLowerCase();
+    const confirmed = await appConfirm(
+      `${name} will be permanently deleted. This can't be undone.`,
+      {
+        title: `Delete ${noun}?`,
+        confirmLabel: `Delete ${noun}`,
+        tone: 'danger',
+      },
+    );
+    if (!confirmed) return;
     try {
       await del(deleteArg ?? id).unwrap();
       toast.success(`${meta.label} deleted`);
@@ -104,7 +122,7 @@ export default function RecordContext({
       <button
         type="button"
         className="rc-version"
-        onClick={() => setHistory(true)}
+        onClick={() => setHistory('revisions')}
         title={`${versionTerm}s and review history`}
         data-testid="rc-version"
       >
@@ -113,13 +131,49 @@ export default function RecordContext({
       </button>
       <span className="rc-bar__spacer" />
       {actions}
+      {type === 'drawing' && (
+        <span role="status">
+          <ReviewStatusPill
+            state={historicalDrawing ? undefined : drawingState}
+            status={drawingStatus}
+            prettyStatus={prettyStatus}
+            toneFor={() => drawingTone}
+          />
+        </span>
+      )}
+      {type === 'delivery-challan' && !actions && reviews && (
+        <span role="status" className="inline-flex items-center gap-1.5">
+          Approval
+          <ReviewStatusPill
+            state={reviews.state?.state}
+            prettyStatus={prettyStatus}
+            toneFor={toneFor}
+          />
+        </span>
+      )}
+      {type !== 'drawing' &&
+        type !== 'delivery-challan' &&
+        !actions &&
+        (reviews?.state?.state || ctx?.status) && (
+          <span role="status">
+            <ReviewStatusPill
+              state={reviews?.state?.state}
+              status={ctx?.status}
+              prettyStatus={prettyStatus}
+              toneFor={toneFor}
+            />
+          </span>
+        )}
       <ShareDocument key={`${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
       <ReviewMenu
         type={type}
         id={id}
         name={name}
         canSubmit={!!caps?.canSubmit}
-        onOpenHistory={() => setHistory(true)}
+        revisionId={drawingRevision?.id}
+        readOnly={historicalDrawing}
+        count={type === 'drawing' ? reviews?.reviews?.length : undefined}
+        onOpenHistory={() => setHistory(type === 'drawing' ? 'reviews' : 'revisions')}
         compact
       />
       {canEdit && (
@@ -134,16 +188,13 @@ export default function RecordContext({
         </Button>
       )}
       {canDelete && (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Trash2}
-          loading={deleting}
-          onClick={remove}
-          data-testid="rc-delete"
-        >
-          Delete
-        </Button>
+        <DestructiveActionMenu
+          label={`Delete ${meta.label.toLowerCase()}`}
+          onSelect={remove}
+          disabled={deleting}
+          actionTestId="rc-delete"
+          triggerTestId="rc-more"
+        />
       )}
       {history && (
         <HistoryDrawer
@@ -152,8 +203,9 @@ export default function RecordContext({
           name={name}
           version={currentVersion(ctx, reviews)}
           versionTerm={versionTerm}
-          initialTab="revisions"
-          onClose={() => setHistory(false)}
+          initialTab={history}
+          locked={locked}
+          onClose={() => setHistory(null)}
         />
       )}
     </div>

@@ -47,7 +47,7 @@ export const REVIEW_STATE = {
   approve: { label: 'Approved', tone: 'ok' },
   revise: { label: 'Revision requested', tone: 'warn' },
   reject: { label: 'Rejected', tone: 'bad' },
-  archive: { label: 'Archived', tone: 'mute' },
+  archive: { label: 'Archived', tone: 'archived' },
   revised: { label: 'Revised', tone: 'lilac' },
 };
 

@@ -70,7 +70,7 @@ export default function TaskDetail() {
           </>
         }
       />
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(280px, 1fr)", gap: 20, alignItems: "start" }}>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] [&>*]:min-w-0">
         <div style={{ display: "grid", gap: 20 }}>
           {t.is_crucial && <Card title={`Crucial Work · Ref ${t.crucial_ref}`}>
             <p style={{ whiteSpace: "pre-wrap" }}>{t.crucial_reason || "Add the reason in Edit task."}</p>

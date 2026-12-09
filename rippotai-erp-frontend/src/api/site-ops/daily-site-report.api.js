@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const dailySiteReportApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,11 +11,11 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
      */
     createDailySiteReport: builder.mutation({
       query: (body) => ({
-        url: "/site-ops/daily-reports",
-        method: "POST",
+        url: '/site-ops/daily-reports',
+        method: 'POST',
         body,
       }),
-      invalidatesTags: ["DailySiteReports"],
+      invalidatesTags: ['DailySiteReports'],
     }),
 
     /**
@@ -24,12 +24,12 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
     updateDailySiteReport: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/site-ops/daily-reports/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
       invalidatesTags: (_result, _error, { id }) => [
-        "DailySiteReports",
-        { type: "DailySiteReports", id },
+        'DailySiteReports',
+        { type: 'DailySiteReports', id },
       ],
     }),
 
@@ -39,11 +39,11 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
     shareDailySiteReport: builder.mutation({
       query: (id) => ({
         url: `/site-ops/daily-reports/${id}/share`,
-        method: "POST",
+        method: 'POST',
       }),
       invalidatesTags: (_result, _error, id) => [
-        "DailySiteReports",
-        { type: "DailySiteReports", id },
+        'DailySiteReports',
+        { type: 'DailySiteReports', id },
       ],
     }),
 
@@ -52,7 +52,7 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
      */
     getDailySiteReport: builder.query({
       query: (id) => `/site-ops/daily-reports/${id}`,
-      providesTags: (_result, _error, id) => [{ type: "DailySiteReports", id }],
+      providesTags: (_result, _error, id) => [{ type: 'DailySiteReports', id }],
     }),
 
     /**
@@ -66,22 +66,22 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
         const params = new URLSearchParams();
 
         if (from) {
-          params.set("from", from);
+          params.set('from', from);
         }
 
         if (to) {
-          params.set("to", to);
+          params.set('to', to);
         }
 
         const queryString = params.toString();
 
         return `/site-ops/daily-reports/projects/${projectId}${
-          queryString ? `?${queryString}` : ""
+          queryString ? `?${queryString}` : ''
         }`;
       },
       providesTags: (_result, _error, { projectId }) => [
         {
-          type: "DailySiteReports",
+          type: 'DailySiteReports',
           id: `PROJECT-${projectId}`,
         },
       ],
@@ -98,7 +98,7 @@ export const dailySiteReportApi = baseApi.injectEndpoints({
         `/site-ops/daily-reports/projects/${projectId}/date/${reportDate}`,
       providesTags: (_result, _error, { projectId, reportDate }) => [
         {
-          type: "DailySiteReports",
+          type: 'DailySiteReports',
           id: `PROJECT-${projectId}-DATE-${reportDate}`,
         },
       ],

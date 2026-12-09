@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRefill } from '@/components/doc-list/useRefill';
 import { PrefillNotice } from '@/components/PrefillNotice';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useGetDocReviewsQuery } from '@/api/doc-flow/doc-flow.api';
 import { toast } from 'sonner';
 import { Plus, Trash2, Upload, X, Loader2 } from 'lucide-react';
 
@@ -474,6 +475,11 @@ export function SiteRekiForm() {
   const [searchParams] = useSearchParams();
 
   const isEditMode = Boolean(siteRecceId);
+  const { currentData: review, isFetching: checkingApproval, isError: approvalError } =
+    useGetDocReviewsQuery(
+      { type: 'site-recce', id: siteRecceId },
+      { skip: !isEditMode, refetchOnMountOrArgChange: true },
+    );
 
   // ==========================================================
   // PROJECTS
@@ -1437,12 +1443,18 @@ export function SiteRekiForm() {
   // LOADING STATE FOR EDIT
   // ============================================================
 
-  if (isEditMode && (isLoadingSiteRecce || isFetchingSiteRecce)) {
+  if (isEditMode && (isLoadingSiteRecce || isFetchingSiteRecce || checkingApproval)) {
     return (
       <Page width="form">
         <EmptyState icon={Loader2} title="Loading site recce…" />
       </Page>
     );
+  }
+  if (isEditMode && (approvalError || !review)) {
+    return <Page width="form"><EmptyState title="Could not verify Site Recce approval status" /></Page>;
+  }
+  if (isEditMode && review.reviews?.some(({ action }) => action === 'approve')) {
+    return <Navigate to={`/crm/recce/${siteRecceId}`} replace />;
   }
 
   // ============================================================

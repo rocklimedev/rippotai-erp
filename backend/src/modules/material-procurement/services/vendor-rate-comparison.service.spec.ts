@@ -153,17 +153,20 @@ describe('Independent vendor comparisons', () => {
       { transaction: { id: 'transaction' } },
     );
   });
-  it('rejects renaming a saved comparison without changing its data', async () => {
+  it('renames a saved comparison using its revision check', async () => {
     sheets.findByPk.mockResolvedValue({
       id: 's1',
       project_id: 'p1',
       title: 'Original title',
       revision: 3,
     });
-    await expect(
-      service.update('s1', { ...body(), revision: 3 }),
-    ).rejects.toThrow('cannot be renamed');
-    expect(sheets.update).not.toHaveBeenCalled();
+    const request = { ...body(), revision: 3, title: '  New sheet name  ' };
+    sheets.update.mockResolvedValue([1]);
+    await service.update('s1', request);
+    expect(sheets.update).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'New sheet name', revision: 4, snapshot: request.snapshot }),
+      { where: { id: 's1', revision: 3 } },
+    );
   });
   it('rejects missing projects', async () => {
     projects.findByPk.mockResolvedValue(null);

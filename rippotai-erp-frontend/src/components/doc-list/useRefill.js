@@ -1,9 +1,9 @@
 // Refill: opening "create" for a project that already has this document
 // opens the saved one (edit) with every detail filled; saving it creates the
 // next version (the backend keeps the previous one as a revision).
-import { useEffect, useRef } from "react";
-import { toast } from "sonner";
-import { useLazyGetDocExistingQuery } from "@/api/doc-flow/doc-flow.api";
+import { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
+import { useLazyGetDocExistingQuery } from '@/api/doc-flow/doc-flow.api';
 
 /**
  * type      – document type key (doc-flow registry)
@@ -25,7 +25,9 @@ export function useRefill({ type, projectId, editPath, enabled = true, label }) 
       .unwrap()
       .then((r) => {
         if (!r?.id) return;
-        toast.info(`Opened the saved ${label || "document"} for this project. Saving creates a new version.`);
+        toast.info(
+          `Opened the saved ${label || 'document'} for this project. Saving creates a new version.`,
+        );
         // Full navigation so the form mounts fresh in edit mode with the saved data.
         window.location.replace(pathRef.current(r.id));
       })

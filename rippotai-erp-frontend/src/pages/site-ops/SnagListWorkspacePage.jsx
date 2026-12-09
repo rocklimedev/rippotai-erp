@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, ClipboardCheck, Info, Plus, Save, Trash2, X } from 'lucide-react';
 import './snag-list-workspace.css';
@@ -36,7 +36,6 @@ const row = () => ({
 });
 const initial = () => ({
   title: 'Snag list',
-  project_id: '',
   document_date: new Date().toLocaleDateString('en-CA', {
     timeZone: 'Asia/Kolkata',
   }),
@@ -45,26 +44,33 @@ const initial = () => ({
 export default function SnagListWorkspacePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { currentData: existing, error } = useGetSnagDocumentQuery(id, { skip: !id });
+  if (id && (error || !existing)) return (
+    <Page className="snag-list-workspace">
+      <Card>
+        {error ? (
+          <div className="snag-feedback" role="alert">
+            Unable to load snag list.
+            <Button onClick={() => navigate('/site-operations/snag-lists')}>Back to list</Button>
+          </div>
+        ) : <div className="snag-feedback" role="status">Loading snag list…</div>}
+      </Card>
+    </Page>
+  );
+  return <SnagListForm key={id || 'new'} id={id} existing={existing} />;
+}
+
+function SnagListForm({ id, existing }) {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [form, setForm] = useState(() => existing
+    ? { ...existing, items: existing.items.map((item) => ({ ...item, key: crypto.randomUUID() })) }
+    : initial());
+  const projectId = id ? form.project_id : params.get('projectId') || params.get('project_id') || '';
   const { projects } = useSiteProjects();
-  const { currentData: existing, isFetching, error } = useGetSnagDocumentQuery(id, { skip: !id });
-  const loaded = useRef(null);
-  const [form, setForm] = useState(initial);
   const [save, saving] = useSaveSnagDocumentMutation();
   const [upload] = useUploadSnagPhotoMutation();
   const [uploading, setUploading] = useState(false);
-  useEffect(() => {
-    loaded.current = null;
-    setForm(initial());
-  }, [id]);
-  useEffect(() => {
-    if (existing && loaded.current !== id) {
-      setForm({
-        ...existing,
-        items: existing.items.map((i) => ({ ...i, key: crypto.randomUUID() })),
-      });
-      loaded.current = id;
-    }
-  }, [existing, id]);
   const editRow = (key, field, value) =>
     setForm((f) => ({
       ...f,
@@ -96,9 +102,14 @@ export default function SnagListWorkspacePage() {
     e.preventDefault();
     const body = {
       title: form.title,
-      project_id: form.project_id,
+      project_id: projectId,
       document_date: form.document_date,
-      items: form.items.map(({ key, s_no, ...item }) => item),
+      items: form.items.map((item) => {
+        const payload = { ...item };
+        delete payload.key;
+        delete payload.s_no;
+        return payload;
+      }),
       ...(id ? { id, revision: form.revision } : {}),
     };
     try {
@@ -109,27 +120,6 @@ export default function SnagListWorkspacePage() {
       toast.error(snagError(e));
     }
   };
-  if (id && isFetching && loaded.current !== id)
-    return (
-      <Page className="snag-list-workspace">
-        <Card>
-          <div className="snag-feedback" role="status">
-            Loading snag list…
-          </div>
-        </Card>
-      </Page>
-    );
-  if (id && error)
-    return (
-      <Page className="snag-list-workspace">
-        <Card>
-          <div className="snag-feedback" role="alert">
-            Unable to load snag list.
-          </div>
-        </Card>
-        <Button onClick={() => navigate('/site-operations/snag-lists')}>Back to list</Button>
-      </Page>
-    );
   return (
     <Page className="snag-list-workspace">
       <PageHeader
@@ -170,8 +160,17 @@ export default function SnagListWorkspacePage() {
               <SelectInput
                 required
                 disabled={!!id}
-                value={form.project_id}
-                onChange={(e) => setForm((f) => ({ ...f, project_id: e.target.value }))}
+                value={projectId}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setParams((previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete('project_id');
+                    if (value) next.set('projectId', value);
+                    else next.delete('projectId');
+                    return next;
+                  }, { replace: true });
+                }}
               >
                 <option value="">Select project</option>
                 {id && !projects.some((p) => p.id === form.project_id) && (
@@ -355,7 +354,7 @@ export default function SnagListWorkspacePage() {
                 type="submit"
                 variant="primary"
                 loading={saving.isLoading}
-                disabled={uploading || saving.isLoading || (id && loaded.current !== id)}
+                disabled={uploading || saving.isLoading}
               >
                 Save snag list
               </Button>

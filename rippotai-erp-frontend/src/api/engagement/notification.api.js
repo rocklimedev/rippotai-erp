@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const notificationsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -10,46 +10,46 @@ export const notificationsApi = baseApi.injectEndpoints({
       query: ({ userId, unreadOnly }) => {
         const params = new URLSearchParams();
 
-        if (unreadOnly !== undefined) params.append("unreadOnly", unreadOnly);
+        if (unreadOnly !== undefined) params.append('unreadOnly', unreadOnly);
 
         return `/notifications/user/${userId}?${params.toString()}`;
       },
       transformResponse: (response) => {
         return response;
       },
-      providesTags: ["Notifications"],
+      providesTags: ['Notifications'],
     }),
 
     markAsRead: builder.mutation({
       query: (id) => ({
         url: `/notifications/${id}/read`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["Notifications"],
+      invalidatesTags: ['Notifications'],
     }),
 
     markAllAsRead: builder.mutation({
       query: (userId) => ({
         url: `/notifications/user/${userId}/read-all`,
-        method: "PATCH",
+        method: 'PATCH',
       }),
-      invalidatesTags: ["Notifications"],
+      invalidatesTags: ['Notifications'],
     }),
 
     deleteUserNotifications: builder.mutation({
       query: (userId) => ({
         url: `/notifications/user/${userId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Notifications"],
+      invalidatesTags: ['Notifications'],
     }),
 
     deleteNotification: builder.mutation({
       query: (id) => ({
         url: `/notifications/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["Notifications"],
+      invalidatesTags: ['Notifications'],
     }),
   }),
   overrideExisting: false,

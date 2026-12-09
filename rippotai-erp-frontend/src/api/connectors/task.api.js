@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 // ============================================================
 // OWNER KEY
@@ -6,7 +6,7 @@ import { baseApi } from "../../store/baseApi";
 
 const getOwnerKey = () => {
   try {
-    const raw = sessionStorage.getItem("bc_user");
+    const raw = sessionStorage.getItem('bc_user');
 
     if (!raw) {
       return null;
@@ -24,7 +24,7 @@ const getOwnerKey = () => {
 // URL HELPERS
 // ============================================================
 
-const getOwnerUrl = (path = "") => {
+const getOwnerUrl = (path = '') => {
   const ownerKey = getOwnerKey();
 
   if (!ownerKey) {
@@ -34,7 +34,7 @@ const getOwnerUrl = (path = "") => {
   return `/zoho/projects/${encodeURIComponent(ownerKey)}${path}`;
 };
 
-const invalidOwnerUrl = "/zoho/projects/invalid-owner";
+const invalidOwnerUrl = '/zoho/projects/invalid-owner';
 
 // ============================================================
 // SAFE RESPONSE HELPERS
@@ -50,15 +50,15 @@ const extractRecords = (response) => {
   }
 
   const keys = [
-    "data",
-    "portals",
-    "projects",
-    "tasklists",
-    "tasks",
-    "subtasks",
-    "items",
-    "results",
-    "records",
+    'data',
+    'portals',
+    'projects',
+    'tasklists',
+    'tasks',
+    'subtasks',
+    'items',
+    'results',
+    'records',
   ];
 
   for (const key of keys) {
@@ -67,11 +67,7 @@ const extractRecords = (response) => {
     }
   }
 
-  if (
-    response?.data &&
-    typeof response.data === "object" &&
-    !Array.isArray(response.data)
-  ) {
+  if (response?.data && typeof response.data === 'object' && !Array.isArray(response.data)) {
     for (const key of keys) {
       if (Array.isArray(response.data?.[key])) {
         return response.data[key];
@@ -93,11 +89,7 @@ const extractSingle = (response, keys = []) => {
     }
   }
 
-  if (
-    response?.data &&
-    typeof response.data === "object" &&
-    !Array.isArray(response.data)
-  ) {
+  if (response?.data && typeof response.data === 'object' && !Array.isArray(response.data)) {
     for (const key of keys) {
       if (response.data?.[key]) {
         return response.data[key];
@@ -119,7 +111,7 @@ const extractSingle = (response, keys = []) => {
  * This normalizes either shape down to a plain string.
  */
 const extractStatusName = (rawStatus, fallback) => {
-  if (rawStatus && typeof rawStatus === "object") {
+  if (rawStatus && typeof rawStatus === 'object') {
     return rawStatus.name ?? fallback;
   }
 
@@ -131,19 +123,14 @@ const extractStatusName = (rawStatus, fallback) => {
 // ============================================================
 
 const normalizePortal = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
-  const id =
-    record.id ?? record.portal_id ?? record.portalId ?? `portal-${index}`;
+  const id = record.id ?? record.portal_id ?? record.portalId ?? `portal-${index}`;
 
   const name =
-    record.name ??
-    record.portal_name ??
-    record.portalName ??
-    record.title ??
-    `Portal ${index + 1}`;
+    record.name ?? record.portal_name ?? record.portalName ?? record.title ?? `Portal ${index + 1}`;
 
   return {
     ...record,
@@ -153,7 +140,7 @@ const normalizePortal = (record = {}, index = 0) => {
 };
 
 const normalizeProject = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
@@ -162,15 +149,11 @@ const normalizeProject = (record = {}, index = 0) => {
     record.id_string ??
     record.project_id ??
     record.projectId ??
-    (typeof record.id === "string" ? record.id : null) ??
+    (typeof record.id === 'string' ? record.id : null) ??
     `project-${index}`;
 
   const name =
-    record.name ??
-    record.project_name ??
-    record.projectName ??
-    record.title ??
-    "Untitled Project";
+    record.name ?? record.project_name ?? record.projectName ?? record.title ?? 'Untitled Project';
 
   return {
     ...record,
@@ -181,19 +164,18 @@ const normalizeProject = (record = {}, index = 0) => {
 };
 
 const normalizeTasklist = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
-  const id =
-    record.id ?? record.tasklist_id ?? record.tasklistId ?? `tasklist-${index}`;
+  const id = record.id ?? record.tasklist_id ?? record.tasklistId ?? `tasklist-${index}`;
 
   const name =
     record.name ??
     record.tasklist_name ??
     record.tasklistName ??
     record.title ??
-    "Untitled Tasklist";
+    'Untitled Tasklist';
 
   return {
     ...record,
@@ -204,71 +186,44 @@ const normalizeTasklist = (record = {}, index = 0) => {
 };
 
 const normalizeTask = (record = {}, index = 0) => {
-  if (!record || typeof record !== "object") {
+  if (!record || typeof record !== 'object') {
     return null;
   }
 
   const id = record.id ?? record.task_id ?? record.taskId ?? `task-${index}`;
 
   const title =
-    record.title ??
-    record.task_name ??
-    record.taskName ??
-    record.name ??
-    "Untitled Task";
+    record.title ?? record.task_name ?? record.taskName ?? record.name ?? 'Untitled Task';
 
   // V3: record.status may be { id, name, color, is_closed_type }.
   // V2: record.status / status_name / statusName were flat strings.
   const status = extractStatusName(
     record.status ?? record.status_name ?? record.statusName,
-    "todo",
+    'todo',
   );
 
-  const priority =
-    record.priority ?? record.priority_name ?? record.priorityName ?? "medium";
+  const priority = record.priority ?? record.priority_name ?? record.priorityName ?? 'medium';
 
   const dueDate =
-    record.due_date ??
-    record.dueDate ??
-    record.due_time ??
-    record.dueTime ??
-    record.due ??
-    null;
+    record.due_date ?? record.dueDate ?? record.due_time ?? record.dueTime ?? record.due ?? null;
 
-  const project =
-    record.project ?? record.project_details ?? record.projectDetails ?? null;
+  const project = record.project ?? record.project_details ?? record.projectDetails ?? null;
 
-  const tasklist =
-    record.tasklist ?? record.task_list ?? record.taskList ?? null;
+  const tasklist = record.tasklist ?? record.task_list ?? record.taskList ?? null;
 
-  const projectId =
-    project?.id ?? record.project_id ?? record.projectId ?? null;
+  const projectId = project?.id ?? record.project_id ?? record.projectId ?? null;
 
   const projectName =
-    project?.name ??
-    project?.title ??
-    record.project_name ??
-    record.projectName ??
-    "General";
+    project?.name ?? project?.title ?? record.project_name ?? record.projectName ?? 'General';
 
-  const tasklistId =
-    tasklist?.id ?? record.tasklist_id ?? record.tasklistId ?? null;
+  const tasklistId = tasklist?.id ?? record.tasklist_id ?? record.tasklistId ?? null;
 
   const tasklistName =
-    tasklist?.name ??
-    tasklist?.title ??
-    record.tasklist_name ??
-    record.tasklistName ??
-    null;
+    tasklist?.name ?? tasklist?.title ?? record.tasklist_name ?? record.tasklistName ?? null;
 
   const orderIndex =
-    Number(
-      record.order_index ??
-        record.orderIndex ??
-        record.sort_order ??
-        record.sortOrder ??
-        0,
-    ) || 0;
+    Number(record.order_index ?? record.orderIndex ?? record.sort_order ?? record.sortOrder ?? 0) ||
+    0;
 
   return {
     ...record,
@@ -306,7 +261,7 @@ const normalizeTask = (record = {}, index = 0) => {
       : tasklistId
         ? {
             id: String(tasklistId),
-            name: String(tasklistName ?? ""),
+            name: String(tasklistName ?? ''),
           }
         : null,
 
@@ -336,11 +291,11 @@ export const tasksApi = baseApi.injectEndpoints({
 
     getZohoPortals: builder.query({
       query: () => {
-        const url = getOwnerUrl("/portals");
+        const url = getOwnerUrl('/portals');
 
         return {
           url: url || `${invalidOwnerUrl}/portals`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -352,18 +307,18 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((portal) => ({
-                type: "ZohoPortals",
+                type: 'ZohoPortals',
                 id: portal.id,
               })),
               {
-                type: "ZohoPortals",
-                id: "LIST",
+                type: 'ZohoPortals',
+                id: 'LIST',
               },
             ]
           : [
               {
-                type: "ZohoPortals",
-                id: "LIST",
+                type: 'ZohoPortals',
+                id: 'LIST',
               },
             ],
     }),
@@ -375,13 +330,11 @@ export const tasksApi = baseApi.injectEndpoints({
 
     getZohoProjects: builder.query({
       query: ({ portalId, ...params }) => {
-        const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(portalId)}/projects`,
-        );
+        const url = getOwnerUrl(`/portals/${encodeURIComponent(portalId)}/projects`);
 
         return {
           url: url || `${invalidOwnerUrl}/portals/projects`,
-          method: "GET",
+          method: 'GET',
           params,
         };
       },
@@ -394,17 +347,17 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((project) => ({
-                type: "ZohoProjects",
+                type: 'ZohoProjects',
                 id: project.id,
               })),
               {
-                type: "ZohoProjects",
+                type: 'ZohoProjects',
                 id: `PORTAL_${portalId}`,
               },
             ]
           : [
               {
-                type: "ZohoProjects",
+                type: 'ZohoProjects',
                 id: `PORTAL_${portalId}`,
               },
             ],
@@ -418,24 +371,22 @@ export const tasksApi = baseApi.injectEndpoints({
     getZohoProject: builder.query({
       query: ({ portalId, projectId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(projectId)}`,
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(projectId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/projects/invalid`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
       transformResponse: (response) => {
-        return normalizeProject(extractSingle(response, ["project"]));
+        return normalizeProject(extractSingle(response, ['project']));
       },
 
       providesTags: (result, error, { projectId }) => [
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: projectId,
         },
       ],
@@ -448,20 +399,18 @@ export const tasksApi = baseApi.injectEndpoints({
 
     createZohoProject: builder.mutation({
       query: ({ portalId, ...body }) => {
-        const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(portalId)}/projects`,
-        );
+        const url = getOwnerUrl(`/portals/${encodeURIComponent(portalId)}/projects`);
 
         return {
           url: url || `${invalidOwnerUrl}/projects`,
-          method: "POST",
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { portalId }) => [
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: `PORTAL_${portalId}`,
         },
       ],
@@ -476,25 +425,23 @@ export const tasksApi = baseApi.injectEndpoints({
     updateZohoProject: builder.mutation({
       query: ({ portalId, projectId, ...body }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(projectId)}`,
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(projectId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/projects/invalid`,
-          method: "PATCH",
+          method: 'PATCH',
           body,
         };
       },
 
       invalidatesTags: (result, error, { portalId, projectId }) => [
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: projectId,
         },
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: `PORTAL_${portalId}`,
         },
       ],
@@ -508,24 +455,22 @@ export const tasksApi = baseApi.injectEndpoints({
     deleteZohoProject: builder.mutation({
       query: ({ portalId, projectId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(projectId)}`,
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(projectId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/projects/invalid`,
-          method: "DELETE",
+          method: 'DELETE',
         };
       },
 
       invalidatesTags: (result, error, { portalId, projectId }) => [
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: projectId,
         },
         {
-          type: "ZohoProjects",
+          type: 'ZohoProjects',
           id: `PORTAL_${portalId}`,
         },
       ],
@@ -546,7 +491,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasklists`,
-          method: "GET",
+          method: 'GET',
           params,
         };
       },
@@ -559,17 +504,17 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((tasklist) => ({
-                type: "ZohoTasklists",
+                type: 'ZohoTasklists',
                 id: tasklist.id,
               })),
               {
-                type: "ZohoTasklists",
+                type: 'ZohoTasklists',
                 id: `PROJECT_${projectId}`,
               },
             ]
           : [
               {
-                type: "ZohoTasklists",
+                type: 'ZohoTasklists',
                 id: `PROJECT_${projectId}`,
               },
             ],
@@ -590,14 +535,14 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasklists`,
-          method: "POST",
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { projectId }) => [
         {
-          type: "ZohoTasklists",
+          type: 'ZohoTasklists',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -612,27 +557,25 @@ export const tasksApi = baseApi.injectEndpoints({
     updateZohoTasklist: builder.mutation({
       query: ({ portalId, projectId, tasklistId, ...body }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasklists/${encodeURIComponent(tasklistId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasklists/invalid`,
-          method: "PATCH",
+          method: 'PATCH',
           body,
         };
       },
 
       invalidatesTags: (result, error, { projectId, tasklistId }) => [
         {
-          type: "ZohoTasklists",
+          type: 'ZohoTasklists',
           id: tasklistId,
         },
         {
-          type: "ZohoTasklists",
+          type: 'ZohoTasklists',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -646,26 +589,24 @@ export const tasksApi = baseApi.injectEndpoints({
     deleteZohoTasklist: builder.mutation({
       query: ({ portalId, projectId, tasklistId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasklists/${encodeURIComponent(tasklistId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasklists/invalid`,
-          method: "DELETE",
+          method: 'DELETE',
         };
       },
 
       invalidatesTags: (result, error, { projectId, tasklistId }) => [
         {
-          type: "ZohoTasklists",
+          type: 'ZohoTasklists',
           id: tasklistId,
         },
         {
-          type: "ZohoTasklists",
+          type: 'ZohoTasklists',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -679,16 +620,14 @@ export const tasksApi = baseApi.injectEndpoints({
     getZohoTasklistTasks: builder.query({
       query: ({ portalId, projectId, tasklistId, ...params }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasklists/${encodeURIComponent(tasklistId)}/tasks`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks`,
-          method: "GET",
+          method: 'GET',
           params,
         };
       },
@@ -701,17 +640,17 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((task) => ({
-                type: "ZohoTasks",
+                type: 'ZohoTasks',
                 id: task.id,
               })),
               {
-                type: "ZohoTasklistTasks",
+                type: 'ZohoTasklistTasks',
                 id: tasklistId,
               },
             ]
           : [
               {
-                type: "ZohoTasklistTasks",
+                type: 'ZohoTasklistTasks',
                 id: tasklistId,
               },
             ],
@@ -732,7 +671,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasks`,
-          method: "GET",
+          method: 'GET',
           params,
         };
       },
@@ -745,17 +684,17 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((task) => ({
-                type: "ZohoTasks",
+                type: 'ZohoTasks',
                 id: task.id,
               })),
               {
-                type: "ZohoTasks",
+                type: 'ZohoTasks',
                 id: `PROJECT_${projectId}`,
               },
             ]
           : [
               {
-                type: "ZohoTasks",
+                type: 'ZohoTasks',
                 id: `PROJECT_${projectId}`,
               },
             ],
@@ -769,26 +708,24 @@ export const tasksApi = baseApi.injectEndpoints({
     getZohoTask: builder.query({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
       transformResponse: (response) => {
-        return normalizeTask(extractSingle(response, ["task"]));
+        return normalizeTask(extractSingle(response, ['task']));
       },
 
       providesTags: (result, error, { taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
       ],
@@ -809,14 +746,14 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasks`,
-          method: "POST",
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { projectId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -832,27 +769,25 @@ export const tasksApi = baseApi.injectEndpoints({
     updateZohoTask: builder.mutation({
       query: ({ portalId, projectId, taskId, ...body }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid`,
-          method: "PATCH",
+          method: 'PATCH',
           body,
         };
       },
 
       invalidatesTags: (result, error, { projectId, taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -866,26 +801,24 @@ export const tasksApi = baseApi.injectEndpoints({
     deleteZohoTask: builder.mutation({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid`,
-          method: "DELETE",
+          method: 'DELETE',
         };
       },
 
       invalidatesTags: (result, error, { projectId, taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -900,27 +833,25 @@ export const tasksApi = baseApi.injectEndpoints({
     reorderZohoTask: builder.mutation({
       query: ({ portalId, projectId, taskId, ...body }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/reorder`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid/reorder`,
-          method: "POST",
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { projectId, taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: `PROJECT_${projectId}`,
         },
       ],
@@ -935,16 +866,14 @@ export const tasksApi = baseApi.injectEndpoints({
     getZohoTaskActivities: builder.query({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/activities`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid/activities`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -954,7 +883,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, { taskId }) => [
         {
-          type: "ZohoTaskActivities",
+          type: 'ZohoTaskActivities',
           id: taskId,
         },
       ],
@@ -969,23 +898,21 @@ export const tasksApi = baseApi.injectEndpoints({
     followZohoTask: builder.mutation({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/follow`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid/follow`,
-          method: "POST",
+          method: 'POST',
           body: {},
         };
       },
 
       invalidatesTags: (result, error, { taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
       ],
@@ -1000,23 +927,21 @@ export const tasksApi = baseApi.injectEndpoints({
     unfollowZohoTask: builder.mutation({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/unfollow`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/tasks/invalid/unfollow`,
-          method: "POST",
+          method: 'POST',
           body: {},
         };
       },
 
       invalidatesTags: (result, error, { taskId }) => [
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
       ],
@@ -1030,16 +955,14 @@ export const tasksApi = baseApi.injectEndpoints({
     getZohoSubtasks: builder.query({
       query: ({ portalId, projectId, taskId }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/subtasks`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/subtasks`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -1051,17 +974,17 @@ export const tasksApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.map((task) => ({
-                type: "ZohoTasks",
+                type: 'ZohoTasks',
                 id: task.id,
               })),
               {
-                type: "ZohoSubtasks",
+                type: 'ZohoSubtasks',
                 id: taskId,
               },
             ]
           : [
               {
-                type: "ZohoSubtasks",
+                type: 'ZohoSubtasks',
                 id: taskId,
               },
             ],
@@ -1075,27 +998,25 @@ export const tasksApi = baseApi.injectEndpoints({
     createZohoSubtask: builder.mutation({
       query: ({ portalId, projectId, taskId, ...body }) => {
         const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(
-            portalId,
-          )}/projects/${encodeURIComponent(
+          `/portals/${encodeURIComponent(portalId)}/projects/${encodeURIComponent(
             projectId,
           )}/tasks/${encodeURIComponent(taskId)}/subtasks`,
         );
 
         return {
           url: url || `${invalidOwnerUrl}/subtasks`,
-          method: "POST",
+          method: 'POST',
           body,
         };
       },
 
       invalidatesTags: (result, error, { taskId }) => [
         {
-          type: "ZohoSubtasks",
+          type: 'ZohoSubtasks',
           id: taskId,
         },
         {
-          type: "ZohoTasks",
+          type: 'ZohoTasks',
           id: taskId,
         },
       ],
@@ -1117,7 +1038,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasklayouts`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -1127,7 +1048,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, { projectId }) => [
         {
-          type: "ZohoTaskLayouts",
+          type: 'ZohoTaskLayouts',
           id: projectId,
         },
       ],
@@ -1149,7 +1070,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
         return {
           url: url || `${invalidOwnerUrl}/tasks-views`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -1159,7 +1080,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, { projectId }) => [
         {
-          type: "ZohoTaskViews",
+          type: 'ZohoTaskViews',
           id: projectId,
         },
       ],
@@ -1174,13 +1095,11 @@ export const tasksApi = baseApi.injectEndpoints({
 
     getZohoMyTasksViews: builder.query({
       query: ({ portalId }) => {
-        const url = getOwnerUrl(
-          `/portals/${encodeURIComponent(portalId)}/mytasks-views`,
-        );
+        const url = getOwnerUrl(`/portals/${encodeURIComponent(portalId)}/mytasks-views`);
 
         return {
           url: url || `${invalidOwnerUrl}/mytasks-views`,
-          method: "GET",
+          method: 'GET',
         };
       },
 
@@ -1190,7 +1109,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, { portalId }) => [
         {
-          type: "ZohoMyTaskViews",
+          type: 'ZohoMyTaskViews',
           id: portalId,
         },
       ],

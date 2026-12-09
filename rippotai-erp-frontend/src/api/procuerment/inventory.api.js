@@ -1,6 +1,6 @@
 // src/store/apis/inventory.api.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const inventoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -20,16 +20,9 @@ export const inventoryApi = baseApi.injectEndpoints({
      * ?toDate=YYYY-MM-DD
      */
     getInventoryTransactions: builder.query({
-      query: ({
-        projectId,
-        siteId,
-        materialId,
-        transactionType,
-        fromDate,
-        toDate,
-      } = {}) => ({
-        url: "/inventory/transactions",
-        method: "GET",
+      query: ({ projectId, siteId, materialId, transactionType, fromDate, toDate } = {}) => ({
+        url: '/inventory/transactions',
+        method: 'GET',
         params: {
           ...(projectId && { projectId }),
           ...(siteId && { siteId }),
@@ -41,9 +34,9 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
 
       providesTags: (result) => [
-        "Inventory",
+        'Inventory',
         ...(result?.map?.((item) => ({
-          type: "Inventory",
+          type: 'Inventory',
           id: item.id,
         })) || []),
       ],
@@ -55,10 +48,10 @@ export const inventoryApi = baseApi.injectEndpoints({
     getInventoryTransaction: builder.query({
       query: (id) => ({
         url: `/inventory/transactions/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
 
-      providesTags: (result, error, id) => [{ type: "Inventory", id }],
+      providesTags: (result, error, id) => [{ type: 'Inventory', id }],
     }),
 
     /**
@@ -71,12 +64,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     createInventoryTransaction: builder.mutation({
       query: (body) => ({
-        url: "/inventory/transactions",
-        method: "POST",
+        url: '/inventory/transactions',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -95,12 +88,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     receiveInventory: builder.mutation({
       query: (body) => ({
-        url: "/inventory/receive",
-        method: "POST",
+        url: '/inventory/receive',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     /**
@@ -110,12 +103,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     addOpeningStock: builder.mutation({
       query: (body) => ({
-        url: "/inventory/opening-stock",
-        method: "POST",
+        url: '/inventory/opening-stock',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     /**
@@ -128,17 +121,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     receiveDeliveryInventory: builder.mutation({
       query: (body) => ({
-        url: "/inventory/receive-delivery",
-        method: "POST",
+        url: '/inventory/receive-delivery',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: [
-        "Inventory",
-        "InventoryStock",
-        "InventorySummary",
-        "DeliveryChallan",
-      ],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary', 'DeliveryChallan'],
     }),
 
     // ============================================================
@@ -152,12 +140,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     issueMaterial: builder.mutation({
       query: (body) => ({
-        url: "/inventory/issue",
-        method: "POST",
+        url: '/inventory/issue',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -179,12 +167,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     adjustInventory: builder.mutation({
       query: (body) => ({
-        url: "/inventory/adjust",
-        method: "POST",
+        url: '/inventory/adjust',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -206,12 +194,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     transferInventory: builder.mutation({
       query: (body) => ({
-        url: "/inventory/transfer",
-        method: "POST",
+        url: '/inventory/transfer',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -228,12 +216,12 @@ export const inventoryApi = baseApi.injectEndpoints({
      */
     returnInventory: builder.mutation({
       query: (body) => ({
-        url: "/inventory/return",
-        method: "POST",
+        url: '/inventory/return',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -251,7 +239,7 @@ export const inventoryApi = baseApi.injectEndpoints({
     reverseInventoryTransaction: builder.mutation({
       query: ({ id, reason, quantity }) => ({
         url: `/inventory/reverse/${id}`,
-        method: "POST",
+        method: 'POST',
         body: {
           reason,
           ...(quantity !== undefined && {
@@ -260,7 +248,7 @@ export const inventoryApi = baseApi.injectEndpoints({
         },
       }),
 
-      invalidatesTags: ["Inventory", "InventoryStock", "InventorySummary"],
+      invalidatesTags: ['Inventory', 'InventoryStock', 'InventorySummary'],
     }),
 
     // ============================================================
@@ -278,17 +266,17 @@ export const inventoryApi = baseApi.injectEndpoints({
     getProjectStock: builder.query({
       query: ({ projectId, siteId }) => ({
         url: `/inventory/stock/${projectId}`,
-        method: "GET",
+        method: 'GET',
         params: {
           ...(siteId && { siteId }),
         },
       }),
 
       providesTags: (result, error, { projectId, siteId }) => [
-        "InventoryStock",
+        'InventoryStock',
         {
-          type: "Inventory",
-          id: `STOCK-${projectId}-${siteId || "ALL"}`,
+          type: 'Inventory',
+          id: `STOCK-${projectId}-${siteId || 'ALL'}`,
         },
       ],
     }),
@@ -306,17 +294,17 @@ export const inventoryApi = baseApi.injectEndpoints({
     getMaterialStock: builder.query({
       query: ({ projectId, materialId, siteId }) => ({
         url: `/inventory/stock/${projectId}/${materialId}`,
-        method: "GET",
+        method: 'GET',
         params: {
           ...(siteId && { siteId }),
         },
       }),
 
       providesTags: (result, error, { projectId, materialId, siteId }) => [
-        "InventoryStock",
+        'InventoryStock',
         {
-          type: "Inventory",
-          id: `STOCK-${projectId}-${siteId || "ALL"}-${materialId}`,
+          type: 'Inventory',
+          id: `STOCK-${projectId}-${siteId || 'ALL'}-${materialId}`,
         },
       ],
     }),
@@ -334,7 +322,7 @@ export const inventoryApi = baseApi.injectEndpoints({
     getMaterialInventoryHistory: builder.query({
       query: ({ projectId, materialId, siteId }) => ({
         url: `/inventory/material/${projectId}/${materialId}/history`,
-        method: "GET",
+        method: 'GET',
         params: {
           ...(siteId && { siteId }),
         },
@@ -342,8 +330,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 
       providesTags: (result, error, { projectId, materialId, siteId }) => [
         {
-          type: "Inventory",
-          id: `HISTORY-${projectId}-${siteId || "ALL"}-${materialId}`,
+          type: 'Inventory',
+          id: `HISTORY-${projectId}-${siteId || 'ALL'}-${materialId}`,
         },
       ],
     }),
@@ -358,13 +346,13 @@ export const inventoryApi = baseApi.injectEndpoints({
     getSiteStock: builder.query({
       query: ({ projectId, siteId }) => ({
         url: `/inventory/site-stock/${projectId}/${siteId}`,
-        method: "GET",
+        method: 'GET',
       }),
 
       providesTags: (result, error, { projectId, siteId }) => [
-        "InventoryStock",
+        'InventoryStock',
         {
-          type: "Inventory",
+          type: 'Inventory',
           id: `SITE-STOCK-${projectId}-${siteId}`,
         },
       ],
@@ -391,17 +379,17 @@ export const inventoryApi = baseApi.injectEndpoints({
     getInventorySummary: builder.query({
       query: ({ projectId, siteId }) => ({
         url: `/inventory/summary/${projectId}`,
-        method: "GET",
+        method: 'GET',
         params: {
           ...(siteId && { siteId }),
         },
       }),
 
       providesTags: (result, error, { projectId, siteId }) => [
-        "InventorySummary",
+        'InventorySummary',
         {
-          type: "Inventory",
-          id: `SUMMARY-${projectId}-${siteId || "ALL"}`,
+          type: 'Inventory',
+          id: `SUMMARY-${projectId}-${siteId || 'ALL'}`,
         },
       ],
     }),

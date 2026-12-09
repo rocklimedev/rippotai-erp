@@ -173,7 +173,12 @@ export const workspaceApi = api.injectEndpoints({
 
     /* ---------------- inventory ---------------- */
     getWsInventoryOverview: b.query({
-      query: (projectId) => ({ url: '/inventory-overview', params: clean({ projectId }) }),
+      query: (projectId) => ({
+        url: '/inventory-overview',
+        params: clean({ projectId }),
+        cache: 'no-store',
+      }),
+      providesTags: ['InventorySummary'],
     }),
 
     /* ---------------- clients ---------------- */

@@ -7,16 +7,19 @@ import {
 } from '../../api/documents/plan-of-actions.api';
 
 export default function PlanOfActionList() {
-  const { data: rows = [], isLoading, error } = useFindAllPlanOfActionsQuery(undefined);
+  const { data, isFetching, error, refetch } = useFindAllPlanOfActionsQuery(undefined, {
+    refetchOnReconnect: true,
+  });
   const [deletePlanOfAction] = useDeletePlanOfActionMutation();
   return (
     <DocumentListPage
       type="plan-of-action"
       title="Plan of Action"
       icon={ListChecks}
-      rows={rows}
-      loading={isLoading}
-      error={error}
+      rows={data}
+      loading={isFetching && !data}
+      error={!data && !isFetching ? error : undefined}
+      onRetry={refetch}
       getRow={(r) => ({
         id: r.id,
         name: r.title || 'Plan of Action',

@@ -231,16 +231,13 @@ export class VendorRateComparisonService {
     const sheet = await this.get(id);
     if (dto.project_id !== sheet.project_id)
       throw new BadRequestException('A saved sheet keeps its original project');
-    if (dto.title.trim() !== sheet.title)
-      throw new BadRequestException(
-        'A saved vendor comparison cannot be renamed',
-      );
     if (dto.revision !== sheet.revision)
       throw new ConflictException(
         'This sheet was updated elsewhere. Reload it before saving.',
       );
     const [count] = await this.sheets.update(
       {
+        title: dto.title.trim(),
         notes: dto.notes || null,
         snapshot: dto.snapshot,
         revision: sheet.revision + 1,

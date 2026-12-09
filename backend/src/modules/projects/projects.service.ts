@@ -158,6 +158,7 @@ export class ProjectsService {
       includeArchived?: boolean;
       includeDeleted?: boolean;
       client_id?: string;
+      optionsOnly?: boolean;
     } = {},
   ) {
     const where: WhereOptions<Project> = {};
@@ -172,6 +173,15 @@ export class ProjectsService {
 
     if (!filters.includeArchived) {
       where.archived_at = { [Op.is]: null };
+    }
+
+    if (filters.optionsOnly) {
+      return this.projectModel.findAll({
+        attributes: ['id', 'name'],
+        where,
+        paranoid: !filters.includeDeleted,
+        order: [['name', 'ASC'], ['id', 'ASC']],
+      });
     }
 
     const projects = await this.projectModel.findAll({
@@ -354,17 +364,13 @@ export class ProjectsService {
 
     await project.update(updateData);
 
-    // Log Activity & Send Notification
+    // Log Activity
     await this.activityLogForProjectService.logProjectUpdated(
       project,
       user,
       dto,
     );
 
-    await this.notificationForProjectService.notifyProjectUpdated(
-      project,
-      user?.id,
-    );
 
     return project;
   }

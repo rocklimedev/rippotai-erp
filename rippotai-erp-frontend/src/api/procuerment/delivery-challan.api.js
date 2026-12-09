@@ -1,6 +1,6 @@
 // src/api/procuerment/delivery-challan.api.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const deliveryChallanApi = baseApi.injectEndpoints({
   overrideExisting: true,
@@ -21,8 +21,8 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
      */
     getDeliveryChallans: builder.query({
       query: ({ projectId, purchaseOrderId, vendorId, status } = {}) => ({
-        url: "/delivery-challans",
-        method: "GET",
+        url: '/delivery-challans',
+        method: 'GET',
         params: {
           ...(projectId && { projectId }),
           ...(purchaseOrderId && { purchaseOrderId }),
@@ -31,7 +31,7 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
         },
       }),
 
-      providesTags: ["DeliveryChallans"],
+      providesTags: ['DeliveryChallans'],
     }),
 
     // ============================================================
@@ -44,10 +44,10 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     getDeliveryChallan: builder.query({
       query: (id) => ({
         url: `/delivery-challans/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
 
-      providesTags: (result, error, id) => [{ type: "DeliveryChallans", id }],
+      providesTags: (result, error, id) => [{ type: 'DeliveryChallans', id }],
     }),
 
     // ============================================================
@@ -59,12 +59,12 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
      */
     createDeliveryChallan: builder.mutation({
       query: (body) => ({
-        url: "/delivery-challans",
-        method: "POST",
+        url: '/delivery-challans',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["DeliveryChallans", "PurchaseOrders", "Inventory"],
+      invalidatesTags: ['DeliveryChallans', 'PurchaseOrders', 'Inventory'],
     }),
 
     // ============================================================
@@ -77,15 +77,15 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     updateDeliveryChallan: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/delivery-challans/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
       ],
     }),
 
@@ -101,14 +101,14 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     receiveDeliveryChallan: builder.mutation({
       query: (id) => ({
         url: `/delivery-challans/${id}/receive`,
-        method: "POST",
+        method: 'POST',
       }),
 
       invalidatesTags: (result, error, id) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
       ],
     }),
 
@@ -139,14 +139,14 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     completeDeliveryChallan: builder.mutation({
       query: ({ id }) => ({
         url: `/delivery-challans/${id}/receive`,
-        method: "POST",
+        method: 'POST',
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
       ],
     }),
 
@@ -168,7 +168,7 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     updateDeliveryChallanStatus: builder.mutation({
       query: ({ id, status, remarks, ...rest }) => ({
         url: `/delivery-challans/${id}/status`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           status,
           ...(remarks !== undefined && { remarks }),
@@ -177,10 +177,10 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
       ],
     }),
 
@@ -196,12 +196,12 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     getDeliveryChallanHistory: builder.query({
       query: (id) => ({
         url: `/delivery-challans/${id}/history`,
-        method: "GET",
+        method: 'GET',
       }),
 
       providesTags: (result, error, id) => [
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
       ],
@@ -219,12 +219,12 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     getDeliveryChallanItemHistory: builder.query({
       query: ({ id, itemId }) => ({
         url: `/delivery-challans/${id}/items/${itemId}/history`,
-        method: "GET",
+        method: 'GET',
       }),
 
       providesTags: (result, error, { id, itemId }) => [
         {
-          type: "DeliveryChallanItemHistory",
+          type: 'DeliveryChallanItemHistory',
           id: `${id}-${itemId}`,
         },
       ],
@@ -252,21 +252,21 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     updateDeliveryChallanItem: builder.mutation({
       query: ({ id, itemId, ...body }) => ({
         url: `/delivery-challans/${id}/items/${itemId}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
 
       invalidatesTags: (result, error, { id, itemId }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
         {
-          type: "DeliveryChallanItemHistory",
+          type: 'DeliveryChallanItemHistory',
           id: `${id}-${itemId}`,
         },
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
       ],
@@ -290,21 +290,21 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     acceptDeliveryChallanItem: builder.mutation({
       query: ({ id, itemId, ...body }) => ({
         url: `/delivery-challans/${id}/items/${itemId}/accept`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
 
       invalidatesTags: (result, error, { id, itemId }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
         {
-          type: "DeliveryChallanItemHistory",
+          type: 'DeliveryChallanItemHistory',
           id: `${id}-${itemId}`,
         },
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
       ],
@@ -329,21 +329,21 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     rejectDeliveryChallanItem: builder.mutation({
       query: ({ id, itemId, ...body }) => ({
         url: `/delivery-challans/${id}/items/${itemId}/reject`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
 
       invalidatesTags: (result, error, { id, itemId }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
         {
-          type: "DeliveryChallanItemHistory",
+          type: 'DeliveryChallanItemHistory',
           id: `${id}-${itemId}`,
         },
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
       ],
@@ -375,17 +375,17 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     partialReceiveDeliveryChallan: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/delivery-challans/${id}/partial-receive`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "DeliveryChallans",
-        "PurchaseOrders",
-        "Inventory",
-        { type: "DeliveryChallans", id },
+        'DeliveryChallans',
+        'PurchaseOrders',
+        'Inventory',
+        { type: 'DeliveryChallans', id },
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
       ],
@@ -404,23 +404,23 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     addDeliveryChallanHistory: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/delivery-challans/${id}/history`,
-        method: "POST",
+        method: 'POST',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
         {
-          type: "DeliveryChallanHistory",
+          type: 'DeliveryChallanHistory',
           id,
         },
-        { type: "DeliveryChallans", id },
-        "DeliveryChallans",
+        { type: 'DeliveryChallans', id },
+        'DeliveryChallans',
       ],
     }),
 
     deleteDeliveryChallan: builder.mutation({
-      query: (id) => ({ url: `/delivery-challans/${id}`, method: "DELETE" }),
-      invalidatesTags: ["DeliveryChallans", "PurchaseOrders", "Inventory"],
+      query: (id) => ({ url: `/delivery-challans/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['DeliveryChallans', 'PurchaseOrders', 'Inventory'],
     }),
   }),
 });

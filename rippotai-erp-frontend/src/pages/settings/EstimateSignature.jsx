@@ -127,7 +127,7 @@ export default function EstimateSignature() {
       breadcrumbTrail={[
         { label: 'Home', to: '/dashboard' },
         { label: 'Settings', to: '/settings' },
-        { label: 'My Approvals', to: '/settings/my-approvals' },
+        { label: 'My Approvals', to: '/approvals' },
         { label: 'Estimate signature' },
       ]}
       title="Estimate signature"
@@ -144,7 +144,7 @@ export default function EstimateSignature() {
             title="Admins only"
             text="The estimate approval signature can only be managed by administrators."
             action={
-              <Button variant="soft" onClick={() => nav('/settings/my-approvals')}>
+              <Button variant="soft" onClick={() => nav('/approvals')}>
                 Back to My Approvals
               </Button>
             }

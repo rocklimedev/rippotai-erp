@@ -173,8 +173,11 @@ export class DocumentsController {
 
   @RequirePermission('documents:approve')
   @Post(':id/approve')
-  approve(@Param('id', ParseUUIDPipe) id: string) {
-    return this.documentsService.approveUploaded(id);
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: ApprovalActor,
+  ) {
+    return this.documentsService.approveUploaded(id, user.id);
   }
 
   /**

@@ -31,7 +31,14 @@ export const baseQueryWithReauth = withSessionExpiry(rawBaseQuery, {
 // This keeps one shared reducer/cache/middleware instead of one per feature.
 export const baseApi = createApi({
   reducerPath: "baseApi",
-  baseQuery: baseQueryWithReauth,
+  baseQuery: async (args, api, extraOptions) => {
+    const result = await baseQueryWithReauth(args, api, extraOptions);
+    const method = typeof args === 'object' ? args.method?.toUpperCase() : undefined;
+    if (!result.error && api.type === 'mutation' && method && method !== 'GET') {
+      api.dispatch(baseApi.util.invalidateTags([{ type: 'Dashboard', id: 'FEED' }]));
+    }
+    return result;
+  },
   tagTypes: [
     "AdminDpr",
     "MaterialProcurement",

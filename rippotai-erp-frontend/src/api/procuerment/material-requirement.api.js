@@ -1,6 +1,6 @@
 // src/store/apis/material-requirement.api.js
 
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const materialRequirementApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -16,18 +16,18 @@ export const materialRequirementApi = baseApi.injectEndpoints({
      */
     getMaterialRequirements: builder.query({
       query: ({ projectId } = {}) => ({
-        url: "/procurement/requirements",
-        method: "GET",
+        url: '/procurement/requirements',
+        method: 'GET',
         params: {
           ...(projectId && { projectId }),
         },
       }),
 
       providesTags: (result) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         ...(Array.isArray(result)
           ? result.map(({ id }) => ({
-              type: "MaterialRequirement",
+              type: 'MaterialRequirement',
               id,
             }))
           : []),
@@ -53,18 +53,18 @@ export const materialRequirementApi = baseApi.injectEndpoints({
     getMaterialRequirementsByProject: builder.query({
       query: (projectId) => ({
         url: `/procurement/requirements/project/${projectId}`,
-        method: "GET",
+        method: 'GET',
       }),
 
       providesTags: (result, error, projectId) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         {
-          type: "MaterialRequirement",
+          type: 'MaterialRequirement',
           id: `PROJECT-${projectId}`,
         },
         ...(Array.isArray(result)
           ? result.map(({ id }) => ({
-              type: "MaterialRequirement",
+              type: 'MaterialRequirement',
               id,
             }))
           : []),
@@ -87,13 +87,13 @@ export const materialRequirementApi = baseApi.injectEndpoints({
     getMaterialRequirement: builder.query({
       query: (id) => ({
         url: `/procurement/requirements/${id}`,
-        method: "GET",
+        method: 'GET',
       }),
 
       providesTags: (result, error, id) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         {
-          type: "MaterialRequirement",
+          type: 'MaterialRequirement',
           id,
         },
       ],
@@ -108,12 +108,12 @@ export const materialRequirementApi = baseApi.injectEndpoints({
      */
     createMaterialRequirement: builder.mutation({
       query: (body) => ({
-        url: "/procurement/requirements",
-        method: "POST",
+        url: '/procurement/requirements',
+        method: 'POST',
         body,
       }),
 
-      invalidatesTags: ["MaterialRequirement"],
+      invalidatesTags: ['MaterialRequirement'],
     }),
 
     // ============================================================
@@ -126,14 +126,14 @@ export const materialRequirementApi = baseApi.injectEndpoints({
     updateMaterialRequirement: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/procurement/requirements/${id}`,
-        method: "PATCH",
+        method: 'PATCH',
         body,
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         {
-          type: "MaterialRequirement",
+          type: 'MaterialRequirement',
           id,
         },
       ],
@@ -154,16 +154,16 @@ export const materialRequirementApi = baseApi.injectEndpoints({
     updateMaterialRequirementStatus: builder.mutation({
       query: ({ id, status }) => ({
         url: `/procurement/requirements/${id}/status`,
-        method: "PATCH",
+        method: 'PATCH',
         body: {
           status,
         },
       }),
 
       invalidatesTags: (result, error, { id }) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         {
-          type: "MaterialRequirement",
+          type: 'MaterialRequirement',
           id,
         },
       ],
@@ -179,13 +179,13 @@ export const materialRequirementApi = baseApi.injectEndpoints({
     deleteMaterialRequirement: builder.mutation({
       query: (id) => ({
         url: `/procurement/requirements/${id}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
 
       invalidatesTags: (result, error, id) => [
-        "MaterialRequirement",
+        'MaterialRequirement',
         {
-          type: "MaterialRequirement",
+          type: 'MaterialRequirement',
           id,
         },
       ],

@@ -138,7 +138,7 @@ describe('In-app notifications', () => {
     await service.markAsRead('one', 'me');
     expect(record.update).not.toHaveBeenCalled();
   });
-  it('waits for a committed Site Recce before delivering a linked notification', async () => {
+  it('ignores draft saves and waits for a committed Site Recce decision', async () => {
     const hooks: Record<string, Function> = {};
     const model = {
       addHook: (event: string, _name: string, callback: Function) => {
@@ -151,8 +151,15 @@ describe('In-app notifications', () => {
       broadcast as any,
     ).onModuleInit();
     const afterCommit = jest.fn();
-    await hooks.afterCreate(
-      { id: 'recce', project_name: 'Site A', created_by: 'actor' },
+    const recce = { id: 'recce', project_name: 'Site A', created_by: 'actor' };
+    await hooks.afterCreate(recce, { transaction: { afterCommit } });
+    await hooks.afterUpdate(
+      { ...recce, status: 'Draft', changed: () => true },
+      { transaction: { afterCommit } },
+    );
+    expect(afterCommit).not.toHaveBeenCalled();
+    await hooks.afterUpdate(
+      { ...recce, status: 'approved', changed: (field: string) => field === 'status' },
       { transaction: { afterCommit } },
     );
     expect(broadcast.broadcast).not.toHaveBeenCalled();
@@ -162,7 +169,7 @@ describe('In-app notifications', () => {
         entity_type: 'site_recce',
         entity_id: 'recce',
         excludedUserId: 'actor',
-        type: NotificationType.SITE_RECCE_CREATED,
+        type: NotificationType.SITE_RECCE_UPDATED,
       }),
     );
   });
@@ -182,13 +189,15 @@ describe('In-app notifications', () => {
       broadcast as any,
     ).onModuleInit();
     await hooks.afterUpdate(
-      { id: 'lead', stage: 'disc', changed: (key: string) => key === 'stage' },
+      { id: 'lead', stage: 'qual', changed: (key: string) => key === 'stage' },
       {},
     );
     expect(broadcast.broadcast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: NotificationType.LEAD_STAGE_CHANGED,
         entity_id: 'lead',
+        title: 'Lead stage changed',
+        message: 'Lead moved to Qualification.',
       }),
     );
   });

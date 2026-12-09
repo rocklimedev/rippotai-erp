@@ -1,4 +1,9 @@
-import { Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AuthService } from '@/modules/auth/auth.service';
@@ -31,9 +36,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       this.logger.error({
         event: 'auth.token_validation_failed',
         errorType: error instanceof Error ? error.name : 'UnknownError',
-        databaseCode: (error as any)?.original?.code,
+        databaseCode: error?.original?.code,
       });
-      throw new ServiceUnavailableException('Session validation is temporarily unavailable');
+      throw new ServiceUnavailableException(
+        'Session validation is temporarily unavailable',
+      );
     }
   }
 }

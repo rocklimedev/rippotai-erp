@@ -1,5 +1,4 @@
 import {
-  IsIn,
   IsISO8601,
   IsOptional,
   IsString,
@@ -8,6 +7,10 @@ import {
 } from 'class-validator';
 
 export class CreateDrawingRevisionDto {
+  @IsOptional()
+  @IsUUID()
+  baseRevisionId?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(50)
@@ -21,17 +24,6 @@ export class CreateDrawingRevisionDto {
   @IsString()
   @MaxLength(255)
   issuePurpose?: string;
-
-  @IsOptional()
-  @IsIn([
-    'Draft',
-    'For Review',
-    'Approved',
-    'For Construction',
-    'Rejected',
-    'Superseded',
-  ])
-  status?: string;
 
   @IsOptional()
   @IsString()

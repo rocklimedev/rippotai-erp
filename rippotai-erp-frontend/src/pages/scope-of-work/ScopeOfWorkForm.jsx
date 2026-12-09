@@ -20,7 +20,7 @@ import { Choices, RowCard, AddRowButton, EmptyRows, Callout } from '@/components
 import { useAutoSave } from '../../hooks/use-autosave';
 import { mergeScopeSpaces, scopeItemsForSpace } from './scope-space-groups';
 import { useSharedProjectData } from '../../hooks/use-shared-project-data';
-import { useGetProjectsQuery } from '../../api/projects/project.api';
+import { useGetProjectOptionsQuery } from '../../api/projects/project.api';
 
 import {
   scopeOfWorkApi,
@@ -101,7 +101,10 @@ export function ScopeOfWorkForm() {
   // PROJECTS
   // ============================================================
 
-  const { data: projects = [] } = useGetProjectsQuery();
+  const projectOptions = useGetProjectOptionsQuery(
+    { includeArchived: isEditMode },
+    { refetchOnReconnect: true },
+  );
 
   // ============================================================
   // PROJECT
@@ -1263,7 +1266,7 @@ export function ScopeOfWorkForm() {
       }}
       values={values}
       onFieldChange={handleFieldChange}
-      projects={projects}
+      projectOptions={projectOptions}
       projectId={projectId}
       onProjectChange={setProjectId}
       onSubmit={handleSubmit}

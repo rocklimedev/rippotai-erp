@@ -30,3 +30,18 @@ test("prompt returns an empty submitted string separately from cancellation", as
   resolveDialog(getDialog().id, "");
   assert.equal(await prompt, "");
 });
+
+test("confirm options (title, label, tone) reach the dialog and default cleanly", async () => {
+  const danger = appConfirm("Gone for good.", { title: "Delete deal?", confirmLabel: "Delete deal", tone: "danger" });
+  assert.deepEqual(
+    { title: getDialog().options.title, label: getDialog().options.confirmLabel, tone: getDialog().options.tone },
+    { title: "Delete deal?", label: "Delete deal", tone: "danger" },
+  );
+  resolveDialog(getDialog().id, false);
+  assert.equal(await danger, false);
+
+  const plain = appConfirm("Continue?");
+  assert.deepEqual(getDialog().options, {});
+  resolveDialog(getDialog().id, true);
+  assert.equal(await plain, true);
+});

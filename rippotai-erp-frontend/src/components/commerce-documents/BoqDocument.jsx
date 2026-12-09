@@ -45,7 +45,9 @@ const BoqDocument = forwardRef(function BoqDocument(
   ref,
 ) {
   const termsId = !template && !has(boq?.terms_html) ? boq?.terms_template_id : null;
-  const { currentData: termsTpl, isFetching: fetchingTerms } = useGetTermsTemplateQuery(termsId, { skip: !termsId });
+  const { currentData: termsTpl, isFetching: fetchingTerms } = useGetTermsTemplateQuery(termsId, {
+    skip: !termsId,
+  });
   const terms = has(boq?.terms_html)
     ? boq.terms_html
     : termsTpl?.content_html || termsTpl?.data?.content_html || '';

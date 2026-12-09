@@ -7,12 +7,15 @@ import { DrawingsController } from './drawing.controller';
 import { PERMISSION_KEY } from '@/common/decorator/require-permission.decorator';
 
 describe('Uploaded evidence approval', () => {
-  const transaction = {};
+  let afterCommit: (() => unknown)[];
+  const transaction = { LOCK: { UPDATE: 'UPDATE' }, afterCommit: (callback: () => unknown) => afterCommit.push(callback) };
+  beforeEach(() => { afterCommit = []; });
   function documentSetup() {
     const document: any = {
       id: 'document', projectId: 'project', documentTypeId: 'type',
       requirementId: 'requirement', storageFilename: 'stored.pdf',
       status: 'submitted', isLocked: false,
+      versions: [], attachments: [], destroy: jest.fn(),
       update: jest.fn(async (fields) => Object.assign(document, fields)),
     };
     const requirement = { update: jest.fn() };
@@ -21,7 +24,7 @@ describe('Uploaded evidence approval', () => {
       findOne: jest.fn(async () => document),
       documentModel: {
         findOne: jest.fn(async () => document),
-        sequelize: { transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
+        sequelize: { query: jest.fn(), transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
       },
       versionModel: { create: jest.fn(async (record) => record) },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
@@ -99,28 +102,50 @@ describe('Uploaded evidence approval', () => {
     const drawing: any = {
       id: 'drawing', projectId: 'project', documentTypeId: 'type', requirementId: 'requirement',
       status: 'For Review', revisions: [],
+      destroy: jest.fn(),
       update: jest.fn(async (fields) => Object.assign(drawing, fields)),
     };
-    const revision = { storageFilename: 'drawing.pdf', update: jest.fn() };
+    const revision = { revision: 'V2', storageFilename: 'drawing.pdf', update: jest.fn() };
     const requirement = { update: jest.fn() };
     const service: any = Object.create(DrawingsService.prototype);
     Object.assign(service, {
       findOne: jest.fn(async () => drawing),
-      drawingModel: { findAll: jest.fn(async () => [drawing, { status: 'Superseded' }]) },
-      revisionModel: { findOne: jest.fn(async () => revision), create: jest.fn(async (record) => record) },
+      drawingModel: {
+        findAll: jest.fn(async () => [drawing, { status: 'Superseded' }]),
+        sequelize: {
+          query: jest.fn(),
+          transaction: async (save: (tx: typeof transaction) => unknown) => {
+            const result = await save(transaction);
+            for (const callback of afterCommit.splice(0)) await callback();
+            return result;
+          },
+        },
+      },
+      revisionModel: { findOne: jest.fn(async () => revision), create: jest.fn(async (record) => record), update: jest.fn() },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
       gateEngine: { invalidateReadinessCache: jest.fn() },
-      cdnService: { uploadFile: jest.fn(async () => ({ filename: 'new.pdf', url: '/new.pdf' })) },
+      cdnService: {
+        uploadFile: jest.fn(async () => ({ filename: 'new.pdf', url: '/new.pdf' })),
+        deleteFile: jest.fn(),
+      },
     });
     return { service, drawing, revision, requirement };
   }
 
-  it('approves the latest drawing revision and records the reviewer', async () => {
+  it('moves a draft drawing and its latest revision to Approved', async () => {
     const { service, drawing, revision, requirement } = drawingSetup();
-    await service.approveUploaded('drawing', 'reviewer');
-    expect(revision.update).toHaveBeenCalledWith({ status: 'Approved' });
+    drawing.status = 'Draft';
+    drawing.revisions = [{ ...revision, id: 'rev-1', status: 'Draft' }];
+    Object.assign(revision, { id: 'rev-1' });
+    const approved = await service.approveUploaded('drawing', 'reviewer');
+    expect(revision.update).toHaveBeenCalledWith({ status: 'Approved' }, { transaction });
     expect(drawing).toMatchObject({ status: 'Approved', approvedBy: 'reviewer' });
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) });
+    expect(approved.revisions[0].status).toBe('Approved');
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) }, { transaction });
+    expect(service.drawingModel.sequelize.query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO document_reviews'),
+      expect.objectContaining({ replacements: expect.objectContaining({ version: 2 }), transaction }),
+    );
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });
 
@@ -128,7 +153,33 @@ describe('Uploaded evidence approval', () => {
     const { service, requirement } = drawingSetup();
     service.drawingModel.findAll.mockResolvedValue([{ status: 'Approved' }, { status: 'For Review' }]);
     await service.approveUploaded('drawing', 'reviewer');
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
+  });
+
+  it('issues only the latest approved working revision and supersedes the preceding issue', async () => {
+    const { service, drawing, revision } = drawingSetup();
+    drawing.phaseCode = '07_WORKING';
+    Object.assign(revision, { id: 'latest', status: 'Approved' });
+    await expect(service.issueForConstruction('drawing', 'older')).rejects.toThrow('latest revision');
+    await expect(service.issueForConstruction('drawing', 'latest')).rejects.toThrow('Approve this revision');
+    expect(service.revisionModel.update).not.toHaveBeenCalled();
+    drawing.status = 'Approved';
+    await service.issueForConstruction('drawing', 'latest');
+    expect(service.revisionModel.update).toHaveBeenCalledWith(
+      { status: 'Superseded' },
+      { where: { drawingId: 'drawing', status: 'For Construction' }, transaction },
+    );
+    expect(revision.update).toHaveBeenCalledWith({ status: 'For Construction' }, { transaction });
+    expect(drawing.status).toBe('For Construction');
+  });
+
+  it('rejects the current drawing in both records and clears checklist completion', async () => {
+    const { service, drawing, revision, requirement } = drawingSetup();
+    drawing.approvedBy = 'previous';
+    await service.recordReviewDecision('drawing', 'reviewer', 'reject', transaction);
+    expect(revision.update).toHaveBeenCalledWith({ status: 'Rejected' }, { transaction });
+    expect(drawing).toMatchObject({ status: 'Rejected', approvedBy: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
   });
 
   it('cannot approve a drawing without an uploaded revision', async () => {
@@ -144,7 +195,29 @@ describe('Uploaded evidence approval', () => {
     drawing.approvedBy = 'old-reviewer';
     await service.addRevision('drawing', {}, { originalname: 'new.pdf', mimetype: 'application/pdf', size: 10 });
     expect(drawing).toMatchObject({ status: 'Draft', approvedBy: null });
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
+  });
+
+  it('keeps approved document files when the current version is a draft', async () => {
+    const { service, document } = documentSetup();
+    const version = { id: 'approved-version', status: 'approved', storageFilename: 'old.pdf', destroy: jest.fn() };
+    document.versions = [version];
+    await expect(service.remove('document')).rejects.toThrow('Approved documents');
+    await expect(service.removeVersion('document', version.id)).rejects.toThrow('Approved document versions');
+    expect(document.destroy).not.toHaveBeenCalled();
+    expect(version.destroy).not.toHaveBeenCalled();
+    expect(service.cdnService.deleteFile).not.toHaveBeenCalled();
+  });
+
+  it('keeps approved drawing files when the current revision is a draft', async () => {
+    const { service, drawing } = drawingSetup();
+    const revision = { id: 'approved-revision', status: 'Approved', storageFilename: 'old.pdf', destroy: jest.fn() };
+    drawing.revisions = [revision];
+    await expect(service.remove('drawing')).rejects.toThrow('Approved drawings');
+    await expect(service.removeRevision('drawing', revision.id)).rejects.toThrow('Approved drawing revisions');
+    expect(drawing.destroy).not.toHaveBeenCalled();
+    expect(revision.destroy).not.toHaveBeenCalled();
+    expect(service.cdnService.deleteFile).not.toHaveBeenCalled();
   });
 });

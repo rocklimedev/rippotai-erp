@@ -1,5 +1,4 @@
 import {
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -67,17 +66,6 @@ export class CreateDrawingDto {
   issuePurpose?: string;
 
   @IsOptional()
-  @IsIn([
-    'Draft',
-    'For Review',
-    'Approved',
-    'For Construction',
-    'Rejected',
-    'Superseded',
-  ])
-  status?: string;
-
-  @IsOptional()
   @IsString()
   remarks?: string;
 
@@ -93,7 +81,4 @@ export class CreateDrawingDto {
   @IsUUID()
   checkedBy?: string;
 
-  @IsOptional()
-  @IsUUID()
-  approvedBy?: string;
 }

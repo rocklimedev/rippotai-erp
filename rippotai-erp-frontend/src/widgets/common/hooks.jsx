@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
-import api from "@/lib/api";
+import { dashboardRefreshOptions, useGetDashboardFeedQuery } from "@/api/reports/dashboard.api";
 import { formatINR, formatINRShort } from "@/lib/format";
+import { statusLabel } from "@/lib/status-label";
+import { Pill } from "@/components/inos";
 import { ArrowUp, ArrowDown, ChevronRight, FileText } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -235,89 +237,21 @@ export function StubWidget({ title, message }) {
 // Legacy aggregate URLs (never existed on the NestJS backend) → the v1
 // dashboard data feeds served by the dashboards module.
 const ENDPOINT_ALIASES = {
-  "/crm/dashboard": "/v1/dashboards/data/crm",
-  "/ledger/dashboard": "/v1/dashboards/data/ledger",
-  "/materials/dashboard": "/v1/dashboards/data/materials",
-  "/site-ops/dashboard": "/v1/dashboards/data/site-ops",
-  "/design-studio/dashboard": "/v1/dashboards/data/design-studio",
-  "/admin/dashboard": "/v1/dashboards/data/admin",
+  "/crm/dashboard": "/dashboards/data/crm",
+  "/ledger/dashboard": "/dashboards/data/ledger",
+  "/materials/dashboard": "/dashboards/data/materials",
+  "/site-ops/dashboard": "/dashboards/data/site-ops",
+  "/design-studio/dashboard": "/dashboards/data/design-studio",
+  "/admin/dashboard": "/dashboards/data/admin",
 };
 const resolveEndpoint = (url) => {
   if (ENDPOINT_ALIASES[url]) return ENDPOINT_ALIASES[url];
-  if (url.startsWith("/documents")) return `/v1${url}`;
   return url;
 };
 
-// One shared cache entry per URL: every widget on a dashboard that reads the
-// same feed shares a single request, a single 30s poll and the same data, so
-// widgets render together instead of popping in one by one.
-const endpointCache = new Map();
-const STALE_MS = 5000;
-
-function endpointEntry(url) {
-  let e = endpointCache.get(url);
-  if (!e) {
-    e = { data: undefined, at: 0, inflight: null, subs: new Set() };
-    endpointCache.set(url, e);
-  }
-  return e;
-}
-
-function fetchEndpoint(url, force = false) {
-  const e = endpointEntry(url);
-  if (e.inflight) return e.inflight;
-  if (!force && e.data !== undefined && Date.now() - e.at < STALE_MS)
-    return Promise.resolve(e.data);
-  e.inflight = api
-    .get(url)
-    .then((r) => {
-      e.data = r.data;
-      e.at = Date.now();
-      e.subs.forEach((fn) => fn(e.data));
-      return e.data;
-    })
-    .catch(() => {
-      if (e.data === undefined) {
-        e.data = null;
-        e.subs.forEach((fn) => fn(null));
-      }
-      return e.data;
-    })
-    .finally(() => {
-      e.inflight = null;
-    });
-  return e.inflight;
-}
-
-export function useEndpoint(rawUrl, deps = []) {
-  const url = resolveEndpoint(rawUrl);
-  const [d, setD] = useState(() => endpointCache.get(url)?.data ?? null);
-  useEffect(() => {
-    const e = endpointEntry(url);
-    const sub = (data) => setD(data);
-    e.subs.add(sub);
-    if (e.data !== undefined) setD(e.data);
-    fetchEndpoint(url);
-    // Poll every 30s while tab is visible (deduped across widgets)
-    const iv = setInterval(() => {
-      if (document.visibilityState === "visible") fetchEndpoint(url);
-    }, 30000);
-    const onFocus = () => {
-      if (document.visibilityState === "visible") fetchEndpoint(url);
-    };
-    // Refetch when a mutation elsewhere in the app requests a dashboard refresh
-    const onRefresh = () => fetchEndpoint(url, true);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("bc:dashboard-refresh", onRefresh);
-    return () => {
-      e.subs.delete(sub);
-      clearInterval(iv);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("bc:dashboard-refresh", onRefresh);
-    };
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [url, ...deps]);
-  return d;
+export function useEndpoint(rawUrl) {
+  const { currentData } = useGetDashboardFeedQuery(resolveEndpoint(rawUrl), dashboardRefreshOptions);
+  return currentData ?? null;
 }
 
 /* -------- Status pill used by every project-wise / table widget -------- */
@@ -335,10 +269,12 @@ export const STATUS_PILL = {
   delayed: { bg: "var(--bad-bg)", fg: "var(--bad-fg)", label: "Delayed" },
 };
 export const StatusPill = ({ s }) => {
-  const m = STATUS_PILL[s] || {
+  const key = String(s ?? '').trim().toLowerCase().replace(/\s+/g, '_');
+  if (key === 'archived') return <Pill tone="archived">Archived</Pill>;
+  const m = STATUS_PILL[key] || {
     bg: "var(--mute-bg)",
     fg: "var(--mute-fg)",
-    label: (s || "").replace("_", " "),
+    label: statusLabel(s),
   };
   return (
     <span

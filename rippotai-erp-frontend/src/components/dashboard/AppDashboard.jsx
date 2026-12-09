@@ -1,15 +1,9 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import GridLayout from "react-grid-layout";
-import "react-grid-layout/css/styles.css";
-import "react-resizable/css/styles.css";
-import "./app-dashboard.css";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import GridLayout from 'react-grid-layout';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
+import './app-dashboard.css';
 import {
   Plus,
   X,
@@ -21,26 +15,25 @@ import {
   RotateCcw,
   SlidersHorizontal,
   AlertTriangle,
-} from "lucide-react";
-import { toast } from "sonner";
-import { APP_META } from "@/config/appNav";
-import { ProjectPicker } from "@/pages/site-ops/siteProjects";
-import { WIDGETS as WIDGET_COMPONENTS } from "@/widgets/registry";
-import { Button, EmptyState, Pill, SearchInput } from "@/components/inos";
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { APP_META } from '@/config/appNav';
+import { ProjectPicker } from '@/pages/site-ops/siteProjects';
+import { WIDGETS as WIDGET_COMPONENTS } from '@/widgets/registry';
+import { Button, EmptyState, Pill, SearchInput } from '@/components/inos';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from '@/components/ui/sheet';
 import {
   useGetDashboardQuery,
   useGetDashboardLibraryQuery,
   useSaveDashboardMutation,
   useResetDashboardMutation,
-} from "../../api/reports/dashboard.api";
-
+} from '../../api/reports/dashboard.api';
 
 const COLS = { lg: 12, md: 6, sm: 1 };
 const BREAKPOINTS = { lg: 1000, md: 600, sm: 0 };
@@ -55,22 +48,22 @@ const SIZE_TO_HW = {
 };
 
 const CATEGORY_ORDER = [
-  "Recommended",
-  "App Data",
-  "Project Data",
-  "Alerts",
-  "Reports",
-  "Personal Work",
-  "Recently Used",
+  'Recommended',
+  'App Data',
+  'Project Data',
+  'Alerts',
+  'Reports',
+  'Personal Work',
+  'Recently Used',
 ];
 
 // Per-app primary CTA (create/add). Missing → no button rendered.
 const PRIMARY_CTA = {
-  boq: { label: "Create BOQ", to: "/boq/new" },
-  projects: { label: "Create Project", to: "/projects/new" },
-  vendors: { label: "Add Vendor", to: "/vendors/new" },
-  documents: { label: "Add Document", to: "/documents/upload" },
-  tasks: { label: "Add Task", to: "/tasks/new" },
+  boq: { label: 'Create BOQ', to: '/boq/new' },
+  projects: { label: 'Create Project', to: '/projects/new' },
+  vendors: { label: 'Add Vendor', to: '/vendors/new' },
+  documents: { label: 'Add Document', to: '/documents/upload' },
+  tasks: { label: 'Add Task', to: '/tasks/new' },
 };
 
 /* ------------------------------------------------------------ helpers */
@@ -99,11 +92,7 @@ function compact(layout) {
     let y = 0;
     const collides = (yy) =>
       placed.some(
-        (p) =>
-          it.x < p.x + p.w &&
-          it.x + it.w > p.x &&
-          yy < p.y + p.h &&
-          yy + it.h > p.y,
+        (p) => it.x < p.x + p.w && it.x + it.w > p.x && yy < p.y + p.h && yy + it.h > p.y,
       );
     while (collides(y)) y += 1;
     placed.push({ ...it, y });
@@ -116,9 +105,7 @@ function firstFreeSlot(layout, w, h) {
   const cols = COLS.lg;
   const maxY = layout.reduce((m, i) => Math.max(m, i.y + i.h), 0);
   const free = (x, y) =>
-    !layout.some(
-      (p) => x < p.x + p.w && x + w > p.x && y < p.y + p.h && y + h > p.y,
-    );
+    !layout.some((p) => x < p.x + p.w && x + w > p.x && y < p.y + p.h && y + h > p.y);
   for (let y = 0; y <= maxY; y += 1) {
     for (let x = 0; x + w <= cols; x += 1) {
       if (free(x, y)) return { x, y, w, h };
@@ -127,12 +114,12 @@ function firstFreeSlot(layout, w, h) {
   return { x: 0, y: maxY, w, h };
 }
 
-function widgetKind(meta, key = "") {
+function widgetKind(meta, key = '') {
   const k = key.toLowerCase();
-  if (meta?.sizes?.length === 1 && meta.sizes[0] === "small") return "stat";
-  if (/donut|mix|pie|availability/.test(k)) return "donut";
-  if (/trend|chart|bar|volume|variance|progress/.test(k)) return "chart";
-  return "list";
+  if (meta?.sizes?.length === 1 && meta.sizes[0] === 'small') return 'stat';
+  if (/donut|mix|pie|availability/.test(k)) return 'donut';
+  if (/trend|chart|bar|volume|variance|progress/.test(k)) return 'chart';
+  return 'list';
 }
 
 /**
@@ -145,11 +132,11 @@ function widgetKind(meta, key = "") {
  */
 function constraintsFor(meta, key) {
   const kind = widgetKind(meta, key);
-  if (kind === "stat") return { minW: 2, minH: 2, maxW: 6, maxH: 3 };
+  if (kind === 'stat') return { minW: 2, minH: 2, maxW: 6, maxH: 3 };
   const sizes = meta?.sizes || [];
-  if (sizes.length && !sizes.includes("medium") && !sizes.includes("small"))
+  if (sizes.length && !sizes.includes('medium') && !sizes.includes('small'))
     return { minW: 6, minH: 4 };
-  if (kind === "chart" || kind === "donut") return { minW: 4, minH: 3 };
+  if (kind === 'chart' || kind === 'donut') return { minW: 4, minH: 3 };
   return { minW: 3, minH: 3 };
 }
 
@@ -204,7 +191,6 @@ class WidgetBoundary extends React.Component {
     return { error };
   }
   componentDidCatch(error) {
-    // eslint-disable-next-line no-console
     console.warn(`[dashboard] widget ${this.props.name} crashed`, error);
   }
   render() {
@@ -223,15 +209,12 @@ class WidgetBoundary extends React.Component {
 function WidgetNotice({ title, text }) {
   return (
     <div className="h-full w-full inos-card p-5 flex flex-col">
-      <div
-        className="text-[14px] font-semibold truncate"
-        style={{ color: "var(--text)" }}
-      >
+      <div className="text-[14px] font-semibold truncate" style={{ color: 'var(--text)' }}>
         {title}
       </div>
       <div
         className="flex-1 flex flex-col items-center justify-center gap-2 text-center"
-        style={{ color: "var(--text-3)", fontSize: 12.5 }}
+        style={{ color: 'var(--text-3)', fontSize: 12.5 }}
       >
         <AlertTriangle size={18} />
         {text}
@@ -242,10 +225,10 @@ function WidgetNotice({ title, text }) {
 
 function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
   const Comp = WIDGET_COMPONENTS[item.key];
-  const name = meta?.name || item.key.split(".").pop().replace(/_/g, " ");
+  const name = meta?.name || item.key.split('.').pop().replace(/_/g, ' ');
   return (
     <div
-      className={`dash-item${isNew ? " is-new" : ""}`}
+      className={`dash-item${isNew ? ' is-new' : ''}`}
       data-testid={`widget-${item.key}`}
       data-grid-key={item.key}
     >
@@ -254,10 +237,7 @@ function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
           {Comp ? (
             <Comp />
           ) : (
-            <WidgetNotice
-              title={name}
-              text="This widget is no longer available."
-            />
+            <WidgetNotice title={name} text="This widget is no longer available." />
           )}
         </WidgetBoundary>
       </div>
@@ -301,16 +281,16 @@ function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
 /* ------------------------------------------------------------ widget library */
 
 function MiniPreview({ kind }) {
-  const g = "var(--brand)";
-  const s = "var(--sage)";
-  if (kind === "stat")
+  const g = 'var(--brand)';
+  const s = 'var(--sage)';
+  if (kind === 'stat')
     return (
       <svg width="44" height="30" viewBox="0 0 44 30" aria-hidden>
         <rect x="2" y="3" width="18" height="3" rx="1.5" fill={s} />
         <rect x="2" y="13" width="26" height="9" rx="2" fill={g} />
       </svg>
     );
-  if (kind === "donut")
+  if (kind === 'donut')
     return (
       <svg width="44" height="30" viewBox="0 0 44 30" aria-hidden>
         <circle cx="15" cy="15" r="10" fill="none" stroke={s} strokeWidth="5" />
@@ -319,7 +299,7 @@ function MiniPreview({ kind }) {
         <rect x="30" y="17" width="8" height="3" rx="1.5" fill={s} />
       </svg>
     );
-  if (kind === "chart")
+  if (kind === 'chart')
     return (
       <svg width="44" height="30" viewBox="0 0 44 30" aria-hidden>
         {[10, 17, 12, 22, 16, 25].map((h, i) => (
@@ -348,25 +328,25 @@ function MiniPreview({ kind }) {
 }
 
 const SIZE_LABEL = {
-  small: "Tile",
-  medium: "Half width",
-  large: "Half width, tall",
-  full: "Full width",
+  small: 'Tile',
+  medium: 'Half width',
+  large: 'Half width, tall',
+  full: 'Full width',
 };
 
 function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState("all");
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('all');
 
   useEffect(() => {
     if (open) {
-      setQ("");
-      setCat("all");
+      setQ('');
+      setCat('all');
     }
   }, [open]);
 
   const cats = useMemo(() => {
-    const present = new Set(library.map((w) => w.category || "Other"));
+    const present = new Set(library.map((w) => w.category || 'Other'));
     const ordered = CATEGORY_ORDER.filter((c) => present.has(c));
     present.forEach((c) => !ordered.includes(c) && ordered.push(c));
     return ordered;
@@ -375,11 +355,9 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
   const matches = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return library.filter((w) => {
-      if (cat !== "all" && (w.category || "Other") !== cat) return false;
+      if (cat !== 'all' && (w.category || 'Other') !== cat) return false;
       if (!needle) return true;
-      return `${w.name} ${w.description || ""} ${w.category || ""}`
-        .toLowerCase()
-        .includes(needle);
+      return `${w.name} ${w.description || ''} ${w.category || ''}`.toLowerCase().includes(needle);
     });
   }, [library, q, cat]);
 
@@ -389,11 +367,8 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
         .map((c) => ({
           cat: c,
           items: matches
-            .filter((w) => (w.category || "Other") === c)
-            .sort(
-              (a, b) =>
-                Number(activeKeys.has(a.key)) - Number(activeKeys.has(b.key)),
-            ),
+            .filter((w) => (w.category || 'Other') === c)
+            .sort((a, b) => Number(activeKeys.has(a.key)) - Number(activeKeys.has(b.key))),
         }))
         .filter((g) => g.items.length),
     [cats, matches, activeKeys],
@@ -407,34 +382,24 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
         side="right"
         className="w-full sm:w-[460px] sm:max-w-[460px] bg-white flex flex-col gap-0 p-0"
         data-testid="add-widget-drawer"
-        style={{ borderLeft: "1px solid var(--line)" }}
+        style={{ borderLeft: '1px solid var(--line)' }}
       >
         <SheetHeader className="px-5 pt-5 pb-4 text-left space-y-1">
-          <SheetTitle
-            className="text-[16px] font-bold"
-            style={{ color: "var(--text)" }}
-          >
+          <SheetTitle className="text-[16px] font-bold" style={{ color: 'var(--text)' }}>
             Widget library
           </SheetTitle>
-          <SheetDescription
-            className="text-[12.5px]"
-            style={{ color: "var(--text-3)" }}
-          >
+          <SheetDescription className="text-[12.5px]" style={{ color: 'var(--text-3)' }}>
             {available} of {library.length} {appName} widgets available to add
           </SheetDescription>
         </SheetHeader>
         <div className="px-5 pb-3 flex flex-col gap-3" data-testid="add-widget-search">
-          <SearchInput
-            value={q}
-            onChange={setQ}
-            placeholder="Search widgets…"
-          />
+          <SearchInput value={q} onChange={setQ} placeholder="Search widgets…" />
           <div className="dash-lib__chips">
             <button
               type="button"
               className="dash-lib__chip"
-              aria-pressed={cat === "all"}
-              onClick={() => setCat("all")}
+              aria-pressed={cat === 'all'}
+              onClick={() => setCat('all')}
             >
               All <em>{library.length}</em>
             </button>
@@ -446,17 +411,14 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
                 aria-pressed={cat === c}
                 onClick={() => setCat(c)}
               >
-                {c}{" "}
-                <em>
-                  {library.filter((w) => (w.category || "Other") === c).length}
-                </em>
+                {c} <em>{library.filter((w) => (w.category || 'Other') === c).length}</em>
               </button>
             ))}
           </div>
         </div>
         <div
           className="flex-1 min-h-0 overflow-y-auto px-5 pb-6"
-          style={{ borderTop: "1px solid var(--line)" }}
+          style={{ borderTop: '1px solid var(--line)' }}
         >
           {groups.map((g) => (
             <div key={g.cat}>
@@ -466,7 +428,7 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
                 return (
                   <div
                     key={w.key}
-                    className={`dash-lib__item${added ? " is-added" : ""}`}
+                    className={`dash-lib__item${added ? ' is-added' : ''}`}
                     data-testid={`widget-lib-${w.key}`}
                   >
                     <div className="dash-lib__preview">
@@ -474,9 +436,7 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="dash-lib__name">{w.name}</div>
-                      {w.description && (
-                        <div className="dash-lib__desc">{w.description}</div>
-                      )}
+                      {w.description && <div className="dash-lib__desc">{w.description}</div>}
                       <div className="dash-lib__meta">
                         <span>{SIZE_LABEL[w.defaultSize] || w.defaultSize}</span>
                         {w.locked_required && (
@@ -524,21 +484,20 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
 
 function DashboardSkeleton() {
   const tiles = [
-    { c: "span 3", h: 140 },
-    { c: "span 3", h: 140 },
-    { c: "span 3", h: 140 },
-    { c: "span 3", h: 140 },
-    { c: "span 6", h: 280 },
-    { c: "span 6", h: 280 },
+    { c: 'span 3', h: 140 },
+    { c: 'span 3', h: 140 },
+    { c: 'span 3', h: 140 },
+    { c: 'span 3', h: 140 },
+    { c: 'span 6', h: 280 },
+    { c: 'span 6', h: 280 },
   ];
   return (
     <div
       data-testid="dashboard-loading"
       style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+        display: 'grid',
+        gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
         gap: 16,
-        padding: "0 16px",
       }}
     >
       {tiles.map((t, i) => (
@@ -547,9 +506,9 @@ function DashboardSkeleton() {
           className="dash-skel p-5 flex flex-col gap-3"
           style={{ gridColumn: t.c, height: t.h }}
         >
-          <div className="dash-skel__bar" style={{ width: "45%" }} />
+          <div className="dash-skel__bar" style={{ width: '45%' }} />
           <div className="flex-1" />
-          <div className="dash-skel__bar" style={{ width: "30%", height: 22 }} />
+          <div className="dash-skel__bar" style={{ width: '30%', height: 22 }} />
         </div>
       ))}
     </div>
@@ -579,20 +538,15 @@ export default function AppDashboard({ appKey }) {
     isError: dashIsError,
     refetch: refetchDashboard,
   } = useGetDashboardQuery(appKey, { skip: !appKey });
-  const { data: lib, isLoading: libLoading } = useGetDashboardLibraryQuery(
-    appKey,
-    { skip: !appKey },
-  );
+  const { data: lib, isLoading: libLoading } = useGetDashboardLibraryQuery(appKey, {
+    skip: !appKey,
+  });
   const library = useMemo(() => lib?.widgets || [], [lib]);
-  const libraryByKey = useMemo(
-    () => Object.fromEntries(library.map((w) => [w.key, w])),
-    [library],
-  );
+  const libraryByKey = useMemo(() => Object.fromEntries(library.map((w) => [w.key, w])), [library]);
   const requiredKeys = useMemo(() => dash?.required_keys || [], [dash]);
 
   const [saveDashboard, { isLoading: saving }] = useSaveDashboardMutation();
-  const [resetDashboard, { isLoading: resetting }] =
-    useResetDashboardMutation();
+  const [resetDashboard, { isLoading: resetting }] = useResetDashboardMutation();
 
   const savedLayout = useMemo(() => dash?.layout || [], [dash]);
   const layout = editing ? draft : savedLayout;
@@ -604,12 +558,11 @@ export default function AppDashboard({ appKey }) {
         JSON.stringify([...baselineRef.current.hidden].sort()));
 
   const meta = APP_META[appKey];
-  const appName = meta?.name || "App";
-  const title = appKey === "boq" ? "Bill of Quantities" : meta?.name || "Dashboard";
+  const appName = meta?.name || 'App';
+  const title = appKey === 'boq' ? 'Bill of Quantities' : meta?.name || 'Dashboard';
   const cta = PRIMARY_CTA[appKey];
-  const breakpoint =
-    gridWidth >= BREAKPOINTS.lg ? "lg" : gridWidth >= BREAKPOINTS.md ? "md" : "sm";
-  const canArrange = breakpoint === "lg";
+  const breakpoint = gridWidth >= BREAKPOINTS.lg ? 'lg' : gridWidth >= BREAKPOINTS.md ? 'md' : 'sm';
+  const canArrange = breakpoint === 'lg';
 
   // Switching apps always leaves customise mode.
   useEffect(() => {
@@ -632,7 +585,7 @@ export default function AppDashboard({ appKey }) {
   // Track the grid's breakpoint from its own width (RGL only reports changes).
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(([entry]) => {
       setGridWidth(Math.floor(entry.contentRect.width));
     });
@@ -659,12 +612,12 @@ export default function AppDashboard({ appKey }) {
   // Deep link: /app?edit=1 (the "Edit Dashboard" menu item). Idempotent, so
   // StrictMode's double effect run is harmless.
   useEffect(() => {
-    if (sp.get("edit") !== "1" || !dash) return;
+    if (sp.get('edit') !== '1' || !dash) return;
     if (!editing) enterEdit();
     setSp(
       (prev) => {
         const next = new URLSearchParams(prev);
-        next.delete("edit");
+        next.delete('edit');
         return next;
       },
       { replace: true },
@@ -675,7 +628,7 @@ export default function AppDashboard({ appKey }) {
     const hadChanges = dirty;
     setEditing(false);
     setDrawer(false);
-    if (hadChanges) toast("Changes discarded");
+    if (hadChanges) toast('Changes discarded');
   }, [dirty]);
 
   const handleSave = useCallback(async () => {
@@ -692,7 +645,7 @@ export default function AppDashboard({ appKey }) {
     setDrawer(false);
     try {
       await saveDashboard({ appKey, layout: payload, hidden_keys: hidden }).unwrap();
-      toast.success("Dashboard saved");
+      toast.success('Dashboard saved');
     } catch (e) {
       baselineRef.current = {
         layout: compact(savedLayout),
@@ -702,10 +655,9 @@ export default function AppDashboard({ appKey }) {
       setDraftHidden(hidden);
       setEditing(true);
       const msg = e?.data?.message;
-      toast.error(
-        Array.isArray(msg) ? msg[0] : msg || "Couldn't save your layout",
-        { action: { label: "Retry", onClick: () => handleSaveRef.current?.() } },
-      );
+      toast.error(Array.isArray(msg) ? msg[0] : msg || "Couldn't save your layout", {
+        action: { label: 'Retry', onClick: () => handleSaveRef.current?.() },
+      });
     }
   }, [dirty, draft, draftHidden, saveDashboard, appKey, savedLayout, dash]);
   const handleSaveRef = useRef(handleSave);
@@ -716,16 +668,16 @@ export default function AppDashboard({ appKey }) {
     if (!editing) return undefined;
     const onKey = (e) => {
       if (drawer) return;
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         e.preventDefault();
         handleCancel();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSaveRef.current();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [editing, drawer, handleCancel]);
 
   // Warn before leaving the page with unsaved changes.
@@ -733,10 +685,10 @@ export default function AppDashboard({ appKey }) {
     if (!dirty) return undefined;
     const onBeforeUnload = (e) => {
       e.preventDefault();
-      e.returnValue = "";
+      e.returnValue = '';
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
   // Scroll a newly added widget into view and flash it.
@@ -745,7 +697,7 @@ export default function AppDashboard({ appKey }) {
     const t1 = setTimeout(() => {
       document
         .querySelector(`[data-grid-key="${CSS.escape(newKey)}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 260);
     const t2 = setTimeout(() => setNewKey(null), 1800);
     return () => {
@@ -758,7 +710,7 @@ export default function AppDashboard({ appKey }) {
     (current) => {
       // Only the desktop (12-col) arrangement is persisted; tablet/phone
       // layouts are derived from it.
-      if (!editing || breakpoint !== "lg") return;
+      if (!editing || breakpoint !== 'lg') return;
       setDraft((prev) => {
         const next = prev.map((item) => {
           const g = current.find((x) => x.i === item.key);
@@ -776,13 +728,11 @@ export default function AppDashboard({ appKey }) {
     if (!removed) return;
     setDraft((prev) => prev.filter((l) => l.key !== key));
     setDraftHidden((prev) => [...new Set([...prev, key])]);
-    toast(`Removed ${libraryByKey[key]?.name || "widget"}`, {
+    toast(`Removed ${libraryByKey[key]?.name || 'widget'}`, {
       action: {
-        label: "Undo",
+        label: 'Undo',
         onClick: () => {
-          setDraft((prev) =>
-            prev.some((l) => l.key === key) ? prev : [...prev, removed],
-          );
+          setDraft((prev) => (prev.some((l) => l.key === key) ? prev : [...prev, removed]));
           setDraftHidden((prev) => prev.filter((k) => k !== key));
         },
       },
@@ -812,9 +762,9 @@ export default function AppDashboard({ appKey }) {
       });
     setDraft(compact([...defaults, ...extras]));
     setDraftHidden([]);
-    toast("Default layout restored — save to keep it", {
+    toast('Default layout restored — save to keep it', {
       action: {
-        label: "Undo",
+        label: 'Undo',
         onClick: () => {
           setDraft(baselineRef.current.layout);
           setDraftHidden(baselineRef.current.hidden);
@@ -826,7 +776,7 @@ export default function AppDashboard({ appKey }) {
   const restoreDefaultNow = async () => {
     try {
       await resetDashboard(appKey).unwrap();
-      toast.success("Default layout restored");
+      toast.success('Default layout restored');
     } catch {
       toast.error("Couldn't restore the default layout");
     }
@@ -835,17 +785,13 @@ export default function AppDashboard({ appKey }) {
   const handleManualRefresh = () => {
     refetchDashboard();
     window.dispatchEvent(
-      new CustomEvent("bc:dashboard-refresh", {
+      new CustomEvent('bc:dashboard-refresh', {
         detail: { app: appKey, manual: true },
       }),
     );
-    toast.success("Dashboard refreshed");
   };
 
-  const layouts = useMemo(
-    () => deriveLayouts(layout, libraryByKey),
-    [layout, libraryByKey],
-  );
+  const layouts = useMemo(() => deriveLayouts(layout, libraryByKey), [layout, libraryByKey]);
 
   const loading = (dashLoading || libLoading) && !dash;
   const isEmpty = !loading && layout.length === 0;
@@ -854,7 +800,7 @@ export default function AppDashboard({ appKey }) {
     <div data-testid={`app-dashboard-${appKey}`} ref={wrapRef}>
       {/* Header */}
       <div
-        className="flex items-center justify-between mb-5 gap-3 flex-wrap px-4"
+        className="flex items-center justify-between mb-5 gap-3 flex-wrap"
         data-testid={`dashboard-header-${appKey}`}
       >
         <h1 title={title} className="inos-title truncate min-w-0" style={{ fontSize: 30 }}>
@@ -862,20 +808,20 @@ export default function AppDashboard({ appKey }) {
         </h1>
         {!editing && (
           <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
-            {["siteOperations", "build"].includes(appKey) && (
+            {['siteOperations', 'build'].includes(appKey) && (
               // Site Operations widgets follow ?project= (widgets/siteops useDash)
               <div
-                style={{ width: 240, maxWidth: "calc(100vw - 150px)" }}
+                style={{ width: 240, maxWidth: 'calc(100vw - 150px)' }}
                 data-testid="dashboard-project-filter"
               >
                 <ProjectPicker
-                  value={sp.get("project") || ""}
+                  value={sp.get('project') || ''}
                   onChange={(v) =>
                     setSp(
                       (prev) => {
                         const next = new URLSearchParams(prev);
-                        if (v) next.set("project", v);
-                        else next.delete("project");
+                        if (v) next.set('project', v);
+                        else next.delete('project');
                         return next;
                       },
                       { replace: true },
@@ -920,7 +866,7 @@ export default function AppDashboard({ appKey }) {
 
       {/* Customise toolbar */}
       {editing && (
-        <div className="dash-editbar mx-4" data-testid="dashboard-edit-bar">
+        <div className="dash-editbar" data-testid="dashboard-edit-bar">
           <div className="dash-editbar__text">
             <span className="inos-icon-tile" aria-hidden>
               <LayoutGrid size={16} />
@@ -929,8 +875,8 @@ export default function AppDashboard({ appKey }) {
               <span className="dash-editbar__title">Customising dashboard</span>
               <span className="dash-editbar__hint">
                 {canArrange
-                  ? "Drag a widget by its handle · resize from the bottom-right corner"
-                  : "Widen the window to move or resize widgets"}
+                  ? 'Drag a widget by its handle · resize from the bottom-right corner'
+                  : 'Widen the window to move or resize widgets'}
               </span>
             </div>
             {dirty && (
@@ -979,60 +925,56 @@ export default function AppDashboard({ appKey }) {
               disabled={saving}
               data-testid="dashboard-done-btn"
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? 'Saving…' : 'Save'}
             </Button>
           </div>
         </div>
       )}
 
       {dashIsError && !dash ? (
-        <div className="px-4">
-          <div className="inos-card" data-testid="dashboard-error">
-            <EmptyState
-              icon={AlertTriangle}
-              title="Couldn't load this dashboard"
-              text="Check your connection and try again."
-              action={
-                <Button variant="secondary" icon={RefreshCw} onClick={refetchDashboard}>
-                  Retry
-                </Button>
-              }
-            />
-          </div>
+        <div className="inos-card" data-testid="dashboard-error">
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load this dashboard"
+            text="Check your connection and try again."
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={refetchDashboard}>
+                Retry
+              </Button>
+            }
+          />
         </div>
       ) : loading ? (
         <DashboardSkeleton />
       ) : isEmpty ? (
-        <div className="px-4">
-          <div className="inos-card" data-testid="dashboard-empty">
-            <EmptyState
-              icon={LayoutGrid}
-              title={editing ? "No widgets yet" : "Your dashboard is empty"}
-              text={`Add widgets to see your ${appName} data at a glance.`}
-              action={
-                <div className="flex items-center justify-center gap-2 mt-2">
-                  <Button
-                    variant="primary"
-                    icon={Plus}
-                    onClick={() => {
-                      if (!editing) enterEdit();
-                      setDrawer(true);
-                    }}
-                  >
-                    Add widget
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    icon={RotateCcw}
-                    onClick={editing ? restoreDefaultDraft : restoreDefaultNow}
-                    disabled={resetting}
-                  >
-                    {resetting ? "Restoring…" : "Restore default layout"}
-                  </Button>
-                </div>
-              }
-            />
-          </div>
+        <div className="inos-card" data-testid="dashboard-empty">
+          <EmptyState
+            icon={LayoutGrid}
+            title={editing ? 'No widgets yet' : 'Your dashboard is empty'}
+            text={`Add widgets to see your ${appName} data at a glance.`}
+            action={
+              <div className="flex items-center justify-center gap-2 mt-2">
+                <Button
+                  variant="primary"
+                  icon={Plus}
+                  onClick={() => {
+                    if (!editing) enterEdit();
+                    setDrawer(true);
+                  }}
+                >
+                  Add widget
+                </Button>
+                <Button
+                  variant="secondary"
+                  icon={RotateCcw}
+                  onClick={editing ? restoreDefaultDraft : restoreDefaultNow}
+                  disabled={resetting}
+                >
+                  {resetting ? 'Restoring…' : 'Restore default layout'}
+                </Button>
+              </div>
+            }
+          />
         </div>
       ) : !gridWidth ? (
         <DashboardSkeleton />
@@ -1040,18 +982,19 @@ export default function AppDashboard({ appKey }) {
         <GridLayout
           key={breakpoint}
           width={gridWidth}
-          className={`dash-grid${ready ? " is-ready" : ""}${editing ? " is-editing" : ""}`}
+          className={`dash-grid${ready ? ' is-ready' : ''}${editing ? ' is-editing' : ''}`}
           layout={layouts[breakpoint]}
           cols={COLS[breakpoint]}
           rowHeight={ROW_HEIGHT}
           margin={MARGIN}
+          containerPadding={[0, MARGIN[1]]}
           compactType="vertical"
           useCSSTransforms
           isDraggable={editing && canArrange}
           isResizable={editing && canArrange}
           draggableHandle=".dash-drag-handle"
           draggableCancel=".dash-item__remove, .dash-item__lock"
-          resizeHandles={["se"]}
+          resizeHandles={['se']}
           onLayoutChange={onLayoutChange}
         >
           {layout.map((item) => (

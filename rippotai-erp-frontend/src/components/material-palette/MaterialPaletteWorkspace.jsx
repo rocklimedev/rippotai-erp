@@ -1,25 +1,65 @@
 import { useEffect, useId, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { useDispatch } from 'react-redux';
+import { Image, Layers, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Card, Field, Page, PageHeader, SelectInput, TextInput } from '@/components/inos';
+import {
+  Button,
+  Card,
+  Field,
+  Page,
+  PageHeader,
+  SelectInput,
+  TextInput,
+  prettyStatus,
+  toneFor,
+} from '@/components/inos';
+import { ReviewStatusPill } from '@/components/doc-list/review';
+import { documentHubApi, useGetSequenceRecordQuery } from '@/api/projects/document-hub.api';
 import PrivateImage from '@/components/PrivateImage';
 import { useAccess } from '@/hooks/use-permission';
 import api from '@/lib/api';
 import { useProjectsList } from '@/components/projects/upload-docs/uploadDocs';
 import { useGetMaterialsQuery } from '@/api/procuerment/material-master.api';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { appConfirm, appPrompt } from '@/lib/app-dialog';
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import MaterialPaletteButton from './MaterialPaletteButton';
+import '@/components/procurement-sheet/procurement-sheet.css';
 import './material-palette-workspace.css';
 
 const fields = [
   ['name', 'Material name', 255],
-  ['placement', 'Wall, ceiling or direction', 100],
+  ['placement', 'Location', 100],
   ['brand', 'Brand', 150],
   ['code', 'Material code', 80],
   ['area', 'Area (sq ft)', 40],
   ['quantity', 'Quantity', 40],
   ['price', 'Price', 40],
 ];
+
+const imageFields = [
+  ['locationImage', 'Location image'],
+  ['materialImage', 'Material image'],
+];
+const money = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2,
+});
+
+function lineAmount({ quantity, price }) {
+  const number = (value) => {
+    const clean = String(value ?? '')
+      .trim()
+      .replace(/^₹\s*/, '');
+    if (!/^(?:\d+|\d{1,3}(?:,\d{2,3})+)(?:\.\d+)?$|^\.\d+$/.test(clean)) return null;
+    return Number(clean.replaceAll(',', ''));
+  };
+  const qty = number(quantity);
+  const rate = number(price);
+  return qty !== null && rate !== null && Number.isFinite(qty * rate) ? qty * rate : null;
+}
 
 function MaterialMasterPicker({ disabled, onSelect }) {
   const id = useId();
@@ -90,11 +130,16 @@ function MaterialMasterPicker({ disabled, onSelect }) {
 }
 
 function PaletteEditor({ projectId }) {
+  const dispatch = useDispatch();
+  const { currentData } = useGetSequenceRecordQuery({ projectId, key: 'material-palette' });
+  const palette = currentData?.['material-palette']?.latest;
   const { can } = useAccess();
   const canEdit = can('documents', 'update');
   const endpoint = `/v1/material-palettes/${projectId}`;
   const [spaces, setSpaces] = useState(null);
   const [images, setImages] = useState({});
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [rowIndex, setRowIndex] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -152,10 +197,20 @@ function PaletteEditor({ projectId }) {
 
   async function save(event) {
     event.preventDefault();
+    if (busy || !canEdit || !dirty) return;
+    const incomplete = spaces.findIndex(
+      (space) => !space.name.trim() || space.materials.some((material) => !material.name?.trim()),
+    );
+    if (incomplete !== -1) {
+      setActiveIndex(incomplete);
+      setError('Enter a name for every space and material before saving.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
       await api.put(endpoint, { spaces });
+      dispatch(documentHubApi.util.invalidateTags([{ type: 'DocumentHub', id: projectId }]));
       setDirty(false);
       toast.success('Material palette saved');
     } catch (err) {
@@ -165,167 +220,303 @@ function PaletteEditor({ projectId }) {
     }
   }
 
+  async function nameSpace(rename) {
+    const input = await appPrompt(
+      rename ? 'Rename space' : 'Name the new space',
+      rename ? spaces[activeIndex].name : '',
+    );
+    if (input === null) return;
+    const name = input.trim();
+    if (
+      !name ||
+      name.length > 70 ||
+      spaces.some(
+        (space, index) =>
+          (!rename || index !== activeIndex) &&
+          space.name.trim().toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      toast.error('Enter a unique space name of up to 70 characters.');
+      return;
+    }
+    if (rename) {
+      changeSpace(activeIndex, (space) => ({ ...space, name }));
+    } else {
+      setActiveIndex(spaces.length);
+      setSpaces((current) => [...current, { name, materials: [] }]);
+      setDirty(true);
+    }
+  }
+
   if (!spaces) return error ? <p role="alert">{error}</p> : <p role="status">Loading palette…</p>;
 
   const materialCount = spaces.reduce((total, space) => total + space.materials.length, 0);
+  const space = spaces[activeIndex] ?? spaces[0];
+  const selectedMaterial = space.materials[rowIndex];
+  const amounts = space.materials.map(lineAmount);
+  const total = amounts.reduce((sum, amount) => sum + (amount ?? 0), 0);
+  const addMaterial = () =>
+    changeSpace(activeIndex, (current) => ({
+      ...current,
+      materials: [...current.materials, { name: '' }],
+    }));
   return (
     <form className="material-palette-editor" onSubmit={save}>
       <div className="material-palette-actions">
-        {canEdit && (
-          <>
-            <Button
-              type="button"
-              icon={Plus}
-              disabled={busy || spaces.length >= 50}
-              onClick={() => {
-                setSpaces((current) => [...current, { name: '', materials: [] }]);
-                setDirty(true);
-              }}
-            >
-              Add space
-            </Button>
+        {palette && (
+          <ReviewStatusPill
+            state={palette.review_state}
+            status={palette.status}
+            prettyStatus={prettyStatus}
+            toneFor={toneFor}
+          />
+        )}
+        <div className="material-palette-actions material-palette-document-actions">
+          <MaterialPaletteButton
+            projectId={projectId}
+            disabled={busy || dirty || !materialCount}
+            loadPalette={async () => (await api.get(endpoint)).data}
+          />
+          {canEdit && (
             <Button type="submit" variant="primary" icon={Save} disabled={busy || !dirty}>
               Save palette
             </Button>
-          </>
-        )}
-        <MaterialPaletteButton
-          projectId={projectId}
-          disabled={busy || dirty || !materialCount}
-          loadPalette={async () => (await api.get(endpoint)).data}
-        />
-        {dirty && <span role="status">Save changes before exporting.</span>}
+          )}
+        </div>
       </div>
+      {dirty && (
+        <p className="mps-muted" role="status">
+          Save changes before exporting.
+        </p>
+      )}
       {error && <p role="alert">{Array.isArray(error) ? error.join(' ') : error}</p>}
-      {spaces.map((space, spaceIndex) => (
-        <Card key={spaceIndex}>
-          <div className="material-palette-actions">
-            {spaceIndex === 0 ? (
-              <h2>Common materials</h2>
-            ) : (
-              <Field label="Space name">
-                <TextInput
-                  aria-label={`Space ${spaceIndex} name`}
-                  required
-                  maxLength={70}
-                  value={space.name}
-                  disabled={!canEdit || busy}
-                  onChange={(event) =>
-                    changeSpace(spaceIndex, (current) => ({ ...current, name: event.target.value }))
-                  }
-                  placeholder="e.g. Living room"
-                />
-              </Field>
+      <Card
+        className="mps-sheet"
+        title="Material Palette Items"
+        actions={
+          canEdit && (
+            <Button
+              size="sm"
+              icon={Layers}
+              disabled={busy || spaces.length >= 50}
+              onClick={() => nameSpace(false)}
+            >
+              Add space
+            </Button>
+          )
+        }
+      >
+        <div className="mps-tabs material-palette-tabs" role="group" aria-label="Palette spaces">
+          {spaces.map((entry, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`mps-tab ${index === activeIndex ? 'is-active' : ''}`}
+              aria-pressed={index === activeIndex}
+              disabled={busy}
+              onClick={() => setActiveIndex(index)}
+            >
+              <span>{entry.name}</span>
+              <span className="mps-tab__count">{entry.materials.length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mps-sheetbar">
+          <div>
+            <strong>{space.name}</strong>
+            <span className="mps-muted">
+              {' · '}
+              {space.materials.length} {space.materials.length === 1 ? 'item' : 'items'}
+              {amounts.some((amount) => amount !== null) && ` · ${money.format(total)}`}
+            </span>
+          </div>
+          {canEdit && activeIndex > 0 && (
+            <div className="material-palette-actions">
+              <Button size="sm" icon={Pencil} disabled={busy} onClick={() => nameSpace(true)}>
+                Rename
+              </Button>
+              <DestructiveActionMenu
+                label="Remove space"
+                disabled={busy}
+                onSelect={async () => {
+                  const approved = await appConfirm(
+                    `Remove ${space.name} and its materials from the palette?`,
+                    { title: 'Remove space?', confirmLabel: 'Remove space', tone: 'danger' },
+                  );
+                  if (!approved) return;
+                  setSpaces((current) => current.filter((_, index) => index !== activeIndex));
+                  setActiveIndex(activeIndex - 1);
+                  setDirty(true);
+                }}
+              />
+            </div>
+          )}
+        </div>
+        <div
+          className="material-palette-grid inos-table-wrap--stacked"
+          role="region"
+          aria-label={`Materials in ${space.name}`}
+          tabIndex={0}
+        >
+          <table className="mps-table material-palette-table inos-table--stacked" role="table">
+            <thead>
+              <tr className="mps-table__head">
+                <th scope="col" className="mps-c">
+                  #
+                </th>
+                {fields.map(([key, label]) => (
+                  <th key={key} scope="col" className="mps-c">
+                    {label}
+                  </th>
+                ))}
+                <th scope="col" className="mps-c is-num">
+                  Amount
+                </th>
+                <th scope="col" className="mps-c">
+                  Details
+                </th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {!space.materials.length && (
+                <tr role="row">
+                  <td colSpan={fields.length + 3} className="mps-c mps-empty inos-table__record">
+                    No materials in this space yet.
+                  </td>
+                </tr>
+              )}
+              {space.materials.map((material, index) => (
+                <tr key={index} className="mps-row" role="row">
+                  <td className="mps-c mps-sno inos-table__record">Material {index + 1}</td>
+                  {fields.map(([key, label, maxLength]) => (
+                    <td
+                      key={key}
+                      data-column-label={label}
+                      className={`mps-c material-palette-cell material-palette-cell--${key}`}
+                    >
+                      {canEdit ? (
+                        <TextInput
+                          aria-label={`${label} for material ${index + 1}`}
+                          maxLength={maxLength}
+                          value={material[key] ?? ''}
+                          disabled={busy}
+                          onChange={(event) =>
+                            changeMaterial(activeIndex, index, key, event.target.value)
+                          }
+                        />
+                      ) : (
+                        material[key] || '—'
+                      )}
+                    </td>
+                  ))}
+                  <td className="mps-c material-palette-amount" data-column-label="Amount">
+                    {amounts[index] === null ? '—' : money.format(amounts[index])}
+                  </td>
+                  <td className="mps-c inos-table__actions">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={Image}
+                      aria-label={`Open details for material ${index + 1}`}
+                      disabled={
+                        busy || (!canEdit && !imageFields.some(([key]) => images[material[key]]))
+                      }
+                      onClick={() => setRowIndex(index)}
+                    >
+                      Details
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+              {canEdit && (
+                <tr role="row">
+                  <td colSpan={fields.length + 3} className="mps-c inos-table__record">
+                    <Button
+                      size="sm"
+                      icon={Plus}
+                      disabled={busy || space.materials.length >= 50 || materialCount >= 120}
+                      onClick={addMaterial}
+                    >
+                      Add material
+                    </Button>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      {selectedMaterial && (
+        <Dialog open onOpenChange={(open) => !open && !busy && setRowIndex(null)}>
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{selectedMaterial.name || 'Material details'}</DialogTitle>
+            </DialogHeader>
+            {canEdit && can('materials', 'read') && (
+              <MaterialMasterPicker
+                disabled={busy}
+                onSelect={(details) => updateMaterial(activeIndex, rowIndex, details)}
+              />
             )}
-            {canEdit && spaceIndex > 0 && (
+            {error && <p role="alert">{Array.isArray(error) ? error.join(' ') : error}</p>}
+            <div className="material-palette-fields">
+              {imageFields.map(([key, label]) => (
+                <div className="material-palette-image" key={key}>
+                  <strong>{label}</strong>
+                  {images[selectedMaterial[key]] && (
+                    <PrivateImage src={images[selectedMaterial[key]]} alt={label} />
+                  )}
+                  {!canEdit && !images[selectedMaterial[key]] && (
+                    <p className="mps-muted">No image</p>
+                  )}
+                  {canEdit && (
+                    <label>
+                      <span className="sr-only">{label}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                        disabled={busy}
+                        onChange={(event) => {
+                          const file = event.target.files[0];
+                          event.target.value = '';
+                          uploadImage(file, activeIndex, rowIndex, key);
+                        }}
+                      />
+                    </label>
+                  )}
+                  {canEdit && selectedMaterial[key] && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => changeMaterial(activeIndex, rowIndex, key, '')}
+                      disabled={busy}
+                    >
+                      Remove {label.toLowerCase()}
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {canEdit && (
               <Button
-                type="button"
+                size="sm"
+                variant="danger"
                 icon={Trash2}
                 disabled={busy}
                 onClick={() => {
-                  setSpaces((current) => current.filter((_, index) => index !== spaceIndex));
-                  setDirty(true);
+                  changeSpace(activeIndex, (current) => ({
+                    ...current,
+                    materials: current.materials.filter((_, index) => index !== rowIndex),
+                  }));
+                  setRowIndex(null);
                 }}
               >
-                Remove space
+                Remove material
               </Button>
             )}
-          </div>
-          {space.materials.map((material, materialIndex) => (
-            <fieldset className="material-palette-material" key={materialIndex}>
-              <legend>{material.name || 'New material'}</legend>
-              {canEdit && can('materials', 'read') && (
-                <MaterialMasterPicker
-                  disabled={busy}
-                  onSelect={(details) => updateMaterial(spaceIndex, materialIndex, details)}
-                />
-              )}
-              <div className="material-palette-fields">
-                {fields.map(([key, label, maxLength]) => (
-                  <Field key={key} label={label}>
-                    <TextInput
-                      aria-label={label}
-                      required={key === 'name'}
-                      maxLength={maxLength}
-                      value={material[key] ?? ''}
-                      disabled={!canEdit || busy}
-                      onChange={(event) =>
-                        changeMaterial(spaceIndex, materialIndex, key, event.target.value)
-                      }
-                    />
-                  </Field>
-                ))}
-              </div>
-              <div className="material-palette-fields">
-                {[
-                  ['locationImage', 'Location image'],
-                  ['materialImage', 'Material image'],
-                ].map(([key, label]) => (
-                  <div key={key}>
-                    {images[material[key]] && (
-                      <PrivateImage src={images[material[key]]} alt={label} />
-                    )}
-                    {canEdit && (
-                      <label>
-                        {label}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/gif,image/webp"
-                          disabled={busy}
-                          onChange={(event) => {
-                            const file = event.target.files[0];
-                            event.target.value = '';
-                            uploadImage(file, spaceIndex, materialIndex, key);
-                          }}
-                        />
-                      </label>
-                    )}
-                    {canEdit && material[key] && (
-                      <Button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => changeMaterial(spaceIndex, materialIndex, key, '')}
-                      >
-                        Remove {label.toLowerCase()}
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {canEdit && (
-                <Button
-                  type="button"
-                  icon={Trash2}
-                  disabled={busy}
-                  onClick={() =>
-                    changeSpace(spaceIndex, (current) => ({
-                      ...current,
-                      materials: current.materials.filter((_, i) => i !== materialIndex),
-                    }))
-                  }
-                >
-                  Remove material
-                </Button>
-              )}
-            </fieldset>
-          ))}
-          {canEdit && (
-            <Button
-              type="button"
-              icon={Plus}
-              disabled={busy || space.materials.length >= 50 || materialCount >= 120}
-              onClick={() =>
-                changeSpace(spaceIndex, (current) => ({
-                  ...current,
-                  materials: [...current.materials, { name: '' }],
-                }))
-              }
-            >
-              Add material
-            </Button>
-          )}
-        </Card>
-      ))}
+          </DialogContent>
+        </Dialog>
+      )}
     </form>
   );
 }

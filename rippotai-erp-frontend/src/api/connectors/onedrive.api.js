@@ -1,4 +1,4 @@
-import { baseApi } from "../../store/baseApi";
+import { baseApi } from '../../store/baseApi';
 
 export const onedriveApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -9,15 +9,15 @@ export const onedriveApi = baseApi.injectEndpoints({
     // { configured, connected, connectUrl } — never errors, drives the
     // "Connect OneDrive" state in the file manager.
     getOneDriveStatus: builder.query({
-      query: () => ({ url: "/onedrive/status" }),
-      providesTags: ["OneDrive"],
+      query: () => ({ url: '/onedrive/status' }),
+      providesTags: ['OneDrive'],
     }),
 
     getOneDrive: builder.query({
       query: () => ({
-        url: "/onedrive",
+        url: '/onedrive',
       }),
-      providesTags: ["OneDrive"],
+      providesTags: ['OneDrive'],
     }),
 
     // =========================
@@ -25,13 +25,13 @@ export const onedriveApi = baseApi.injectEndpoints({
     // =========================
 
     getOneDriveFiles: builder.query({
-      query: (folderPath = "root") => ({
-        url: "/onedrive/files",
+      query: (folderPath = 'root') => ({
+        url: '/onedrive/files',
         params: {
           folderPath,
         },
       }),
-      providesTags: ["OneDriveFiles"],
+      providesTags: ['OneDriveFiles'],
     }),
 
     // =========================
@@ -42,7 +42,7 @@ export const onedriveApi = baseApi.injectEndpoints({
       query: (itemId) => ({
         url: `/onedrive/files/${itemId}`,
       }),
-      providesTags: ["OneDriveFiles"],
+      providesTags: ['OneDriveFiles'],
     }),
 
     // =========================
@@ -54,7 +54,7 @@ export const onedriveApi = baseApi.injectEndpoints({
         url: `/onedrive/files/${itemId}/download`,
         responseHandler: async (response) => {
           if (!response.ok) {
-            throw new Error("Failed to download file");
+            throw new Error('Failed to download file');
           }
 
           return response.blob();
@@ -67,21 +67,21 @@ export const onedriveApi = baseApi.injectEndpoints({
     // =========================
 
     uploadOneDriveFile: builder.mutation({
-      query: ({ file, folderPath = "root" }) => {
+      query: ({ file, folderPath = 'root' }) => {
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
-          url: "/onedrive/upload",
-          method: "POST",
+          url: '/onedrive/upload',
+          method: 'POST',
           params: {
             folderPath,
           },
           body: formData,
         };
       },
-      invalidatesTags: ["OneDriveFiles", "OneDrive"],
+      invalidatesTags: ['OneDriveFiles', 'OneDrive'],
     }),
 
     // =========================
@@ -89,21 +89,21 @@ export const onedriveApi = baseApi.injectEndpoints({
     // =========================
 
     uploadLargeOneDriveFile: builder.mutation({
-      query: ({ file, folderPath = "root" }) => {
+      query: ({ file, folderPath = 'root' }) => {
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append('file', file);
 
         return {
-          url: "/onedrive/upload-large",
-          method: "POST",
+          url: '/onedrive/upload-large',
+          method: 'POST',
           params: {
             folderPath,
           },
           body: formData,
         };
       },
-      invalidatesTags: ["OneDriveFiles", "OneDrive"],
+      invalidatesTags: ['OneDriveFiles', 'OneDrive'],
     }),
 
     // =========================
@@ -111,15 +111,15 @@ export const onedriveApi = baseApi.injectEndpoints({
     // =========================
 
     createOneDriveFolder: builder.mutation({
-      query: ({ folderName, parentPath = "root" }) => ({
-        url: "/onedrive/folders",
-        method: "POST",
+      query: ({ folderName, parentPath = 'root' }) => ({
+        url: '/onedrive/folders',
+        method: 'POST',
         params: {
           parentPath,
           folderName,
         },
       }),
-      invalidatesTags: ["OneDriveFiles", "OneDrive"],
+      invalidatesTags: ['OneDriveFiles', 'OneDrive'],
     }),
 
     // =========================
@@ -129,9 +129,9 @@ export const onedriveApi = baseApi.injectEndpoints({
     deleteOneDriveFile: builder.mutation({
       query: (itemId) => ({
         url: `/onedrive/files/${itemId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
-      invalidatesTags: ["OneDriveFiles", "OneDrive"],
+      invalidatesTags: ['OneDriveFiles', 'OneDrive'],
     }),
   }),
 

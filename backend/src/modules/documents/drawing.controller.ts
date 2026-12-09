@@ -1,9 +1,5 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
-import { ApprovalPolicyService } from '../doc-flow/approval-policy.service';
-import {
-  downloadDisposition,
-  projectDownloadName,
-} from '@/common/download-name';
+import { downloadDisposition } from '@/common/download-name';
 import {
   BadRequestException,
   Body,
@@ -31,10 +27,7 @@ import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 
 @Controller('drawings')
 export class DrawingsController {
-  constructor(
-    private readonly drawingsService: DrawingsService,
-    private readonly approvalPolicy: ApprovalPolicyService,
-  ) {}
+  constructor(private readonly drawingsService: DrawingsService) {}
 
   @RequirePermission('drawings:create')
   @Post()
@@ -67,12 +60,22 @@ export class DrawingsController {
     @Query('phaseCode') phaseCode: string | undefined,
     @Query('inline') inline: string | undefined,
     @Res() res: Response,
+    @Query('construction') construction?: string,
   ) {
     if (Boolean(documentTypeId) === Boolean(phaseCode)) {
       throw new BadRequestException('Choose one drawing category or phase');
     }
+    if (construction === '1' && !phaseCode) {
+      throw new BadRequestException(
+        'Choose the working drawings phase for a For Construction docket',
+      );
+    }
     const { buffer, filename } = phaseCode
-      ? await this.drawingsService.buildPhaseDocket(projectId, phaseCode)
+      ? await this.drawingsService.buildPhaseDocket(
+          projectId,
+          phaseCode,
+          construction === '1',
+        )
       : await this.drawingsService.buildDocket(projectId, documentTypeId!);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
@@ -93,6 +96,15 @@ export class DrawingsController {
   @Post(':id/approve')
   approve(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
     return this.drawingsService.approveUploaded(id, req.user.id);
+  }
+
+  @RequirePermission('documents:approve')
+  @Post(':id/revisions/:revisionId/issue-for-construction')
+  issueForConstruction(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revisionId', ParseUUIDPipe) revisionId: string,
+  ) {
+    return this.drawingsService.issueForConstruction(id, revisionId);
   }
 
   @RequirePermission('drawings:update')
@@ -122,14 +134,13 @@ export class DrawingsController {
     @UploadedFile() file: Express.Multer.File,
     @Req() req: any,
   ) {
-    if (
-      String(dto.status).toLowerCase() === 'approved' ||
-      String(dto.status).toLowerCase() === 'rejected'
-    )
-      await this.approvalPolicy.assertDecision(req.user, 'drawing', id);
-    return this.drawingsService.addRevision(id, req.user?.id
-      ? { ...dto, uploadedBy: req.user.id, uploadedByName: req.user.name }
-      : dto, file);
+    return this.drawingsService.addRevision(
+      id,
+      req.user?.id
+        ? { ...dto, uploadedBy: req.user.id, uploadedByName: req.user.name }
+        : dto,
+      file,
+    );
   }
 
   @RequirePermission('drawings:read')
@@ -153,19 +164,9 @@ export class DrawingsController {
     }
 
     if (res.destroyed || res.writableEnded) return;
-    const project = await this.drawingsService.projectName(drawing.projectId);
-    if (res.destroyed || res.writableEnded) return;
     res.setHeader(
       'Content-Disposition',
-      downloadDisposition(
-        projectDownloadName({
-          project,
-          document: drawing.title || revision.filename || drawing.drawingNumber,
-          date: revision.issueDate || revision.createdAt,
-          version: revision.revision,
-          source: revision.filename || revision.storageFilename,
-        }),
-      ),
+      downloadDisposition(revision.filename || drawing.title || 'Drawing'),
     );
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('Content-Type', revision.mime ?? 'application/octet-stream');

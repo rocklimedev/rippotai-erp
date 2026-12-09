@@ -22,6 +22,28 @@ export class DocumentReviewsController {
   ) {}
 
   @RequirePermission('documents:read')
+  @Get('comments/:type/:id')
+  comments(
+    @Req() req: any,
+    @Param('type') type: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.flow.listComments(req.user, type, id);
+  }
+
+  @RequirePermission('documents:read')
+  @Post('comments/:type/:id')
+  comment(
+    @Req() req: any,
+    @Param('type') type: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('comment') comment: unknown,
+    @Body('parent_id') parentId?: unknown,
+  ) {
+    return this.flow.addComment(req.user, type, id, comment, parentId);
+  }
+
+  @RequirePermission('documents:read')
   @Get()
   list(
     @Req() req: any,

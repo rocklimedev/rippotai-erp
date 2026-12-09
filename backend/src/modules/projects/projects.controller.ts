@@ -54,6 +54,7 @@ export class ProjectsController {
     @Query('includeArchived') includeArchived?: string,
     @Query('includeDeleted') includeDeleted?: string,
     @Query('client_id') clientId?: string,
+    @Query('view') view?: string,
   ) {
     let parsedStatus: ProjectStatus | undefined;
 
@@ -71,6 +72,7 @@ export class ProjectsController {
       includeArchived: includeArchived === 'true',
       includeDeleted: includeDeleted === 'true',
       client_id: clientId,
+      optionsOnly: view === 'options',
     });
   }
 

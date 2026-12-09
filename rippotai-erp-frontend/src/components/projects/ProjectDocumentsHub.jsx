@@ -3,12 +3,23 @@
 // Revisions / Download.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, CloudUpload, Download, Eye, FilePlus2, FileText, History, List } from 'lucide-react';
-import { Button, Card, Pill, StatusPill } from '@/components/inos';
+import {
+  ArrowUpRight,
+  CloudUpload,
+  Download,
+  Eye,
+  FilePlus2,
+  FileText,
+  History,
+  List,
+} from 'lucide-react';
+import { Button, Card, Pill, StatusPill, prettyStatus, toneFor } from '@/components/inos';
 import { useGetDocumentHubQuery } from '@/api/projects/document-hub.api';
 import { useAccess } from '@/hooks/use-permission';
 import { PRE_DESIGN_SLOTS, PROJECT_DOCUMENTS, UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
 import { canUseDocumentRoute } from '@/lib/permissions';
+import { isPreDesignSlotReady, projectDocumentStatus } from '@/lib/project-document-status';
+import { ReviewStatusPill } from '@/components/doc-list/review';
 import { formatDay, openRow, uploadVersionTerm, useFlowTypes } from './upload-docs/uploadDocs';
 import UploadDocModal from './upload-docs/UploadDocModal';
 import RevisionsModal from './upload-docs/RevisionsModal';
@@ -67,9 +78,9 @@ export default function ProjectDocumentsHub({ project }) {
   const rows = PROJECT_DOCUMENTS.map((doc) => {
     if (doc.kind === 'stage') {
       const openPath = doc.stagePath(project.id);
-      const slots = PRE_DESIGN_SLOTS.filter((slot) => hub[slot.key]);
-      if (!can(openPath) || !slots.length) return null;
-      const done = slots.filter((s) => hub[s.key]?.count).length;
+      const slots = PRE_DESIGN_SLOTS;
+      if (!can(openPath) || !slots.some((slot) => hub[slot.key])) return null;
+      const done = slots.filter((s) => isPreDesignSlotReady(hub[s.key]?.latest)).length;
       const last = slots
         .map((s) => hub[s.key]?.latest?.updated_at)
         .filter(Boolean)
@@ -89,7 +100,12 @@ export default function ProjectDocumentsHub({ project }) {
     const latest = entry.latest;
     const single = doc.kind === 'upload' && doc.typeCodes && doc.target !== 'DRAWING';
     const detail =
-      latest && (single ? `/projects/documents/${latest.id}` : doc.viewPath?.(latest.id));
+      latest &&
+      (latest.workspace
+        ? `/design/material-palette/${project.id}/workspace`
+        : single
+          ? `/projects/documents/${latest.id}`
+          : doc.viewPath?.(latest.id));
     const list = listPath(doc);
     const openPath = (doc.kind === 'register' ? [list, detail] : [detail, list]).find(can);
     if (!openPath) return null;
@@ -102,7 +118,7 @@ export default function ProjectDocumentsHub({ project }) {
           ? /^v/i.test(String(latest.version))
             ? String(latest.version).toUpperCase()
             : `V${latest.version}`
-          : latest
+          : latest && !latest.workspace
             ? 'V1'
             : '—';
     return {
@@ -112,7 +128,7 @@ export default function ProjectDocumentsHub({ project }) {
       latest,
       exists: entry.count > 0,
       version,
-      status: latest?.status,
+      status: projectDocumentStatus(latest),
       updated: latest?.updated_at,
     };
   }).filter(Boolean);
@@ -157,7 +173,10 @@ export default function ProjectDocumentsHub({ project }) {
                   access.can(doc.target === 'DRAWING' ? 'drawings' : 'documents', 'update'));
               const single = doc.kind === 'upload' && doc.typeCodes && doc.target !== 'DRAWING';
               const row =
-                single && latest && can(`/projects/documents/${latest.id}`)
+                single &&
+                latest?.has_file &&
+                !latest.workspace &&
+                can(`/projects/documents/${latest.id}`)
                   ? hubRow(doc, entry, project)
                   : null;
               return (
@@ -173,7 +192,14 @@ export default function ProjectDocumentsHub({ project }) {
                   <td className="tabular">{isLoading ? '…' : r.version}</td>
                   <td>
                     {r.exists ? (
-                      r.status ? (
+                      latest?.review_state ? (
+                        <ReviewStatusPill
+                          state={latest.review_state}
+                          status={latest.status}
+                          prettyStatus={prettyStatus}
+                          toneFor={toneFor}
+                        />
+                      ) : r.status ? (
                         <StatusPill status={String(r.status).toLowerCase()} size="sm" />
                       ) : (
                         <Pill tone="ok" size="sm">
@@ -220,13 +246,15 @@ export default function ProjectDocumentsHub({ project }) {
                           onClick={() => nav(doc.createPath(project.id))}
                         />
                       )}
-                      {uploadConfig?.hasTemplates && can(listPath(doc)) && access.can('documents', 'read') && (
-                        <IconBtn
-                          icon={Download}
-                          label="Download template"
-                          onClick={() => setTemplateConfig(uploadConfig)}
-                        />
-                      )}
+                      {uploadConfig?.hasTemplates &&
+                        can(listPath(doc)) &&
+                        access.can('documents', 'read') && (
+                          <IconBtn
+                            icon={Download}
+                            label="Download template"
+                            onClick={() => setTemplateConfig(uploadConfig)}
+                          />
+                        )}
                       {doc.kind === 'upload' && uploadAllowed && !r.exists && (
                         <Button
                           variant="primary"
@@ -241,7 +269,11 @@ export default function ProjectDocumentsHub({ project }) {
                       {doc.kind === 'upload' && uploadAllowed && r.exists && (
                         <IconBtn
                           icon={CloudUpload}
-                          label={`Upload new ${uploadVersionTerm(uploadConfig).toLowerCase()}`}
+                          label={
+                            latest?.workspace
+                              ? 'Upload palette file'
+                              : `Upload new ${uploadVersionTerm(uploadConfig).toLowerCase()}`
+                          }
                           onClick={() => setUpload({ doc, existing: row })}
                           data-testid={`hub-upload-${doc.key}`}
                         />
@@ -295,8 +327,20 @@ export default function ProjectDocumentsHub({ project }) {
           onDone={() => setUpload(null)}
         />
       )}
-      {revisions && <RevisionsModal row={revisions} versionTerm={revisions.versionTerm} onClose={() => setRevisions(null)} />}
-      {templateConfig && <ContractTemplateModal cfg={templateConfig} projectId={project.id} onClose={() => setTemplateConfig(null)} />}
+      {revisions && (
+        <RevisionsModal
+          row={revisions}
+          versionTerm={revisions.versionTerm}
+          onClose={() => setRevisions(null)}
+        />
+      )}
+      {templateConfig && (
+        <ContractTemplateModal
+          cfg={templateConfig}
+          projectId={project.id}
+          onClose={() => setTemplateConfig(null)}
+        />
+      )}
     </Card>
   );
 }

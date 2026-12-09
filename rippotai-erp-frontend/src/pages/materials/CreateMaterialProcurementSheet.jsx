@@ -909,7 +909,7 @@ export default function CreateMaterialProcurementSheet() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-lg border" role="region" aria-label="Material rows" tabIndex={0}>
             <table className="w-full min-w-[1450px] border-collapse text-sm">
               <thead>
                 <tr className="border-b bg-muted/50">
@@ -957,7 +957,9 @@ export default function CreateMaterialProcurementSheet() {
                     <th className="min-w-[130px] px-3 py-3 text-left font-medium">Amount</th>
                   </ProcurementColumns>
 
-                  <th className="w-16 px-3 py-3" />
+                  <th scope="col" className="w-16 px-3 py-3 max-lg:sticky max-lg:right-0 max-lg:z-10 max-lg:bg-background">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
 
@@ -1200,11 +1202,12 @@ export default function CreateMaterialProcurementSheet() {
 
                       {/* DELETE */}
 
-                      <td className="px-2 py-2">
+                      <td className="px-2 py-2 max-lg:sticky max-lg:right-0 max-lg:z-10 max-lg:bg-background">
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
+                          aria-label={`Remove material row ${rowIndex + 1}`}
                           disabled={busy}
                           onClick={() => removeItem(index)}
                           className="text-destructive hover:text-destructive"
@@ -1253,7 +1256,7 @@ export default function CreateMaterialProcurementSheet() {
 
           {/* ADD */}
 
-          <div className="mt-4 flex justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
             <p id="procurement-total-area-hint" className="text-xs text-muted-foreground">
               Enter a Total Area manually or leave it blank to use Wall, Floor and Ceiling combined.
             </p>
