@@ -615,7 +615,7 @@ export class BoqService {
           title: source.title,
           source_template_id: source.source_template_id,
           status: BoqStatus.DRAFT,
-          version: source.version + 1,
+          version: await this.boqVersionService.nextVersion(rootBoqId, source.version, t),
           client_name: source.client_name,
           location: source.location,
           prepared_by: source.prepared_by,

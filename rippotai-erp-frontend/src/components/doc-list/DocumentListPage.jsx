@@ -61,6 +61,7 @@ export default function DocumentListPage({
   nameColumn,
   renderThumbnail,
   versionTerm,
+  onOpenRevisions,
   // Optional second filter on row.group (e.g. drawing name on Tender / Working lists).
   groupFilter,
   areaFilter = false,
@@ -225,7 +226,9 @@ export default function DocumentListPage({
               aria-label="Project"
               disabled={loading && !projects.length}
             >
-              <option value="">{loading && !projects.length ? 'Loading projects…' : 'All projects'}</option>
+              <option value="">
+                {loading && !projects.length ? 'Loading projects…' : 'All projects'}
+              </option>
               {project && !projects.some(([id]) => id === project) && (
                 <option value={project}>{projectNames.get(project) || 'Selected project'}</option>
               )}
@@ -295,7 +298,9 @@ export default function DocumentListPage({
           action={onRetry && <Button onClick={onRetry}>Retry</Button>}
         />
       ) : loading ? (
-        <div className="dl-loading" role="status">Loading…</div>
+        <div className="dl-loading" role="status">
+          Loading…
+        </div>
       ) : !shown.length ? (
         <EmptyState
           icon={Icon}
@@ -311,29 +316,32 @@ export default function DocumentListPage({
         />
       ) : (
         <div className="inos-table-wrap">
-          <table className="inos-table dl-table" data-testid="doc-list-table">
+          <table className="inos-table dl-table dl-approval-table" role="table" data-testid="doc-list-table">
             <thead>
               <tr>
                 <th className="dl-col-sno">S.No</th>
                 <th>Project name</th>
                 {nameColumn && <th>{nameColumn}</th>}
                 <th className="dl-col-date">Date</th>
-                <th className="dl-col-status">Status</th>
+                <th className="dl-col-status">
+                  {onOpenRevisions ? 'Revision / Status' : 'Status'}
+                </th>
                 <th className="dl-col-review">Review</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {shown.map((r, i) => (
                 <tr
                   key={r.id}
+                  role="row"
                   data-testid="doc-list-row"
                   className="dl-row"
                   onClick={(e) =>
                     !e.target.closest('button, a, .dl-review') && go(viewTo, onView, r)
                   }
                 >
-                  <td className="dl-col-sno tabular">{i + 1}</td>
-                  <td className="dl-name">
+                  <td className="dl-col-sno tabular" data-approval-label="S.No">{i + 1}</td>
+                  <td className="dl-name dl-approval-record">
                     <div className={renderThumbnail ? 'dl-name-with-thumbnail' : undefined}>
                       {renderThumbnail?.(r.raw)}
                       <button
@@ -347,7 +355,7 @@ export default function DocumentListPage({
                     </div>
                   </td>
                   {nameColumn && (
-                    <td className="dl-project-cell">
+                    <td className="dl-project-cell" data-approval-label={nameColumn}>
                       <button
                         type="button"
                         className="dl-link dl-link--plain"
@@ -357,8 +365,18 @@ export default function DocumentListPage({
                       </button>
                     </td>
                   )}
-                  <td className="dl-date dl-col-date">{fmtDate(r.updatedAt)}</td>
-                  <td className="dl-col-status">
+                  <td className="dl-date dl-col-date" data-approval-label="Date">{fmtDate(r.updatedAt)}</td>
+                  <td className="dl-col-status dl-approval-status" data-approval-label={onOpenRevisions ? 'Revision / Status' : 'Status'}>
+                    {r.revisionLabel && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => onOpenRevisions?.(r.raw)}
+                        aria-label={`Open revision stack, current ${r.revisionLabel}`}
+                      >
+                        {r.revisionLabel}
+                      </Button>
+                    )}
                     <ReviewStatusPill
                       state={r.meta?.state}
                       status={r.status}
@@ -366,12 +384,14 @@ export default function DocumentListPage({
                       toneFor={toneFor}
                     />
                   </td>
-                  <td className="dl-col-review">
+                  <td className="dl-col-review dl-approval-review">
                     <div className="dl-review-cell">
                       <ReviewMenu
                         type={type}
                         id={r.id}
                         name={r.name}
+                        version={r.version}
+                        revisionLabel={r.revisionLabel}
                         canSubmit={!!caps?.canSubmit}
                         count={r.meta?.reviews || 0}
                         onOpenHistory={() => setHistory({ row: r, tab: 'reviews' })}
@@ -393,6 +413,7 @@ export default function DocumentListPage({
       id={history.row.id}
       name={history.row.name}
       version={history.row.version}
+      revisionLabel={history.row.revisionLabel}
       versionTerm={versionTerm}
       initialTab={history.tab}
       earlier={history.row.earlier?.map((e) => ({

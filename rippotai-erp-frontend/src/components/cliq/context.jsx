@@ -18,6 +18,7 @@ export function useCliqChat() {
 
 export function CliqChatProvider({ children, currentCliqUserId }) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const pollingInterval = usePollingInterval(60_000, open);
 
   // Not logged in yet -> no owner key -> the URL would be /zoho/cliq//status (404).
@@ -33,19 +34,31 @@ export function CliqChatProvider({ children, currentCliqUserId }) {
   const value = useMemo(
     () => ({
       open,
+      expanded,
       cliqConnected,
       openChat: () => setOpen(true),
-      closeChat: () => setOpen(false),
-      toggleChat: () => setOpen((v) => !v),
+      closeChat: () => {
+        setOpen(false);
+        setExpanded(false);
+      },
+      toggleChat: () => {
+        if (open) setExpanded(false);
+        setOpen((v) => !v);
+      },
     }),
-    [open, cliqConnected],
+    [open, expanded, cliqConnected],
   );
 
   return (
     <CliqChatContext.Provider value={value}>
       {children}
       {open && (
-        <CliqMiniWidget currentCliqUserId={currentCliqUserId} onClose={() => setOpen(false)} />
+        <CliqMiniWidget
+          currentCliqUserId={currentCliqUserId}
+          expanded={expanded}
+          setExpanded={setExpanded}
+          onClose={value.closeChat}
+        />
       )}
     </CliqChatContext.Provider>
   );

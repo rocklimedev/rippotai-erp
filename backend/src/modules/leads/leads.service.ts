@@ -1,3 +1,8 @@
+import {
+  PRE_DESIGN_PROPOSAL_CODE,
+  PROJECT_AGREEMENT_CODE,
+  PROJECT_CONTRACT_CODE,
+} from '../documents/project-status-sources';
 import { assignProjectCode } from '../projects/project-code';
 import { normalizeGoogleMapsUrl } from '@/common/google-maps-url';
 import {
@@ -263,14 +268,19 @@ export class LeadsService implements OnModuleInit {
          EXISTS(SELECT 1 FROM budget_estimates WHERE project_id = ? AND status NOT IN ('rejected', 'cancelled')) OR
          EXISTS(SELECT 1 FROM scope_of_work WHERE project_id = ? AND deleted_at IS NULL AND UPPER(status) NOT IN ('REJECTED', 'ARCHIVED')) OR
          EXISTS(SELECT 1 FROM documents d JOIN document_types t ON t.id = d.document_type_id
-           WHERE d.project_id = ? AND d.url IS NOT NULL AND d.url <> ''
+           WHERE d.project_id = ? AND (NULLIF(d.storage_filename, '') IS NOT NULL OR NULLIF(d.url, '') IS NOT NULL)
            AND d.status NOT IN ('rejected', 'archived')
-           AND (LOWER(t.name) = 'business proposal' OR LOWER(t.code) IN ('business_proposal', 'business-proposal')))) AS proposal,
+           AND (t.code = '${PRE_DESIGN_PROPOSAL_CODE}' OR LOWER(t.name) = 'business proposal' OR LOWER(t.code) IN ('business_proposal', 'business-proposal')))) AS proposal,
         EXISTS(SELECT 1 FROM budget_estimates WHERE project_id = ? AND status IN ('submitted', 'revised', 'approved')) AS negotiation,
         EXISTS(SELECT 1 FROM documents d JOIN document_types t ON t.id = d.document_type_id
-          WHERE d.project_id = ? AND d.url IS NOT NULL AND d.url <> '' AND d.status = 'approved'
-          AND (LOWER(REPLACE(t.code, '_', '-')) IN ('agreement-consultancy', 'contract-execution')
-            OR LOWER(t.name) IN ('agreement-consultancy', 'contract-execution'))) AS contract,
+          WHERE d.project_id = ? AND (NULLIF(d.storage_filename, '') IS NOT NULL OR NULLIF(d.url, '') IS NOT NULL) AND d.status = 'approved'
+          AND (t.code IN ('${PROJECT_CONTRACT_CODE}', '${PROJECT_AGREEMENT_CODE}')
+            OR LOWER(REPLACE(t.code, '_', '-')) IN ('agreement-consultancy', 'contract-execution')
+            OR LOWER(t.name) IN ('agreement-consultancy', 'contract-execution'))
+          AND COALESCE(t.is_active, 1) = 1
+          AND NOT EXISTS (SELECT 1 FROM documents newer
+            WHERE newer.project_id = d.project_id AND newer.document_type_id = d.document_type_id
+              AND (newer.created_at > d.created_at OR (newer.created_at = d.created_at AND newer.id > d.id)))) AS contract,
         EXISTS(SELECT 1 FROM plan_of_actions WHERE project_id = ? AND deleted_at IS NULL AND status = 'PUBLISHED') AS handoff
     `,
       Array(9).fill(projectId),

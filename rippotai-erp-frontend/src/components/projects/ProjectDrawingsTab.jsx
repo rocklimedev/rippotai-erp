@@ -92,7 +92,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       flush
       title="Drawings"
       actions={
-        <>
+        <div className="inos-toolbar pj-drawings-toolbar">
           <SearchInput value={search} onChange={setSearch} placeholder="Search drawings…" />
           {!floors && (
             <DrawingAreaFilter
@@ -112,7 +112,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
               Upload
             </Button>
           )}
-        </>
+        </div>
       }
     >
       {isLoading ? (

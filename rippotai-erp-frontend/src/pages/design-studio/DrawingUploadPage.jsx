@@ -697,11 +697,7 @@ export default function DrawingUploadPage({
                             </span>
                             <span>{phaseLabel(it.phaseCode)}</span>
                             <span>{formatBytes(it.file.size)}</span>
-                            {existing && (
-                              <Pill tone="warn" size="sm" dot={false}>
-                                New revision
-                              </Pill>
-                            )}
+                            {existing && <span>New revision</span>}
                           </span>
                           {triedSubmit && (iss.number || iss.title) && it.state !== 'done' && (
                             <span className="ds-qrow__err" style={{ textAlign: 'left' }}>

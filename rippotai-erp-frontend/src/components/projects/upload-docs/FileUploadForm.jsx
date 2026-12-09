@@ -42,6 +42,7 @@ import DrawingAreaPicker from './DrawingAreaPicker';
 import UploadTypePicker from './UploadTypePicker';
 import DrawingRoomPicker from './DrawingRoomPicker';
 import './simple-drawing-upload.css';
+import { CONCEPT_DESIGN_02, designRevisionLabel } from '@/lib/design-revisions';
 
 const MAX_BYTES = 500 * 1024 * 1024;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -121,7 +122,8 @@ export default function FileUploadForm({
   // Single-document slots: an existing record of this type becomes a new version.
   const existing = useMemo(() => {
     if (editing) return record;
-    if (isList || !projectId || !effectiveType) return null;
+    if (!projectId || !effectiveType || (isList && effectiveType.code !== CONCEPT_DESIGN_02))
+      return null;
     if (isDrawing)
       return (
         projectDrawings.find(
@@ -162,13 +164,18 @@ export default function FileUploadForm({
     return `${code}-${pad3(maxSequence(numbers, `${code}-`) + 1)}`;
   };
 
+  const existingRow = rows.find((row) => row.id === existing?.id);
   const versionLabel = isDrawing
     ? existing
       ? nextRevisionLabel(existing)
       : 'V0'
-    : existing
-      ? docVersionLabel(existing, versionTerm)
-      : 'V1';
+    : cfg.key === 'design'
+      ? existing
+        ? designRevisionLabel(docVersionLabel(existing, versionTerm), existingRow?.revisionOffset)
+        : 'R0'
+      : existing
+        ? docVersionLabel(existing, versionTerm)
+        : 'V1';
   const fileRequired = !editing;
 
   const refresh = () =>

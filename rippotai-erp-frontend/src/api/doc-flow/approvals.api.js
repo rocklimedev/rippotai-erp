@@ -1,5 +1,6 @@
 // My approvals: documents waiting for the current user's review (all types).
 import { baseApi } from '../../store/baseApi';
+import { usePollingInterval } from '@/hooks/use-polling-interval';
 
 export const approvalsApi = baseApi
   .enhanceEndpoints({ addTagTypes: ['MyApprovals', 'ApprovalQueue'] })
@@ -37,9 +38,10 @@ export const {
 
 /** Waiting-approvals count for badges; null while unknown or without access. */
 export function useMyApprovalsCount(skip) {
+  const pollingInterval = usePollingInterval(60_000, !skip);
   const { data, isError } = useGetMyApprovalsCountQuery(undefined, {
     skip,
-    pollingInterval: 120000,
+    pollingInterval,
     refetchOnFocus: true,
     refetchOnMountOrArgChange: 60,
   });

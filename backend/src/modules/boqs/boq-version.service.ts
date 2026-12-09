@@ -69,11 +69,28 @@ export class BoqVersionService {
     return versionRow?.boq_id ?? boq.id;
   }
 
-  /**
-   * Full version history for a Boq family: every BoqVersion row
-   * sharing the same root boq_id, together with the concrete Boq
-   * snapshot(s) that point to it, oldest first.
-   */
+  async nextVersion(
+    rootBoqId: string,
+    sourceVersion: number,
+    transaction: Transaction,
+  ) {
+    await this.boqModel.findByPk(rootBoqId, {
+      paranoid: false,
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    const latest = await this.versionModel.findOne({
+      where: { boq_id: rootBoqId },
+      attributes: ['version'],
+      order: [['version', 'DESC']],
+      paranoid: false,
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    return Math.max(sourceVersion, latest?.version ?? 0) + 1;
+  }
+
+  /** Version rows and their concrete BOQs, oldest first. */
   async getHistory(boqId: string) {
     const boq = await this.boqModel.findByPk(boqId);
 
@@ -98,6 +115,9 @@ export class BoqVersionService {
             'version',
             'total_value',
             'locked',
+            'created_at',
+            'created_by',
+            'prepared_by',
             'updated_at',
           ],
         },

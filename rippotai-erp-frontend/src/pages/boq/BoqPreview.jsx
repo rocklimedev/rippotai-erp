@@ -7,7 +7,7 @@ import { Download, Edit3, FileText } from 'lucide-react';
 
 import { useGetBoqByIdQuery } from '@/api/boq/boq.api';
 import { Page, PageHeader, Button, EmptyState, Segmented } from '@/components/inos';
-import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
+import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
 import { usePrintPdf } from '@/hooks/use-print-pdf';
 import { isBoqDisabled } from '@/hooks/constants';
 import { usePermission } from '@/hooks/use-permission';
@@ -15,8 +15,15 @@ import BoqDocument, {
   BOQ_VARIANTS,
   boqFileName,
 } from '@/components/commerce-documents/BoqDocument';
+import BoqReview from '@/components/commerce-documents/BoqReview';
 
-// BOQ preview: exactly the A4 pages that are downloaded, for each copy type.
+const MODES = [
+  { value: 'review', label: 'Review' },
+  { value: 'print', label: 'Print layout' },
+];
+
+// BOQ preview. "Review" reads the BOQ on screen (sections, search, totals) from the same model
+// as the PDF. "Print layout" shows the A4 pages that Download PDF produces for the chosen copy.
 export default function BoqPreview() {
   const { id } = useParams();
   const recordInfo = useRecordInfo('boq', id);
@@ -24,6 +31,7 @@ export default function BoqPreview() {
   const { pathname } = useLocation();
   const base = pathname.startsWith('/ledger') ? '/ledger/boq' : '/boq';
   const [variant, setVariant] = useState('client');
+  const [mode, setMode] = useState('review');
   const documentRef = useRef(null);
   const { currentData: boq, isLoading, isError } = useGetBoqByIdQuery(id);
   const canEdit = usePermission('boq', 'update');
@@ -63,6 +71,8 @@ export default function BoqPreview() {
     );
   }
 
+  const printError = mode === 'print' && pdf.error;
+
   return (
     <Page>
       <PageHeader
@@ -87,7 +97,8 @@ export default function BoqPreview() {
       />
       <RecordContext type="boq" id={id} locked={isBoqDisabled(boq)} />
 
-      <div style={{ marginBottom: 12 }}>
+      <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <Segmented value={mode} onChange={setMode} options={MODES} />
         <Segmented
           value={variant}
           onChange={setVariant}
@@ -95,9 +106,19 @@ export default function BoqPreview() {
         />
       </div>
 
-      <PrintPdfPreview pdf={pdf} title="BOQ">
+      {mode === 'print' ? (
+        <DocumentPdfPreview pdf={pdf} title="BOQ" />
+      ) : (
+        <BoqReview boq={boq} variant={variant} />
+      )}
+      {/* Kept mounted in both modes: it is the source the PDF is captured from. */}
+      <div
+        className={printError ? 'pdf-preview__fallback' : 'pdf-preview__source'}
+        aria-hidden={printError ? undefined : true}
+      >
         <BoqDocument key={variant} ref={documentRef} boq={boq} variant={variant} />
-      </PrintPdfPreview>
+      </div>
+
       <VersionHistory type="boq" id={id} />
     </Page>
   );

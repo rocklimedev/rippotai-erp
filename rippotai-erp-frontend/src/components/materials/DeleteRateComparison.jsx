@@ -1,7 +1,6 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -31,15 +30,11 @@ export default function DeleteRateComparison({ sheet, onDeleted, disabled = fals
   };
   return (
     <>
-      <Button
-        variant="ghost"
-        className="text-red-600"
+      <DestructiveActionMenu
+        label="Delete rate comparison"
+        onSelect={() => setOpen(true)}
         disabled={disabled || isLoading}
-        onClick={() => setOpen(true)}
-      >
-        <Trash2 className="mr-2 h-4 w-4" />
-        Delete
-      </Button>
+      />
       <AlertDialog
         open={open}
         onOpenChange={(value) => {

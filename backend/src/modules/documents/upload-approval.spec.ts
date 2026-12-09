@@ -7,7 +7,9 @@ import { DrawingsController } from './drawing.controller';
 import { PERMISSION_KEY } from '@/common/decorator/require-permission.decorator';
 
 describe('Uploaded evidence approval', () => {
-  const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+  let afterCommit: (() => unknown)[];
+  const transaction = { LOCK: { UPDATE: 'UPDATE' }, afterCommit: (callback: () => unknown) => afterCommit.push(callback) };
+  beforeEach(() => { afterCommit = []; });
   function documentSetup() {
     const document: any = {
       id: 'document', projectId: 'project', documentTypeId: 'type',
@@ -22,7 +24,7 @@ describe('Uploaded evidence approval', () => {
       findOne: jest.fn(async () => document),
       documentModel: {
         findOne: jest.fn(async () => document),
-        sequelize: { transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
+        sequelize: { query: jest.fn(), transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
       },
       versionModel: { create: jest.fn(async (record) => record) },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
@@ -103,16 +105,23 @@ describe('Uploaded evidence approval', () => {
       destroy: jest.fn(),
       update: jest.fn(async (fields) => Object.assign(drawing, fields)),
     };
-    const revision = { storageFilename: 'drawing.pdf', update: jest.fn() };
+    const revision = { revision: 'V2', storageFilename: 'drawing.pdf', update: jest.fn() };
     const requirement = { update: jest.fn() };
     const service: any = Object.create(DrawingsService.prototype);
     Object.assign(service, {
       findOne: jest.fn(async () => drawing),
       drawingModel: {
         findAll: jest.fn(async () => [drawing, { status: 'Superseded' }]),
-        sequelize: { transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
+        sequelize: {
+          query: jest.fn(),
+          transaction: async (save: (tx: typeof transaction) => unknown) => {
+            const result = await save(transaction);
+            for (const callback of afterCommit.splice(0)) await callback();
+            return result;
+          },
+        },
       },
-      revisionModel: { findOne: jest.fn(async () => revision), create: jest.fn(async (record) => record) },
+      revisionModel: { findOne: jest.fn(async () => revision), create: jest.fn(async (record) => record), update: jest.fn() },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
       gateEngine: { invalidateReadinessCache: jest.fn() },
       cdnService: {
@@ -132,7 +141,11 @@ describe('Uploaded evidence approval', () => {
     expect(revision.update).toHaveBeenCalledWith({ status: 'Approved' }, { transaction });
     expect(drawing).toMatchObject({ status: 'Approved', approvedBy: 'reviewer' });
     expect(approved.revisions[0].status).toBe('Approved');
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: true, completedAt: expect.any(Date) }, { transaction });
+    expect(service.drawingModel.sequelize.query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO document_reviews'),
+      expect.objectContaining({ replacements: expect.objectContaining({ version: 2 }), transaction }),
+    );
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });
 
@@ -140,7 +153,33 @@ describe('Uploaded evidence approval', () => {
     const { service, requirement } = drawingSetup();
     service.drawingModel.findAll.mockResolvedValue([{ status: 'Approved' }, { status: 'For Review' }]);
     await service.approveUploaded('drawing', 'reviewer');
-    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
+  });
+
+  it('issues only the latest approved working revision and supersedes the preceding issue', async () => {
+    const { service, drawing, revision } = drawingSetup();
+    drawing.phaseCode = '07_WORKING';
+    Object.assign(revision, { id: 'latest', status: 'Approved' });
+    await expect(service.issueForConstruction('drawing', 'older')).rejects.toThrow('latest revision');
+    await expect(service.issueForConstruction('drawing', 'latest')).rejects.toThrow('Approve this revision');
+    expect(service.revisionModel.update).not.toHaveBeenCalled();
+    drawing.status = 'Approved';
+    await service.issueForConstruction('drawing', 'latest');
+    expect(service.revisionModel.update).toHaveBeenCalledWith(
+      { status: 'Superseded' },
+      { where: { drawingId: 'drawing', status: 'For Construction' }, transaction },
+    );
+    expect(revision.update).toHaveBeenCalledWith({ status: 'For Construction' }, { transaction });
+    expect(drawing.status).toBe('For Construction');
+  });
+
+  it('rejects the current drawing in both records and clears checklist completion', async () => {
+    const { service, drawing, revision, requirement } = drawingSetup();
+    drawing.approvedBy = 'previous';
+    await service.recordReviewDecision('drawing', 'reviewer', 'reject', transaction);
+    expect(revision.update).toHaveBeenCalledWith({ status: 'Rejected' }, { transaction });
+    expect(drawing).toMatchObject({ status: 'Rejected', approvedBy: null });
+    expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
   });
 
   it('cannot approve a drawing without an uploaded revision', async () => {

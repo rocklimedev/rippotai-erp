@@ -14,7 +14,9 @@ export default function DocketModal({ cfg, rows, onClose }) {
   const projects = useMemo(() => {
     const m = new Map();
     rows.filter((r) => r.hasFile).forEach((r) => m.set(r.projectId, r.projectName));
-    return [...m].map(([id, name]) => ({ id, name })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    return [...m]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   }, [rows]);
   const [projectId, setProjectId] = useState(projects[0]?.id || '');
 
@@ -22,7 +24,13 @@ export default function DocketModal({ cfg, rows, onClose }) {
     const m = new Map();
     rows
       .filter((r) => r.hasFile && r.projectId === projectId && r.typeId)
-      .forEach((r) => m.set(r.typeId, { id: r.typeId, name: r.typeName, count: (m.get(r.typeId)?.count || 0) + 1 }));
+      .forEach((r) =>
+        m.set(r.typeId, {
+          id: r.typeId,
+          name: r.typeName,
+          count: (m.get(r.typeId)?.count || 0) + 1,
+        }),
+      );
     return [...m.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
   }, [rows, projectId]);
   const [tradeId, setTradeId] = useState('');
@@ -60,10 +68,23 @@ export default function DocketModal({ cfg, rows, onClose }) {
           <Button variant="ghost" onClick={onClose}>
             Close
           </Button>
-          <Button variant="secondary" icon={Eye} disabled={!path} onClick={() => openInNewTab(`${path}&inline=1`, { title: name })} data-testid="docket-view">
+          <Button
+            variant="secondary"
+            icon={Eye}
+            disabled={!path}
+            onClick={() => openInNewTab(`${path}&inline=1`, { title: name })}
+            data-testid="docket-view"
+          >
             View PDF
           </Button>
-          <Button variant="primary" icon={Download} disabled={!path} loading={busy} onClick={download} data-testid="docket-download">
+          <Button
+            variant="primary"
+            icon={Download}
+            disabled={!path}
+            loading={busy}
+            onClick={download}
+            data-testid="docket-download"
+          >
             Download PDF
           </Button>
         </>
@@ -71,7 +92,14 @@ export default function DocketModal({ cfg, rows, onClose }) {
     >
       <div className="inos-form-grid">
         <Field label="Project" required>
-          <SelectInput value={projectId} onChange={(e) => { setProjectId(e.target.value); setTradeId(''); }} data-testid="docket-project">
+          <SelectInput
+            value={projectId}
+            onChange={(e) => {
+              setProjectId(e.target.value);
+              setTradeId('');
+            }}
+            data-testid="docket-project"
+          >
             {!projects.length && <option value="">No drawings uploaded yet</option>}
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -81,7 +109,11 @@ export default function DocketModal({ cfg, rows, onClose }) {
           </SelectInput>
         </Field>
         <Field label="Trade / category" required>
-          <SelectInput value={trade?.id || NONE} onChange={(e) => setTradeId(e.target.value)} data-testid="docket-trade">
+          <SelectInput
+            value={trade?.id || NONE}
+            onChange={(e) => setTradeId(e.target.value)}
+            data-testid="docket-trade"
+          >
             {!trades.length && <option value={NONE}>No categories</option>}
             {trades.map((t) => (
               <option key={t.id} value={t.id}>
@@ -97,7 +129,7 @@ export default function DocketModal({ cfg, rows, onClose }) {
             <tr>
               <th>#</th>
               <th>Drawing</th>
-              <th>Latest</th>
+              <th>Latest revision</th>
             </tr>
           </thead>
           <tbody>

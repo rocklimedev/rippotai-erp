@@ -3,11 +3,15 @@ import { useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { backLabel } from '@/components/projects/upload-docs/uploadDocs';
 import DownloadFileButton from '@/components/projects/upload-docs/DownloadFileButton';
-import { ArrowUpRight, ImageOff } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, ImageOff } from 'lucide-react';
+import { toast } from 'sonner';
 import { API_URL } from '@/lib/config';
+import { appConfirm } from '@/lib/app-dialog';
 
 import { Page, PageHeader, Card, Button, EmptyState } from '@/components/inos';
 import { useGetDrawingByIdQuery } from '../../api/documents/drawing.api';
+import { useIssueDrawingForConstructionMutation } from '@/api/documents/drawing.api';
+import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 import { useGetUsersQuery } from '../../api/users/user.api';
 import { FileThumb } from '../design-studio/DrawingBits';
@@ -16,15 +20,21 @@ import {
   fileKind,
   sortedRevisions,
   statusTone,
+  constructionRevision,
+  drawingPhaseCode,
+  WORKING_DRAWINGS_PHASE,
 } from '../design-studio/drawingUtils';
 import '../design-studio/drawings.css';
 import RecordContext from '@/components/record-context/RecordContext';
+import RecordComments from '@/components/record-context/RecordComments';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import RecordEditDelete from '@/components/record-context/RecordEditDelete';
 
 export default function DrawingsView() {
   const { id } = useParams();
+  const canApprove = useCanApproveUpload('drawing', id);
+  const [issue, issuing] = useIssueDrawingForConstructionMutation();
   const recordInfo = useRecordInfo('drawing', id);
   const nav = useNavigate();
   const location = useLocation();
@@ -80,17 +90,33 @@ export default function DrawingsView() {
     );
   }
 
-  const legacyUrl = revision?.url && URL.canParse(revision.url, API_URL) ? new URL(revision.url, API_URL) : null;
+  const legacyUrl =
+    revision?.url && URL.canParse(revision.url, API_URL) ? new URL(revision.url, API_URL) : null;
   const filePath = revision?.storageFilename
     ? `/drawings/${drawing.id}/revisions/${revision.id}/download`
-    : legacyUrl && ['http:', 'https:'].includes(legacyUrl.protocol) ? legacyUrl.href : null;
+    : legacyUrl && ['http:', 'https:'].includes(legacyUrl.protocol)
+      ? legacyUrl.href
+      : null;
   const hasFile = Boolean(filePath);
   const kind = fileKind({ name: revision?.filename, mime: revision?.mime });
   const canPreview = ['image', 'pdf', 'model'].includes(kind);
   const status = (historicalDrawing ? revision?.status : drawing.status) || 'Draft';
+  const working = drawingPhaseCode(drawing) === WORKING_DRAWINGS_PHASE;
+  const issued = constructionRevision(drawing);
+  const showingIssued = issued?.id && issued.id === revision?.id;
+  const issuedParams = new URLSearchParams(params);
+  if (issued) issuedParams.set('revision', issued.id);
+  const canIssue =
+    working &&
+    canApprove &&
+    !historicalDrawing &&
+    hasFile &&
+    drawing.status === 'Approved' &&
+    revision?.status === 'Approved';
 
   const drawnBy = userList.find((user) => user.id === drawing.drawnBy)?.name || '—';
-  const headingInfo = recordInfo || [project?.name, drawing.drawingNumber].filter(Boolean).join(' · ');
+  const headingInfo =
+    recordInfo || [project?.name, drawing.drawingNumber].filter(Boolean).join(' · ');
 
   return (
     <Page>
@@ -123,10 +149,60 @@ export default function DrawingsView() {
               </Link>
             )}
             {hasFile && <DownloadFileButton kind="drawing" record={drawing} revision={revision} />}
+            {(!hasFile || !canPreview || kind === 'model') && <RecordComments type="drawing" id={drawing.id} />}
+            {canIssue && (
+              <Button
+                icon={BadgeCheck}
+                variant="primary"
+                disabled={issuing.isLoading}
+                onClick={async () => {
+                  const confirmed = await appConfirm(
+                    `The site team will build from revision ${revision.revision}.`,
+                    {
+                      title: 'Issue drawing For Construction?',
+                      confirmLabel: 'Issue For Construction',
+                      tone: 'danger',
+                    },
+                  );
+                  if (!confirmed) return;
+                  try {
+                    await issue({ drawingId: drawing.id, revisionId: revision.id }).unwrap();
+                    toast.success(`Revision ${revision.revision} issued For Construction`);
+                  } catch (error) {
+                    toast.error(error?.data?.message || 'Could not issue this revision');
+                  }
+                }}
+              >
+                {issuing.isLoading ? 'Issuing…' : 'Issue For Construction'}
+              </Button>
+            )}
             <RecordEditDelete kind="drawing" record={drawing} backTo={back} />
           </>
         }
       />
+      {working && (
+        <Card>
+          <div className="ds-filters">
+            {showingIssued ? (
+              <strong>For Construction · {issued.revision} · Build from this revision</strong>
+            ) : issued ? (
+              <>
+                <span>
+                  Site issue: <strong>{issued.revision} · For Construction</strong>
+                </span>
+                <Link
+                  className="inos-btn inos-btn--secondary inos-btn--sm"
+                  to={`${location.pathname}?${issuedParams}`}
+                >
+                  Open issued revision
+                </Link>
+              </>
+            ) : (
+              <span>No revision issued For Construction</span>
+            )}
+          </div>
+        </Card>
+      )}
       <RecordContext
         type="drawing"
         id={drawing.id}
@@ -142,7 +218,13 @@ export default function DrawingsView() {
         <Card flush>
           {revision && (
             <div className="ds-register-revision-label">
-              {[revision.revision && `Rev ${revision.revision}`, revision.filename].filter(Boolean).join(' · ')}
+              {[
+                historicalDrawing ? 'Earlier revision' : 'Latest revision',
+                revision.revision && `Rev ${revision.revision}`,
+                revision.filename,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </div>
           )}
           <div className="ds-preview">
@@ -161,11 +243,16 @@ export default function DrawingsView() {
                 title={revision.filename || drawing.title}
                 downloadPath={filePath}
                 isLatest={!historicalDrawing}
-                onSaved={(id) => setParams((previous) => {
-                  const next = new URLSearchParams(previous);
-                  next.set('revision', id);
-                  return next;
-                }, { replace: true })}
+                onSaved={(id) =>
+                  setParams(
+                    (previous) => {
+                      const next = new URLSearchParams(previous);
+                      next.set('revision', id);
+                      return next;
+                    },
+                    { replace: true },
+                  )
+                }
               />
             ) : (
               <div
@@ -179,7 +266,8 @@ export default function DrawingsView() {
               >
                 <FileThumb name={revision.filename} mime={revision.mime} size="lg" />
                 <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 13, textAlign: 'center' }}>
-                  Download this file to open it in a compatible application. Upload a GLB for in-app 3D review.
+                  Download this file to open it in a compatible application. Upload a GLB for in-app
+                  3D review.
                 </p>
               </div>
             )}

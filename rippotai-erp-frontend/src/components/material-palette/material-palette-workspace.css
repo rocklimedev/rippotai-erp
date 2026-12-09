@@ -1,5 +1,6 @@
 .material-palette-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -10,12 +11,48 @@
   gap: 0.75rem;
 }
 
-.material-palette-material {
-  min-width: 0;
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid var(--inos-border, #d8ded9);
-  border-radius: 0.5rem;
+.material-palette-document-actions {
+  margin-inline-start: auto;
+}
+
+.material-palette-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.material-palette-grid {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.material-palette-table {
+  min-width: 1100px;
+}
+
+.material-palette-table .material-palette-cell {
+  padding: 6px;
+}
+
+.material-palette-cell--name,
+.material-palette-cell--placement {
+  min-width: 160px;
+}
+
+.material-palette-cell--brand,
+.material-palette-cell--code {
+  min-width: 120px;
+}
+
+.material-palette-cell input {
+  min-width: 6rem;
+  width: 100%;
+}
+
+.material-palette-image {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
 }
 
 .material-palette-fields {

@@ -98,6 +98,23 @@ describe('Connected drawing uploads', () => {
 });
 
 describe('Project phase drawing docket', () => {
+  it('downloads the issued file even when there is a newer approved revision', async () => {
+    const drawings = { findAll: jest.fn().mockResolvedValue([{
+      status: 'Approved',
+      get: () => ({ id: 'd', drawingNumber: 'A-1', revisions: [
+        { id: 'new', revision: 'V2', status: 'Approved', storageFilename: 'new.dwg', createdAt: '2026-12-09' },
+        { id: 'issued', revision: 'V1', status: 'For Construction', storageFilename: 'issued.dwg', createdAt: '2026-12-08' },
+      ] }),
+    }]) };
+    const typeModel = { findAll: jest.fn().mockResolvedValue([]) };
+    const service = new DrawingsService(
+      drawings as any, {} as any, {} as any, typeModel as any, {} as any, {} as any,
+    );
+    jest.spyOn(service, 'projectName').mockResolvedValue('Site');
+    const docket = await service.buildPhaseDocket('project', '07_WORKING', true);
+    expect(docket.count).toBe(1);
+    expect(docket.filename).toContain('For-Construction');
+  });
   it('scopes the docket to the project and includes typed and standalone drawings for the phase', async () => {
     const drawings = { findAll: jest.fn().mockResolvedValue([]) };
     const types = { findAll: jest.fn().mockResolvedValue([{ id: 'electrical' }, { id: 'joinery' }]) };

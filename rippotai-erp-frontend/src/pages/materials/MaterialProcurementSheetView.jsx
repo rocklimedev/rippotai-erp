@@ -503,25 +503,6 @@ export default function MaterialProcurementSheetView() {
 
       {/* ========== Excel-like sheet view ========== */}
       <Card className="mps-sheet overflow-hidden">
-        <CardHeader className="mps-sheet__head">
-          <div className="flex items-center gap-2">
-            <span className="inos-icon-tile inos-icon-tile--sm" aria-hidden>
-              <FileSpreadsheet />
-            </span>
-            <div>
-              <CardTitle className="mps-sheet__title">
-                Material procurement list – {projectName}
-              </CardTitle>
-              <p className="mps-muted">
-                {allItems.length} material {allItems.length === 1 ? 'item' : 'items'} in{' '}
-                {sheets.length} {sheets.length === 1 ? 'sheet' : 'sheets'} ·{' '}
-                {procurement.procurementNo}
-              </p>
-            </div>
-          </div>
-          <Calculator className="mps-sheet__icon" aria-hidden />
-        </CardHeader>
-
         <CardContent className="p-0">
           <div className="px-4 pt-3">
             <div className="mps-tabs" role="tablist" aria-label="Procurement categories">

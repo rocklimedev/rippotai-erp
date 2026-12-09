@@ -3,9 +3,11 @@ import {
   ForbiddenException,
   Get,
   Header,
+  HttpCode,
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Post,
   Req,
   Res,
 } from '@nestjs/common';
@@ -14,6 +16,7 @@ import type { Response } from 'express';
 import { Sequelize } from 'sequelize-typescript';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { downloadDisposition } from '@/common/download-name';
+import { PROJECT_FINANCIAL_VALUES_PERMISSION } from '@/common/security/project-financial-values';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import {
   canOpenProjectDocumentRoute,
@@ -33,7 +36,13 @@ import {
   visibleLibraryTypes,
 } from './library-folders';
 import { projectArchivesEnabled } from './project-file-nas.worker';
-import { ProjectFile, queryProjectFiles } from './project-files';
+import {
+  ProjectFile,
+  projectFileKey,
+  queryProjectFiles,
+} from './project-files';
+import { isBuildFileKind, visibleBuildFolders } from './build-project-files';
+import { buildProjectWorkbook } from './build-project-workbook';
 
 type Request = { user: CurrentUserPayload };
 
@@ -58,7 +67,9 @@ export class ProjectFilesController {
 
   private async visibleFolders(user: CurrentUserPayload) {
     this.assertAccess(user);
-    const types = (await visibleLibraryTypes(user, '/projects/file-manager')).map((type) => ({
+    const types = (
+      await visibleLibraryTypes(user, '/projects/file-manager')
+    ).map((type) => ({
       id: type.id,
       name: type.name,
       ...libraryFolder(type),
@@ -85,7 +96,7 @@ export class ProjectFilesController {
         });
       }
     }
-    return types;
+    return [...types, ...visibleBuildFolders(user)];
   }
 
   @RequirePermission('templates:open')
@@ -121,7 +132,11 @@ export class ProjectFilesController {
       byType.set(file.typeId, group);
     }
     return types
-      .filter((type) => !type.id.startsWith('other-') || byType.has(type.id))
+      .filter(
+        (type) =>
+          byType.has(type.id) ||
+          (type.folder !== 'Build' && !type.id.startsWith('other-')),
+      )
       .map((type) => ({
         ...type,
         files: (byType.get(type.id) ?? []).map((file) => ({
@@ -131,6 +146,16 @@ export class ProjectFilesController {
           revision: file.revision,
           approved: Boolean(file.approved),
           canDownload: Boolean(file.storageFilename),
+          ...(isBuildFileKind(file.kind)
+            ? {
+                canQueueNas:
+                  projectArchivesEnabled() &&
+                  user.permissions.includes('settings:update') &&
+                  Boolean(file.storageFilename) &&
+                  !file.archiveReady &&
+                  !file.state,
+              }
+            : {}),
           nasStatus:
             file.state === 'uploaded'
               ? file.state
@@ -141,6 +166,42 @@ export class ProjectFilesController {
                 : null,
         })),
       }));
+  }
+
+  @RequirePermission('templates:open')
+  @Post(':projectId/:kind/:id/archive')
+  @HttpCode(202)
+  async archive(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('kind') kind: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() { user }: Request,
+  ) {
+    this.assertAccess(user);
+    if (
+      !projectArchivesEnabled() ||
+      !user.permissions.includes('settings:update')
+    ) {
+      throw new ForbiddenException('NAS archiving is unavailable');
+    }
+    if (!isBuildFileKind(kind))
+      throw new NotFoundException('Build file unavailable');
+    const typeIds = visibleBuildFolders(user).map((type) => type.id);
+    const [file] = await queryProjectFiles(this.db, {
+      projectId,
+      typeIds,
+      id,
+      kind,
+    });
+    if (!file?.storageFilename)
+      throw new NotFoundException('Build file unavailable');
+    await this.db.query(
+      `INSERT INTO project_file_nas_transfers (file_key, state, requested_at)
+       VALUES (:key, 'queued', NOW())
+       ON DUPLICATE KEY UPDATE requested_at = COALESCE(requested_at, NOW())`,
+      { replacements: { key: projectFileKey(file) } },
+    );
+    return { queued: true };
   }
 
   @RequirePermission('templates:open')
@@ -163,7 +224,8 @@ export class ProjectFilesController {
         'scope',
         'payment',
         'plan',
-      ].includes(kind)
+      ].includes(kind) &&
+      !isBuildFileKind(kind)
     ) {
       throw new NotFoundException('Project file unavailable');
     }
@@ -176,6 +238,21 @@ export class ProjectFilesController {
     });
     if (!file?.storageFilename)
       throw new NotFoundException('Project file unavailable');
+    if (isBuildFileKind(kind)) {
+      const workbook = await buildProjectWorkbook(
+        this.db,
+        kind,
+        { id, projectId },
+        user.permissions.includes(PROJECT_FINANCIAL_VALUES_PERMISSION),
+      );
+      response.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      response.setHeader('Content-Disposition', downloadDisposition(file.name));
+      response.end(workbook);
+      return;
+    }
     const generator = {
       brief: this.briefs,
       recce: this.recces,

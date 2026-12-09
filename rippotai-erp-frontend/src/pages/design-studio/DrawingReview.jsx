@@ -5,9 +5,10 @@ import { Button } from '@/components/inos';
 import PdfPreview from '@/components/print-document/PdfPreview';
 import { usePermission } from '@/hooks/use-permission';
 import { toast } from 'sonner';
+import RecordComments from '@/components/record-context/RecordComments';
 import { imageWithRedlines, pdfWithRedlines } from './save-drawing-redlines';
 
-export default function DrawingReview({ drawingId, revisionId, kind, bytes, url, title, isLatest, onSaved }) {
+export default function DrawingReview({ drawingId, revisionId, kind, bytes, url, title, isLatest, onSaved, recordType }) {
   const [zoom, setZoom] = useState(1);
   const [marking, setMarking] = useState(false);
   const [strokes, setStrokes] = useState([]);
@@ -38,7 +39,7 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     function onKeyDown(event) {
-      if (event.key === 'Escape') setExpanded(false);
+      if (event.key === 'Escape' && !event.defaultPrevented) setExpanded(false);
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -159,6 +160,7 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
           <Button size="sm" variant="ghost" icon={expanded ? Minimize : Maximize} title={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-label={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-pressed={expanded} onClick={() => setExpanded(!expanded)} />
           <Button size="sm" variant={!marking ? 'soft' : 'ghost'} icon={Hand} title="Pan and scroll" aria-label="Pan and scroll" aria-pressed={!marking} onClick={() => setMarking(false)} />
           <Button size="sm" variant={marking ? 'primary' : 'ghost'} icon={Pencil} title="Redline" aria-label="Redline" aria-pressed={marking} onClick={() => setMarking(true)} />
+          <RecordComments type={recordType} id={drawingId} />
           <Button size="sm" variant="ghost" icon={Undo2} title="Undo redline" aria-label="Undo redline" disabled={saving || !strokes.length} onClick={() => { setUndone([...undone, strokes.at(-1)]); setStrokes(strokes.slice(0, -1)); }} />
           <Button size="sm" variant="ghost" icon={Redo2} title="Redo redline" aria-label="Redo redline" disabled={saving || !undone.length} onClick={() => { setStrokes([...strokes, undone.at(-1)]); setUndone(undone.slice(0, -1)); }} />
           {canSave && <Button size="sm" variant="primary" disabled={saving || !strokes.length || !!draft} onClick={saveRedlines}>{saving ? 'Saving…' : 'Save redlines'}</Button>}

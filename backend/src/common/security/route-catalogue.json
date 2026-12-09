@@ -1822,6 +1822,26 @@
   {
     "module": "doc-flow",
     "controller": "DocumentReviewsController",
+    "handler": "comment",
+    "method": "POST",
+    "path": "/document-reviews/comments/:type/:id",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/doc-flow/doc-flow.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "DocumentReviewsController",
+    "handler": "comments",
+    "method": "GET",
+    "path": "/document-reviews/comments/:type/:id",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/doc-flow/doc-flow.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "DocumentReviewsController",
     "handler": "context",
     "method": "GET",
     "path": "/document-reviews/context",
@@ -2376,6 +2396,16 @@
     "method": "GET",
     "path": "/drawings/:id",
     "permission": "drawings:read",
+    "public": false,
+    "file": "src/modules/documents/drawing.controller.ts"
+  },
+  {
+    "module": "documents",
+    "controller": "DrawingsController",
+    "handler": "issueForConstruction",
+    "method": "POST",
+    "path": "/drawings/:id/revisions/:revisionId/issue-for-construction",
+    "permission": "documents:approve",
     "public": false,
     "file": "src/modules/documents/drawing.controller.ts"
   },
@@ -4728,6 +4758,16 @@
     "permission": "procurement-quotations:read",
     "public": false,
     "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "archive",
+    "method": "POST",
+    "path": "/project-files/:projectId/:kind/:id/archive",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
   },
   {
     "module": "project-templates",

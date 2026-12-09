@@ -498,7 +498,6 @@ function DashboardSkeleton() {
         display: 'grid',
         gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
         gap: 16,
-        padding: '0 16px',
       }}
     >
       {tiles.map((t, i) => (
@@ -801,7 +800,7 @@ export default function AppDashboard({ appKey }) {
     <div data-testid={`app-dashboard-${appKey}`} ref={wrapRef}>
       {/* Header */}
       <div
-        className="flex items-center justify-between mb-5 gap-3 flex-wrap px-4"
+        className="flex items-center justify-between mb-5 gap-3 flex-wrap"
         data-testid={`dashboard-header-${appKey}`}
       >
         <h1 title={title} className="inos-title truncate min-w-0" style={{ fontSize: 30 }}>
@@ -867,7 +866,7 @@ export default function AppDashboard({ appKey }) {
 
       {/* Customise toolbar */}
       {editing && (
-        <div className="dash-editbar mx-4" data-testid="dashboard-edit-bar">
+        <div className="dash-editbar" data-testid="dashboard-edit-bar">
           <div className="dash-editbar__text">
             <span className="inos-icon-tile" aria-hidden>
               <LayoutGrid size={16} />
@@ -933,53 +932,49 @@ export default function AppDashboard({ appKey }) {
       )}
 
       {dashIsError && !dash ? (
-        <div className="px-4">
-          <div className="inos-card" data-testid="dashboard-error">
-            <EmptyState
-              icon={AlertTriangle}
-              title="Couldn't load this dashboard"
-              text="Check your connection and try again."
-              action={
-                <Button variant="secondary" icon={RefreshCw} onClick={refetchDashboard}>
-                  Retry
-                </Button>
-              }
-            />
-          </div>
+        <div className="inos-card" data-testid="dashboard-error">
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load this dashboard"
+            text="Check your connection and try again."
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={refetchDashboard}>
+                Retry
+              </Button>
+            }
+          />
         </div>
       ) : loading ? (
         <DashboardSkeleton />
       ) : isEmpty ? (
-        <div className="px-4">
-          <div className="inos-card" data-testid="dashboard-empty">
-            <EmptyState
-              icon={LayoutGrid}
-              title={editing ? 'No widgets yet' : 'Your dashboard is empty'}
-              text={`Add widgets to see your ${appName} data at a glance.`}
-              action={
-                <div className="flex items-center justify-center gap-2 mt-2">
-                  <Button
-                    variant="primary"
-                    icon={Plus}
-                    onClick={() => {
-                      if (!editing) enterEdit();
-                      setDrawer(true);
-                    }}
-                  >
-                    Add widget
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    icon={RotateCcw}
-                    onClick={editing ? restoreDefaultDraft : restoreDefaultNow}
-                    disabled={resetting}
-                  >
-                    {resetting ? 'Restoring…' : 'Restore default layout'}
-                  </Button>
-                </div>
-              }
-            />
-          </div>
+        <div className="inos-card" data-testid="dashboard-empty">
+          <EmptyState
+            icon={LayoutGrid}
+            title={editing ? 'No widgets yet' : 'Your dashboard is empty'}
+            text={`Add widgets to see your ${appName} data at a glance.`}
+            action={
+              <div className="flex items-center justify-center gap-2 mt-2">
+                <Button
+                  variant="primary"
+                  icon={Plus}
+                  onClick={() => {
+                    if (!editing) enterEdit();
+                    setDrawer(true);
+                  }}
+                >
+                  Add widget
+                </Button>
+                <Button
+                  variant="secondary"
+                  icon={RotateCcw}
+                  onClick={editing ? restoreDefaultDraft : restoreDefaultNow}
+                  disabled={resetting}
+                >
+                  {resetting ? 'Restoring…' : 'Restore default layout'}
+                </Button>
+              </div>
+            }
+          />
         </div>
       ) : !gridWidth ? (
         <DashboardSkeleton />
@@ -992,6 +987,7 @@ export default function AppDashboard({ appKey }) {
           cols={COLS[breakpoint]}
           rowHeight={ROW_HEIGHT}
           margin={MARGIN}
+          containerPadding={[0, MARGIN[1]]}
           compactType="vertical"
           useCSSTransforms
           isDraggable={editing && canArrange}

@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -20,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 
 const STATUS_OPTIONS = ['Open', 'In Progress', 'Rectified', 'Closed'];
 
@@ -110,16 +111,7 @@ export default function SnagDetailPage() {
                 Edit
               </Button>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-red-700 border-red-200 hover:bg-red-50"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              <Trash2 className="h-4 w-4 mr-1.5" />
-              Delete
-            </Button>
+            <DestructiveActionMenu label="Delete snag" onSelect={handleDelete} disabled={deleting} />
           </>
         }
       />

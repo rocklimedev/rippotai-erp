@@ -1,6 +1,8 @@
 // Lead temperature (Hot / Warm / Cold) and service (Design / Build) for the
 // pipeline. Rippotai brand colours only: green #0D3D2F, gold #D9B061, grey #8C8C8C.
 
+import { X } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { TEMPERATURES } from './dealMeta';
 
 /** Solid temperature badge (Hot = brand green, Warm = gold, Cold = grey). */
@@ -28,14 +30,35 @@ export function ServiceLabel({ service }) {
 }
 
 /**
- * One-click temperature marker: H / W / C. Clicking the active one clears it.
- * Stops pointer events so it never starts a card drag or opens the drawer.
+ * Cards and list rows use an explicit menu. The deal drawer uses labeled controls.
+ * Keep interactions within the control so they cannot open or drag the card.
  */
 export function TempMarker({ tag, onChange, compact }) {
   const stop = (e) => e.stopPropagation();
+  if (compact) {
+    return (
+      <span onPointerDown={stop} onMouseDown={stop} onClick={stop} onKeyDown={stop} data-testid="temp-marker">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className="crm-tempmark crm-tempmark--compact" aria-label={`Change lead temperature${tag ? `, currently ${tag}` : ''}`}>
+              {tag ? <TempBadge tag={tag} /> : 'Set temperature'}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {TEMPERATURES.map(({ label, value }) => (
+              <DropdownMenuItem key={value} disabled={tag === value} onSelect={() => onChange(value)}>
+                {label}{tag === value ? ' (current)' : ''}
+              </DropdownMenuItem>
+            ))}
+            {tag && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => onChange(null)}>Clear temperature</DropdownMenuItem></>}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </span>
+    );
+  }
   return (
     <span
-      className={`crm-tempmark ${compact ? 'crm-tempmark--compact' : ''}`}
+      className="crm-tempmark"
       role="radiogroup"
       aria-label="Lead temperature"
       onPointerDown={stop}
@@ -51,13 +74,27 @@ export function TempMarker({ tag, onChange, compact }) {
           role="radio"
           aria-checked={tag === t.value}
           className={`crm-tempmark__btn crm-tempmark__btn--${t.value.toLowerCase()}`}
-          title={tag === t.value ? `Clear ${t.label}` : `Mark ${t.label}`}
-          onClick={() => onChange(tag === t.value ? null : t.value)}
+          title={tag === t.value ? `${t.label} (current)` : `Mark ${t.label}`}
+          onClick={() => {
+            if (tag !== t.value) onChange(t.value);
+          }}
           data-temp={t.value}
         >
-          {compact ? t.label[0] : t.label}
+          {t.label}
         </button>
       ))}
+      {tag && (
+        <button
+          type="button"
+          className="crm-tempmark__clear"
+          aria-label={`Clear ${tag} temperature`}
+          title="Clear temperature"
+          data-testid="temp-clear"
+          onClick={() => onChange(null)}
+        >
+          <X aria-hidden size={11} />
+        </button>
+      )}
     </span>
   );
 }

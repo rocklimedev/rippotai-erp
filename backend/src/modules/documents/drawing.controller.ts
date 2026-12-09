@@ -27,9 +27,7 @@ import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 
 @Controller('drawings')
 export class DrawingsController {
-  constructor(
-    private readonly drawingsService: DrawingsService,
-  ) {}
+  constructor(private readonly drawingsService: DrawingsService) {}
 
   @RequirePermission('drawings:create')
   @Post()
@@ -62,12 +60,22 @@ export class DrawingsController {
     @Query('phaseCode') phaseCode: string | undefined,
     @Query('inline') inline: string | undefined,
     @Res() res: Response,
+    @Query('construction') construction?: string,
   ) {
     if (Boolean(documentTypeId) === Boolean(phaseCode)) {
       throw new BadRequestException('Choose one drawing category or phase');
     }
+    if (construction === '1' && !phaseCode) {
+      throw new BadRequestException(
+        'Choose the working drawings phase for a For Construction docket',
+      );
+    }
     const { buffer, filename } = phaseCode
-      ? await this.drawingsService.buildPhaseDocket(projectId, phaseCode)
+      ? await this.drawingsService.buildPhaseDocket(
+          projectId,
+          phaseCode,
+          construction === '1',
+        )
       : await this.drawingsService.buildDocket(projectId, documentTypeId!);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
@@ -88,6 +96,15 @@ export class DrawingsController {
   @Post(':id/approve')
   approve(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
     return this.drawingsService.approveUploaded(id, req.user.id);
+  }
+
+  @RequirePermission('documents:approve')
+  @Post(':id/revisions/:revisionId/issue-for-construction')
+  issueForConstruction(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revisionId', ParseUUIDPipe) revisionId: string,
+  ) {
+    return this.drawingsService.issueForConstruction(id, revisionId);
   }
 
   @RequirePermission('drawings:update')

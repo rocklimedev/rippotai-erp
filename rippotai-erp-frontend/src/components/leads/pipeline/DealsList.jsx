@@ -83,15 +83,19 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
   };
 
   const bulkDelete = async () => {
-    if (
-      !(await appConfirm(
-        `Delete ${ids.length} deal${ids.length === 1 ? '' : 's'}? This can't be undone.`,
-      ))
-    )
-      return;
+    const n = ids.length;
+    const confirmed = await appConfirm(
+      `${n} deal${n === 1 ? '' : 's'} will be deleted with their notes, tasks and history. This can't be undone.`,
+      {
+        title: `Delete ${n} deal${n === 1 ? '' : 's'}?`,
+        confirmLabel: `Delete ${n} deal${n === 1 ? '' : 's'}`,
+        tone: 'danger',
+      },
+    );
+    if (!confirmed) return;
     try {
       await Promise.all(ids.map((id) => deleteLead(id).unwrap()));
-      toast.success('Deleted');
+      toast.success(`Deleted ${n} deal${n === 1 ? '' : 's'}`);
       setSelected(new Set());
     } catch (err) {
       toast.error(errorText(err));
@@ -145,8 +149,15 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
               </option>
             ))}
           </SelectInput>
-          <Button variant="ghost" size="sm" icon={Trash2} onClick={bulkDelete}>
-            Delete
+          <span className="crm-bulkbar__spacer" aria-hidden />
+          <Button
+            variant="danger"
+            size="sm"
+            icon={Trash2}
+            onClick={bulkDelete}
+            data-testid="bulk-delete"
+          >
+            Delete…
           </Button>
           <Button
             variant="ghost"

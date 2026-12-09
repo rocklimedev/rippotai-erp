@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm } from '@/lib/app-dialog';
 import { useAuth } from '@/context/AuthContext';
@@ -8,7 +9,7 @@ import { BRIEF_STATUS_LABELS, briefTransitions } from './brief-status';
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Edit3, Trash2, Download, FileText } from 'lucide-react';
+import { Edit3, Download, FileText } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState } from '@/components/inos';
 import { useDocumentPdf } from '@/hooks/use-document-pdf';
 import DocumentPdfPreview from '@/components/print-document/DocumentPdfPreview';
@@ -130,14 +131,7 @@ export function ProjectBriefView() {
                 New draft version
               </Button>
             )}
-            <Button
-              variant="ghost"
-              icon={Trash2}
-              onClick={removeBrief}
-              disabled={deleting || !['DRAFT', 'READY_FOR_DESIGN'].includes(brief.status)}
-            >
-              Delete
-            </Button>
+            <DestructiveActionMenu label="Delete client brief" onSelect={removeBrief} disabled={deleting || !['DRAFT', 'READY_FOR_DESIGN'].includes(brief.status)} />
             <Button
               variant="secondary"
               disabled={brief.status !== 'DRAFT'}

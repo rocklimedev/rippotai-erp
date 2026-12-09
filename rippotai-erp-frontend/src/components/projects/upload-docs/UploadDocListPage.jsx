@@ -10,6 +10,7 @@ import { useDeleteDrawingMutation } from '@/api/documents/drawing.api';
 import { UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
 import { uploadVersionTerm, useUploadRows, viewPathFor } from './uploadDocs';
 import UploadDocModal from './UploadDocModal';
+import RevisionsModal from './RevisionsModal';
 import DocketModal from './DocketModal';
 import ContractTemplateModal from './ContractTemplateModal';
 import { drawingFilterData } from './drawingFilters';
@@ -30,20 +31,26 @@ export default function UploadDocListPage({ docKey, actions }) {
   const [upload, setUpload] = useState(null);
   const [docket, setDocket] = useState(false);
   const [templates, setTemplates] = useState(false);
+  const [revisions, setRevisions] = useState(null);
   const { rows, types, isLoading } = useUploadRows(cfg);
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteDrawing] = useDeleteDrawingMutation();
   const isDrawing = cfg.target === 'DRAWING';
   const canUpload = usePermission(isDrawing ? 'drawings' : 'documents', 'create');
   const projectUpload = params.get('upload') === '1' && params.get('projectId');
-  const activeUpload = upload || (projectUpload && canUpload && !isLoading && { projectId: projectUpload });
+  const activeUpload =
+    upload || (projectUpload && canUpload && !isLoading && { projectId: projectUpload });
   const closeUpload = () => {
     setUpload(null);
-    if (projectUpload) setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.delete('upload');
-      return next;
-    }, { replace: true });
+    if (projectUpload)
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete('upload');
+          return next;
+        },
+        { replace: true },
+      );
   };
   const showRegister = ['design', 'working-drawings', 'tender-drawings'].includes(docKey);
 
@@ -72,12 +79,17 @@ export default function UploadDocListPage({ docKey, actions }) {
           projectId: r.projectId,
           projectName: r.projectName,
           version: versionNumber(r),
+          revisionLabel: r.revisionLabel,
           status: r.status,
           updatedAt: r.updatedAt,
-          search: [r.typeName, r.title, r.record?.roomName, r.record?.area?.name].filter(Boolean).join(' '),
+          search: [r.typeName, r.title, r.record?.roomName, r.record?.area?.name]
+            .filter(Boolean)
+            .join(' '),
           areaName: isDrawing ? r.record?.area?.name : undefined,
           group: isDrawing ? r.typeName || r.record?.title || null : null,
-          drawingFilters: showRegister ? drawingFilterData(r.record, { categoryName: r.typeName, isDocument: !isDrawing }) : undefined,
+          drawingFilters: showRegister
+            ? drawingFilterData(r.record, { categoryName: r.typeName, isDocument: !isDrawing })
+            : undefined,
         })}
         onView={(row) => nav(viewPathFor(row.raw, cfg.listPath))}
         // Edit opens the record page (same form for edit + new version).
@@ -92,22 +104,29 @@ export default function UploadDocListPage({ docKey, actions }) {
         // Design and drawing lists hold several documents per project: show which one.
         nameColumn={isDrawing ? 'Drawing' : cfg.phaseCode ? 'Document' : undefined}
         versionTerm={uploadVersionTerm(cfg)}
-        renderThumbnail={['design', 'material-palette'].includes(docKey)
-          ? (row) => <FileThumbnail file={recordThumbnail(row.kind, row.record)} />
-          : undefined}
+        onOpenRevisions={docKey === 'design' ? setRevisions : undefined}
+        renderThumbnail={
+          ['design', 'material-palette'].includes(docKey)
+            ? (row) => <FileThumbnail file={recordThumbnail(row.kind, row.record)} />
+            : undefined
+        }
         groupFilter={isDrawing ? 'All drawings' : undefined}
         areaFilter={isDrawing && !showRegister}
         advancedDrawingFilters={showRegister}
-        projectActions={showRegister ? (projectId) => (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={FolderOpen}
-            onClick={() => nav(`/design/dock?project=${encodeURIComponent(projectId)}`)}
-          >
-            Open Register
-          </Button>
-        ) : undefined}
+        projectActions={
+          showRegister
+            ? (projectId) => (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={FolderOpen}
+                  onClick={() => nav(`/design/dock?project=${encodeURIComponent(projectId)}`)}
+                >
+                  Open Register
+                </Button>
+              )
+            : undefined
+        }
         headerActions={
           <>
             {cfg.hasTemplates && (
@@ -131,6 +150,9 @@ export default function UploadDocListPage({ docKey, actions }) {
       />
       {docket && <DocketModal cfg={cfg} rows={rows} onClose={() => setDocket(false)} />}
       {templates && <ContractTemplateModal cfg={cfg} onClose={() => setTemplates(false)} />}
+      {revisions && (
+        <RevisionsModal row={revisions} versionTerm="Revision" onClose={() => setRevisions(null)} />
+      )}
       {activeUpload && (
         <UploadDocModal
           cfg={cfg}

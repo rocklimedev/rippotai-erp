@@ -1,0 +1,112 @@
+.record-comments {
+  position: fixed;
+  z-index: 1001;
+  right: 12px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 24px));
+  height: min(560px, calc(100dvh - 32px));
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.record-comments[data-cliq="compact"] { right: 344px; }
+.record-comments[data-cliq="expanded"] { right: 664px; }
+
+body:has(.record-comments[data-cliq]:not([data-cliq="closed"])) {
+  --cliq-widget-z: 1001;
+}
+
+@media (max-width: 719px) {
+  body:has(.record-comments[data-cliq="compact"]) {
+    --cliq-widget-max-height: calc(50dvh - 22px);
+  }
+  .record-comments[data-cliq="compact"] {
+    right: 12px;
+    bottom: calc(50dvh + 6px);
+    width: min(360px, calc(100vw - 24px));
+    height: min(560px, calc(50dvh - 22px));
+  }
+}
+
+@media (max-width: 1039px) {
+  body:has(.record-comments[data-cliq="expanded"]) {
+    --cliq-widget-max-height: calc(50dvh - 22px);
+  }
+  .record-comments[data-cliq="expanded"] {
+    right: 12px;
+    bottom: calc(50dvh + 6px);
+    width: min(640px, calc(100vw - 24px));
+    height: min(560px, calc(50dvh - 22px));
+  }
+}
+
+.record-comments__header,
+.record-comments__composer {
+  flex-shrink: 0;
+  padding: 8px 12px;
+}
+
+.record-comments__header,
+.record-comments__reply-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.record-comments__header { border-bottom: 1px solid var(--line); }
+.record-comments__composer { border-top: 1px solid var(--line); }
+
+.record-comments__feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+.record-comments__list,
+.record-comments__replies {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-comments__replies {
+  margin-top: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.record-comment { display: flex; gap: 8px; }
+.record-comment__body { flex: 1; min-width: 0; }
+.record-comment__body p { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.record-comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: var(--fs-sm);
+}
+
+.record-comment__meta time,
+.record-comments__reply-target { color: var(--text-2); font-size: var(--fs-sm); }
+
+.record-comment__action {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.record-comment__thread-toggle { margin-left: 12px; }
+.record-comments__input { display: flex; align-items: flex-end; gap: 8px; }
+.record-comments__input textarea { min-width: 0; max-height: 100px; resize: vertical; }

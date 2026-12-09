@@ -75,8 +75,9 @@ function StatusCard({ project, progress }) {
   const facts = [
     ['Status', <StatusPill key="s" status={project.status?.toLowerCase() || 'active'} size="sm" />],
     [
-      'Stage',
+      'Project phase',
       progress.current?.name ||
+        (project.current_phase && phaseLabel(project.current_phase)) ||
         (progress.total && progress.done === progress.total ? 'Complete' : 'Not started'),
     ],
     ['Client', clientName || '—'],
@@ -571,7 +572,7 @@ export default function ProjectWorkspace() {
     members.find((m) => m.is_primary) ||
     members[0];
   const stage = progress.current?.name || phaseLabel(p.current_phase);
-  const infoLine = [stage, lead?.user?.name ? `Project lead: ${lead.user.name}` : null]
+  const infoLine = [stage ? `Project phase: ${stage}` : null, lead?.user?.name ? `Project lead: ${lead.user.name}` : null]
     .filter(Boolean)
     .join(' · ');
 

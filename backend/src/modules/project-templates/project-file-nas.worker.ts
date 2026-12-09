@@ -19,6 +19,8 @@ import { NasService, projectArchiveRoot } from '../cdn/nas.service';
 import { PlanOfActionPdfService } from '../plan-of-action/plan-of-action-pdf.service';
 import { ScopeOfWorkPdfService } from '../scope-of-work/scope-of-work-pdf.service';
 import { libraryFolder, otherLibraryFolders } from './library-folders';
+import { buildFileTypes, isBuildFileKind } from './build-project-files';
+import { buildProjectWorkbook } from './build-project-workbook';
 import {
   ProjectFile,
   projectFileKey,
@@ -86,9 +88,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     if (this.run || this.stopping) return;
     this.run = this.transferPending()
       .catch(() =>
-        this.logger.warn(
-          'Could not scan project files for NAS transfer',
-        ),
+        this.logger.warn('Could not scan project files for NAS transfer'),
       )
       .finally(() => {
         this.run = undefined;
@@ -110,6 +110,19 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   private async stage(file: ProjectFile, stagedPath: string) {
+    if (isBuildFileKind(file.kind)) {
+      const workbook = await buildProjectWorkbook(
+        this.db,
+        file.kind,
+        {
+          id: file.id,
+          projectId: file.projectId,
+        },
+        true,
+      );
+      await writeFile(stagedPath, workbook, { mode: 0o600 });
+      return;
+    }
     if (
       file.kind === 'brief' ||
       file.kind === 'scope' ||
@@ -156,7 +169,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     const [, count] = await this.db.query(
       `UPDATE project_file_nas_transfers SET state = 'staging', updated_at = NOW()
        WHERE file_key = :key AND (
-         (state = 'retry' AND updated_at < NOW() - INTERVAL 2 MINUTE)
+         state = 'queued' OR (state = 'retry' AND updated_at < NOW() - INTERVAL 2 MINUTE)
          OR (state IN ('staging', 'uploading') AND updated_at < NOW() - INTERVAL 30 MINUTE)
        )`,
       { replacements: { key }, type: QueryTypes.UPDATE },
@@ -181,8 +194,9 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
         return;
       }
       await this.setState(key, 'uploading');
-      const type =
-        eligibleFile.typeName === null
+      const type = isBuildFileKind(eligibleFile.kind)
+        ? { name: buildFileTypes[eligibleFile.kind].name, folder: 'Build' }
+        : eligibleFile.typeName === null
           ? otherLibraryFolders[
               eligibleFile.typeId as keyof typeof otherLibraryFolders
             ]
@@ -199,7 +213,9 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       const safeExtension = /^\.[A-Za-z0-9]{1,16}$/.test(extension)
         ? extension
         : '';
-      const revisionPrefix = file.revision ? `${pathLabel(file.revision).slice(0, 24)}-` : '';
+      const revisionPrefix = file.revision
+        ? `${pathLabel(file.revision).slice(0, 24)}-`
+        : '';
       step = 'uploading to NAS';
       await this.nas.archiveProjectFile(
         [

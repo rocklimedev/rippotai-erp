@@ -2,6 +2,13 @@ import { RequirePermission } from '@/common/decorator/require-permission.decorat
 import { CurrentUser } from '@/common/decorator/current-user.decorator';
 import { hiddenDocumentTypes } from '@/common/security/document-type-access';
 import { canReadProjectDocument } from '@/common/security/project-document-access';
+import { DOC_TYPES } from '../doc-flow/doc-registry';
+import { loadDocumentReviewStates } from '../doc-flow/document-review-state';
+import {
+  PRE_DESIGN_PROPOSAL_CODE,
+  PROJECT_AGREEMENT_CODE,
+  PROJECT_CONTRACT_CODE,
+} from '../documents/project-status-sources';
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import type { DocumentTypeActor } from '@/common/security/document-type-access';
 import {
@@ -29,6 +36,9 @@ interface HubEntry {
     url: string | null;
     filename: string | null;
     document_type_id: string | null;
+    has_file: boolean | null;
+    review_state?: string | null;
+    workspace?: boolean;
   } | null;
 }
 
@@ -64,25 +74,33 @@ export const HUB_SOURCES: HubSource[] = [
   {
     key: 'pre-design:business-proposal',
     table: 'documents',
-    typeCodes: ['PRE_BUSINESS_PROPOSAL'],
+    typeCodes: [PRE_DESIGN_PROPOSAL_CODE],
   },
   {
     key: 'pre-design:concept-design',
     table: 'documents',
     typeCodes: ['PRE_CONCEPT_DESIGN_01'],
   },
-  { key: 'contract', table: 'documents', typeCodes: ['PLAN_SIGNED_CONTRACT'] },
+  { key: 'contract', table: 'documents', typeCodes: [PROJECT_CONTRACT_CODE] },
   {
     key: 'agreement',
     table: 'documents',
-    typeCodes: ['PLAN_SIGNED_AGREEMENT'],
+    typeCodes: [PROJECT_AGREEMENT_CODE],
   },
   { key: 'payment-schedule', table: 'payment_schedules' },
   { key: 'plan-of-action', table: 'plan_of_actions' },
   { key: 'project-planner', table: 'project_planners' },
-  { key: 'planner-consultancy', table: 'project_planners', plannerType: 'CONSULTANCY' },
+  {
+    key: 'planner-consultancy',
+    table: 'project_planners',
+    plannerType: 'CONSULTANCY',
+  },
   { key: 'planner-pmc', table: 'project_planners', plannerType: 'PMC' },
-  { key: 'planner-procurement', table: 'project_planners', plannerType: 'VENDOR_PROCUREMENT' },
+  {
+    key: 'planner-procurement',
+    table: 'project_planners',
+    plannerType: 'VENDOR_PROCUREMENT',
+  },
   {
     key: 'design',
     table: 'documents',
@@ -185,13 +203,19 @@ const HUB_ROUTES: Record<string, string[]> = {
     '/procurement/delivery-challans',
     '/procurement/delivery-challans/:id',
   ],
-  checklist: ['/site-operations/checklists', '/site-operations/checklists/workspace'],
+  checklist: [
+    '/site-operations/checklists',
+    '/site-operations/checklists/workspace',
+  ],
   'architect-site-visit-schedule': ['/site-operations/visit-assignments'],
   'snag-list': [
     '/site-operations/snag-lists',
     '/site-operations/snag-lists/:id',
   ],
-  'daily-site-report': ['/site-operations/daily-reports', '/site-operations/daily-reports/:id'],
+  'daily-site-report': [
+    '/site-operations/daily-reports',
+    '/site-operations/daily-reports/:id',
+  ],
 };
 
 /**
@@ -347,7 +371,8 @@ export class ProjectOverviewController {
     const out: Record<string, HubEntry> = {};
     for (const src of HUB_SOURCES) {
       if (key && src.key !== key) continue;
-      if (!key && (src.plannerType || src.key === 'daily-site-report')) continue;
+      if (!key && (src.plannerType || src.key === 'daily-site-report'))
+        continue;
       const resource = HUB_RESOURCES[src.table];
       if (!user.permissions.includes(resource + ':read')) continue;
       const matchingTypes = types.filter(
@@ -369,7 +394,32 @@ export class ProjectOverviewController {
       ];
       const canList = canReadProjectDocument(user, resource, list);
       if (!canList && !detail) continue;
-      const entry = await this.hubEntry(src, projectId, hiddenTypes);
+      let entry = await this.hubEntry(src, projectId, hiddenTypes);
+      if (src.key === 'material-palette' && canList && !entry.latest) {
+        const paletteColumns = await this.columns('project_material_palettes');
+        if (paletteColumns) {
+          const [palette] = await this.q<{ id: string }>(
+            'SELECT project_id AS id FROM project_material_palettes WHERE project_id = :projectId AND JSON_LENGTH(spaces) > 0',
+            projectId,
+          );
+          if (palette)
+            entry = {
+              count: 1,
+              latest: {
+                id: palette.id,
+                title: 'Material Palette',
+                status: 'draft',
+                version: null,
+                updated_at: null,
+                url: null,
+                filename: null,
+                document_type_id: null,
+                has_file: false,
+                workspace: true,
+              },
+            };
+        }
+      }
       if (
         canList ||
         (detail &&
@@ -382,6 +432,26 @@ export class ProjectOverviewController {
       )
         out[src.key] = entry;
     }
+    const records = new Map<string, NonNullable<HubEntry['latest']>[]>();
+    for (const src of HUB_SOURCES) {
+      const latest = out[src.key]?.latest;
+      if (!latest || latest.workspace) continue;
+      const type = DOC_TYPES.find((item) => item.table === src.table);
+      if (!type) continue;
+      const list = records.get(type.key) || [];
+      list.push(latest);
+      records.set(type.key, list);
+    }
+    await Promise.all(
+      [...records].map(async ([key, latest]) => {
+        const type = DOC_TYPES.find((item) => item.key === key)!;
+        const states = await loadDocumentReviewStates(this.sequelize, type, [
+          ...new Set(latest.map(({ id }) => id)),
+        ]);
+        for (const record of latest)
+          record.review_state = states[record.id]?.state ?? null;
+      }),
+    );
     return out;
   }
 
@@ -417,13 +487,15 @@ export class ProjectOverviewController {
     if (!cols) return { ...empty, unavailable: true };
     const pick = (...names: string[]) => names.find((n) => cols.has(n));
     const projectColumn = pick('project_id', 'projectId');
-    if (!projectColumn || (src.plannerType && !cols.has('type'))) return { ...empty, unavailable: true };
+    if (!projectColumn || (src.plannerType && !cols.has('type')))
+      return { ...empty, unavailable: true };
     const version = pick('version', 'revision');
     const updated = pick('updated_at', 'updatedAt', 'created_at', 'createdAt');
     const title = pick('title', 'name', 'doc_no');
     const list = (codes: string[]) => codes.map((c) => `'${c}'`).join(',');
     const where = [`t.${projectColumn} = :projectId`];
-    if (src.plannerType) where.push(`t.type IN ('${src.plannerType}', 'PROJECT')`);
+    if (src.plannerType)
+      where.push(`t.type IN ('${src.plannerType}', 'PROJECT')`);
     if (cols.has('document_type_id') && hiddenTypes.length) {
       where.push(
         '(t.document_type_id IS NULL OR t.document_type_id NOT IN (:hiddenTypes))',
@@ -444,15 +516,29 @@ export class ProjectOverviewController {
         where.push(`COALESCE(dt.code, '') NOT IN (${list(src.excludeCodes)})`);
       where.push('COALESCE(dt.is_active, 1) = 1');
     }
+    const drawingFileAt =
+      src.table === 'drawings'
+        ? '(SELECT COALESCE(r.updated_at, r.created_at) FROM drawing_revisions r WHERE r.drawing_id = t.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1)'
+        : null;
+    const recordAt = drawingFileAt
+      ? `COALESCE(${drawingFileAt}, t.${updated || 'created_at'})`
+      : updated
+        ? `t.${updated}`
+        : null;
+    const latestAt = drawingFileAt
+      ? '(SELECT MAX(r.created_at) FROM drawing_revisions r WHERE r.drawing_id = t.id)'
+      : src.table === 'documents' && cols.has('created_at')
+        ? 't.created_at'
+        : recordAt;
     const select = [
       't.id',
       cols.has('status') ? 't.status' : 'NULL AS status',
       src.table === 'drawings'
-        ? '(SELECT r.revision FROM drawing_revisions r WHERE r.drawing_id = t.id ORDER BY r.created_at DESC LIMIT 1) AS version'
+        ? '(SELECT r.revision FROM drawing_revisions r WHERE r.drawing_id = t.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS version'
         : version
           ? `t.${version} AS version`
           : 'NULL AS version',
-      updated ? `t.${updated} AS updated_at` : 'NULL AS updated_at',
+      recordAt ? `${recordAt} AS updated_at` : 'NULL AS updated_at',
       title ? `t.${title} AS title` : 'NULL AS title',
       src.table === 'documents'
         ? 't.url, t.filename'
@@ -460,6 +546,11 @@ export class ProjectOverviewController {
       cols.has('document_type_id')
         ? 't.document_type_id'
         : 'NULL AS document_type_id',
+      src.table === 'drawings'
+        ? "COALESCE((SELECT NULLIF(r.storage_filename, '') IS NOT NULL OR NULLIF(r.url, '') IS NOT NULL FROM drawing_revisions r WHERE r.drawing_id = t.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1), 0) AS has_file"
+        : src.table === 'documents'
+          ? "(NULLIF(t.storage_filename, '') IS NOT NULL OR NULLIF(t.url, '') IS NOT NULL) AS has_file"
+          : 'NULL AS has_file',
     ].join(', ');
     const sqlWhere = where.join(' AND ');
     try {
@@ -472,7 +563,7 @@ export class ProjectOverviewController {
       if (!n) return empty;
       const [latest] = await this.q<NonNullable<HubEntry['latest']>>(
         `SELECT ${select} FROM ${src.table} t${join} WHERE ${sqlWhere}
-          ORDER BY ${src.plannerType ? `(t.type = '${src.plannerType}') DESC, ` : ''}${updated ? `t.${updated} DESC, ` : ''}t.id DESC LIMIT 1`,
+          ORDER BY ${src.plannerType ? `(t.type = '${src.plannerType}') DESC, ` : ''}${latestAt ? `${latestAt} DESC, ` : ''}t.id DESC LIMIT 1`,
         projectId,
         hiddenTypes,
       );

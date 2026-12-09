@@ -1,6 +1,17 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Clock3, CloudAlert, CloudCheck, CloudUpload, Download, FileText, FolderOpen, HardDriveUpload, Search, Upload } from 'lucide-react';
+import {
+  Clock3,
+  CloudAlert,
+  CloudCheck,
+  CloudUpload,
+  Download,
+  FileText,
+  FolderOpen,
+  HardDriveUpload,
+  Search,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, EmptyState } from '@/components/inos';
 import { Input } from '@/components/ui/input';
@@ -19,6 +30,12 @@ const templatesApi = baseApi.injectEndpoints({
     }),
     getProjectFiles: builder.query({
       query: (projectId) => `/project-files/${projectId}`,
+    }),
+    archiveBuildFile: builder.mutation({
+      query: ({ projectId, kind, id }) => ({
+        url: `/project-files/${projectId}/${kind}/${id}/archive`,
+        method: 'POST',
+      }),
     }),
     uploadSharedTemplate: builder.mutation({
       query: ({ typeId, file }) => {
@@ -50,7 +67,10 @@ function NasStatus({ status }) {
   const [Icon, label] = state;
   return (
     <span role="img" aria-label={label} title={label}>
-      <Icon className={`h-4 w-4 ${status === 'uploading' ? 'motion-safe:animate-pulse' : ''}`} aria-hidden="true" />
+      <Icon
+        className={`h-4 w-4 ${status === 'uploading' ? 'motion-safe:animate-pulse' : ''}`}
+        aria-hidden="true"
+      />
     </span>
   );
 }
@@ -59,6 +79,7 @@ export default function FileManager({ projectFiles = false }) {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [downloading, setDownloading] = useState(null);
+  const [archiving, setArchiving] = useState(null);
   const picker = useRef(null);
   const { user } = useAuth();
   const roleName =
@@ -78,17 +99,20 @@ export default function FileManager({ projectFiles = false }) {
   });
   const library = projectFiles ? (project ? documents : projects) : templates;
   const [uploadTemplate, uploadState] = templatesApi.useUploadSharedTemplateMutation();
+  const [archiveBuildFile] = templatesApi.useArchiveBuildFileMutation();
 
   const projectRoot = projectFiles && !project;
   const folder = projectRoot ? undefined : folders.find(({ id }) => id === params.get('folder'));
-  const types = (projectRoot ? [] : library.currentData ?? []).filter((type) => type.folder === folder?.id);
+  const types = (projectRoot ? [] : (library.currentData ?? [])).filter(
+    (type) => type.folder === folder?.id,
+  );
   const selectedType = types.find(({ id }) => id === params.get('type'));
   const subfolders = folder?.id === 'Design' ? designSubfolders : [];
   const subfolder = subfolders.find(
     ({ id }) => id === (params.get('subfolder') ?? selectedType?.subfolder),
   );
   const type = selectedType?.subfolder === subfolder?.id ? selectedType : undefined;
-  let entries = projectRoot ? projects.currentData ?? [] : folders;
+  let entries = projectRoot ? (projects.currentData ?? []) : folders;
   if (type) {
     entries = type.files;
   } else if (subfolder) {
@@ -108,7 +132,8 @@ export default function FileManager({ projectFiles = false }) {
 
   function open(nextFolder, nextSubfolder, nextType, nextProject = project?.id) {
     const next = new URLSearchParams(params);
-    for (const key of ['projectid', 'projectId', 'folder', 'source', 'subfolder', 'type']) next.delete(key);
+    for (const key of ['projectid', 'projectId', 'folder', 'source', 'subfolder', 'type'])
+      next.delete(key);
     if (nextProject) next.set('projectId', nextProject);
     if (nextFolder) next.set('folder', nextFolder);
     if (nextSubfolder) next.set('subfolder', nextSubfolder);
@@ -148,17 +173,38 @@ export default function FileManager({ projectFiles = false }) {
     }
   }
 
+  async function archive(file) {
+    setArchiving(file.id);
+    try {
+      await archiveBuildFile({ projectId: project.id, kind: file.kind, id: file.id }).unwrap();
+      toast.success('File queued for NAS');
+      documents.refetch();
+    } catch (error) {
+      toast.error(error.data?.message || 'Could not queue the file for NAS');
+    } finally {
+      setArchiving(null);
+    }
+  }
+
   return (
     <section className="flex min-h-[560px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
       <header className="space-y-3 border-b bg-background px-5 py-4">
         <nav aria-label="Folder breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
-          <button type="button" className="font-semibold hover:underline" onClick={() => open(undefined, undefined, undefined, null)}>
+          <button
+            type="button"
+            className="font-semibold hover:underline"
+            onClick={() => open(undefined, undefined, undefined, null)}
+          >
             {collectionName}
           </button>
           {project && (
             <>
               <span aria-hidden="true">/</span>
-              <button type="button" className="font-semibold hover:underline" onClick={() => open()}>
+              <button
+                type="button"
+                className="font-semibold hover:underline"
+                onClick={() => open()}
+              >
                 {project.name}
               </button>
             </>
@@ -239,33 +285,53 @@ export default function FileManager({ projectFiles = false }) {
               search.trim()
                 ? 'No matches'
                 : type
-                  ? (projectFiles ? 'No project files' : 'No templates uploaded')
-                  : (projectRoot ? 'No projects available' : 'No document types available')
+                  ? projectFiles
+                    ? 'No project files'
+                    : 'No templates uploaded'
+                  : projectRoot
+                    ? 'No projects available'
+                    : 'No document types available'
             }
           />
         ) : type ? (
           <ul className="divide-y rounded-[var(--r-lg)] border bg-background">
             {matching.map((file) => (
-              <li key={`${file.kind ?? 'template'}:${file.id}`} className="flex items-center gap-3 px-4 py-3">
+              <li
+                key={`${file.kind ?? 'template'}:${file.id}`}
+                className="flex items-center gap-3 px-4 py-3"
+              >
                 <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                 <div className="min-w-0 flex-1 break-words text-sm">
                   <div>{file.name}</div>
                   {file.revision && (
                     <div className="text-xs text-muted-foreground">
                       {file.kind === 'drawing' ? 'Revision' : 'Version'} {file.revision}
-                      {' · '}{file.approved ? 'Approved' : 'Unapproved'}
+                      {' · '}
+                      {file.approved ? 'Approved' : 'Unapproved'}
                     </div>
                   )}
                 </div>
                 <NasStatus status={file.nasStatus} />
-                {(!projectFiles || file.canDownload) && <Button
-                  icon={Download}
-                  disabled={!!downloading}
-                  loading={downloading === file.id}
-                  onClick={() => download(file)}
-                >
-                  Download
-                </Button>}
+                {file.canQueueNas && (
+                  <Button
+                    icon={HardDriveUpload}
+                    disabled={!!archiving}
+                    loading={archiving === file.id}
+                    onClick={() => archive(file)}
+                  >
+                    Upload to NAS
+                  </Button>
+                )}
+                {(!projectFiles || file.canDownload) && (
+                  <Button
+                    icon={Download}
+                    disabled={!!downloading}
+                    loading={downloading === file.id}
+                    onClick={() => download(file)}
+                  >
+                    Download
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

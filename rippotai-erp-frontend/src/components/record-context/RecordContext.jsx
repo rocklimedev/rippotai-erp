@@ -1,3 +1,4 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 // Document page actions (replaces the old "Record context" card):
 // Version (opens revisions & reviews) · Edit · Delete — one slim bar under the
 // page title. Lists only show S.No / Project / Date / Review; editing and
@@ -9,8 +10,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { History, Pencil, Trash2 } from 'lucide-react';
-import { Button, prettyStatus } from '@/components/inos';
+import { History, Pencil } from 'lucide-react';
+import { Button, prettyStatus, toneFor } from '@/components/inos';
 import { appConfirm } from '@/lib/app-dialog';
 import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from '@/components/doc-list/review';
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
@@ -91,17 +92,21 @@ export default function RecordContext({
   const canEdit = !locked && !!cfg.edit && level >= RANK.edit;
   const canDelete = !locked && !!del && level >= RANK.full;
   const name = ctx ? docCode(ctx.number) || meta.label : meta.label;
-  const decision = reviews?.reviews?.[0];
-  const revisionAt = drawingRevision?.created_at || drawingRevision?.createdAt;
-  const revisionNumber = /^v?(\d+)$/i.exec(drawingRevision?.revision ?? '')?.[1];
-  const reviewMatches = decision && (
-    revisionNumber === undefined || decision.version == null || Number(decision.version) === Number(revisionNumber)
-  ) && (!revisionAt || new Date(decision.created_at) >= new Date(revisionAt));
-  const drawingState = reviews?.state?.state === 'pending' ? 'pending'
-    : reviewMatches ? decision.action : undefined;
+  const drawingState = drawingStatus === 'For Construction' ? undefined : reviews?.state?.state;
 
+  // Delete is destructive, so it lives in the overflow menu, away from Edit, and
+  // the confirmation names the record and the action it will take.
   const remove = async () => {
-    if (!(await appConfirm(`Delete ${name}? This cannot be undone.`))) return;
+    const noun = meta.label.toLowerCase();
+    const confirmed = await appConfirm(
+      `${name} will be permanently deleted. This can't be undone.`,
+      {
+        title: `Delete ${noun}?`,
+        confirmLabel: `Delete ${noun}`,
+        tone: 'danger',
+      },
+    );
+    if (!confirmed) return;
     try {
       await del(deleteArg ?? id).unwrap();
       toast.success(`${meta.label} deleted`);
@@ -128,9 +133,37 @@ export default function RecordContext({
       {actions}
       {type === 'drawing' && (
         <span role="status">
-          <ReviewStatusPill state={historicalDrawing ? undefined : drawingState} status={drawingStatus} prettyStatus={prettyStatus} toneFor={() => drawingTone} />
+          <ReviewStatusPill
+            state={historicalDrawing ? undefined : drawingState}
+            status={drawingStatus}
+            prettyStatus={prettyStatus}
+            toneFor={() => drawingTone}
+          />
         </span>
       )}
+      {type === 'delivery-challan' && !actions && reviews && (
+        <span role="status" className="inline-flex items-center gap-1.5">
+          Approval
+          <ReviewStatusPill
+            state={reviews.state?.state}
+            prettyStatus={prettyStatus}
+            toneFor={toneFor}
+          />
+        </span>
+      )}
+      {type !== 'drawing' &&
+        type !== 'delivery-challan' &&
+        !actions &&
+        (reviews?.state?.state || ctx?.status) && (
+          <span role="status">
+            <ReviewStatusPill
+              state={reviews?.state?.state}
+              status={ctx?.status}
+              prettyStatus={prettyStatus}
+              toneFor={toneFor}
+            />
+          </span>
+        )}
       <ShareDocument key={`${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
       <ReviewMenu
         type={type}
@@ -155,16 +188,13 @@ export default function RecordContext({
         </Button>
       )}
       {canDelete && (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Trash2}
-          loading={deleting}
-          onClick={remove}
-          data-testid="rc-delete"
-        >
-          Delete
-        </Button>
+        <DestructiveActionMenu
+          label={`Delete ${meta.label.toLowerCase()}`}
+          onSelect={remove}
+          disabled={deleting}
+          actionTestId="rc-delete"
+          triggerTestId="rc-more"
+        />
       )}
       {history && (
         <HistoryDrawer

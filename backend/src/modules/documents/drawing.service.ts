@@ -8,6 +8,7 @@ import {
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, Transaction, UniqueConstraintError } from 'sequelize';
 import { open } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { Drawing } from './models/drawing.model';
 import { DrawingRevision } from './models/drawing-revision.model';
@@ -79,7 +80,12 @@ export class DrawingsService {
       requirementId = requirement.id;
     }
     try {
-      return await this.drawingModel.create({ ...dto, requirementId, status: 'Draft', approvedBy: null } as any);
+      return await this.drawingModel.create({
+        ...dto,
+        requirementId,
+        status: 'Draft',
+        approvedBy: null,
+      } as any);
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
         throw new ConflictException(
@@ -132,7 +138,7 @@ export class DrawingsService {
     }
 
     try {
-      return await drawing.update({ ...dto } as any);
+      return await drawing.update({ ...dto });
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
         throw new ConflictException(
@@ -143,13 +149,134 @@ export class DrawingsService {
     }
   }
 
-  async approveUploaded(id: string, approvedBy: string, expectedRevisionId?: string): Promise<Drawing> {
-    const drawing = await this.drawingModel.sequelize!.transaction(async (transaction) => {
-      const current = await this.findOne(id, transaction);
-      if (current.status === 'Superseded') {
-        throw new BadRequestException('Superseded drawings cannot be approved');
+  async approveUploaded(
+    id: string,
+    approvedBy: string,
+    expectedRevisionId?: string,
+  ): Promise<Drawing> {
+    return this.drawingModel.sequelize!.transaction(async (transaction) => {
+      const { drawing, revision } = await this.recordReviewDecision(
+        id,
+        approvedBy,
+        'approve',
+        transaction,
+        expectedRevisionId,
+      );
+      const version = /^v?(\d+)$/i.exec(revision.revision)?.[1];
+      await this.drawingModel.sequelize!.query(
+        `INSERT INTO document_reviews (id, entity_type, entity_id, project_id, action, version, user_id, created_at)
+         VALUES (:reviewId, 'drawing', :id, :projectId, 'approve', :version, :approvedBy, NOW())`,
+        {
+          replacements: {
+            reviewId: randomUUID(),
+            id,
+            projectId: drawing.projectId,
+            version: version == null ? null : Number(version),
+            approvedBy,
+          },
+          transaction,
+        },
+      );
+      await this.drawingModel.sequelize!.query(
+        "DELETE FROM document_approval_requests WHERE entity_type = 'drawing' AND entity_id = :id",
+        { replacements: { id }, transaction },
+      );
+      return drawing;
+    });
+  }
+
+  async recordReviewDecision(
+    id: string,
+    actorId: string,
+    action: 'approve' | 'revise' | 'reject' | 'archive',
+    transaction: Transaction,
+    expectedRevisionId?: string,
+  ) {
+    const drawing = await this.findOne(id, transaction);
+    if (drawing.status === 'Superseded')
+      throw new BadRequestException('Superseded drawings cannot be reviewed');
+    const revision = await this.revisionModel.findOne({
+      where: { drawingId: id },
+      order: [
+        ['created_at', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!revision || (!revision.storageFilename && !revision.url)) {
+      throw new BadRequestException(
+        'Upload a revision file before reviewing this drawing',
+      );
+    }
+    if (expectedRevisionId && revision.id !== expectedRevisionId) {
+      throw new ConflictException(
+        'A newer drawing revision is available. Open it before reviewing.',
+      );
+    }
+    const status =
+      action === 'approve' && revision.status === 'For Construction'
+        ? 'For Construction'
+        : (
+            {
+              approve: 'Approved',
+              revise: 'Draft',
+              reject: 'Rejected',
+              archive: 'Superseded',
+            } as const
+          )[action];
+    await revision.update({ status }, { transaction });
+    await drawing.update(
+      { status, approvedBy: action === 'approve' ? actorId : null },
+      { transaction },
+    );
+    const loadedRevision = drawing.revisions.find(
+      (item) => item.id === revision.id,
+    );
+    if (loadedRevision) loadedRevision.status = status;
+
+    if (drawing.requirementId && drawing.documentTypeId) {
+      const sheets = await this.drawingModel.findAll({
+        where: {
+          projectId: drawing.projectId,
+          documentTypeId: drawing.documentTypeId,
+        },
+        attributes: ['status'],
+        transaction,
+      });
+      const current = sheets.filter((sheet) => sheet.status !== 'Superseded');
+      const completed =
+        current.length > 0 &&
+        current.every(
+          (sheet) =>
+            sheet.status === 'Approved' || sheet.status === 'For Construction',
+        );
+      const requirement = await this.requirementModel.findByPk(
+        drawing.requirementId,
+        { transaction },
+      );
+      await requirement?.update(
+        { isCompleted: completed, completedAt: completed ? new Date() : null },
+        { transaction },
+      );
+    }
+    transaction.afterCommit(() =>
+      this.gateEngine.invalidateReadinessCache(drawing.projectId),
+    );
+    return { drawing, revision };
+  }
+
+  async issueForConstruction(id: string, revisionId: string) {
+    return this.drawingModel.sequelize!.transaction(async (transaction) => {
+      const drawing = await this.findOne(id, transaction);
+      if (
+        (drawing.documentType?.phaseCode || drawing.phaseCode) !== '07_WORKING'
+      ) {
+        throw new BadRequestException(
+          'Only working drawings can be issued For Construction',
+        );
       }
-      const revision = await this.revisionModel.findOne({
+      const latest = await this.revisionModel.findOne({
         where: { drawingId: id },
         order: [
           ['created_at', 'DESC'],
@@ -158,55 +285,59 @@ export class DrawingsService {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      if (!revision || (!revision.storageFilename && !revision.url)) {
-        throw new BadRequestException('Upload a revision file before approving this drawing');
+      if (latest?.id !== revisionId)
+        throw new ConflictException(
+          'Open the latest revision before issuing it',
+        );
+      if (
+        drawing.status === 'For Construction' &&
+        latest.status === 'For Construction'
+      )
+        return drawing;
+      if (
+        drawing.status !== 'Approved' ||
+        latest.status !== 'Approved' ||
+        (!latest.storageFilename && !latest.url)
+      ) {
+        throw new BadRequestException(
+          'Approve this revision before issuing it For Construction',
+        );
       }
-      if (expectedRevisionId && revision.id !== expectedRevisionId) {
-        throw new ConflictException('A newer drawing revision is available. Open it before reviewing.');
-      }
-      await revision.update({ status: 'Approved' }, { transaction });
-      await current.update({ status: 'Approved', approvedBy }, { transaction });
-      const loadedRevision = current.revisions.find((item) => item.id === revision.id);
-      if (loadedRevision) loadedRevision.status = 'Approved';
-      return current;
-    });
-    if (drawing.requirementId && drawing.documentTypeId) {
-      const sheets = await this.drawingModel.findAll({
-        where: {
-          projectId: drawing.projectId,
-          documentTypeId: drawing.documentTypeId,
-        },
-        attributes: ['status'],
-      });
-      const current = sheets.filter((sheet) => sheet.status !== 'Superseded');
-      const completed =
-        current.length > 0 &&
-        current.every((sheet) => sheet.status === 'Approved');
-      const requirement = await this.requirementModel.findByPk(
-        drawing.requirementId,
+      await this.revisionModel.update(
+        { status: 'Superseded' },
+        { where: { drawingId: id, status: 'For Construction' }, transaction },
       );
-      await requirement?.update({
-        isCompleted: completed,
-        completedAt: completed ? new Date() : null,
-      });
-    }
-    await this.gateEngine.invalidateReadinessCache(drawing.projectId);
-    return drawing;
+      await latest.update({ status: 'For Construction' }, { transaction });
+      await drawing.update({ status: 'For Construction' }, { transaction });
+      transaction.afterCommit(() =>
+        this.gateEngine.invalidateReadinessCache(drawing.projectId),
+      );
+      return drawing;
+    });
   }
 
   async remove(id: string): Promise<void> {
-    const storageFilenames = await this.drawingModel.sequelize!.transaction(async (transaction) => {
-      const drawing = await this.findOne(id, transaction);
-      if (drawing.status === 'Approved' || drawing.approvedBy ||
-          drawing.revisions.some((revision) => revision.status === 'Approved')) {
-        throw new ForbiddenException('Approved drawings and their revisions cannot be deleted');
-      }
-      const filenames = drawing.revisions
-        .map((revision) => revision.storageFilename)
-        .filter((name): name is string => Boolean(name));
-      await drawing.destroy({ transaction });
-      return filenames;
-    });
+    const storageFilenames = await this.drawingModel.sequelize!.transaction(
+      async (transaction) => {
+        const drawing = await this.findOne(id, transaction);
+        if (
+          drawing.status === 'Approved' ||
+          drawing.approvedBy ||
+          drawing.revisions.some((revision) =>
+            ['Approved', 'For Construction'].includes(revision.status ?? ''),
+          )
+        ) {
+          throw new ForbiddenException(
+            'Approved drawings and their revisions cannot be deleted',
+          );
+        }
+        const filenames = drawing.revisions
+          .map((revision) => revision.storageFilename)
+          .filter((name): name is string => Boolean(name));
+        await drawing.destroy({ transaction });
+        return filenames;
+      },
+    );
 
     await Promise.all(
       storageFilenames.map((name) => this.cdnService.deleteFile(name)),
@@ -243,7 +374,9 @@ export class DrawingsService {
         header.readUInt32LE(4) !== 2 ||
         header.readUInt32LE(8) !== file.size
       ) {
-        throw new BadRequestException('Upload a valid glTF 2.0 binary (.glb) model');
+        throw new BadRequestException(
+          'Upload a valid glTF 2.0 binary (.glb) model',
+        );
       }
     }
     const { filename, url } = await this.cdnService.uploadFile(
@@ -254,46 +387,69 @@ export class DrawingsService {
     let saved: { revision: DrawingRevision; projectId: string };
     let revisionLabel = dto.revision;
     try {
-      saved = await this.drawingModel.sequelize!.transaction(async (transaction) => {
-        const drawing = await this.findOne(drawingId, transaction);
-        if (dto.baseRevisionId) {
-          const latest = await this.revisionModel.findOne({
-            where: { drawingId },
-            order: [['created_at', 'DESC'], ['id', 'DESC']],
-            transaction,
-            lock: transaction.LOCK.UPDATE,
-          });
-          if (latest?.id !== dto.baseRevisionId) {
-            throw new ConflictException('A newer drawing revision is available. Reopen it before saving redlines.');
+      saved = await this.drawingModel.sequelize!.transaction(
+        async (transaction) => {
+          const drawing = await this.findOne(drawingId, transaction);
+          if (dto.baseRevisionId) {
+            const latest = await this.revisionModel.findOne({
+              where: { drawingId },
+              order: [
+                ['created_at', 'DESC'],
+                ['id', 'DESC'],
+              ],
+              transaction,
+              lock: transaction.LOCK.UPDATE,
+            });
+            if (latest?.id !== dto.baseRevisionId) {
+              throw new ConflictException(
+                'A newer drawing revision is available. Reopen it before saving redlines.',
+              );
+            }
           }
-        }
-        revisionLabel ??= this.computeNextRevisionLabel(drawing);
-        const revision = await this.revisionModel.create({
-          drawingId,
-          revision: revisionLabel,
-          issueDate: dto.issueDate ?? new Date().toISOString().slice(0, 10),
-          issuePurpose: dto.issuePurpose,
-          status: 'Draft',
-          filename: originalDrawingFilename(file.originalname),
-          storageFilename: filename,
-          url,
-          mime: file.mimetype,
-          size: file.size,
-          remarks: dto.remarks,
-          uploadedBy: dto.uploadedBy,
-          uploadedByName: dto.uploadedByName,
-        } as any, { transaction });
-        await drawing.update({
-          status: 'Draft',
-          approvedBy: null,
-          issuePurpose: dto.issuePurpose ?? drawing.issuePurpose,
-        }, { transaction });
-        if (drawing.requirementId) {
-          const requirement = await this.requirementModel.findByPk(drawing.requirementId, { transaction });
-          await requirement?.update({ isCompleted: false, completedAt: null }, { transaction });
-        }
-        return { revision, projectId: drawing.projectId };
-      });
+          revisionLabel ??= this.computeNextRevisionLabel(drawing);
+          const revision = await this.revisionModel.create(
+            {
+              drawingId,
+              revision: revisionLabel,
+              issueDate: dto.issueDate ?? new Date().toISOString().slice(0, 10),
+              issuePurpose: dto.issuePurpose,
+              status: 'Draft',
+              filename: originalDrawingFilename(file.originalname),
+              storageFilename: filename,
+              url,
+              mime: file.mimetype,
+              size: file.size,
+              remarks: dto.remarks,
+              uploadedBy: dto.uploadedBy,
+              uploadedByName: dto.uploadedByName,
+            } as any,
+            { transaction },
+          );
+          await drawing.update(
+            {
+              status: 'Draft',
+              approvedBy: null,
+              issuePurpose: dto.issuePurpose ?? drawing.issuePurpose,
+            },
+            { transaction },
+          );
+          await this.drawingModel.sequelize!.query(
+            "DELETE FROM document_approval_requests WHERE entity_type = 'drawing' AND entity_id = :drawingId",
+            { replacements: { drawingId }, transaction },
+          );
+          if (drawing.requirementId) {
+            const requirement = await this.requirementModel.findByPk(
+              drawing.requirementId,
+              { transaction },
+            );
+            await requirement?.update(
+              { isCompleted: false, completedAt: null },
+              { transaction },
+            );
+          }
+          return { revision, projectId: drawing.projectId };
+        },
+      );
     } catch (error) {
       await this.cdnService.deleteFile(filename);
 
@@ -319,18 +475,27 @@ export class DrawingsService {
   }
 
   async removeRevision(drawingId: string, revisionId: string): Promise<void> {
-    const storageFilename = await this.drawingModel.sequelize!.transaction(async (transaction) => {
-      const drawing = await this.findOne(drawingId, transaction);
-      const revision = drawing.revisions.find((row) => row.id === revisionId);
-      if (!revision) {
-        throw new NotFoundException(`Revision ${revisionId} not found for drawing ${drawingId}`);
-      }
-      if (drawing.status === 'Approved' || revision.status === 'Approved') {
-        throw new ForbiddenException('Approved drawing revisions cannot be deleted');
-      }
-      await revision.destroy({ transaction });
-      return revision.storageFilename;
-    });
+    const storageFilename = await this.drawingModel.sequelize!.transaction(
+      async (transaction) => {
+        const drawing = await this.findOne(drawingId, transaction);
+        const revision = drawing.revisions.find((row) => row.id === revisionId);
+        if (!revision) {
+          throw new NotFoundException(
+            `Revision ${revisionId} not found for drawing ${drawingId}`,
+          );
+        }
+        if (
+          ['Approved', 'For Construction'].includes(drawing.status ?? '') ||
+          ['Approved', 'For Construction'].includes(revision.status ?? '')
+        ) {
+          throw new ForbiddenException(
+            'Approved drawing revisions cannot be deleted',
+          );
+        }
+        await revision.destroy({ transaction });
+        return revision.storageFilename;
+      },
+    );
 
     if (storageFilename) {
       await this.cdnService.deleteFile(storageFilename);
@@ -378,7 +543,11 @@ export class DrawingsService {
     );
   }
 
-  async buildPhaseDocket(projectId: string, phaseCode: string) {
+  async buildPhaseDocket(
+    projectId: string,
+    phaseCode: string,
+    constructionOnly = false,
+  ) {
     const phaseName =
       phaseCode === '06_TENDER'
         ? 'Tender Drawings'
@@ -386,6 +555,11 @@ export class DrawingsService {
           ? 'Working Drawings'
           : null;
     if (!phaseName) throw new BadRequestException('Unsupported drawing phase');
+    if (constructionOnly && phaseCode !== '07_WORKING') {
+      throw new BadRequestException(
+        'For Construction sets contain working drawings only',
+      );
+    }
     const types = await this.documentTypeModel.findAll({
       where: { phaseCode, targetType: 'DRAWING' },
       attributes: ['id'],
@@ -402,9 +576,10 @@ export class DrawingsService {
     });
     return this.renderDocket(
       projectId,
-      phaseName,
-      `${phaseName} Docket`,
+      constructionOnly ? 'For Construction' : phaseName,
+      constructionOnly ? 'For Construction Docket' : `${phaseName} Docket`,
       drawings,
+      constructionOnly,
     );
   }
 
@@ -413,12 +588,26 @@ export class DrawingsService {
     label: string,
     document: string,
     drawings: Drawing[],
+    constructionOnly = false,
   ) {
     const entries = docketEntries(
-      drawings.map((d) => d.get({ plain: true }) as any),
+      drawings
+        .filter((d) => !constructionOnly || d.status !== 'Superseded')
+        .map((d) => {
+          const data = d.get({ plain: true }) as any;
+          if (constructionOnly)
+            data.revisions = data.revisions?.filter(
+              (r) => r.status === 'For Construction',
+            );
+          return data;
+        }),
     );
     if (!entries.length)
-      throw new NotFoundException('No uploaded drawings for this docket yet');
+      throw new NotFoundException(
+        constructionOnly
+          ? 'No drawings have been issued For Construction'
+          : 'No uploaded drawings for this docket yet',
+      );
     const project = await this.projectName(projectId);
     const bytes = await buildDocketPdf(
       entries,

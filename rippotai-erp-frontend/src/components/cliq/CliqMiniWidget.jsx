@@ -13,11 +13,10 @@ import { ListScreen } from './components/ListScreen';
 import { ConversationScreen } from './components/ConversationScreen';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 
-export function CliqMiniWidget({ onClose, currentCliqUserId }) {
+export function CliqMiniWidget({ onClose, currentCliqUserId, expanded, setExpanded }) {
   const pollingInterval = usePollingInterval(15_000);
   const [activeChat, setActiveChat] = useState(null);
   const [section, setSection] = useState('chats');
-  const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState('recent');
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState({});
@@ -131,11 +130,11 @@ export function CliqMiniWidget({ onClose, currentCliqUserId }) {
         position: 'fixed',
         bottom: 16,
         right: 12,
-        zIndex: 90,
+        zIndex: 'var(--cliq-widget-z, 90)',
         width: expanded ? 640 : 320,
         maxWidth: 'calc(100vw - 24px)',
         height: expanded ? 720 : 560,
-        maxHeight: 'calc(100dvh - 32px)',
+        maxHeight: 'var(--cliq-widget-max-height, calc(100dvh - 32px))',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',

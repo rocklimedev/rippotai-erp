@@ -20,6 +20,14 @@ export const drawingApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error) =>
         error ? [] : ['Drawing', 'DrawingRevision', ...documentUploadTags],
     }),
+    issueDrawingForConstruction: builder.mutation({
+      query: ({ drawingId, revisionId }) => ({
+        url: `/drawings/${drawingId}/revisions/${revisionId}/issue-for-construction`,
+        method: 'POST',
+      }),
+      invalidatesTags: (_result, error) =>
+        error ? [] : ['Drawing', 'DrawingRevision', ...documentUploadTags],
+    }),
     // =========================================================
     // Get all drawings (optionally filtered by projectId,
     // discipline, status, phaseCode)
@@ -39,6 +47,8 @@ export const drawingApi = baseApi.injectEndpoints({
           },
         };
       },
+      transformResponse: (response) =>
+        [response, response?.data, response?.items].find(Array.isArray) ?? [],
       providesTags: (result) =>
         result
           ? [
@@ -205,6 +215,7 @@ export const drawingApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useIssueDrawingForConstructionMutation,
   useApproveDrawingMutation,
   useGetDrawingsQuery,
   useGetDrawingByIdQuery,

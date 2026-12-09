@@ -6,6 +6,7 @@ import { Sequelize } from 'sequelize-typescript';
 import { Actor, DocFlowService } from './doc-flow.service';
 import { DOC_TYPES, DocType } from './doc-registry';
 import { approvalText } from './approval-sql';
+import { CONCEPT_DESIGN_02_CODE } from '../documents/project-status-sources';
 import {
   ApprovalPolicyService,
   assignedApprover,
@@ -75,6 +76,7 @@ export type PendingApproval = {
   code: string | null;
   name: string | null;
   version: number | null;
+  revision_label?: string;
   status: string;
   project_id: string | null;
   project_name: string | null;
@@ -145,7 +147,19 @@ export class ApprovalsService {
     const restrictedProjects =
       projectAccessContext.getStore()?.projectIds ?? [];
     const scope = d.projectLevel ? 't.id' : project;
-    const drawingFile = includePreview && d.key === 'drawing';
+    const drawing = d.key === 'drawing';
+    const design = d.key === 'document' && has('document_type_id');
+    const drawingFile = includePreview && drawing;
+    const relatedConcept = `older.project_id = t.project_id AND older.document_type_id = t.document_type_id`;
+    const olderConcept = `(older.created_at < t.created_at OR (older.created_at = t.created_at AND older.id < t.id))`;
+    const versionNumber = (column: string) =>
+      `CASE WHEN ${column} REGEXP '^[vV]?[0-9]+$' THEN GREATEST(1, CAST(TRIM(LEADING 'V' FROM UPPER(${column})) AS UNSIGNED)) ELSE 1 END`;
+    const revisionFields = drawing ? ', v.revision AS revision_label'
+      : design ? `, CASE WHEN dt.phase_code = '05_DESIGN' THEN CONCAT('R',
+            ${versionNumber('t.version')} - 1 +
+            CASE WHEN dt.code = '${CONCEPT_DESIGN_02_CODE}' THEN COALESCE(
+              (SELECT SUM(${versionNumber('older.version')}) FROM documents older WHERE ${relatedConcept} AND ${olderConcept}), 0)
+            ELSE 0 END) END AS revision_label` : '';
     const fileFields = drawingFile
       ? ', v.filename AS file_name, v.mime AS file_mime, v.size AS file_size, v.id AS file_revision, v.storage_filename IS NOT NULL AS file_stored'
       : includePreview && d.key === 'document'
@@ -157,12 +171,13 @@ export class ApprovalsService {
               ${project ?? 'NULL'} AS project_id, p.name AS project_name,
               ${projectCols.has('code') ? 'p.code' : 'NULL'} AS project_code,
               ${owner ?? 'NULL'} AS submitted_by, u.name AS submitted_by_name,
-              COALESCE(a.requested_at, ${updated}) AS since, a.entity_id AS requested${fileFields}
+              COALESCE(a.requested_at, ${updated}) AS since, a.entity_id AS requested${fileFields}${revisionFields}
          FROM ${q(d.table)} t
-         ${drawingFile ? `LEFT JOIN drawing_revisions v ON v.id = (
+         ${drawing ? `LEFT JOIN drawing_revisions v ON v.id = (
            SELECT rev.id FROM drawing_revisions rev WHERE rev.drawing_id = t.id
             ORDER BY rev.created_at DESC, rev.id DESC LIMIT 1
          )` : ''}
+         ${design ? 'LEFT JOIN document_types dt ON dt.id = t.document_type_id' : ''}
          LEFT JOIN document_approval_requests a ON a.entity_type = :type AND ${approvalText('a.entity_id')} = ${approvalText('t.id')}
            AND (${approvalText('a.source_status')} <=> ${approvalText(t(d.statusCol))})
          ${project ? `LEFT JOIN projects p ON ${approvalText('p.id')} = ${approvalText(project)}` : 'LEFT JOIN projects p ON 1 = 0'}
@@ -175,6 +190,10 @@ export class ApprovalsService {
           ${d.rowsWhere ? `AND t.id IN (SELECT id FROM ${q(d.table)} WHERE ${d.rowsWhere})` : ''}
           ${scope && restrictedProjects.length ? `AND (${scope} IS NULL OR ${scope} NOT IN (:restrictedProjects))` : ''}
           ${has('document_type_id') && hiddenTypes.length ? 'AND (t.document_type_id IS NULL OR LOWER(t.document_type_id) NOT IN (:hiddenTypes))' : ''}
+          ${design ? `AND (COALESCE(dt.code, '') <> '${CONCEPT_DESIGN_02_CODE}' OR NOT EXISTS (
+            SELECT 1 FROM documents older WHERE ${relatedConcept}
+              AND (older.created_at > t.created_at OR (older.created_at = t.created_at AND older.id > t.id))
+          ))` : ''}
         ORDER BY since ASC
         LIMIT 500`,
       {
@@ -183,10 +202,11 @@ export class ApprovalsService {
       },
     );
     return rows.map((r) => {
+      const storedVersion = r.version ?? (drawing ? r.revision_label : null);
       const v =
-        r.version == null
+        storedVersion == null
           ? NaN
-          : parseInt(String(r.version).replace(/^v/i, ''), 10);
+          : parseInt(String(storedVersion).replace(/^[vr]/i, ''), 10);
       return {
         type: d.key,
         type_label: d.label,
@@ -196,6 +216,7 @@ export class ApprovalsService {
           (r.project_code ? `${cfg.prefix}-${r.project_code}` : cfg.prefix),
         name: r.name || d.label,
         version: Number.isFinite(v) ? v : null,
+        ...(r.revision_label ? { revision_label: r.revision_label } : {}),
         status: r.requested ? 'pending_approval' : r.status,
         project_id: r.project_id,
         project_name: r.project_name,

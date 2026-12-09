@@ -50,6 +50,8 @@ export function ReviewMenu({
   onDone,
   compact,
   revisionId,
+  revisionLabel,
+  version,
   readOnly = false,
 }) {
   const [submit, { isLoading: submitting }] = useSubmitDocumentMutation();
@@ -168,6 +170,8 @@ export function ReviewMenu({
           name={name}
           action={action}
           revisionId={revisionId}
+          revisionLabel={revisionLabel}
+          version={version}
           onClose={() => setAction(null)}
           onDone={() => {
             setAction(null);
@@ -202,7 +206,7 @@ function Overlay({ children, onClose, side }) {
   );
 }
 
-export function ReviewDialog({ type, id, name, action, revisionId, onClose, onDone }) {
+export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel, version, onClose, onDone }) {
   const [decision, setDecision] = useState(action === 'choose' ? '' : action);
   const a = ACTION[decision];
   const Icon = a?.icon || MessageSquare;
@@ -273,7 +277,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, onClose, onDo
         {data?.reviews?.length > 0 && (
           <div className="dl-dialog__history">
             <div className="dl-subtitle">Previous comments</div>
-            <ReviewTimeline reviews={data.reviews.slice(0, 3)} />
+            <ReviewTimeline reviews={data.reviews.slice(0, 3)} revisionLabel={revisionLabel} version={version} />
           </div>
         )}
       </div>
@@ -289,12 +293,16 @@ export function ReviewDialog({ type, id, name, action, revisionId, onClose, onDo
 
 /* ------------------------------------------------------------ history */
 
-export function ReviewTimeline({ reviews = [] }) {
+export function ReviewTimeline({ reviews = [], revisionLabel, version }) {
   if (!reviews.length) return <p className="dl-empty">No reviews yet.</p>;
+  const current = /^([rv])(\d+)$/i.exec(revisionLabel || '');
   return (
     <ol className="dl-timeline">
       {reviews.map((r) => {
         const a = ACTION[r.action] || ACTION.approve;
+        const label = r.version == null ? null : current && version != null
+          ? `${current[1]}${Number(current[2]) + Number(r.version) - Number(version)}`
+          : `v${r.version}`;
         return (
           <li key={r.id} className="dl-timeline__item">
             <span className={cx('dl-timeline__dot', `dl-tone--${a.tone}`)}>
@@ -303,7 +311,7 @@ export function ReviewTimeline({ reviews = [] }) {
             <div className="dl-timeline__body">
               <div className="dl-timeline__meta">
                 <strong>{a.past}</strong>
-                {r.version ? <span>v{r.version}</span> : null}
+                {label ? <span>{label}</span> : null}
                 <span>{r.user_name || '—'}</span>
                 <span>{fmtDateTime(r.created_at)}</span>
               </div>
@@ -325,6 +333,7 @@ export function HistoryDrawer({
   id,
   name,
   version,
+  revisionLabel,
   versionTerm = 'Version',
   onClose,
   earlier = [],
@@ -348,7 +357,7 @@ export function HistoryDrawer({
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 className="dl-dialog__title">{name || 'Document'}</h2>
           <p className="dl-dialog__sub">
-            Current {versionTerm.toLowerCase()} v{version ?? 1}
+            {type === 'boq' ? 'Open version' : `Current ${revisionLabel ? 'revision' : versionTerm.toLowerCase()}`} {revisionLabel || `v${version ?? 1}`}
           </p>
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
@@ -389,14 +398,14 @@ export function HistoryDrawer({
             {isFetching && !data ? (
               <p className="dl-empty">Loading…</p>
             ) : (
-              <ReviewTimeline reviews={data?.reviews} />
+              <ReviewTimeline reviews={data?.reviews} revisionLabel={revisionLabel} version={version} />
             )}
           </>
         ) : (
           <ol className="dl-revisions">
             <li className="dl-revisions__item is-current">
-              <strong>v{version ?? 1}</strong>
-              <span>Current</span>
+              <strong>{revisionLabel || `v${version ?? 1}`}</strong>
+              <span>{type === 'boq' ? 'Open version' : 'Current'}</span>
             </li>
             {earlier.map((e) => (
               <li key={e.id} className="dl-revisions__item">
@@ -411,7 +420,7 @@ export function HistoryDrawer({
             ))}
             {revisions.map((r) => (
               <li key={r.id} className="dl-revisions__item">
-                <strong>v{r.version}</strong>
+                <strong>{type === 'boq' ? `v${version ?? 1} · Saved copy` : `v${r.version}`}</strong>
                 <span>
                   Saved {fmtDateTime(r.created_at)}
                   {r.user_name ? ` · replaced by ${r.user_name}` : ''}

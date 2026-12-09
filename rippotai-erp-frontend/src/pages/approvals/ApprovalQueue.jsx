@@ -235,7 +235,7 @@ export default function ApprovalQueue() {
               </div>
               {pending.length ? (
                 <div className="inos-table-wrap">
-                  <table className="inos-table">
+                  <table className="inos-table dl-approval-table" role="table">
                     <thead>
                       <tr>
                         <th>Document</th>
@@ -247,26 +247,26 @@ export default function ApprovalQueue() {
                         <th>Review</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {pending.map((row) => {
                         const path = approvalPath(row);
-                        const code = [row.code, row.name].filter(Boolean).join(' · ');
+                        const code = [row.code, row.name, row.revision_label].filter(Boolean).join(' · ');
                         const assignment = assignee(row);
                         const canOpen = path && canUseDocumentRoute(user, path);
                         const file = canOpen ? approvalThumbnail(row) : null;
                         return (
-                          <tr key={row.type + ':' + row.id}>
-                            <td>
+                          <tr key={row.type + ':' + row.id} role="row">
+                            <td className="dl-approval-record">
                               <div className="dl-name-with-thumbnail">
                                 {file && <FileThumbnail file={file} />}
                                 {canOpen ? <Link to={path}>{code}</Link> : code}
                               </div>
                             </td>
-                            <td>{row.project_name || '—'}</td>
-                            <td>{row.submitted_by_name || '—'}</td>
-                            <td>{fmtDate(row.since) || '—'}</td>
-                            <td>{prettyStatus(row.status)}</td>
-                            <td>
+                            <td data-approval-label="Project">{row.project_name || '—'}</td>
+                            <td data-approval-label="Submitted by">{row.submitted_by_name || '—'}</td>
+                            <td data-approval-label="Waiting since">{fmtDate(row.since) || '—'}</td>
+                            <td className="dl-approval-status" data-approval-label="Status">{prettyStatus(row.status)}</td>
+                            <td data-approval-label="Approver">
                               {assignment || <Pill tone="warn">Unassigned</Pill>}{' '}
                               <Button
                                 variant="ghost"
@@ -277,12 +277,14 @@ export default function ApprovalQueue() {
                                 Assign
                               </Button>
                             </td>
-                            <td>
+                            <td className="dl-approval-review">
                               {row.can_decide && (
                                 <ReviewMenu
                                   type={row.type}
                                   id={row.id}
                                   name={code}
+                                  version={row.version}
+                                  revisionLabel={row.revision_label}
                                   onOpenHistory={() => setHistory(row)}
                                   onDone={refetch}
                                 />
@@ -307,6 +309,7 @@ export default function ApprovalQueue() {
           id={history.id}
           name={history.name || history.type_label}
           version={history.version}
+          revisionLabel={history.revision_label}
           onClose={() => {
             setHistory(null);
             refetch();

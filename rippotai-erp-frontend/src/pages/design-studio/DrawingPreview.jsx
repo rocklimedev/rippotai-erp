@@ -3,11 +3,12 @@ import { Button, EmptyState } from "@/components/inos";
 import { authenticatedFetch } from "@/lib/http-client";
 import { API_URL } from "@/lib/config";
 import DrawingReview from "./DrawingReview";
+import RecordComments from "@/components/record-context/RecordComments";
 
 const DrawingModel = lazy(() => import("./DrawingModel"));
 
 // Fetch authorized bytes instead of framing the CDN's protected response.
-export default function DrawingPreview({ drawingId, revision, kind, title, downloadPath, isLatest, onSaved }) {
+export default function DrawingPreview({ drawingId, revision, kind, title, downloadPath, isLatest, onSaved, recordType = 'drawing' }) {
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
@@ -42,7 +43,26 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
     };
   }, [drawingId, revision.id, revision.storageFilename, revision.updatedAt, revision.filename, revision.mime, kind, identity, attempt, downloadPath]);
 
-  if (error) return <EmptyState title="Preview unavailable" text={error} action={<Button variant="secondary" onClick={() => { setError(""); setPreview(null); setAttempt((value) => value + 1); }}>Retry preview</Button>} />;
+  if (error) {
+    return (
+      <EmptyState
+        title="Preview unavailable"
+        text={error}
+        action={
+          <div className="flex justify-center gap-2">
+            <Button variant="secondary" onClick={() => {
+              setError("");
+              setPreview(null);
+              setAttempt((value) => value + 1);
+            }}>
+              Retry preview
+            </Button>
+            {kind !== 'model' && <RecordComments type={recordType} id={drawingId} />}
+          </div>
+        }
+      />
+    );
+  }
   if (preview?.identity !== identity || (kind === "pdf" && !preview.bytes)) {
     return <p role="status">Loading drawing preview…</p>;
   }
@@ -60,6 +80,7 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
       title={title}
       isLatest={isLatest}
       onSaved={onSaved}
+      recordType={recordType}
     />
   );
 }

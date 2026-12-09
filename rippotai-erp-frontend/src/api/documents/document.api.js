@@ -2,6 +2,9 @@ import { baseApi } from '../../store/baseApi';
 
 export const documentUploadTags = [
   'Document',
+  'DocumentHub',
+  'DocReviews',
+  'Leads',
   'DocumentRequirement',
   'DocumentDashboard',
   'ProjectDocumentPhase',

@@ -151,6 +151,9 @@ import {
   DesignUpcomingDeadlines,
   DesignTeamWorkload,
   DesignRecentActivity,
+  DesignReviewQueue,
+  DesignNextTasks,
+  DesignProjectDesks,
 } from "./design-studio";
 
 import {
@@ -299,6 +302,9 @@ export const WIDGETS = {
   "design_studio.upcoming_deadlines": DesignUpcomingDeadlines,
   "design_studio.team_workload": DesignTeamWorkload,
   "design_studio.recent_activity": DesignRecentActivity,
+  "design_studio.review_queue": DesignReviewQueue,
+  "design_studio.next_tasks": DesignNextTasks,
+  "design_studio.project_desks": DesignProjectDesks,
 
   // CRM
   "crm.total_leads": CrmTotalLeads,

@@ -1168,10 +1168,18 @@
   cursor: pointer;
   line-height: 1.3;
 }
-.crm-tempmark--compact .crm-tempmark__btn {
+.crm-tempmark--compact {
+  align-items: center;
+  min-height: 28px;
   padding: 2px 8px;
+  color: var(--text-3, #6b6b6b);
+  font: inherit;
   font-size: 11px;
-  min-width: 24px;
+  cursor: pointer;
+}
+.crm-tempmark--compact:hover,
+.crm-tempmark--compact[data-state='open'] {
+  background: var(--surface-2, #f2f4f3);
 }
 .crm-tempmark__btn + .crm-tempmark__btn {
   border-left: 1px solid var(--line, #dfe3e1);
@@ -1182,6 +1190,22 @@
 .crm-tempmark__btn:focus-visible {
   outline: 2px solid #0d3d2f;
   outline-offset: -2px;
+}
+.crm-tempmark__clear {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-left: 1px solid var(--line, #dfe3e1);
+  background: transparent;
+  color: var(--text-3, #6b6b6b);
+  padding: 0 6px;
+  cursor: pointer;
+}
+.crm-tempmark__clear:hover,
+.crm-tempmark__clear:focus-visible {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+  outline: none;
 }
 .crm-tempmark__btn--hot[aria-checked='true'] {
   background: #0d3d2f;
@@ -1277,4 +1301,9 @@
 }
 .inos-shell__content:has(.crm-board-scroll) {
   padding-bottom: 12px;
+}
+
+/* Bulk bar: destructive action sits apart from the routine stage/owner selects. */
+.crm-bulkbar__spacer {
+  flex: 1 1 auto;
 }

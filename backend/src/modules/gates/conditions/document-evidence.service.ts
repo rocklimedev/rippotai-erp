@@ -194,8 +194,10 @@ export class DocumentEvidenceService {
         current.length > 0 &&
         current.every((row) =>
           requireApproval
-            ? row.status === 'Approved'
-            : ['For Review', 'Approved'].includes(row.status ?? ''),
+            ? ['Approved', 'For Construction'].includes(row.status ?? '')
+            : ['For Review', 'Approved', 'For Construction'].includes(
+                row.status ?? '',
+              ),
         )
       );
     }

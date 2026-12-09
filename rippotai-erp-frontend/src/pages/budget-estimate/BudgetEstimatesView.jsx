@@ -1,10 +1,11 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 // Budget Estimate — trade-wise costs and the commercial summary, as a clean A4 document on the shared print kit.
 import React, { useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import RecordContext from '@/components/record-context/RecordContext';
 import { toast } from 'sonner';
-import { Trash2, Download, Lock, Unlock, FileText, Pencil } from 'lucide-react';
+import { Download, Lock, Unlock, FileText, Pencil } from 'lucide-react';
 import { Page, PageHeader, Button, EmptyState, StatusPill } from '@/components/inos';
 import {
   PrintDocument,
@@ -262,11 +263,7 @@ export default function BudgetEstimateView() {
         actions={
           <>
             {!estimate.locked && (
-              <Button
-                variant="ghost"
-                icon={Trash2}
-                disabled={deleting}
-                onClick={async () => {
+              <DestructiveActionMenu label="Delete budget estimate" onSelect={async () => {
                   if (
                     await act(
                       deleteBudgetEstimate,
@@ -275,10 +272,7 @@ export default function BudgetEstimateView() {
                     )
                   )
                     nav('/ledger/budget-estimates/all');
-                }}
-              >
-                Delete
-              </Button>
+                }} disabled={deleting} />
             )}
             {!estimate.locked && (
               <Button

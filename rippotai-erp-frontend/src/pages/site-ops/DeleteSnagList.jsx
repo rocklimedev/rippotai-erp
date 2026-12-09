@@ -1,7 +1,6 @@
+import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -31,15 +30,7 @@ export default function DeleteSnagList({ document, onDeleted }) {
   };
   return (
     <>
-      <Button
-        variant="ghost"
-        className="text-red-600"
-        disabled={isLoading}
-        onClick={() => setOpen(true)}
-      >
-        <Trash2 className="mr-2 h-4 w-4" />
-        Delete
-      </Button>
+      <DestructiveActionMenu label="Delete snag list" onSelect={() => setOpen(true)} disabled={isLoading} />
       <AlertDialog
         open={open}
         onOpenChange={(value) => {

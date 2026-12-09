@@ -1,27 +1,36 @@
 const UUID = /[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/i;
 const dateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
 });
 
 export function projectDownloadName({ project, document, date, version, source = 'document.pdf' }) {
   const extension = /\.[a-z\d]{1,12}$/i.exec(source || '')?.[0] || '';
   const segment = (value, fallback, limit) =>
     Array.from(value.replace(/[<>:"/\\|?*\p{Cc}\s_]+/gu, '-').replace(/^[.-]+|[.-]+$/g, ''))
-      .slice(0, limit).join('') || fallback;
-  const parsed = date instanceof Date ? date : typeof date === 'string' && date ? new Date(date) : new Date();
+      .slice(0, limit)
+      .join('') || fallback;
+  const parsed =
+    date instanceof Date ? date : typeof date === 'string' && date ? new Date(date) : new Date();
   const dateOnly = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
   const day = dateOnly || dateFormat.format(Number.isNaN(parsed.getTime()) ? new Date() : parsed);
-  const label = typeof version === 'string' || typeof version === 'number' ? String(version).trim() : 'V1';
+  const label =
+    typeof version === 'string' || typeof version === 'number' ? String(version).trim() : 'V1';
   const revision = /^v?\d+$/i.test(label) ? `V${label.replace(/^v/i, '')}` : label;
-  const name = extension && document?.toLowerCase().endsWith(extension.toLowerCase())
-    ? document.slice(0, -extension.length)
-    : document;
-  return [
-    segment(project || '', 'INOS', 52),
-    segment(name || '', 'Document', 52),
-    day,
-    segment(revision, 'V1', 20),
-  ].join('_') + extension;
+  const name =
+    extension && document?.toLowerCase().endsWith(extension.toLowerCase())
+      ? document.slice(0, -extension.length)
+      : document;
+  return (
+    [
+      segment(project || '', 'INOS', 52),
+      segment(name || '', 'Document', 52),
+      day,
+      segment(revision, 'V1', 20),
+    ].join('_') + extension
+  );
 }
 
 export function filenameFromDisposition(disposition) {

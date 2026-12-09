@@ -5,9 +5,24 @@ import { documentUploadTags } from '../documents/document.api';
 const recordTags = { boq: 'BOQ', document: 'Document', drawing: 'Drawing' };
 
 export const docFlowApi = baseApi
-  .enhanceEndpoints({ addTagTypes: ['DocReviews', 'MyApprovals', 'ApprovalQueue'] })
+  .enhanceEndpoints({ addTagTypes: ['DocReviews', 'DocComments', 'MyApprovals', 'ApprovalQueue'] })
   .injectEndpoints({
     endpoints: (builder) => ({
+      getDocComments: builder.query({
+        query: ({ type, id }) => `/document-reviews/comments/${type}/${id}`,
+        providesTags: (_result, _error, { type, id }) => [
+          { type: 'DocComments', id: `${type}:${id}` },
+        ],
+      }),
+      addDocComment: builder.mutation({
+        query: ({ type, id, comment, parentId }) => ({
+          url: `/document-reviews/comments/${type}/${id}`,
+          method: 'POST',
+          body: { comment, parent_id: parentId },
+        }),
+        invalidatesTags: (result, _error, { type, id }) =>
+          result ? [{ type: 'DocComments', id: `${type}:${id}` }] : [],
+      }),
       getDocMeta: builder.query({
         query: (type) => ({ url: '/document-reviews/meta', params: { entity_type: type } }),
         providesTags: (r, e, type) => [{ type: 'DocReviews', id: `meta:${type}` }],
@@ -67,6 +82,7 @@ export const docFlowApi = baseApi
         invalidatesTags: (r, e, { entity_type, entity_id }) => [
           ...(r && recordTags[entity_type] ? [recordTags[entity_type]] : []),
           ...(r && entity_type === 'drawing' ? ['DrawingRevision', ...documentUploadTags] : []),
+          ...(r ? ['DocumentHub', 'Leads'] : []),
           'MyApprovals',
           'ApprovalQueue',
           { type: 'DocReviews', id: `meta:${entity_type}` },
@@ -83,6 +99,7 @@ export const docFlowApi = baseApi
             ? [
                 'MyApprovals',
                 'ApprovalQueue',
+                'DocumentHub',
                 { type: 'DocReviews', id: `meta:${type}` },
                 { type: 'DocReviews', id: `${type}:${id}` },
               ]
@@ -92,6 +109,8 @@ export const docFlowApi = baseApi
   });
 
 export const {
+  useGetDocCommentsQuery,
+  useAddDocCommentMutation,
   useGetDocMetaQuery,
   useGetDocCapabilitiesQuery,
   useGetDocRowsQuery,

@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { dashboardRefreshOptions, useGetAppBadgesQuery } from '@/api/reports/dashboard.api';
 import { useAuth } from '@/context/AuthContext';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { APP_META, LANDING_ORDER } from '@/config/appNav';
-import { canOpenApp } from '@/lib/permissions';
+import { canAccessMyApprovals, canOpenApp, canUseDocumentRoute } from '@/lib/permissions';
 import GlobalTopBar from '@/components/shell/GlobalTopBar';
 import { useRecent } from '@/components/shell/recent';
-import { useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import { approvalPath, useGetMyApprovalsQuery, useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import { usePollingInterval } from '@/hooks/use-polling-interval';
 import '../components/shell/shell.css';
 
 const BADGE_MAP = {
@@ -36,11 +37,9 @@ function greeting(d = new Date()) {
 }
 
 function ContinueWorking() {
-  const { user } = useAuth();
   const { project, docs } = useRecent();
-  const count = useMyApprovalsCount(!user?.id);
   const recentDocs = docs.slice(0, 3);
-  if (!project && !recentDocs.length && count == null) return null;
+  if (!project && !recentDocs.length) return null;
   return (
     <section className="inos-continue" data-testid="continue-working" aria-label="Continue working">
       <h2>Continue working</h2>
@@ -73,13 +72,53 @@ function ContinueWorking() {
             ) : null}
           </Link>
         ))}
-        {count != null && (
-          <Link to="/settings/my-approvals" className="inos-chip" data-testid="continue-approvals">
-            <Check size={14} aria-hidden />
-            <span>Pending approvals ({count})</span>
-          </Link>
-        )}
       </div>
+    </section>
+  );
+}
+
+function PendingApprovals() {
+  const { user } = useAuth();
+  const allowed = canAccessMyApprovals(user);
+  const count = useMyApprovalsCount(!allowed);
+  const show = allowed && count > 0;
+  const pollingInterval = usePollingInterval(60_000, show);
+  const { currentData } = useGetMyApprovalsQuery(undefined, {
+    skip: !show,
+    pollingInterval,
+    refetchOnMountOrArgChange: 60,
+    refetchOnFocus: true,
+  });
+  if (!show) return null;
+  const items = Array.isArray(currentData) ? currentData.filter((item) => item.can_decide).slice(0, 3) : [];
+  return (
+    <section className="inos-continue" aria-labelledby="home-pending-approvals">
+      <div className="inos-home-approvals__header">
+        <h2 id="home-pending-approvals">Pending approvals <span>{count}</span></h2>
+        <Link to="/approvals" className="inos-chip" data-testid="continue-approvals">
+          <CheckCircle2 size={15} aria-hidden />
+          Open approvals queue
+        </Link>
+      </div>
+      {items.length > 0 && (
+        <ul className="inos-home-approvals__items">
+          {items.map((item) => {
+            const path = approvalPath(item);
+            const destination = canUseDocumentRoute(user, path) ? path : '/approvals';
+            return (
+              <li key={`${item.type}:${item.id}`}>
+                <Link to={destination}>
+                  <span>
+                    <strong>{item.name || item.type_label}</strong>
+                    <small>{[item.type_label, item.project_name].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <ArrowUpRight size={15} aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }
@@ -157,6 +196,7 @@ export default function Dashboard() {
           })}
         </nav>
 
+        <PendingApprovals />
         <ContinueWorking />
       </main>
     </div>
