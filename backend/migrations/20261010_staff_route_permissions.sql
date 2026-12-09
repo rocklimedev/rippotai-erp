@@ -314,6 +314,7 @@ INSERT IGNORE INTO permissions (id, name, resource, action, description, created
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'team:delete', 'team', 'delete', 'Staff API capability: team:delete', NOW());
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'team:read', 'team', 'read', 'Staff API capability: team:read', NOW());
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'team:update', 'team', 'update', 'Staff API capability: team:update', NOW());
+INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'templates:open', 'templates', 'open', 'Staff API capability: templates:open', NOW());
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'terms-templates:create', 'terms-templates', 'create', 'Staff API capability: terms-templates:create', NOW());
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'terms-templates:delete', 'terms-templates', 'delete', 'Staff API capability: terms-templates:delete', NOW());
 INSERT IGNORE INTO permissions (id, name, resource, action, description, created_at) VALUES (UUID(), 'terms-templates:read', 'terms-templates', 'read', 'Staff API capability: terms-templates:read', NOW());
@@ -698,6 +699,7 @@ WHERE r.name IN ('ADMIN', 'SUPERADMIN') AND CONCAT(p.resource, ':', p.action) IN
   'team:delete',
   'team:read',
   'team:update',
+  'templates:open',
   'terms-templates:create',
   'terms-templates:delete',
   'terms-templates:read',
