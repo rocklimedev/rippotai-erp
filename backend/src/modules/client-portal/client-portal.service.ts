@@ -2,10 +2,11 @@ import {
   BadRequestException,
   HttpException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Sequelize } from 'sequelize-typescript';
-import { QueryTypes } from 'sequelize';
+import { QueryTypes, type Transaction } from 'sequelize';
 import {
   assertProjectAccess,
   projectAccessContext,
@@ -51,6 +52,7 @@ const titleCase = (s: string) =>
 
 @Injectable()
 export class ClientPortalService {
+  private readonly logger = new Logger(ClientPortalService.name);
   private readonly tokenCrypto = new ClientLinkCrypto();
   constructor(
     private readonly sequelize: Sequelize,
@@ -59,14 +61,15 @@ export class ClientPortalService {
     private readonly docFlow: DocFlowService,
   ) {}
 
-  private select<T = any>(sql: string, r: any[] = []): Promise<T[]> {
+  private select<T = any>(sql: string, r: any[] = [], transaction?: Transaction): Promise<T[]> {
     return this.sequelize.query(sql, {
       replacements: r,
       type: QueryTypes.SELECT,
+      transaction,
     }) as Promise<T[]>;
   }
-  private exec(sql: string, r: any[] = []) {
-    return this.sequelize.query(sql, { replacements: r });
+  private exec(sql: string, r: any[] = [], transaction?: Transaction) {
+    return this.sequelize.query(sql, { replacements: r, transaction });
   }
 
   frontendBase(origin?: string) {
@@ -84,6 +87,9 @@ export class ClientPortalService {
       : new Date(l.expires_at).getTime() < now
         ? 'expired'
         : 'active';
+    const reviewPath = l.purpose === 'boq_approval' && l.target_id
+      ? `/boq/${encodeURIComponent(l.target_id)}`
+      : '';
     return {
       id: l.id,
       project_id: l.project_id,
@@ -105,7 +111,7 @@ export class ClientPortalService {
       token: state === 'active' ? token : undefined,
       url:
         state === 'active' && token
-          ? `${this.frontendBase(origin)}/client/${token}`
+          ? `${this.frontendBase(origin)}/client/${token}${reviewPath}`
           : null,
     };
   }
@@ -137,6 +143,15 @@ export class ClientPortalService {
           'This project has no BOQ to approve yet.',
         );
       targetId = b.id;
+    }
+    if (purpose === 'boq_approval' && targetId) {
+      const options = { show_rates: dto.options?.show_rates !== false };
+      const { snapshot, status, contentRevision } = await this.boqReview(projectId, targetId, options.show_rates);
+      if (status === 'archived')
+        throw new BadRequestException('Archived BOQs cannot be shared for approval.');
+      if (!snapshot.items.length)
+        throw new BadRequestException('Add a visible BOQ item before sharing for approval.');
+      dto = { ...dto, options: { ...options, boq_revision: contentRevision } };
     }
     return this.insertLink(dto, user, purpose, targetId, origin);
   }
@@ -269,18 +284,40 @@ export class ClientPortalService {
     return { id, state: 'revoked' };
   }
 
-  async responses(projectId: string) {
+  async responses(projectId: string, targetId?: string) {
+    assertProjectAccess(projectId);
     const rows = await this.select(
       `SELECT r.id, r.kind, r.target_id, r.signatory_name, r.signatory_email, r.comments, r.data_json, r.created_at, l.purpose
          FROM client_link_responses r JOIN client_links l ON l.id = r.link_id
-        WHERE r.project_id = ? ORDER BY r.created_at DESC`,
-      [projectId],
+        WHERE r.project_id = ? ${targetId ? "AND r.target_id = ? AND r.kind IN ('boq_approved','boq_changes_requested')" : ''}
+        ORDER BY r.created_at DESC, r.id DESC`,
+      targetId ? [projectId, targetId] : [projectId],
     );
     return rows.map((r) => ({
       ...r,
-      data: j(r.data_json, {}),
+      data: targetId ? this.boqAuditDetails(j(r.data_json, {})) : j(r.data_json, {}),
       data_json: undefined,
     }));
+  }
+
+  private boqAuditDetails(data: any) {
+    return { total: data.total, version: data.snapshot?.version, boq_number: data.snapshot?.boq_number };
+  }
+
+  async boqApprovalHistory(projectId: string, boqId: string) {
+    assertProjectAccess(projectId);
+    const [links, decisions] = await Promise.all([
+      this.select(
+        `SELECT l.id, l.created_at, l.expires_at, l.revoked_at, l.last_opened_at, l.client_name, u.name created_by_name,
+                l.expires_at <= NOW() AS expired
+         FROM client_links l LEFT JOIN users u ON u.id = l.created_by
+         WHERE l.project_id = ? AND l.target_id = ? AND l.purpose = 'boq_approval'
+         ORDER BY l.created_at DESC, l.id DESC`,
+        [projectId, boqId],
+      ),
+      this.responses(projectId, boqId),
+    ]);
+    return { links, decisions };
   }
 
   // ================================================================= signed-in client home
@@ -427,33 +464,55 @@ export class ClientPortalService {
 
   async publicBoq(token: string, boqId: string) {
     const l = await this.resolve(token);
-    if (l.target_id && l.target_id !== boqId && l.purpose === 'boq_approval')
+    if (l.purpose === 'boq_approval' && l.target_id !== boqId)
       throw fail(403, 'This link is for a different BOQ.');
+    const decision = l.purpose === 'boq_approval' ? await this.boqResponse(l.id, boqId) : null;
+    const saved = j(decision?.data_json, {});
+    if (saved.snapshot) {
+      return {
+        ...saved.snapshot,
+        can_respond: false,
+        last_response: this.boqReceipt(decision, saved),
+      };
+    }
+    const { snapshot, status, contentRevision } = await this.boqReview(l.project_id, boqId, l.options?.show_rates !== false);
+    if (!decision && l.purpose === 'boq_approval' && status === 'archived')
+      throw fail(410, 'This BOQ has been archived. Please ask your project team for a new approval link.');
+    if (!decision && l.options?.boq_revision && l.options.boq_revision !== contentRevision)
+      throw fail(409, 'This BOQ changed after it was shared. Please ask your project team for a new approval link.');
+    return {
+      ...snapshot,
+      items: l.purpose === 'boq_approval'
+        ? snapshot.items
+        : snapshot.items.map(({ notes: _notes, ...item }) => item),
+      status: String(status).replace(/_/g, ' '),
+      content_revision: contentRevision,
+      can_respond: l.purpose === 'boq_approval' && !decision && snapshot.items.length > 0,
+      last_response: decision ? this.boqReceipt(decision, saved) : null,
+    };
+  }
+
+  private async boqReview(projectId: string, boqId: string, showRates: boolean, transaction?: Transaction) {
     const [b] = await this.select(
       `SELECT b.*, p.name project_name FROM boqs b JOIN projects p ON p.id = b.project_id
-        WHERE b.id = ? AND b.project_id = ? AND b.deleted_at IS NULL`,
-      [boqId, l.project_id],
+        WHERE b.id = ? AND b.project_id = ? AND b.deleted_at IS NULL${transaction ? ' FOR UPDATE' : ''}`,
+      [boqId, projectId],
+      transaction,
     );
     if (!b) throw fail(404, 'BOQ not found.');
-    const showRates = l.options?.show_rates !== false;
     const items = await this.select(
-      `SELECT i.id, i.name AS description, COALESCE(i.unit, u.code, u.name) AS unit, i.quantity, i.rate, i.amount, c.name AS category
+      `SELECT i.id, i.name AS description, i.notes, COALESCE(i.unit, u.code, u.name) AS unit, i.quantity, i.rate, i.amount, c.name AS category
          FROM boq_items i JOIN boq_categories c ON c.id = i.boq_category_id LEFT JOIN units u ON u.id = i.unit_id
-        WHERE c.boq_id = ? AND COALESCE(i.hidden, 0) = 0 ORDER BY c.sort_order, i.sort_order`,
+        WHERE c.boq_id = ? AND COALESCE(i.hidden, 0) = 0 ORDER BY c.sort_order, c.id, i.sort_order, i.id`,
       [boqId],
+      transaction,
     );
-    const [done] = await this.select(
-      `SELECT kind, signatory_name, created_at FROM client_link_responses WHERE target_id = ? AND kind IN ('boq_approved','boq_changes_requested')
-        ORDER BY created_at DESC LIMIT 1`,
-      [boqId],
-    );
-    return {
+    const snapshot = {
       id: b.id,
       title: b.title,
       boq_number: b.boq_number,
       project_name: b.project_name,
       version: b.version,
-      status: String(b.status).replace(/_/g, ' '),
       total_amount:
         Number(b.total_value || 0) ||
         items.reduce((s, i) => s + Number(i.amount || 0), 0),
@@ -463,7 +522,31 @@ export class ClientPortalService {
         rate: showRates ? Number(i.rate) : null,
         amount: Number(i.amount),
       })),
-      last_response: done || null,
+    };
+    const { project_name: _projectName, ...content } = snapshot;
+    return { snapshot, status: b.status, locked: b.locked, contentRevision: sha(JSON.stringify(content)) };
+  }
+
+  private async boqResponse(linkId: string, boqId: string, transaction?: Transaction) {
+    const [response] = await this.select(
+      `SELECT id, kind, signatory_name, comments, created_at, data_json FROM client_link_responses
+        WHERE link_id = ? AND target_id = ? AND kind IN ('boq_approved','boq_changes_requested')
+        ORDER BY created_at DESC, id DESC LIMIT 1`,
+      [linkId, boqId],
+      transaction,
+    );
+    return response;
+  }
+
+  private boqReceipt(response: any, saved: any) {
+    return {
+      id: response.id,
+      kind: response.kind,
+      signatory_name: response.signatory_name,
+      comments: response.comments,
+      created_at: response.created_at,
+      total: saved.total ?? null,
+      snapshot_available: Boolean(saved.snapshot),
     };
   }
 
@@ -499,6 +582,7 @@ export class ClientPortalService {
     targetId: string | null,
     body: any,
     data: any = {},
+    transaction?: Transaction,
   ) {
     const id = randomUUID();
     await this.exec(
@@ -520,6 +604,7 @@ export class ClientPortalService {
           ? body.signature_png
           : null,
       ],
+      transaction,
     );
     return id;
   }
@@ -528,40 +613,56 @@ export class ClientPortalService {
     const l = await this.resolve(token);
     if (l.purpose !== 'boq_approval')
       throw fail(403, 'This link cannot be used to approve a BOQ.');
-    const boq = await this.publicBoq(token, boqId);
+    if (l.target_id !== boqId)
+      throw fail(403, 'This link is for a different BOQ.');
     if (!String(body.signatory_name || '').trim())
       throw fail(400, 'Signatory name is required.');
     const approved = !!body.approved && !body.request_changes;
     if (!approved && !String(body.comments || '').trim())
       throw fail(400, 'Please say what needs to change.');
-    const id = await this.respond(
-      l,
-      approved ? 'boq_approved' : 'boq_changes_requested',
-      boqId,
-      body,
-      { total: boq.total_amount },
-    );
-    if (approved) {
-      await this.exec(
-        `UPDATE boqs SET status = 'approved', approved_at = NOW(), updated_at = NOW() WHERE id = ?`,
-        [boqId],
+    const result = await this.sequelize.transaction(async (transaction) => {
+      const { snapshot, status, locked, contentRevision } = await this.boqReview(
+        l.project_id, boqId, l.options?.show_rates !== false, transaction,
       );
-    } else {
-      await this.exec(
-        `UPDATE boqs SET status = 'returned', updated_at = NOW() WHERE id = ?`,
-        [boqId],
-      );
-    }
-    await this.notifyStaff(
+      const previous = await this.boqResponse(l.id, boqId, transaction);
+      if (previous) {
+        const saved = j(previous.data_json, {});
+        return { receipt: this.boqReceipt(previous, saved), snapshot: saved.snapshot, created: false };
+      }
+      if (status === 'archived')
+        throw fail(410, 'This BOQ has been archived. Please ask your project team for a new approval link.');
+      if (!snapshot.items.length || body.content_revision !== contentRevision ||
+          (l.options?.boq_revision && l.options.boq_revision !== contentRevision))
+        throw fail(409, 'This BOQ changed. Open the approval link again to review it before responding.');
+      const saved = { total: snapshot.total_amount, snapshot };
+      await this.respond(l, approved ? 'boq_approved' : 'boq_changes_requested', boqId, body, saved, transaction);
+      if (!locked && status !== 'approved' && status !== 'final') {
+        await this.exec(
+          approved
+            ? `UPDATE boqs SET status = 'approved', locked = true, approved_at = NOW(), updated_at = NOW() WHERE id = ?`
+            : `UPDATE boqs SET status = 'returned', updated_at = NOW() WHERE id = ?`,
+          [boqId],
+          transaction,
+        );
+      }
+      const response = await this.boqResponse(l.id, boqId, transaction);
+      return { receipt: this.boqReceipt(response, saved), snapshot, created: true };
+    });
+    if (result.created) await this.notifyStaff(
       l.project_id,
       approved
-        ? `Client approved BOQ ${boq.boq_number || ''}`.trim()
+        ? `Client approved BOQ ${result.snapshot.boq_number || ''}`.trim()
         : `Client requested BOQ changes`,
       `${l.project_name}: ${body.signatory_name}${body.comments ? ` — “${body.comments}”` : ''}`,
       'boq',
       boqId,
-    );
-    return { id, approved };
+    ).catch((error) => this.logger.warn('Could not notify staff of a recorded BOQ decision', error));
+    return {
+      id: result.receipt.id,
+      approved: result.receipt.kind === 'boq_approved',
+      receipt: result.receipt,
+      snapshot: result.snapshot,
+    };
   }
 
   async publicHandover(token: string) {

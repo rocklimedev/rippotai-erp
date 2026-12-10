@@ -1,4 +1,5 @@
 import { RichText } from './RichTextEditor';
+import { decodeAmpersands } from '@/lib/rich-text';
 import React, { useRef, useState } from 'react';
 import { Copy, Trash2, GripVertical, Eye, EyeOff, CheckCircle2, Plus } from 'lucide-react';
 
@@ -50,7 +51,7 @@ export function ItemRow({
 
   const missing = !item.unit || (!isL && (!quantity || !rate));
 
-  const description = item.name || item.notes || '';
+  const description = decodeAmpersands(item.name || item.notes || '');
 
   const guardedFire = (fn) => () => {
     if (disabled) {
@@ -185,7 +186,7 @@ export function ItemRow({
         value={description}
         onChange={(v) =>
           onPatch({
-            name: v,
+            name: decodeAmpersands(v),
           })
         }
         disabled={disabled}
@@ -201,7 +202,7 @@ export function ItemRow({
           type="button"
           className="text-left w-full"
           onClick={() => (disabled ? onLockedEdit?.() : onOpenDetail(item))}
-          aria-label={`Edit notes for ${item.name}`}
+          aria-label={`Edit notes for ${decodeAmpersands(item.name || '')}`}
         >
           {item.notes ? (
             <RichText value={item.notes} />

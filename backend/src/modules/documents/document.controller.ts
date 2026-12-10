@@ -240,6 +240,8 @@ export class DocumentsController {
       ),
     );
     res.setHeader('Content-Type', document.mime ?? 'application/octet-stream');
+    if (Number(document.size) > 0)
+      res.setHeader('X-File-Size', String(document.size));
     try {
       await this.documentsService.streamFile(document.storageFilename, res);
     } catch (e) {
@@ -345,6 +347,8 @@ export class DocumentsController {
       ),
     );
     res.setHeader('Content-Type', version.mime ?? 'application/octet-stream');
+    if (Number(version.size) > 0)
+      res.setHeader('X-File-Size', String(version.size));
     try {
       await this.documentsService.streamFile(version.storageFilename, res);
     } catch (e) {

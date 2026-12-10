@@ -38,6 +38,12 @@ export const paymentSchedulesApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: 'PaymentSchedule', id },
         { type: 'PaymentSchedule', id: 'LIST' },
+        ...(result ? [
+          { type: 'DocReviews', id: 'meta:payment-schedule' },
+          { type: 'DocReviews', id: `payment-schedule:${id}` },
+          'CommandCenterProjectPhases',
+          'CommandCenterDocuments',
+        ] : []),
       ],
     }),
 

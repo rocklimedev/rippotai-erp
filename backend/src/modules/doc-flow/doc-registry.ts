@@ -17,6 +17,7 @@
 //               snapshot interceptor stores the previous state before it runs.
 
 export type ReviewAction = 'approve' | 'revise' | 'reject' | 'archive';
+export const COMMAND_CENTER_REVIEW_TYPES = new Set(['payment-schedule', 'project-planner']);
 
 export interface DocType {
   key: string;
@@ -133,7 +134,7 @@ export const DOC_TYPES: DocType[] = [
     part: 'design.payment-schedule',
     projectCol: 'project_id',
     statusCol: 'status',
-    statusMap: { approve: lower('ACTIVE', ['DRAFT']) },
+    statusMap: { approve: lower('ACTIVE', ['DRAFT', 'ACTIVE']) },
     deletedCol: 'deleted_at',
     snapshot: [
       { controller: 'PaymentSchedulesController', path: ':id', param: 'id' },

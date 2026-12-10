@@ -1,7 +1,7 @@
 import { appConfirm } from '@/lib/app-dialog';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, FileText, RefreshCw, SearchX, PenTool } from 'lucide-react';
+import { BadgeCheck, Plus, Pencil, Trash2, FileText, RefreshCw, SearchX, PenTool } from 'lucide-react';
 
 import {
   Page,
@@ -16,7 +16,6 @@ import {
   Field,
   TextInput,
   SelectInput,
-  ChoiceGroup,
 } from '@/components/inos';
 
 import {
@@ -33,7 +32,6 @@ import {
   TableEmpty,
   ToggleRow,
   adminCrumbs,
-  humanize,
 } from '../settings/_admin-ui';
 
 const EMPTY_FORM = {
@@ -42,14 +40,10 @@ const EMPTY_FORM = {
   description: '',
   phaseCode: '',
   projectPhaseId: '',
-  targetType: 'DOCUMENT',
+  requirementType: 'REQUIRED',
+  requiresApproval: false,
   isActive: true,
 };
-
-const TARGETS = [
-  { value: 'DOCUMENT', label: 'Document', icon: FileText },
-  { value: 'DRAWING', label: 'Drawing', icon: PenTool },
-];
 
 const toCode = (s) =>
   String(s || '')
@@ -63,9 +57,11 @@ const DocumentTypes = ({ drawingCategories = false }) => {
   const itemLabel = drawingCategories ? 'drawing category' : 'document type';
   const addLabel = `Add ${itemLabel}`;
   const ItemIcon = drawingCategories ? PenTool : FileText;
-  const columns = drawingCategories ? 5 : 6;
+  const targetType = drawingCategories ? 'DRAWING' : 'DOCUMENT';
+  const columns = 5;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [phaseFilter, setPhaseFilter] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -73,12 +69,12 @@ const DocumentTypes = ({ drawingCategories = false }) => {
   const [errors, setErrors] = useState({});
 
   const {
-    data: documentTypes = [],
+    currentData: documentTypes = [],
     isLoading,
     isFetching,
     isError,
     refetch,
-  } = useGetDocumentTypesQuery(drawingCategories ? { targetType: 'DRAWING' } : {});
+  } = useGetDocumentTypesQuery({ targetType });
 
   const { data: phasesData = [] } = useGetProjectPhasesQuery({});
   const phases = useMemo(
@@ -94,26 +90,46 @@ const DocumentTypes = ({ drawingCategories = false }) => {
   const [deleteDocumentType, { isLoading: isDeleting }] = useDeleteDocumentTypeMutation();
 
   const allTypes = Array.isArray(documentTypes) ? documentTypes : [];
-  const activeCount = allTypes.filter((t) => t.isActive !== false).length;
+  const { phaseOptions, phaseTypes } = useMemo(() => {
+    const list = Array.isArray(documentTypes) ? documentTypes : [];
+    const options = new Map();
+    for (const phase of phases) {
+      const code = phase.phase_code || phase.code;
+      if (code) options.set(code, phase.title || phase.name || code);
+    }
+    for (const type of list) {
+      if (type.phaseCode && !options.has(type.phaseCode))
+        options.set(type.phaseCode, type.phaseName || type.phaseCode);
+    }
+    return {
+      phaseOptions: [...options],
+      phaseTypes: phaseFilter
+        ? list.filter((type) => {
+            const phase = phaseById[type.projectPhaseId];
+            return (phase?.phase_code || phase?.code || type.phaseCode) === phaseFilter;
+          })
+        : list,
+    };
+  }, [documentTypes, phaseById, phaseFilter, phases]);
+  const activeCount = phaseTypes.filter((type) => type.isActive !== false).length;
 
   const filteredDocumentTypes = useMemo(() => {
-    const list = Array.isArray(documentTypes) ? documentTypes : [];
     const value = search.trim().toLowerCase();
 
-    return list.filter((item) => {
+    return phaseTypes.filter((item) => {
       const active = item.isActive !== false;
       if (statusFilter === 'active' && !active) return false;
       if (statusFilter === 'inactive' && active) return false;
       if (!value) return true;
-      return [item.name, item.code, item.description, item.phaseCode, item.targetType]
+      return [item.name, item.code, item.description, item.phaseCode, item.phaseName]
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(value));
     });
-  }, [documentTypes, search, statusFilter]);
+  }, [phaseTypes, search, statusFilter]);
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(drawingCategories ? { ...EMPTY_FORM, targetType: 'DRAWING' } : EMPTY_FORM);
+    setForm(EMPTY_FORM);
     setCodeTouched(false);
     setErrors({});
     setShowModal(true);
@@ -128,7 +144,8 @@ const DocumentTypes = ({ drawingCategories = false }) => {
       description: item.description || '',
       phaseCode: item.phaseCode || '',
       projectPhaseId: item.projectPhaseId || phases.find((phase) => phase.phase_code === item.phaseCode)?.id || '',
-      targetType: item.targetType || 'DOCUMENT',
+      requirementType: item.requirementType || 'REQUIRED',
+      requiresApproval: Boolean(item.requiresApproval),
       isActive:
         item.isActive === undefined || item.isActive === null ? true : Boolean(item.isActive),
     });
@@ -180,7 +197,9 @@ const DocumentTypes = ({ drawingCategories = false }) => {
         phaseCode: form.phaseCode.trim() || phase?.phase_code || undefined,
         phaseName: phase?.title || phase?.name || undefined,
         projectPhaseId: form.projectPhaseId || undefined,
-        targetType: drawingCategories ? 'DRAWING' : form.targetType,
+        targetType,
+        requirementType: form.requirementType,
+        requiresApproval: form.requiresApproval,
         isActive: form.isActive,
       };
 
@@ -242,13 +261,25 @@ const DocumentTypes = ({ drawingCategories = false }) => {
 
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search name, code or phase" />
+        <SelectInput
+          className="adm-catalogue-phase-filter"
+          aria-label="Project phase"
+          value={phaseFilter}
+          onChange={(event) => setPhaseFilter(event.target.value)}
+          placeholder="All phases"
+          data-testid={drawingCategories ? 'drawing-category-phase-filter' : 'document-type-phase-filter'}
+        >
+          {phaseOptions.map(([code, name]) => (
+            <option key={code} value={code}>{name}</option>
+          ))}
+        </SelectInput>
         <Segmented
           value={statusFilter}
           onChange={setStatusFilter}
           options={[
-            { value: 'all', label: `All · ${allTypes.length}` },
+            { value: 'all', label: `All · ${phaseTypes.length}` },
             { value: 'active', label: `Active · ${activeCount}` },
-            { value: 'inactive', label: `Inactive · ${allTypes.length - activeCount}` },
+            { value: 'inactive', label: `Inactive · ${phaseTypes.length - activeCount}` },
           ]}
         />
         <ToolbarSpacer />
@@ -263,9 +294,8 @@ const DocumentTypes = ({ drawingCategories = false }) => {
             <thead>
               <tr>
                 <th>{drawingCategories ? 'Category' : 'Document type'}</th>
-                <th>Code</th>
                 <th className="adm-hide-sm">Phase</th>
-                {!drawingCategories && <th className="adm-hide-sm">Kind</th>}
+                <th>Approval</th>
                 <th>Status</th>
                 <th className="actions" aria-label="Actions" />
               </tr>
@@ -303,40 +333,30 @@ const DocumentTypes = ({ drawingCategories = false }) => {
                       <td>
                         <div className="adm-cell-main">
                           <span className="inos-icon-tile inos-icon-tile--sm">
-                            {item.targetType === 'DRAWING' ? (
-                              <PenTool aria-hidden />
-                            ) : (
-                              <FileText aria-hidden />
-                            )}
+                            <ItemIcon aria-hidden />
                           </span>
                           <div style={{ minWidth: 0 }}>
-                            <div className="adm-cell-title">{item.name || 'Untitled'}</div>
+                            <div className="adm-cell-title">
+                              {item.name || 'Untitled'}
+                              {item.requirementType === 'REQUIRED' && (
+                                <span className="adm-required-icon" role="img" aria-label="Required" title="Required">
+                                  <BadgeCheck size={16} aria-hidden />
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </td>
-                      <td>
-                        {item.code ? (
-                          <span className="adm-code">{item.code}</span>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
                       </td>
                       <td className="adm-cell-2 adm-hide-sm">
                         {phase?.title || item.phaseName || item.phaseCode || (
                           <span className="muted">—</span>
                         )}
                       </td>
-                      {!drawingCategories && (
-                        <td className="adm-hide-sm">
-                          {item.targetType ? (
-                            <Pill tone={item.targetType === 'DRAWING' ? 'lilac' : 'info'} dot={false}>
-                              {humanize(item.targetType)}
-                            </Pill>
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                      )}
+                      <td>
+                        <Pill tone={item.requiresApproval ? 'info' : 'mute'}>
+                          {item.requiresApproval ? 'Required' : 'Not required'}
+                        </Pill>
+                      </td>
                       <td>
                         <Pill tone={active ? 'ok' : 'mute'}>{active ? 'Active' : 'Inactive'}</Pill>
                       </td>
@@ -444,16 +464,32 @@ const DocumentTypes = ({ drawingCategories = false }) => {
             />
           </Field>
 
-          {!drawingCategories && (
-            <Field label="Kind" full>
-              <ChoiceGroup
-                name="Kind"
-                value={form.targetType}
-                onChange={(v) => setField('targetType', v)}
-                options={TARGETS}
-              />
-            </Field>
-          )}
+          <Field
+            label="Requirement"
+            htmlFor="dt-requirement"
+            full
+            hint="Required items count toward gate clearance. Optional items can still be uploaded. Conditional items count when enabled for a project."
+          >
+            <SelectInput
+              id="dt-requirement"
+              name="requirementType"
+              value={form.requirementType}
+              onChange={handleChange}
+            >
+              <option value="REQUIRED">Required</option>
+              <option value="OPTIONAL">Optional</option>
+              <option value="CONDITIONAL">Conditional</option>
+            </SelectInput>
+          </Field>
+
+          <div className="span-full">
+            <ToggleRow
+              label="Requires approval"
+              hint="When enabled, this item must be approved to count as gate evidence."
+              checked={form.requiresApproval}
+              onChange={(value) => setField('requiresApproval', value)}
+            />
+          </div>
 
           <div className="span-full">
             <ToggleRow

@@ -51,7 +51,7 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    exposedHeaders: ['Content-Disposition'],
+    exposedHeaders: ['Content-Disposition', 'X-File-Size'],
     ...getCorsOptions(),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [

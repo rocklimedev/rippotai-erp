@@ -31,6 +31,7 @@ import {
   errMessage,
   extOf,
   formatBytes,
+  latestRevision,
   maxSequence,
   nextRevisionLabel,
   pad3,
@@ -70,6 +71,8 @@ export default function FileUploadForm({
   const isDrawing = cfg.target === 'DRAWING';
   const versionTerm = uploadVersionTerm(cfg).toLowerCase();
   const editing = !!record;
+  const savedDrawingRevision = isDrawing && editing ? latestRevision(record) : null;
+  const savedIssueDate = day(savedDrawingRevision?.issueDate);
   const hasDrawingLocation =
     isDrawing && (editing || (cfg.key !== 'tender-drawings' && cfg.key !== 'working-drawings'));
   const hasArea = hasDrawingLocation || cfg.key === 'design';
@@ -90,7 +93,7 @@ export default function FileUploadForm({
   const [roomName, setRoomName] = useState(record?.roomName || '');
   const [floorId, setFloorId] = useState();
   const [issueDate, setIssueDate] = useState(
-    editing ? day(record.documentDate) || today() : today(),
+    isDrawing && editing && !focusFile ? savedIssueDate : day(record?.documentDate) || today(),
   );
   const [drawnBy, setDrawnBy] = useState(
     editing ? (isDrawing ? record.drawnBy : sections.drawnBy) || '' : user?.id || '',
@@ -148,6 +151,7 @@ export default function FileUploadForm({
     if (isDrawing && !ACCEPT_EXT.includes(extOf(f.name)))
       return toast.error('Use a PDF, DWG, DXF, JPG or PNG file');
     if (f.size > MAX_BYTES) return toast.error('File size cannot exceed 500 MB');
+    if (isDrawing && editing && !file && issueDate === savedIssueDate) setIssueDate(today());
     setFile(f);
   };
 
@@ -176,7 +180,11 @@ export default function FileUploadForm({
       : existing
         ? docVersionLabel(existing, versionTerm)
         : 'V1';
-  const fileRequired = !editing;
+  const fileRequired = !editing || (isDrawing && focusFile);
+  const changeRevisionDate = Boolean(
+    savedDrawingRevision && !file && issueDate !== savedIssueDate,
+  );
+  const needsIssueDate = changeRevisionDate && !issueDate;
 
   const refresh = () =>
     dispatch(
@@ -199,7 +207,9 @@ export default function FileUploadForm({
   const submit = async () => {
     setTried(true);
     const typeOk = isDrawing && isList ? !!effectiveType : true;
-    if (busy || !projectId || !name.trim() || !typeOk || (fileRequired && !file)) return;
+    if (busy || !projectId || !name.trim() || !typeOk || (fileRequired && !file) || needsIssueDate) {
+      return;
+    }
     setProgress(0);
     onBusyChange?.(true);
     const people = { ...(drawnBy ? { drawnBy } : {}), ...(checkedBy ? { checkedBy } : {}) };
@@ -225,7 +235,15 @@ export default function FileUploadForm({
           }).unwrap();
           drawingId = created.id;
         } else {
-          await updateDrawing({ id: drawingId, data: details }).unwrap();
+          await updateDrawing({
+            id: drawingId,
+            data: {
+              ...details,
+              ...(changeRevisionDate
+                ? { revisionIssueDate: { revisionId: savedDrawingRevision.id, issueDate } }
+                : {}),
+            },
+          }).unwrap();
         }
         if (file)
           await uploadRevision({
@@ -394,11 +412,17 @@ export default function FileUploadForm({
             data-testid="sdu-name"
           />
         </Field>
-        <Field label="Issued date">
+        <Field
+          label="Issue date"
+          htmlFor="upload-issue-date"
+          hint={savedDrawingRevision && !file && !focusFile ? `Revision ${savedDrawingRevision.revision}` : undefined}
+          error={tried && needsIssueDate ? 'Enter an issue date' : undefined}
+        >
           <TextInput
+            id="upload-issue-date"
             type="date"
             value={issueDate}
-            disabled={busy}
+            disabled={busy || (isDrawing && editing && !savedDrawingRevision && !file)}
             onChange={(e) => setIssueDate(e.target.value)}
           />
         </Field>

@@ -6,7 +6,6 @@ import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { BRIEF_STATUS_LABELS, briefTransitions } from './brief-status';
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Edit3, Download, FileText } from 'lucide-react';
@@ -28,7 +27,6 @@ export function ProjectBriefView() {
     { type: 'client-brief', id },
     { skip: !id },
   );
-  const recordInfo = useRecordInfo('client-brief', id);
   const nav = useNavigate();
   const { user } = useAuth();
   const [changeStatus, { isLoading: changingStatus }] = useUpdateProjectBriefStatusMutation();
@@ -55,6 +53,8 @@ export function ProjectBriefView() {
     }
   };
   const { data: brief, isFetching, isError } = useGetProjectBriefQuery(id, { skip: !id });
+  const title = brief?.project?.name || 'Client brief';
+  const recordInfo = useRecordInfo('client-brief', id, title);
   const pdf = useDocumentPdf('/project-briefs', id, brief, 'Client Brief');
   const [deleteProjectBrief, { isLoading: deleting }] = useDeleteProjectBriefMutation();
 
@@ -103,14 +103,12 @@ export function ProjectBriefView() {
     );
   }
 
-  const project = brief.project || {};
-
   return (
     <Page>
       <PageHeader
         info={recordInfo}
         crumbs={crumbs}
-        title={project.name || 'Client brief'}
+        title={title}
         actions={
           <>
             {briefTransitions(

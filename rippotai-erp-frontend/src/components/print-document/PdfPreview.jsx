@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/inos';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import './pdf-preview.css';
 
-export default function PdfPreview({ bytes, title, zoom = 1, renderOverlay }) {
+export default function PdfPreview({ bytes, title, zoom = 1, rotation = 0, renderOverlay }) {
   const viewerRef = useRef(null);
   const [result, setResult] = useState(null);
 
@@ -56,13 +56,13 @@ export default function PdfPreview({ bytes, title, zoom = 1, renderOverlay }) {
       tabIndex={0}
     >
       {Array.from({ length: pdf.numPages }, (_, index) => (
-        <PdfPage key={index + 1} pdf={pdf} pageNumber={index + 1} viewerRef={viewerRef} zoom={zoom} renderOverlay={renderOverlay} />
+        <PdfPage key={index + 1} pdf={pdf} pageNumber={index + 1} viewerRef={viewerRef} zoom={zoom} rotation={rotation} renderOverlay={renderOverlay} />
       ))}
     </div>
   );
 }
 
-function PdfPage({ pdf, pageNumber, viewerRef, zoom, renderOverlay }) {
+function PdfPage({ pdf, pageNumber, viewerRef, zoom, rotation, renderOverlay }) {
   const pageRef = useRef(null);
   const canvasRef = useRef(null);
   const [page, setPage] = useState(null);
@@ -109,13 +109,14 @@ function PdfPage({ pdf, pageNumber, viewerRef, zoom, renderOverlay }) {
 
     async function render() {
       try {
-        const { width, height } = page.getViewport({ scale: 1 });
+        const pageRotation = (page.rotate + rotation) % 360;
+        const { width, height } = page.getViewport({ scale: 1, rotation: pageRotation });
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         const scale = Math.min(
           (displayWidth * pixelRatio) / width,
           maxSide / Math.max(width, height),
         );
-        const viewport = page.getViewport({ scale });
+        const viewport = page.getViewport({ scale, rotation: pageRotation });
         canvas.width = Math.max(1, Math.ceil(viewport.width));
         canvas.height = Math.max(1, Math.ceil(viewport.height));
         renderTask = page.render({ canvas, viewport });
@@ -132,9 +133,9 @@ function PdfPage({ pdf, pageNumber, viewerRef, zoom, renderOverlay }) {
       canvas.width = 0;
       canvas.height = 0;
     };
-  }, [page, nearViewport, error, displayWidth, maxSide]);
+  }, [page, nearViewport, error, displayWidth, maxSide, rotation]);
 
-  const viewport = page?.getViewport({ scale: 1 });
+  const viewport = page?.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
   return (
     <div
       ref={pageRef}

@@ -3,11 +3,12 @@
 // conditions are recorded as an override with the note).
 import { useState } from 'react';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { Button, TextArea } from '@/components/inos';
 import { Modal } from '@/components/projects/_projects-ui';
 import {
-  useGetCommandCenterGateReadinessQuery,
+  useLazyGetCommandCenterGateReadinessQuery,
   useClearCommandCenterGateMutation,
 } from '@/api/projects/command-center.api';
 
@@ -46,13 +47,8 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
   const [step, setStep] = useState(1);
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
-  const { currentData: readiness } = useGetCommandCenterGateReadinessQuery(
-    { projectId, gateCode: gate?.gateCode },
-    {
-      skip: !projectId || !gate || !permissions.includes('gates:read'),
-      refetchOnMountOrArgChange: true,
-    },
-  );
+  const [checkReadiness, { isFetching }] = useLazyGetCommandCenterGateReadinessQuery();
+  const [blockers, setBlockers] = useState([]);
   const [clear, { isLoading }] = useClearCommandCenterGateMutation();
 
   if (!gates?.length) return null;
@@ -64,8 +60,39 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
     );
   if (!canClear) return null;
 
-  const locked = readiness && !readiness.unlockedByPreviousGate;
-  const unmet = (readiness?.conditions || []).filter((c) => !c.optional && !c.passed);
+  const start = async () => {
+    setBlockers([]);
+    if (permissions.includes('gates:read')) {
+      try {
+        const readiness = await checkReadiness({ projectId, gateCode: gate.gateCode }).unwrap();
+        if (!readiness.unlockedByPreviousGate) {
+          toast.warning(`Clear ${title(readiness.previousGateCode)} before ${gate.gateName}.`);
+          return;
+        }
+        if (!readiness.isReady) {
+          const reasons = readiness.conditions
+            .filter((condition) =>
+              !condition.passed && (!condition.optional || !readiness.optionalGroupPassed),
+            )
+            .flatMap((condition) => {
+              const missing = condition.meta?.evidence?.filter((evidence) => !evidence.satisfied);
+              return missing?.length
+                ? missing.map((evidence) => `${evidence.name}. ${evidence.detail}`)
+                : [condition.detail || label(condition.label)];
+            });
+          if (!reasons.length) reasons.push('No clearance conditions are configured.');
+          setBlockers(reasons);
+          toast.warning(`${gate.gateName} has unmet conditions.`, {
+            description: reasons.join(' '),
+          });
+        }
+      } catch (error) {
+        toast.warning('Could not check gate readiness.', { description: message(error) });
+        return;
+      }
+    }
+    setOpen(true);
+  };
   const close = () => {
     if (isLoading) return;
     setOpen(false);
@@ -86,6 +113,7 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
       setOpen(false);
     } catch (e) {
       setErr(message(e));
+      toast.warning(`Could not clear ${gate.gateName}.`, { description: message(e) });
       setStep(1);
     }
   };
@@ -97,9 +125,9 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
         variant="primary"
         size="sm"
         icon={ShieldCheck}
-        disabled={locked}
-        title={locked ? `Clear ${readiness.previousGateCode} first` : `Clear ${gate.gateName}`}
-        onClick={() => setOpen(true)}
+        loading={isFetching}
+        title={`Clear ${gate.gateName}`}
+        onClick={start}
         data-testid="phase-clear-gate"
       >
         Clear gate
@@ -145,11 +173,13 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
         >
           {step === 1 ? (
             <div style={{ display: 'grid', gap: 12 }}>
-              {unmet.length > 0 && (
-                <p className="cc-gate__warn" style={{ margin: 0 }}>
-                  Not yet met: {unmet.map((c) => label(c.label)).join(', ')}. Clearing now records
-                  an override.
-                </p>
+              {blockers.length > 0 && (
+                <div className="cc-gate__warn">
+                  <ul>
+                    {blockers.map((reason, index) => <li key={index}>{reason}</li>)}
+                  </ul>
+                  <p>Clearing now records an override.</p>
+                </div>
               )}
               <TextArea
                 aria-label="Note (optional)"

@@ -5,11 +5,21 @@ import {
 } from './native-evidence.service';
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op } from 'sequelize';
+import { literal, Op, ProjectionAlias } from 'sequelize';
 import { Document } from '@/modules/documents/models/document.model';
 import { Drawing } from '@/modules/documents/models/drawing.model';
 import { DocumentType } from '@/modules/documents/models/document-type.model';
 import { DocumentRequirement } from '@/modules/documents/models/document-requirement.model';
+
+const hasUploadedRevision: ProjectionAlias = [
+  literal(`EXISTS (
+    SELECT 1 FROM drawing_revisions revision
+    WHERE revision.drawing_id = \`Drawing\`.id
+      AND (NULLIF(revision.storage_filename, '') IS NOT NULL OR NULLIF(revision.url, '') IS NOT NULL)
+  )`),
+  'hasUploadedRevision',
+];
+type DrawingEvidence = Drawing & { hasUploadedRevision?: number | boolean };
 
 export function mandatoryDocument(
   type: DocumentType,
@@ -52,7 +62,10 @@ export class DocumentEvidenceService {
               projectId,
               documentTypeId: { [Op.in]: uploads.map((type) => type.id) },
             },
-            attributes: ['id', 'documentTypeId', 'status'],
+            attributes: [
+              'id', 'documentTypeId', 'status',
+              ...(uploads.some((type) => !type.requiresApproval) ? ['storageFilename', 'url'] : []),
+            ],
             order: [
               ['created_at', 'DESC'],
               ['id', 'DESC'],
@@ -66,7 +79,10 @@ export class DocumentEvidenceService {
               projectId,
               documentTypeId: { [Op.in]: drawingTypes.map((type) => type.id) },
             },
-            attributes: ['documentTypeId', 'status'],
+            attributes: [
+              'documentTypeId', 'status',
+              ...(drawingTypes.some((type) => !type.requiresApproval) ? [hasUploadedRevision] : []),
+            ],
             raw: true,
           })
         : [],
@@ -136,9 +152,8 @@ export class DocumentEvidenceService {
         !!latest &&
         (requireApproval
           ? latest.status === 'approved'
-          : ['submitted', 'under_review', 'approved'].includes(
-              latest.status ?? '',
-            ));
+          : ['submitted', 'under_review', 'approved'].includes(latest.status ?? '') ||
+            (latest.status === 'draft' && Boolean(latest.storageFilename || latest.url)));
       return {
         satisfied,
         source: 'UPLOAD',
@@ -186,18 +201,19 @@ export class DocumentEvidenceService {
     requireApproval = type.requiresApproval,
   ): Promise<boolean> {
     if (type.targetType === 'DRAWING') {
-      const rows = await this.drawings.findAll({
+      const rows = (await this.drawings.findAll({
         where: { projectId, documentTypeId: type.id },
-      });
+        attributes: ['status', ...(requireApproval ? [] : [hasUploadedRevision])],
+        raw: true,
+      })) as DrawingEvidence[];
       const current = rows.filter((row) => row.status !== 'Superseded');
       return (
         current.length > 0 &&
         current.every((row) =>
           requireApproval
             ? ['Approved', 'For Construction'].includes(row.status ?? '')
-            : ['For Review', 'Approved', 'For Construction'].includes(
-                row.status ?? '',
-              ),
+            : ['For Review', 'Approved', 'For Construction'].includes(row.status ?? '') ||
+              (row.status === 'Draft' && Number(row.hasUploadedRevision) === 1),
         )
       );
     }

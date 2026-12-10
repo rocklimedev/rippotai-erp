@@ -106,9 +106,9 @@ export default function DrawingProjectListPage({ docKey }) {
               <thead>
                 <tr>
                   <th scope="col">Project</th>
-                  <th scope="col">Drawings uploaded</th>
-                  <th scope="col">Categories with uploads</th>
-                  {working && <th scope="col">Categories issued For Construction</th>}
+                  <th scope="col">{working ? 'Drawings' : 'Drawings uploaded'}</th>
+                  <th scope="col">{working ? 'Categories' : 'Categories with uploads'}</th>
+                  {working && <th scope="col">Issued to Construction</th>}
                   <th scope="col">Actions</th>
                 </tr>
               </thead>

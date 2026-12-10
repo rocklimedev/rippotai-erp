@@ -27,13 +27,16 @@ export function versionLabel(ctx, reviews) {
 }
 
 /** Line under a document's title: "Kapoor Farmhouse · BOQ-024" (project name and document code only). */
-export function recordInfo(ctx) {
+export function recordInfo(ctx, title) {
   if (!ctx) return null;
   const code = docCode(ctx.number);
-  return [ctx.project?.name, code].filter(Boolean).join(' · ') || null;
+  const heading = title?.trim().toLowerCase();
+  return [ctx.project?.name, code]
+    .filter((part) => part && part.trim().toLowerCase() !== heading)
+    .join(' · ') || null;
 }
 
-export function useRecordInfo(type, id) {
+export function useRecordInfo(type, id, title) {
   const { ctx } = useRecordContext(type, id);
-  return recordInfo(ctx);
+  return recordInfo(ctx, title);
 }

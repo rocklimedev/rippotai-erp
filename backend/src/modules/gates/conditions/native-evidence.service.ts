@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { QueryTypes } from 'sequelize';
+import { docType } from '../../doc-flow/doc-registry';
+import { loadDocumentReviewStates } from '../../doc-flow/document-review-state';
 
 export interface EvidenceResult {
   satisfied: boolean;
@@ -10,6 +12,7 @@ export interface EvidenceResult {
   sourceLabel: string;
   recordId: string | null;
   status: string;
+  reviewState?: string;
   detail: string;
   actionUrl?: string;
 }
@@ -22,6 +25,7 @@ interface NativeSource {
   version?: boolean;
   filter?: string;
   fields?: string;
+  reviewType?: string;
   /** created-at column when the table uses camelCase timestamps */
   createdCol?: string;
   accepted: string[];
@@ -102,6 +106,7 @@ export const NATIVE_EVIDENCE: Readonly<Record<string, NativeSource>> = {
     route: '/ledger/payment-schedule/all',
     deleted: true,
     fields: 'status, accepted_by_client',
+    reviewType: 'payment-schedule',
     accepted: ['ACTIVE', 'COMPLETED'],
     approved: ['ACTIVE', 'COMPLETED'],
     check: (row) => Number(row.accepted_by_client) === 1,
@@ -117,14 +122,15 @@ export const NATIVE_EVIDENCE: Readonly<Record<string, NativeSource>> = {
   PLAN_EXECUTION_PLAN: plan,
   PLAN_DRAWINGS_PLAN: {
     table: 'project_planners',
-    label: 'Consultancy drawings planner',
-    route: '/projects',
+    label: 'Project Planner',
+    route: '/projects/planner/list',
     deleted: true,
-    filter: "type = 'CONSULTANCY'",
+    filter: "type IN ('PROJECT', 'CONSULTANCY')",
+    reviewType: 'project-planner',
     fields:
       "'PLANNED' AS status, is_active, planned_start_date, planned_end_date, (SELECT COUNT(*) FROM project_planner_items i WHERE i.planner_id = project_planners.id AND i.deleted_at IS NULL) AS item_count",
     accepted: ['PLANNED'],
-    approved: [],
+    approved: ['PLANNED'],
     check: (row) =>
       Number(row.is_active) === 1 &&
       Number(row.item_count) > 0 &&
@@ -240,10 +246,17 @@ export class NativeEvidenceService {
     );
     const row = rows[0];
     const status = String(row?.status ?? 'MISSING').toUpperCase();
+    const isPaymentSchedule = config.reviewType === 'payment-schedule';
+    const isProjectPlanner = config.reviewType === 'project-planner';
+    const reviewType = config.reviewType ? docType(config.reviewType) : undefined;
+    const reviewState = row && reviewType && (!isPaymentSchedule || status === 'ACTIVE')
+      ? (await loadDocumentReviewStates(this.sequelize, reviewType, [row.id]))[row.id]?.state
+      : undefined;
     const satisfied =
       !!row &&
       (requireApproval ? config.approved : config.accepted).includes(status) &&
-      (!config.check || config.check(row));
+      (!config.check || config.check(row)) &&
+      (!isProjectPlanner || !requireApproval || reviewState === 'approve');
     return {
       satisfied,
       source: 'DATABASE',
@@ -251,8 +264,13 @@ export class NativeEvidenceService {
       sourceLabel: config.label,
       recordId: row?.id ?? null,
       status,
+      reviewState,
       detail: satisfied
-        ? `${config.label} meets this requirement (${status}).`
+        ? `${config.label} meets this requirement (${reviewState === 'approve' ? 'APPROVED' : status}).`
+        : isPaymentSchedule && reviewState === 'approve'
+          ? 'Payment schedule approved. Client acceptance is still required.'
+        : isProjectPlanner && reviewState === 'approve'
+          ? 'Project Planner approved. An active planner with dates and at least one task is required.'
         : `${config.label}: ${status}. Complete or approve the record in its source module.`,
       actionUrl: row
         ? ((
@@ -264,7 +282,7 @@ export class NativeEvidenceService {
               payment_schedules: `/ledger/payment-schedule/${row.id}`,
               budget_estimates: `/ledger/budget-estimate/${row.id}`,
               boqs: `/ledger/boq/${row.id}`,
-              project_planners: `/projects/${encodeURIComponent(projectId)}`,
+              project_planners: `/projects/planner/${row.id}`,
               material_procurements: `/procurement/material-procurement/${row.id}`,
               vendor_rate_comparisons: `/procurement/vendors/rate-comparison/${row.id}/edit`,
               purchase_orders: `/procurement/purchase-orders/${row.id}`,

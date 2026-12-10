@@ -16,6 +16,10 @@ export class CreateClientCollectionDto {
   @IsUUID()
   project_id: string;
 
+  @IsOptional()
+  @IsUUID()
+  payment_schedule_milestone_id?: string;
+
   @IsIn(COLLECTION_TYPES)
   type: CollectionType;
 

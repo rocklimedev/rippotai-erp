@@ -64,7 +64,7 @@ export class DocumentSnapshotInterceptor implements NestInterceptor {
                 };
               }
               await this.flow
-                .commitSnapshot(hit.doc, captured, request.user)
+                .commitSnapshot(hit.doc, captured, request.user, hit.doc.key === 'payment-schedule')
                 .catch((e) =>
                   this.logger.warn(`Snapshot save failed: ${e.message}`),
                 );

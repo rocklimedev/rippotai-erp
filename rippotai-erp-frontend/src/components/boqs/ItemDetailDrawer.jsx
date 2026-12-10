@@ -1,4 +1,5 @@
 import { RichTextEditor } from "./RichTextEditor";
+import { cleanRichText, decodeAmpersands } from "@/lib/rich-text";
 import React, { useEffect, useState } from "react";
 import {
   Sheet,
@@ -27,7 +28,7 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
     return "—";
   };
   const apply = async () => {
-    const saved = await onPatch({ detail, notes });
+    const saved = await onPatch({ detail, notes: cleanRichText(notes) });
     if (saved) onClose();
   };
 
@@ -42,7 +43,7 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
             Item Detail
           </SheetTitle>
           <div className="text-[16px] font-bold text-[#333333]">
-            {item.name}
+            {decodeAmpersands(item.name || "")}
           </div>
         </SheetHeader>
         <div className="mt-4 space-y-4 text-[13px]">

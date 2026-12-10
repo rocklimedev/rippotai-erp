@@ -10,6 +10,8 @@ describe('Drawing category deletion', () => {
     const service = new DocumentTypesService(
       { findByPk: jest.fn().mockResolvedValue(category) } as any,
       {} as any,
+      {} as any,
+      { invalidateCatalogueReadiness: jest.fn() } as any,
     );
     return { service, category };
   }
@@ -28,4 +30,27 @@ describe('Drawing category deletion', () => {
     expect(category.$count).toHaveBeenCalledWith('drawings');
     expect(category.destroy).not.toHaveBeenCalled();
   });
+});
+
+it('updates checklist rows that inherited the previous requirement default', async () => {
+  const type = { requirementType: 'REQUIRED', update: jest.fn() };
+  const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+  const catalogue = {
+    findByPk: jest.fn().mockResolvedValue(type),
+    sequelize: { transaction: (run: (tx: typeof transaction) => unknown) => run(transaction) },
+  };
+  const requirements = { update: jest.fn() };
+  const gateEngine = { invalidateCatalogueReadiness: jest.fn() };
+  const service = new DocumentTypesService(
+    catalogue as any, {} as any, requirements as any, gateEngine as any,
+  );
+
+  await service.update('category', { requirementType: 'OPTIONAL' });
+
+  expect(type.update).toHaveBeenCalledWith({ requirementType: 'OPTIONAL' }, { transaction });
+  expect(requirements.update).toHaveBeenCalledWith(
+    { requirementType: 'OPTIONAL' },
+    { where: { documentTypeId: 'category', requirementType: 'REQUIRED' }, transaction },
+  );
+  expect(gateEngine.invalidateCatalogueReadiness).toHaveBeenCalledTimes(1);
 });

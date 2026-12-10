@@ -1,6 +1,6 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { approvalText } from './approval-sql';
-import type { DocType } from './doc-registry';
+import { COMMAND_CENTER_REVIEW_TYPES, type DocType } from './doc-registry';
 
 const q = (name: string) => `\`${name}\``;
 
@@ -11,6 +11,7 @@ export async function loadDocumentReviewStates(
   restrictedProjects: string[] = [],
 ) {
   const type = d.key;
+  const replacements = { type, ids, restrictedProjects };
   const scope = d.projectLevel ? 'id' : d.projectCol;
   const visible =
     scope && restrictedProjects.length
@@ -41,10 +42,10 @@ export async function loadDocumentReviewStates(
        WHERE r.entity_type = :type AND r.id = (
          SELECT r2.id FROM document_reviews r2
          WHERE r2.entity_type = r.entity_type AND r2.entity_id = r.entity_id
-         ORDER BY r2.created_at DESC, r2.id DESC LIMIT 1
+         ORDER BY r2.created_at DESC, ${COMMAND_CENTER_REVIEW_TYPES.has(type) ? 'r2.version DESC, ' : ''}r2.id DESC LIMIT 1
        )`,
     {
-      replacements: { type, ids, restrictedProjects },
+      replacements,
       type: QueryTypes.SELECT,
     },
   );
@@ -53,7 +54,7 @@ export async function loadDocumentReviewStates(
        FROM document_snapshots WHERE entity_type = :type ${filter}
       GROUP BY entity_id`,
     {
-      replacements: { type, ids, restrictedProjects },
+      replacements,
       type: QueryTypes.SELECT,
     },
   );
@@ -75,7 +76,10 @@ export async function loadDocumentReviewStates(
       at: r.created_at,
       by: r.user_name,
     };
-    e.state = currentReviewState(r, e.savedAt);
+    e.state = currentReviewState(
+      COMMAND_CENTER_REVIEW_TYPES.has(type) ? { ...r, current_version: e.snapshotVersion } : r,
+      e.savedAt,
+    );
   }
   const pending = await sequelize.query<{ entity_id: string }>(
     `SELECT a.entity_id FROM document_approval_requests a
@@ -87,7 +91,7 @@ export async function loadDocumentReviewStates(
            ? `AND (t.${q(scope)} IS NULL OR t.${q(scope)} NOT IN (:restrictedProjects))`
            : ''
        }`,
-    { replacements: { type, ids }, type: QueryTypes.SELECT },
+    { replacements, type: QueryTypes.SELECT },
   );
   for (const request of pending) entry(request.entity_id).state = 'pending';
   return out;

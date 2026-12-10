@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Button, Field, Progress, SelectInput, TextArea, TextInput } from '@/components/inos';
 import { Modal } from '@/components/projects/_projects-ui';
 import { appConfirm } from '@/lib/app-dialog';
+import { useGetPaymentSchedulesQuery } from '@/api/documents/payment-schedules.api';
 import {
   useAddClientCollectionMutation,
   useDeleteClientCollectionMutation,
@@ -29,6 +30,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function AddAmountModal({ projects, projectId, onClose }) {
   const [form, setForm] = useState({
     project_id: projectId || '',
+    payment_schedule_milestone_id: '',
     type: 'TOKEN',
     amount: '',
     received_on: today(),
@@ -36,14 +38,49 @@ function AddAmountModal({ projects, projectId, onClose }) {
   });
   const [tried, setTried] = useState(false);
   const [add, { isLoading }] = useAddClientCollectionMutation();
+  const schedules = useGetPaymentSchedulesQuery(
+    { projectId: form.project_id },
+    { skip: !form.project_id, refetchOnMountOrArgChange: true },
+  );
+  const schedulesWithMilestones = (schedules.currentData || []).filter(
+    (schedule) => schedule.milestones?.length,
+  );
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const selectProject = (event) => {
+    const nextProjectId = event.target.value;
+    setForm((current) => ({
+      ...current,
+      project_id: nextProjectId,
+      payment_schedule_milestone_id: '',
+      amount: current.payment_schedule_milestone_id ? '' : current.amount,
+    }));
+  };
+  const selectMilestone = (event) => {
+    const milestoneId = event.target.value;
+    const milestone = schedulesWithMilestones
+      .flatMap((schedule) => schedule.milestones)
+      .find((item) => item.id === milestoneId);
+    setForm((current) => ({
+      ...current,
+      payment_schedule_milestone_id: milestoneId,
+      ...(milestone && {
+        type: 'PROJECT_PAYMENT',
+        amount: Number(milestone.amount) > 0 ? String(milestone.amount) : '',
+      }),
+    }));
+  };
   const amount = Number(form.amount);
   const valid = form.project_id && amount > 0 && form.received_on;
   const save = async () => {
     setTried(true);
     if (!valid) return;
     try {
-      await add({ ...form, amount, note: form.note.trim() || undefined }).unwrap();
+      await add({
+        ...form,
+        payment_schedule_milestone_id: form.payment_schedule_milestone_id || undefined,
+        amount,
+        note: form.note.trim() || undefined,
+      }).unwrap();
       toast.success(`${TYPE[form.type]} of ${inr(amount)} added`);
       onClose();
     } catch (e) {
@@ -83,7 +120,7 @@ function AddAmountModal({ projects, projectId, onClose }) {
         >
           <SelectInput
             value={form.project_id}
-            onChange={set('project_id')}
+            onChange={selectProject}
             data-testid="collection-project"
           >
             <option value="">Select project</option>
@@ -94,6 +131,31 @@ function AddAmountModal({ projects, projectId, onClose }) {
             ))}
           </SelectInput>
         </Field>
+        {form.project_id && (
+          <Field label="Payment schedule milestone" full>
+            <SelectInput
+              value={form.payment_schedule_milestone_id}
+              onChange={selectMilestone}
+              data-testid="collection-milestone"
+            >
+              <option value="">Enter amount manually</option>
+              {schedulesWithMilestones.map((schedule) => (
+                <optgroup key={schedule.id} label={schedule.title || 'Payment schedule'}>
+                  {schedule.milestones.map((milestone) => (
+                    <option key={milestone.id} value={milestone.id}>
+                      {milestone.title} · {inr(milestone.amount)}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </SelectInput>
+            {schedules.isFetching && <span role="status">Loading milestones…</span>}
+            {schedules.isError && <span role="status">Couldn’t load milestones.</span>}
+            {schedules.isSuccess && !schedules.isFetching && !schedulesWithMilestones.length && (
+              <span role="status">This project has no payment schedule milestones.</span>
+            )}
+          </Field>
+        )}
         <Field label="Type" required>
           <SelectInput value={form.type} onChange={set('type')} data-testid="collection-type">
             <option value="TOKEN">Token amount</option>
@@ -279,7 +341,9 @@ export default function ClientCollections() {
                                   {TYPE[e.type]}
                                 </span>
                                 <strong className="tabular">{inr(e.amount)}</strong>
-                                <span className="cl-note">{e.note || ''}</span>
+                                <span className="cl-note">
+                                  {[e.milestone_title, e.note].filter(Boolean).join(' · ')}
+                                </span>
                                 <span className="cc-muted">{e.created_by_name || ''}</span>
                                 {canAdd && (
                                   <Button

@@ -1,6 +1,7 @@
 import { DocumentUpload } from './documents/DocumentUpload';
 import DrawingUploadPage from './design-studio/DrawingUploadPage';
 import EvidenceDrawer from '@/components/command-center/EvidenceDrawer';
+import { REVIEW_STATE } from '@/components/doc-list/doc-utils';
 import { useDispatch } from 'react-redux';
 import './CommandCenter.css';
 import { downloadDocument } from '../hooks/shared';
@@ -422,7 +423,7 @@ export function PhaseDetailCard({
                     {d.evidence?.source === 'DATABASE' ? (
                       <span className="cc-checklist__side">
                         <span className="cc-muted">
-                          {d.evidence.sourceLabel} · {d.evidence.status}
+                          {d.evidence.sourceLabel} · {REVIEW_STATE[d.evidence.reviewState]?.label ?? d.evidence.status}
                         </span>
                         <Button
                           variant="ghost"

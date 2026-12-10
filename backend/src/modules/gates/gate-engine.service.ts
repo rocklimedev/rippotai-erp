@@ -88,6 +88,7 @@ export class GateEngineService {
   // those modules can invalidate precisely; the TTL below is only a safety
   // net in case an invalidation call is ever missed somewhere upstream.
   private static readonly READINESS_TTL_SECONDS = 15;
+  private static readonly CATALOGUE_VERSION_KEY = 'gate:version:document-catalogue';
 
   constructor(
     @InjectModel(GateDefinition)
@@ -141,27 +142,30 @@ export class GateEngineService {
     return `gate:version:${projectId}`;
   }
 
-  private listKey(projectId: string, version: number): string {
+  private listKey(projectId: string, version: string): string {
     return `gate:list:${projectId}:v${version}`;
   }
 
   private readinessKey(
     projectId: string,
     gateCode: string,
-    version: number,
+    version: string,
   ): string {
     return `gate:readiness:${projectId}:${gateCode}:v${version}`;
   }
 
-  private async getProjectVersion(projectId: string): Promise<number> {
+  private async getProjectVersion(projectId: string): Promise<string> {
     try {
-      const v = await this.redis.get(this.versionKey(projectId));
-      return v ? Number(v) : 0;
+      const [project, catalogue] = await Promise.all([
+        this.redis.get(this.versionKey(projectId)),
+        this.redis.get(GateEngineService.CATALOGUE_VERSION_KEY),
+      ]);
+      return `${project ?? '0'}:${catalogue ?? '0'}`;
     } catch (error) {
       this.logger.warn(
         `Redis read failed for gate version of ${projectId}: ${error}`,
       );
-      return 0;
+      return '0:0';
     }
   }
 
@@ -184,6 +188,14 @@ export class GateEngineService {
       this.logger.warn(
         `Failed to bump gate cache version for project ${projectId}: ${error}`,
       );
+    }
+  }
+
+  async invalidateCatalogueReadiness(): Promise<void> {
+    try {
+      await this.redis.incr(GateEngineService.CATALOGUE_VERSION_KEY);
+    } catch (error) {
+      this.logger.warn(`Failed to invalidate gate readiness for the document catalogue: ${error}`);
     }
   }
 
@@ -428,7 +440,7 @@ export class GateEngineService {
     const results = await this.evaluateConditions(projectId, gate.conditions);
 
     const requiredResults = results.filter((r) => !r.optional);
-    const optionalResults = results.filter((r) => r.optional);
+    const optionalResults = results.filter((r) => r.optional && r.meta?.applicable !== false);
 
     const requiredConditionsPassed =
       gate.conditions.length > 0 && requiredResults.every((r) => r.passed);
@@ -515,7 +527,7 @@ export class GateEngineService {
     const results = await this.evaluateConditions(projectId, conditions);
 
     const requiredResults = results.filter((r) => !r.optional);
-    const optionalResults = results.filter((r) => r.optional);
+    const optionalResults = results.filter((r) => r.optional && r.meta?.applicable !== false);
 
     const requiredConditionsPassed =
       conditions.length > 0 && requiredResults.every((r) => r.passed);

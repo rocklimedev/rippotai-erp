@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { QueryTypes } from 'sequelize';
@@ -26,6 +27,7 @@ import { assertSiteRecceNotApproved } from '../reki/site-recce-approval';
 import { DocumentsService } from '../documents/document.service';
 import { DrawingsService } from '../documents/drawing.service';
 import { NotificationsService } from '../engagement/notifications.service';
+import { CommandCenterCacheService } from '../projects/command-center-cache.service';
 import {
   computePartLevel,
   findPart,
@@ -38,6 +40,7 @@ import {
   REVIEW_ACTIONS,
   ReviewAction,
   DOC_TYPES,
+  COMMAND_CENTER_REVIEW_TYPES,
 } from './doc-registry';
 
 export type Actor = {
@@ -79,6 +82,7 @@ export class DocFlowService {
     private readonly boq: BoqService,
     private readonly documents: DocumentsService,
     private readonly drawings: DrawingsService,
+    @Optional() private readonly commandCenterCache?: CommandCenterCacheService,
   ) {}
 
   type(key: string): DocType {
@@ -169,6 +173,7 @@ export class DocFlowService {
         },
       },
     );
+    if (COMMAND_CENTER_REVIEW_TYPES.has(type)) await this.commandCenterCache?.invalidate();
     return { submitted: true };
   }
 
@@ -510,6 +515,7 @@ export class DocFlowService {
       }
       return d.ownerCol ? row[d.ownerCol] : null;
     });
+    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key)) await this.commandCenterCache?.invalidate();
     if (owner && owner !== actor.id)
       this.notifications
         .create({
@@ -687,7 +693,11 @@ export class DocFlowService {
       : await this.sequelize.query<any>(
           `SELECT id FROM document_snapshots
         WHERE entity_type = :type AND entity_id = :id
-          AND created_at > NOW() - INTERVAL 60 SECOND LIMIT 1`,
+          AND created_at > NOW() - INTERVAL 60 SECOND
+          ${d.key === 'project-planner' ? `AND version >= COALESCE(
+            (SELECT MAX(version) FROM document_reviews
+              WHERE entity_type = :type AND entity_id = :id AND action = 'approve'), 0)` : ''}
+        LIMIT 1`,
           {
             replacements: { type: d.key, id: row.id },
             type: QueryTypes.SELECT,
@@ -711,6 +721,7 @@ export class DocFlowService {
         },
       },
     );
+    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key)) await this.commandCenterCache?.invalidate();
     if (d.bumpVersion && d.versionCol) {
       const col = q(d.versionCol);
       if (d.versionChain && d.projectCol)

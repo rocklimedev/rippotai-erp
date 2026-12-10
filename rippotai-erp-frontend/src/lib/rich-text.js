@@ -1,10 +1,19 @@
+export function decodeAmpersands(text) {
+  return text.replace(/&(?:amp;)+/g, "&");
+}
+
 // Keep only document formatting, never pasted scripts, styles, links or event attributes.
 export function cleanRichText(value) {
   const source = String(value ?? "");
   const escape = (text) =>
     text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   if (!/<\/?[a-z][^>]*>/i.test(source))
-    return escape(source).replace(/\r?\n/g, "<br>");
+    return source
+      .replace(/&(?:amp;)+/g, "&amp;")
+      .replace(/&(?!amp;|lt;|gt;)/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\r?\n/g, "<br>");
   const doc = new DOMParser().parseFromString(source, "text/html");
   doc
     .querySelectorAll("script,style,iframe,object,svg,math,template")
@@ -23,7 +32,7 @@ export function cleanRichText(value) {
     "LI",
   ]);
   const render = (node) => {
-    if (node.nodeType === 3) return escape(node.textContent);
+    if (node.nodeType === 3) return escape(decodeAmpersands(node.textContent));
     const content = Array.from(node.childNodes).map(render).join("");
     if (!allowed.has(node.nodeName)) return content;
     const tag = node.nodeName.toLowerCase();
