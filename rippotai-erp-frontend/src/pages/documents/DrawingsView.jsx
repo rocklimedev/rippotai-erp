@@ -221,6 +221,7 @@ export default function DrawingsView() {
               {[
                 historicalDrawing ? 'Earlier revision' : 'Latest revision',
                 revision.revision && `Rev ${revision.revision}`,
+                revision.issueDate && `Issue date ${revision.issueDate.slice(0, 10)}`,
                 revision.filename,
               ]
                 .filter(Boolean)

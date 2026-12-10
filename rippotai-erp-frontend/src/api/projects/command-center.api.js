@@ -438,6 +438,7 @@ export const {
   useGetCommandCenterAuthorityQuery,
   useRefreshCommandCenterMutation,
   useGetCommandCenterGateReadinessQuery,
+  useLazyGetCommandCenterGateReadinessQuery,
   useClearCommandCenterGateMutation,
   useReopenCommandCenterGateMutation,
   useTickCommandCenterConditionMutation,

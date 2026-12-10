@@ -3,6 +3,7 @@ import {
   mandatoryDocument,
 } from './document-evidence.service';
 import { DocumentTypeAllApprovedEvaluator } from './document-type-all-approved.evaluator';
+import { DocumentApprovedEvaluator } from './document-approved.evaluator';
 import { ManualApprovalEvaluator } from './manual-approval.evaluator';
 
 describe('gate evidence', () => {
@@ -121,6 +122,66 @@ describe('gate evidence', () => {
         } as any)
       ).passed,
     ).toBe(false);
+  });
+  it('passes a configured phase when every document is optional and no tasks are pending', async () => {
+    const evidence = { resolve: jest.fn() };
+    const evaluator = new DocumentTypeAllApprovedEvaluator(
+      evidence as any,
+      { findAll: async () => [] } as any,
+      {} as any,
+      { findAll: async () => [] } as any,
+      { findAll: async () => [{ id: 'doc', requirementType: 'OPTIONAL' }] } as any,
+    );
+    expect((await evaluator.evaluate('project', { params: { phaseCode: 'phase' } } as any)).passed)
+      .toBe(true);
+    expect(evidence.resolve).not.toHaveBeenCalled();
+  });
+  it('skips a named gate document after it is made optional', async () => {
+    const evidence = { resolve: jest.fn() };
+    const evaluator = new DocumentApprovedEvaluator(
+      evidence as any,
+      { findOne: async () => ({ id: 'doc', name: 'Layout', requirementType: 'OPTIONAL' }) } as any,
+      { findOne: async () => null } as any,
+    );
+    const result = await evaluator.evaluate('project', {
+      optional: true, params: { documentTypeCode: 'LAYOUT' },
+    } as any);
+    expect(result).toMatchObject({ passed: true, meta: { applicable: false } });
+    expect(evidence.resolve).not.toHaveBeenCalled();
+  });
+  it('uses the approval setting for a named gate document', async () => {
+    const type = { id: 'doc', requirementType: 'REQUIRED', requiresApproval: false };
+    const evidence = { resolve: jest.fn().mockResolvedValue({ satisfied: true }) };
+    const evaluator = new DocumentApprovedEvaluator(
+      evidence as any,
+      { findOne: async () => type } as any,
+      { findOne: async () => null } as any,
+    );
+    await evaluator.evaluate('project', { params: { documentTypeCode: 'LAYOUT' } } as any);
+    expect(evidence.resolve).toHaveBeenCalledWith('project', type);
+  });
+  it('accepts an uploaded draft drawing only when approval is disabled', async () => {
+    const drawings = { findAll: jest.fn().mockResolvedValue([
+      { documentTypeId: 'drawing', status: 'Draft', hasUploadedRevision: 1 },
+    ]) };
+    const evidence = new DocumentEvidenceService({} as any, drawings as any);
+    const type = { id: 'drawing', targetType: 'DRAWING', requiresApproval: false } as any;
+    expect(await evidence.satisfied('project', type)).toBe(true);
+    expect((await evidence.resolveMany('project', [type])).get(type.id)?.satisfied).toBe(true);
+    expect(await evidence.satisfied('project', { ...type, requiresApproval: true })).toBe(false);
+    drawings.findAll.mockResolvedValue([{ status: 'Draft', hasUploadedRevision: 0 }]);
+    expect(await evidence.satisfied('project', type)).toBe(false);
+  });
+  it('accepts an uploaded draft document only when approval is disabled', async () => {
+    const document = { id: 'doc', documentTypeId: 'type', status: 'draft', storageFilename: 'draft.pdf' };
+    const documents = { findOne: jest.fn().mockResolvedValue(document), findAll: async () => [document] };
+    const evidence = new DocumentEvidenceService(documents as any, {} as any);
+    const type = { id: 'type', targetType: 'DOCUMENT', requiresApproval: false } as any;
+    expect(await evidence.satisfied('project', type)).toBe(true);
+    expect((await evidence.resolveMany('project', [type])).get(type.id)?.satisfied).toBe(true);
+    expect(await evidence.satisfied('project', { ...type, requiresApproval: true })).toBe(false);
+    documents.findOne.mockResolvedValue({ status: 'draft' });
+    expect(await evidence.satisfied('project', type)).toBe(false);
   });
   it('queries manual confirmations by project AND condition', async () => {
     const logs = { findOne: jest.fn().mockResolvedValue(null) };

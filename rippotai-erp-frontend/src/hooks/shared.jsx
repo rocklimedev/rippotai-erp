@@ -1,25 +1,15 @@
 import React from 'react';
-import api from '@/lib/api';
+import { downloadFile } from '@/lib/download-file';
 import { responseDownloadName } from '@/lib/download-name';
 import { toast } from 'sonner';
 
-// Download helper — MUST use axios (with JWT header) rather than <a href> which
-// hits the endpoint anonymously and gets 401 + JSON body that fails to open.
 export async function downloadDocument(docId, filename) {
   try {
-    const res = await api.get(`/v1/documents/${docId}/download`, {
-      responseType: 'blob',
+    await downloadFile(`/documents/${encodeURIComponent(docId)}/download`, {
+      fallbackName: filename,
+      resolveName: (headers) => responseDownloadName(headers.get('Content-Disposition'), filename, 'Document'),
     });
-    const mime = res.headers?.['content-type'] || 'application/octet-stream';
-    const url = URL.createObjectURL(new Blob([res.data], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = responseDownloadName(res.headers?.['content-disposition'], filename, 'Document');
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 500);
-  } catch (e) {
+  } catch {
     toast.error('Download failed');
   }
 }

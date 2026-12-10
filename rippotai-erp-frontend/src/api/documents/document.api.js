@@ -518,7 +518,7 @@ export const documentApi = baseApi
           body: data,
         }),
 
-        invalidatesTags: ['DocumentType', 'ProjectDocumentPhase'],
+        invalidatesTags: ['DocumentType', ...documentUploadTags],
       }),
 
       /**
@@ -533,7 +533,7 @@ export const documentApi = baseApi
 
         invalidatesTags: (result, error, { id }) => [
           'DocumentType',
-          'ProjectDocumentPhase',
+          ...documentUploadTags,
           'Drawing',
           {
             type: 'DocumentType',
@@ -551,7 +551,7 @@ export const documentApi = baseApi
           method: 'DELETE',
         }),
 
-        invalidatesTags: ['DocumentType', 'ProjectDocumentPhase'],
+        invalidatesTags: ['DocumentType', ...documentUploadTags],
       }),
 
       // ============================================================

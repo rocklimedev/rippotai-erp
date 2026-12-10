@@ -131,14 +131,49 @@ export class DrawingsService {
   }
 
   async update(id: string, dto: UpdateDrawingDto): Promise<Drawing> {
+    const { revisionIssueDate, ...details } = dto;
+    if (revisionIssueDate) {
+      return this.drawingModel.sequelize!.transaction(async (transaction) => {
+        const drawing = await this.findOne(id, transaction);
+        const latest = await this.revisionModel.findOne({
+          where: { drawingId: id },
+          order: [
+            ['created_at', 'DESC'],
+            ['id', 'DESC'],
+          ],
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (latest?.id !== revisionIssueDate.revisionId) {
+          throw new ConflictException(
+            'This drawing has a newer revision. Reopen Edit to change its issue date.',
+          );
+        }
+        await this.updateDrawingDetails(drawing, details, transaction);
+        await latest.update(
+          { issueDate: revisionIssueDate.issueDate },
+          { transaction },
+        );
+        return this.findOne(id, transaction);
+      });
+    }
+
     const drawing = await this.findOne(id);
+    return this.updateDrawingDetails(drawing, details);
+  }
+
+  private async updateDrawingDetails(
+    drawing: Drawing,
+    dto: Omit<UpdateDrawingDto, 'revisionIssueDate'>,
+    transaction?: Transaction,
+  ): Promise<Drawing> {
     const floorId = dto.floorId === undefined ? drawing.floorId : dto.floorId;
     if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
       await validateProjectFloor(dto.projectId ?? drawing.projectId, floorId);
     }
 
     try {
-      return await drawing.update({ ...dto });
+      return await drawing.update({ ...dto }, { transaction });
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
         throw new ConflictException(

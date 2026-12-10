@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useGetDocumentTypesQuery, useGetDocumentsQuery } from '@/api/documents/document.api';
 import { useGetDrawingsQuery } from '@/api/documents/drawing.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
-import { authenticatedFetch } from '@/lib/http-client';
+import { downloadFile } from '@/lib/download-file';
 import { API_URL } from '@/lib/config';
 import { latestRevision, sortedRevisions } from '@/pages/design-studio/drawingUtils';
 import { openInNewTab } from '@/components/record-context/openFile';
@@ -138,25 +138,11 @@ export function useUploadRows(cfg, projectId) {
 }
 
 export async function saveBlob(path, fallbackName, { filename, ...options } = {}) {
-  const url = /^https?:\/\//i.test(path) ? path : `${API_URL}${path}`;
-  const res = await authenticatedFetch(url, options);
-  if (!res.ok) {
-    let msg = 'Could not download the file.';
-    try {
-      msg = (await res.json())?.message || msg;
-    } catch {
-      /* not json */
-    }
-    throw new Error(msg);
-  }
-  const disposition = res.headers.get('content-disposition') || '';
-  const name = responseDownloadName(disposition, fallbackName);
-  const blobUrl = URL.createObjectURL(await res.blob());
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = filename || name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  await downloadFile(path, {
+    ...options,
+    fallbackName,
+    resolveName: (headers) => filename || responseDownloadName(headers.get('Content-Disposition'), fallbackName),
+  });
 }
 
 /** Download the latest file of a row (document or drawing). */

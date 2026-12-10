@@ -13,11 +13,11 @@ export const clientCollectionsApi = baseApi
       }),
       addClientCollection: builder.mutation({
         query: (body) => ({ url: '/client-collections', method: 'POST', body }),
-        invalidatesTags: [TAG],
+        invalidatesTags: [TAG, 'CommandCenterGates'],
       }),
       deleteClientCollection: builder.mutation({
         query: (id) => ({ url: `/client-collections/${id}`, method: 'DELETE' }),
-        invalidatesTags: [TAG],
+        invalidatesTags: [TAG, 'CommandCenterGates'],
       }),
     }),
   });

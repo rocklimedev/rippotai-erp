@@ -253,6 +253,7 @@
 .ds-review-image-scroll { max-height: 72vh; overflow: auto; padding: 12px; }
 .ds-review-sheet { position: relative; margin: 0 auto; }
 .ds-review-sheet img { display: block; width: 100%; height: auto; user-select: none; }
+.ds-review-sheet--sideways img { position: absolute; top: 50%; left: 50%; max-width: none; }
 .ds-review-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ds-review-overlay--active { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .ds-review-overlay polyline {

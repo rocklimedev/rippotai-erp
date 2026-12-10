@@ -100,4 +100,63 @@ describe('approval assignments', () => {
     await expect(flow.canReview(restricted, docType(type)!, 'record')).resolves.toBe(false);
     await expect(flow.canReview(admin, docType(type)!, 'record')).resolves.toBe(true);
   });
+
+  describe('payment schedule approval', () => {
+    function scheduleReview(status: string) {
+      const transaction = {};
+      const reviewQuery = jest.fn(async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) return [{ id: 'schedule', status }];
+        if (sql.includes('MAX(version)')) return [{ v: 2 }];
+        return [];
+      });
+      const flow = new DocFlowService(
+        {
+          query: reviewQuery,
+          transaction: (run: (tx: object) => unknown) => run(transaction),
+        } as unknown as Sequelize,
+        null!,
+        { mayDecide: async () => true } as unknown as ApprovalPolicyService,
+        null!,
+        null!,
+        null!,
+      );
+      jest.spyOn(flow, 'listReviews').mockResolvedValue({
+        reviews: [], revisions: [], state: null, canReview: true,
+      });
+      return {
+        reviewQuery,
+        transaction,
+        approve: () => flow.review(admin, {
+          entity_type: 'payment-schedule',
+          entity_id: 'schedule',
+          action: 'approve',
+        }),
+      };
+    }
+
+    it.each(['DRAFT', 'ACTIVE'])('records approval of the current version from %s', async (status) => {
+      const { approve, reviewQuery, transaction } = scheduleReview(status);
+      await approve();
+      expect(reviewQuery).toHaveBeenCalledWith(
+        expect.stringContaining('INSERT INTO document_reviews'),
+        expect.objectContaining({
+          transaction,
+          replacements: expect.objectContaining({ action: 'approve', version: 3 }),
+        }),
+      );
+      expect(reviewQuery).toHaveBeenCalledWith(
+        expect.stringContaining('UPDATE `payment_schedules` SET `status`'),
+        expect.objectContaining({
+          transaction,
+          replacements: expect.objectContaining({ to: 'ACTIVE' }),
+        }),
+      );
+    });
+
+    it.each(['COMPLETED', 'CANCELLED'])('prevents reactivation from %s', async (status) => {
+      const { approve, reviewQuery } = scheduleReview(status);
+      await expect(approve()).rejects.toThrow('Payment Schedule cannot be approved');
+      expect(reviewQuery.mock.calls.some(([sql]) => sql.includes('UPDATE `payment_schedules`'))).toBe(false);
+    });
+  });
 });

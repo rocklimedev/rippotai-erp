@@ -1,16 +1,18 @@
 // Client Portal — magic-link, no login.
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   useParams,
   useNavigate,
   Routes,
   Route,
-  useLocation,
 } from "react-router-dom";
 import axios from "axios";
 import { API_URL } from "@/lib/config";
 import { toast } from "sonner";
 import { fmtINR, relativeTime } from "@/lib/format";
+import { RichText } from "@/components/boqs/RichTextEditor";
+import { decodeAmpersands } from "@/lib/rich-text";
+import { BoqDecision } from "@/components/boqs/BoqDecision";
 
 const API = API_URL;
 // Public axios instance (no auth header)
@@ -66,7 +68,7 @@ function ErrorScreen({ code, message }) {
   );
 }
 
-function SignaturePad({ value, onChange }) {
+function SignaturePad({ onChange }) {
   const ref = useRef(null);
   const drawing = useRef(false);
   useEffect(() => {
@@ -321,7 +323,7 @@ function ClientBoq() {
   const [sig, setSig] = useState(null);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(null);
+  const [reviewChanged, setReviewChanged] = useState(false);
 
   useEffect(() => {
     publicApi
@@ -352,12 +354,14 @@ function ClientBoq() {
           signature_png: sig,
           approved,
           request_changes: !approved,
+          content_revision: data.content_revision,
         },
       );
-      setDone({ approved, id: r.id });
-      toast.success(approved ? "BOQ approved" : "Change request logged");
+      setData((current) => ({ ...current, ...r.snapshot, last_response: r.receipt, can_respond: false }));
+      toast.success(r.approved ? "BOQ approved" : "Change request logged");
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Failed");
+      if (e?.response?.status === 409) setReviewChanged(true);
+      toast.error(e?.response?.data?.detail || e?.response?.data?.message || "Could not record your decision");
     }
     setBusy(false);
   };
@@ -380,6 +384,8 @@ function ClientBoq() {
     (s, it) => s + (Number(it.amount) || 0),
     0,
   );
+  const receipt = data.last_response;
+  const showRates = data.items.some((item) => item.rate != null);
 
   return (
     <ClientShell project={{ name: data.project_name }} purpose="boq_approval">
@@ -392,10 +398,25 @@ function ClientBoq() {
         Bill of Quantities
       </h1>
       <p className="text-[13px] text-[#6B7B7C] mt-1">
-        Version {data.version} · Status: {data.status}
+        {[data.boq_number, data.title, `Version ${data.version}`].filter(Boolean).join(" · ")}
       </p>
 
-      <div className="mt-6 bg-white rounded-xl border border-[#B5C4B6] overflow-hidden">
+      {receipt ? (
+        <section aria-label="Client decision" className="mt-6 rounded-xl border border-[#B5C4B6] bg-white p-5">
+          <BoqDecision decision={receipt} />
+          <p className="mt-2 text-sm text-[#6B7B7C]">
+            {receipt.snapshot_available
+              ? "The BOQ below is the copy reviewed for this decision."
+              : "This older decision includes a recorded total when available. The table shows the current BOQ."}
+          </p>
+        </section>
+      ) : data.can_respond && !reviewChanged ? (
+        <p className="mt-4 text-sm text-[#6B7B7C]">
+          Review the items below, then <a href="#boq-decision" className="font-semibold text-[#1F453B] underline">approve this version or request changes</a>.
+        </p>
+      ) : null}
+
+      <div className="mt-6 bg-white rounded-xl border border-[#B5C4B6] overflow-x-auto">
         <table className="w-full text-[12.5px]">
           <thead className="bg-[#EAEEF0] text-[#6B7B7C]">
             <tr>
@@ -403,7 +424,7 @@ function ClientBoq() {
               <th className="text-left p-3">Description</th>
               <th className="text-left p-3">Unit</th>
               <th className="text-right p-3">Qty</th>
-              {data.items[0]?.rate != null && (
+              {showRates && (
                 <th className="text-right p-3">Rate</th>
               )}
               <th className="text-right p-3">Amount</th>
@@ -417,11 +438,15 @@ function ClientBoq() {
                 data-testid={`client-boq-item-${i}`}
               >
                 <td className="p-3 text-[#B5C4B6]">{i + 1}</td>
-                <td className="p-3">{it.description}</td>
+                <td className="p-3">
+                  {it.category && <div className="mb-0.5 text-xs text-[#6B7B7C]">{it.category}</div>}
+                  {decodeAmpersands(it.description || "")}
+                  {it.notes && <RichText value={it.notes} className="mt-1 text-[#6B7B7C]" />}
+                </td>
                 <td className="p-3">{it.unit}</td>
                 <td className="p-3 text-right">{it.quantity}</td>
-                {it.rate != null && (
-                  <td className="p-3 text-right">{fmtINR(it.rate)}</td>
+                {showRates && (
+                  <td className="p-3 text-right">{it.rate == null ? "—" : fmtINR(it.rate)}</td>
                 )}
                 <td className="p-3 text-right font-semibold">
                   {fmtINR(it.amount || 0)}
@@ -432,33 +457,31 @@ function ClientBoq() {
           <tfoot>
             <tr className="bg-[#EAEEF0]">
               <td
-                colSpan={data.items[0]?.rate != null ? 5 : 4}
+                colSpan={showRates ? 5 : 4}
                 className="p-3 text-right font-bold text-[#333333]"
               >
-                TOTAL
+                BOQ LINE ITEM TOTAL
               </td>
               <td className="p-3 text-right text-[16px] font-bold text-[#333333]">
-                {fmtINR(data.total_amount || total)}
+                {fmtINR(data.total_amount ?? total)}
               </td>
             </tr>
           </tfoot>
         </table>
       </div>
+      {Math.abs((data.total_amount ?? total) - total) >= 0.01 && (
+        <p className="mt-2 text-sm text-[#6B7B7C]">The BOQ total includes line items outside this view.</p>
+      )}
 
-      {done ? (
-        <div className="mt-8 bg-[#EAEEF0] border border-[#1F453B]/20 rounded-xl p-6 text-center">
-          <div className="text-[18px] font-bold text-[#333333]">
-            ✓ {done.approved ? "Approved" : "Change Request Submitted"}
-          </div>
-          <div className="text-[13px] text-[#6B7B7C] mt-1">
-            Reference: {done.id}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-8 bg-white rounded-xl p-6 border border-[#B5C4B6]">
-          <div className="text-[15px] font-bold text-[#333333] mb-3">
-            Sign & Approve
-          </div>
+      {reviewChanged ? (
+        <p role="alert" className="mt-6 text-sm">
+          This BOQ changed. <button className="font-semibold underline" onClick={() => window.location.reload()}>Reopen the review</button> to continue.
+        </p>
+      ) : data.can_respond && !receipt && (
+        <section id="boq-decision" className="mt-8 scroll-mt-24 bg-white rounded-xl p-6 border border-[#B5C4B6]">
+          <h2 className="text-[15px] font-bold text-[#333333] mb-3">
+            Your decision on version {data.version}
+          </h2>
           <div className="grid md:grid-cols-2 gap-3">
             <div>
               <label className="text-[12px] font-semibold text-[#6B7B7C]">
@@ -495,9 +518,9 @@ function ClientBoq() {
             </div>
             <div className="md:col-span-2">
               <label className="text-[12px] font-semibold text-[#6B7B7C] block mb-1.5">
-                Draw your signature
+                Draw your signature (optional)
               </label>
-              <SignaturePad value={sig} onChange={setSig} />
+              <SignaturePad onChange={setSig} />
             </div>
             <label className="md:col-span-2 flex items-center gap-2 text-[13px]">
               <input
@@ -531,7 +554,7 @@ function ClientBoq() {
             Requesting changes requires you to add comments explaining what
             needs revision.
           </div>
-        </div>
+        </section>
       )}
     </ClientShell>
   );
@@ -719,7 +742,7 @@ function ClientHandover() {
                     <label className="text-[12px] font-semibold text-[#6B7B7C] block mb-1.5">
                       Signature
                     </label>
-                    <SignaturePad value={sig} onChange={setSig} />
+                    <SignaturePad onChange={setSig} />
                   </div>
                 </div>
                 <button

@@ -22,6 +22,9 @@ export const boqApi = baseApi.injectEndpoints({
       query: (id) => `/boqs/${id}`,
       providesTags: (result, error, id) => [{ type: 'BOQ', id }],
     }),
+    getBoqApprovalHistory: builder.query({
+      query: ({ projectId, boqId }) => `/projects/${projectId}/boq-approvals/${boqId}`,
+    }),
 
     createBoq: builder.mutation({
       query: (body) => ({
@@ -547,6 +550,7 @@ function downloadBlob(blob, filename) {
 export const {
   useGetBoqsQuery,
   useGetBoqByIdQuery,
+  useGetBoqApprovalHistoryQuery,
   useCreateBoqMutation,
   useUpdateBoqMutation,
   useDeleteBoqMutation,

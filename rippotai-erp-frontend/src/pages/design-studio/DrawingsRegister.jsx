@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, CloudUpload, Folder } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CloudUpload, Download, Folder } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
@@ -17,6 +17,7 @@ import { useApproveDrawingMutation, useGetDrawingsQuery } from '@/api/documents/
 import { useGetProjectOptionsQuery } from '@/api/projects/project.api';
 import { useCanApproveUpload } from '@/hooks/use-approval-access';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
+import DocketModal from '@/components/projects/upload-docs/DocketModal';
 import {
   drawingFilterData,
   EMPTY_DRAWING_FILTERS,
@@ -42,6 +43,7 @@ import './drawings.css';
 const REGISTER_PATH = '/design/dock';
 const UNCATEGORIZED = 'uncategorized';
 const EMPTY = [];
+const DOCKET_CONFIG = { name: 'Drawing docket' };
 
 function ApproveDrawingButton({ drawing, latest }) {
   const canApprove = useCanApproveUpload('drawing', drawing.id);
@@ -81,6 +83,7 @@ export default function DrawingsRegister() {
   const [status, setStatus] = useState('');
   const [advancedFilters, setAdvancedFilters] = useState(EMPTY_DRAWING_FILTERS);
   const [shown, setShown] = useState(30);
+  const [docketOpen, setDocketOpen] = useState(false);
 
   const drawings = useGetDrawingsQuery(projectId ? { projectId } : {});
   const { data: typeData } = useGetDocumentTypesQuery({ targetType: 'DRAWING', isActive: true });
@@ -184,6 +187,24 @@ export default function DrawingsRegister() {
   }, [advancedFilters, filterRows, phase, projectNames, query, rows, status, types]);
 
   const folder = foldersById.get(folderId);
+  const docketPhase = ['06_TENDER', WORKING_DRAWINGS_PHASE].includes(phase) ? phase : undefined;
+  const docketRows = rows.flatMap((item) => {
+    const typeId = drawingCategoryId(item);
+    const revision = sortedRevisions(item).find(
+      (version) => version.storageFilename && (!constructionOnly || version.status === 'For Construction'),
+    );
+    if (!revision || (!typeId && !docketPhase)) return [];
+    return [{
+      id: item.id,
+      projectId: item.projectId,
+      projectName: projectNames.get(item.projectId) || item.project?.name || item.projectId,
+      typeId,
+      typeName: foldersById.get(typeId)?.name,
+      title: item.title || item.drawingNumber,
+      version: revision.revision,
+      hasFile: true,
+    }];
+  });
   const drawing = folder?.drawings.find(({ id }) => id === drawingId);
   const filtersActive = Boolean(
     query.trim() || status || Object.values(advancedFilters).some(Boolean),
@@ -237,11 +258,32 @@ export default function DrawingsRegister() {
         breadcrumbTrail={breadcrumbTrail}
         title={constructionOnly ? 'For Construction set' : 'Drawing register'}
         actions={
-          <Button variant="primary" icon={CloudUpload} onClick={() => navigate(uploadHref)}>
-            Upload drawings
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              icon={Download}
+              disabled={!docketRows.length}
+              onClick={() => setDocketOpen(true)}
+            >
+              Download Docket
+            </Button>
+            <Button variant="primary" icon={CloudUpload} onClick={() => navigate(uploadHref)}>
+              Upload drawings
+            </Button>
+          </>
         }
       />
+      {docketOpen && (
+        <DocketModal
+          cfg={DOCKET_CONFIG}
+          rows={docketRows}
+          initialProjectId={projectId}
+          initialTradeId={folder?.id}
+          phaseCode={docketPhase}
+          constructionOnly={constructionOnly}
+          onClose={() => setDocketOpen(false)}
+        />
+      )}
       {phase === WORKING_DRAWINGS_PHASE && (
         <div className="ds-filters">
           <Link

@@ -8,10 +8,12 @@ import { InjectModel } from '@nestjs/sequelize';
 import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
 
 import { DocumentType } from './models/document-type.model';
+import { DocumentRequirement } from './models/document-requirement.model';
 import { ProjectPhase } from '../projects/models/project-phase.model';
 
 import { CreateDocumentTypeDto } from './dto/create-document-type.dto';
 import { UpdateDocumentTypeDto } from './dto/update-document-type.dto';
+import { GateEngineService } from '../gates/gate-engine.service';
 
 @Injectable()
 export class DocumentTypesService {
@@ -21,6 +23,9 @@ export class DocumentTypesService {
 
     @InjectModel(ProjectPhase)
     private readonly projectPhaseModel: typeof ProjectPhase,
+    @InjectModel(DocumentRequirement)
+    private readonly documentRequirementModel: typeof DocumentRequirement,
+    private readonly gateEngine: GateEngineService,
   ) {}
 
   /**
@@ -51,11 +56,13 @@ export class DocumentTypesService {
           dto.projectPhaseId,
         );
 
-        return await this.documentTypeModel.create({
+        const documentType = await this.documentTypeModel.create({
           ...dto,
           phaseCode: projectPhase.phase_code,
           phaseName: projectPhase.title,
         } as any);
+        await this.gateEngine.invalidateCatalogueReadiness();
+        return documentType;
       }
 
       throw new BadRequestException(
@@ -128,25 +135,35 @@ export class DocumentTypesService {
   }
 
   async update(id: string, dto: UpdateDocumentTypeDto): Promise<DocumentType> {
-    const documentType = await this.findOne(id);
-
     try {
-      if (dto.projectPhaseId) {
-        const projectPhase = await this.validateProjectPhase(
-          dto.projectPhaseId,
-        );
-
+      const projectPhase = dto.projectPhaseId
+        ? await this.validateProjectPhase(dto.projectPhaseId)
+        : null;
+      await this.documentTypeModel.sequelize!.transaction(async (transaction) => {
+        const documentType = await this.documentTypeModel.findByPk(id, {
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!documentType) throw new NotFoundException(`Document type ${id} not found`);
+        const previousRequirement = documentType.requirementType;
         await documentType.update({
           ...dto,
-          phaseCode: projectPhase.phase_code,
-          phaseName: projectPhase.title,
-        });
-      } else {
-        await documentType.update({
-          ...dto,
-        });
-      }
+          ...(projectPhase && {
+            phaseCode: projectPhase.phase_code,
+            phaseName: projectPhase.title,
+          }),
+        }, { transaction });
 
+        if (dto.requirementType && dto.requirementType !== previousRequirement) {
+          // Checklist rows copy the catalogue default when they are created.
+          // Retain project-specific rules that differ from the previous default.
+          await this.documentRequirementModel.update(
+            { requirementType: dto.requirementType },
+            { where: { documentTypeId: id, requirementType: previousRequirement }, transaction },
+          );
+        }
+      });
+      await this.gateEngine.invalidateCatalogueReadiness();
       return await this.findOne(id);
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
@@ -170,6 +187,7 @@ export class DocumentTypesService {
     if (isDrawing && (await documentType.$count('drawings'))) throw inUse();
     try {
       await documentType.destroy();
+      await this.gateEngine.invalidateCatalogueReadiness();
     } catch (error) {
       if (isDrawing && error instanceof ForeignKeyConstraintError)
         throw inUse();

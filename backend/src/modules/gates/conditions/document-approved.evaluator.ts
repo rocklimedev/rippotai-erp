@@ -1,12 +1,12 @@
-import { DocumentEvidenceService } from './document-evidence.service';
+import { DocumentEvidenceService, mandatoryDocument } from './document-evidence.service';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConditionEvaluator } from './condition-evaluator.interface';
 import { GateConditionType } from '@/common/enums/gates.enum';
 import { GateConditionResult } from '../../../common/interfaces/gate-condition-result.interface';
 import { GateCondition } from '@/modules/gates/models/gate-condition.model';
-import { Document } from '@/modules/documents/models/document.model';
 import { DocumentType } from '@/modules/documents/models/document-type.model';
+import { DocumentRequirement } from '@/modules/documents/models/document-requirement.model';
 
 @Injectable()
 export class DocumentApprovedEvaluator implements ConditionEvaluator {
@@ -16,6 +16,8 @@ export class DocumentApprovedEvaluator implements ConditionEvaluator {
     private readonly evidence: DocumentEvidenceService,
     @InjectModel(DocumentType)
     private readonly documentTypeModel: typeof DocumentType,
+    @InjectModel(DocumentRequirement)
+    private readonly requirementModel: typeof DocumentRequirement,
   ) {}
 
   async evaluate(
@@ -35,7 +37,16 @@ export class DocumentApprovedEvaluator implements ConditionEvaluator {
       );
     }
 
-    const evidence = await this.evidence.resolve(projectId, docType, true);
+    const requirement = await this.requirementModel.findOne({
+      where: { projectId, documentTypeId: docType.id },
+    });
+    if (docType.isActive === false || !mandatoryDocument(docType, requirement ?? undefined)) {
+      return {
+        ...this.result(condition, true, `${docType.name} is not required for this project.`),
+        meta: { applicable: false },
+      };
+    }
+    const evidence = await this.evidence.resolve(projectId, docType);
 
     return this.result(condition, evidence.satisfied, evidence.detail);
   }

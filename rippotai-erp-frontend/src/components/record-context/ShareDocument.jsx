@@ -10,7 +10,7 @@ import api from '@/lib/api';
 const whatsapp = (url) => 'https://wa.me/?text=' + encodeURIComponent(url);
 const recordParams = new Set(['projectId', 'project_id', 'checklistId', 'view', 'version']);
 
-export default function ShareDocument({ type, id, projectId }) {
+export default function ShareDocument({ type, id, projectId, label = 'Share' }) {
   const { pathname, search } = useLocation();
   const canShareWithClient = usePermission('client-portal', 'create');
   const [open, setOpen] = useState(false);
@@ -54,7 +54,7 @@ export default function ShareDocument({ type, id, projectId }) {
 
   return (
     <>
-      <Button size="sm" variant="secondary" icon={Share2} onClick={() => setOpen(true)}>Share</Button>
+      <Button size="sm" variant="secondary" icon={Share2} onClick={() => setOpen(true)}>{label}</Button>
       <Dialog open={open} onOpenChange={(next) => { if (!busy) setOpen(next); }}>
         <DialogContent className="max-w-md">
           <DialogTitle>Share document</DialogTitle>

@@ -1,8 +1,9 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import ShareDocument from '@/components/record-context/ShareDocument';
 import BoqReview from '@/components/commerce-documents/BoqReview';
+import BoqApprovalWorkflow from '@/components/boqs/BoqApprovalWorkflow';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import BoqDocument, {
   BOQ_VARIANTS,
   boqFileName,
@@ -629,7 +630,7 @@ export default function BoqWorkspace() {
             <SaveChip state={saveState} />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <ShareDocument type="boq" id={id} projectId={boq.project_id ?? boq.project?.id} />
+            <ShareDocument type="boq" id={id} projectId={boq.project_id ?? boq.project?.id} label="Team link or file" />
             {disabled && (
               <span className="text-[11px] text-[#333333] flex items-center gap-1">
                 <Lock size={12} /> Locked
@@ -658,24 +659,6 @@ export default function BoqWorkspace() {
             >
               <Download size={13} /> Download BOQ
             </button>
-            {canSubmit && (
-              <button
-                onClick={handleSubmitForApproval}
-                className="h-9 px-3 rounded-lg bg-[#1F453B] hover:bg-[#1F453B] text-white text-[12.5px] font-semibold flex items-center gap-1.5"
-                data-testid="submit-approval-btn"
-              >
-                <Send size={13} /> Send for Approval
-              </button>
-            )}
-            {canApprove && (
-              <button
-                onClick={() => setApprovalOpen(true)}
-                className="h-9 px-3 rounded-lg bg-[#1F453B] hover:bg-[#1F453B] text-white text-[12.5px] font-semibold flex items-center gap-1.5"
-                data-testid="approve-btn"
-              >
-                <CheckCircle2 size={13} /> Approve
-              </button>
-            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="h-9 w-9 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] flex items-center justify-center">
@@ -720,6 +703,26 @@ export default function BoqWorkspace() {
       </header>
 
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <BoqApprovalWorkflow key={id} boq={boq} busy={saveState === 'saving' || isSavingItem} refreshBoq={refetch}>
+          {canSubmit && (
+            <button
+              onClick={handleSubmitForApproval}
+              className="h-9 px-3 rounded-lg border border-[#B5C4B6] text-[#1F453B] text-[12.5px] font-semibold flex items-center gap-1.5"
+              data-testid="submit-approval-btn"
+            >
+              <Send size={13} /> Submit for team review
+            </button>
+          )}
+          {canApprove && (
+            <button
+              onClick={() => setApprovalOpen(true)}
+              className="h-9 px-3 rounded-lg border border-[#B5C4B6] text-[#1F453B] text-[12.5px] font-semibold flex items-center gap-1.5"
+              data-testid="approve-btn"
+            >
+              <CheckCircle2 size={13} /> Approve internally
+            </button>
+          )}
+        </BoqApprovalWorkflow>
         {canEdit ? (
           <>
             <BoqSummaryHeader boq={boq} disabled={disabled} />
@@ -1008,7 +1011,7 @@ export default function BoqWorkspace() {
           <Dialog open={canApprove && approvalOpen} onOpenChange={setApprovalOpen}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Approve BOQ</DialogTitle>
+                <DialogTitle>Approve BOQ internally</DialogTitle>
                 <DialogDescription>
                   Approving locks this version and attaches the client PDF to the project's
                   Documents (Approvals).

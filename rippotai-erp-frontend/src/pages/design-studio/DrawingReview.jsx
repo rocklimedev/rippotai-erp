@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Maximize, Minimize, Pencil, Redo2, Scan, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Hand, Maximize, Minimize, Pencil, Redo2, RotateCw, Scan, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useAddDrawingRevisionMutation } from '@/api/documents/drawing.api';
 import { Button } from '@/components/inos';
 import PdfPreview from '@/components/print-document/PdfPreview';
@@ -10,6 +10,8 @@ import { imageWithRedlines, pdfWithRedlines } from './save-drawing-redlines';
 
 export default function DrawingReview({ drawingId, revisionId, kind, bytes, url, title, isLatest, onSaved, recordType }) {
   const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [imageRatio, setImageRatio] = useState(null);
   const [marking, setMarking] = useState(false);
   const [strokes, setStrokes] = useState([]);
   const [undone, setUndone] = useState([]);
@@ -23,6 +25,7 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
   const canUpload = usePermission('drawings', 'create');
   const [addRevision] = useAddDrawingRevisionMutation();
   const canSave = canUpload && isLatest;
+  const sideways = rotation === 90 || rotation === 270;
 
   useEffect(() => {
     const stage = viewer.current;
@@ -73,7 +76,14 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
     const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-    return `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+    // Store strokes in the original preview coordinates for export.
+    const [u, v] = {
+      0: [x, y],
+      90: [y, 1 - x],
+      180: [1 - x, 1 - y],
+      270: [1 - y, x],
+    }[rotation];
+    return `${Math.round(u * 1000)},${Math.round(v * 1000)}`;
   }
 
   function overlay(page) {
@@ -114,10 +124,12 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
           setDraft(null);
         }}
       >
-        {strokes.filter((stroke) => stroke.page === page).map((stroke, index) => (
-          <polyline key={index} points={stroke.points} />
-        ))}
-        {draft?.page === page && <polyline points={draft.points} />}
+        <g transform={`rotate(${rotation} 500 500)`}>
+          {strokes.filter((stroke) => stroke.page === page).map((stroke, index) => (
+            <polyline key={index} points={stroke.points} />
+          ))}
+          {draft?.page === page && <polyline points={draft.points} />}
+        </g>
       </svg>
     );
   }
@@ -141,11 +153,23 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
         onLostPointerCapture={() => { pan.current = null; }}
       >
         {kind === 'pdf' ? (
-          <PdfPreview bytes={bytes} title={title} zoom={zoom} renderOverlay={overlay} />
+          <PdfPreview bytes={bytes} title={title} zoom={zoom} rotation={rotation} renderOverlay={overlay} />
         ) : (
           <div className="ds-review-image-scroll" role="region" aria-label={title || 'Drawing image'} tabIndex={0}>
-            <div className="ds-review-sheet" style={{ width: `${zoom * 100}%` }}>
-              <img src={url} alt={title} draggable={false} />
+            <div
+              className={`ds-review-sheet${sideways ? ' ds-review-sheet--sideways' : ''}`}
+              style={{ width: `${zoom * 100}%`, aspectRatio: sideways ? 1 / imageRatio : undefined }}
+            >
+              <img
+                src={url}
+                alt={title}
+                draggable={false}
+                onLoad={({ currentTarget }) => setImageRatio(currentTarget.naturalWidth / currentTarget.naturalHeight)}
+                style={{
+                  width: sideways ? `${imageRatio * 100}%` : undefined,
+                  transform: sideways ? `translate(-50%, -50%) rotate(${rotation}deg)` : `rotate(${rotation}deg)`,
+                }}
+              />
               {overlay(1)}
             </div>
           </div>
@@ -157,6 +181,15 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
           <output aria-label="Zoom level">{zoom * 100}%</output>
           <Button size="sm" variant="ghost" icon={ZoomIn} title="Zoom in" aria-label="Zoom in" disabled={zoom >= 4} onClick={() => setZoom((value) => value + 0.25)} />
           <Button size="sm" variant="ghost" icon={Scan} title="Fit width" aria-label="Fit width" onClick={fit} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={RotateCw}
+            title="Rotate clockwise"
+            aria-label="Rotate 90 degrees clockwise"
+            disabled={!!draft || (kind === 'image' && !imageRatio)}
+            onClick={() => setRotation((angle) => (angle + 90) % 360)}
+          />
           <Button size="sm" variant="ghost" icon={expanded ? Minimize : Maximize} title={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-label={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-pressed={expanded} onClick={() => setExpanded(!expanded)} />
           <Button size="sm" variant={!marking ? 'soft' : 'ghost'} icon={Hand} title="Pan and scroll" aria-label="Pan and scroll" aria-pressed={!marking} onClick={() => setMarking(false)} />
           <Button size="sm" variant={marking ? 'primary' : 'ghost'} icon={Pencil} title="Redline" aria-label="Redline" aria-pressed={marking} onClick={() => setMarking(true)} />

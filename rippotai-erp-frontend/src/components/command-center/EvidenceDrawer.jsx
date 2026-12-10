@@ -22,6 +22,7 @@ import {
   canApproveEvidence,
 } from './evidence-drawer-data';
 import { authenticatedFetch } from '@/lib/http-client';
+import { downloadFile } from '@/lib/download-file';
 import { API_URL } from '@/lib/config';
 import { downloadName, filenameFromDisposition } from '@/lib/download-name';
 
@@ -120,17 +121,15 @@ export default function EvidenceDrawer({ target, onClose }) {
     if (!selected || downloading) return;
     setDownloading(true);
     try {
-      const response = await authenticatedFetch(`${API_URL}${selected.path}`);
-      if (!response.ok) throw new Error('Could not download this file');
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a');
-      link.href = url;
-      const filename =
-        selected.file.filename ||
-        filenameFromDisposition(response.headers.get('Content-Disposition'));
-      link.download = downloadName([selected.title || filename], filename, 'Evidence');
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await downloadFile(selected.path, {
+        fallbackName: selected.title || selected.file.filename,
+        errorMessage: 'Could not download this file',
+        resolveName: (headers) => {
+          const filename = selected.file.filename ||
+            filenameFromDisposition(headers.get('Content-Disposition'));
+          return downloadName([selected.title || filename], filename, 'Evidence');
+        },
+      });
     } catch (error) {
       toast.error(error.message);
     } finally {

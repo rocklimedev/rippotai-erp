@@ -36,7 +36,6 @@ const isPhoneView = () => window.matchMedia(PHONE_VIEW).matches;
 // as the PDF. "Print layout" shows the A4 pages that Download PDF produces for the chosen copy.
 export default function BoqPreview() {
   const { id } = useParams();
-  const recordInfo = useRecordInfo('boq', id);
   const nav = useNavigate();
   const { pathname } = useLocation();
   const base = pathname.startsWith('/ledger') ? '/ledger/boq' : '/boq';
@@ -45,6 +44,8 @@ export default function BoqPreview() {
   const phoneView = useSyncExternalStore(subscribeToPhoneView, isPhoneView);
   const documentRef = useRef(null);
   const { currentData: boq, isLoading, isError } = useGetBoqByIdQuery(id);
+  const title = boq?.project?.name || boq?.title;
+  const recordInfo = useRecordInfo('boq', id, title);
   const canEdit = usePermission('boq', 'update');
   const pdf = usePrintPdf(
     documentRef,
@@ -90,7 +91,7 @@ export default function BoqPreview() {
       <PageHeader
         info={recordInfo}
         crumbs={crumbs}
-        title={boq.project?.name || boq.title}
+        title={title}
         actions={
           <>
             <Button variant="secondary" icon={Edit3} onClick={() => nav(`${base}/${id}`)}>

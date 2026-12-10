@@ -2,7 +2,14 @@
 import { baseApi } from '../../store/baseApi';
 import { documentUploadTags } from '../documents/document.api';
 
-const recordTags = { boq: 'BOQ', document: 'Document', drawing: 'Drawing' };
+const recordTags = {
+  boq: 'BOQ',
+  document: 'Document',
+  drawing: 'Drawing',
+  'payment-schedule': 'PaymentSchedule',
+  'project-planner': 'ProjectPlanner',
+};
+const commandCenterReviewTypes = new Set(['payment-schedule', 'project-planner']);
 
 export const docFlowApi = baseApi
   .enhanceEndpoints({ addTagTypes: ['DocReviews', 'DocComments', 'MyApprovals', 'ApprovalQueue'] })
@@ -82,6 +89,9 @@ export const docFlowApi = baseApi
         invalidatesTags: (r, e, { entity_type, entity_id }) => [
           ...(r && recordTags[entity_type] ? [recordTags[entity_type]] : []),
           ...(r && entity_type === 'drawing' ? ['DrawingRevision', ...documentUploadTags] : []),
+          ...(r && commandCenterReviewTypes.has(entity_type)
+            ? ['CommandCenterProjectPhases', 'CommandCenterDocuments']
+            : []),
           ...(r ? ['DocumentHub', 'Leads'] : []),
           'MyApprovals',
           'ApprovalQueue',
@@ -100,6 +110,7 @@ export const docFlowApi = baseApi
                 'MyApprovals',
                 'ApprovalQueue',
                 'DocumentHub',
+                ...(commandCenterReviewTypes.has(type) ? ['CommandCenterProjectPhases', 'CommandCenterDocuments'] : []),
                 { type: 'DocReviews', id: `meta:${type}` },
                 { type: 'DocReviews', id: `${type}:${id}` },
               ]

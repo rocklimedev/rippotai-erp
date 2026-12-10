@@ -9,8 +9,17 @@ import { openInNewTab } from '@/components/record-context/openFile';
 import { saveBlob } from './uploadDocs';
 
 const NONE = '__none__';
+const WHOLE_PHASE = '__whole_phase__';
 
-export default function DocketModal({ cfg, rows, onClose }) {
+export default function DocketModal({
+  cfg,
+  rows,
+  onClose,
+  initialProjectId,
+  initialTradeId,
+  phaseCode,
+  constructionOnly = false,
+}) {
   const projects = useMemo(() => {
     const m = new Map();
     rows.filter((r) => r.hasFile).forEach((r) => m.set(r.projectId, r.projectName));
@@ -18,7 +27,9 @@ export default function DocketModal({ cfg, rows, onClose }) {
       .map(([id, name]) => ({ id, name }))
       .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   }, [rows]);
-  const [projectId, setProjectId] = useState(projects[0]?.id || '');
+  const [projectId, setProjectId] = useState(
+    projects.some((p) => p.id === initialProjectId) ? initialProjectId : projects[0]?.id || '',
+  );
 
   const trades = useMemo(() => {
     const m = new Map();
@@ -31,17 +42,32 @@ export default function DocketModal({ cfg, rows, onClose }) {
           count: (m.get(r.typeId)?.count || 0) + 1,
         }),
       );
-    return [...m.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  }, [rows, projectId]);
-  const [tradeId, setTradeId] = useState('');
+    const categories = [...m.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const count = rows.filter((r) => r.hasFile && r.projectId === projectId).length;
+    if (phaseCode && count) {
+      const wholePhase = {
+        id: WHOLE_PHASE,
+        name: constructionOnly ? 'For Construction set' : 'All drawings in this phase',
+        count,
+      };
+      return constructionOnly ? [wholePhase] : [wholePhase, ...categories];
+    }
+    return categories;
+  }, [rows, projectId, phaseCode, constructionOnly]);
+  const [tradeId, setTradeId] = useState(initialTradeId || '');
   const trade = trades.find((t) => t.id === tradeId) || trades[0];
+  const wholePhase = trade?.id === WHOLE_PHASE;
 
   const drawings = rows
-    .filter((r) => r.hasFile && r.projectId === projectId && r.typeId === trade?.id)
+    .filter((r) => trade && r.hasFile && r.projectId === projectId && (wholePhase || r.typeId === trade.id))
     .sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, { numeric: true }));
 
   const [busy, setBusy] = useState(false);
-  const path = trade ? `/drawings/docket?projectId=${projectId}&documentTypeId=${trade.id}` : null;
+  const params = new URLSearchParams({ projectId });
+  if (wholePhase) params.set('phaseCode', phaseCode);
+  else if (trade) params.set('documentTypeId', trade.id);
+  if (constructionOnly) params.set('construction', '1');
+  const path = trade ? `/drawings/docket?${params}` : null;
   const name = `${trade?.name || 'Drawings'} - ${projects.find((p) => p.id === projectId)?.name || ''}.pdf`;
 
   const download = async () => {
@@ -60,7 +86,9 @@ export default function DocketModal({ cfg, rows, onClose }) {
       open
       onClose={onClose}
       title={`${cfg.name} — single PDF`}
-      description="Latest revision of every drawing in a trade, merged into one PDF."
+      description={constructionOnly
+        ? 'Issued revisions merged into one PDF.'
+        : 'Latest uploaded revisions for the selected category or phase, merged into one PDF.'}
       width={620}
       testId="docket-modal"
       footer={

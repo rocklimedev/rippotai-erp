@@ -3,6 +3,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { BoqModule } from '../boqs/boq.module';
 import { DocumentsModule } from '../documents/document.module';
 import { DrawingsModule } from '../documents/drawing.module';
+import { CommandCenterCacheModule } from '../projects/command-center-cache.module';
 import {
   ApprovalQueueController,
   DocumentApprovalsController,
@@ -19,7 +20,7 @@ import { DocFlowService } from './doc-flow.service';
 import { DocumentSnapshotInterceptor } from './snapshot.interceptor';
 
 @Module({
-  imports: [BoqModule, DocumentsModule, DrawingsModule, ApprovalPolicyModule],
+  imports: [BoqModule, DocumentsModule, DrawingsModule, ApprovalPolicyModule, CommandCenterCacheModule],
   controllers: [
     DocumentApprovalsController,
     ApprovalQueueController,

@@ -60,12 +60,26 @@ describe('native evidence routing', () => {
     expect(query).not.toHaveBeenCalled();
   });
   it('requires client acceptance of the payment schedule', async () => {
-    const { service } = setup([
-      { id: 's', status: 'ACTIVE', accepted_by_client: 0 },
-    ]);
+    const { service, query } = setup();
+    query.mockResolvedValueOnce([{ id: 's', status: 'ACTIVE', accepted_by_client: 0 }]);
     expect(
       (await service.resolve('p', 'PLAN_PAYMENT_SCHEDULE', true))?.satisfied,
     ).toBe(false);
+  });
+  it.each([
+    [2, 0, 'approve', false],
+    [2, 1, 'approve', true],
+    [3, 0, 'revised', false],
+  ])('reports review state for payment schedule following snapshot %i with acceptance %i', async (snapshotVersion, accepted, reviewState, satisfied) => {
+    const { service, query } = setup();
+    const timestamp = '2026-12-10T09:00:00Z';
+    query
+      .mockResolvedValueOnce([{ id: 's', status: 'ACTIVE', accepted_by_client: accepted }])
+      .mockResolvedValueOnce([{ entity_id: 's', action: 'approve', version: 3, created_at: timestamp, n: 1 }])
+      .mockResolvedValueOnce([{ entity_id: 's', v: snapshotVersion, n: snapshotVersion, at: timestamp }]);
+    expect(await service.resolve('p', 'PLAN_PAYMENT_SCHEDULE', true)).toMatchObject({
+      status: 'ACTIVE', reviewState, satisfied,
+    });
   });
   it('does not treat a recorded recce as signed approval', async () => {
     const { service } = setup([{ id: 'r', status: 'RECORDED' }]);
@@ -85,12 +99,37 @@ describe('native evidence routing', () => {
     ).toBe(false);
   });
   it('does not accept an empty drawings planner', async () => {
-    const { service } = setup([
+    const { service, query } = setup();
+    query.mockResolvedValueOnce([
       { id: 'plan', status: 'PLANNED', is_active: 1, item_count: 0 },
     ]);
     expect(
       (await service.resolve('p', 'PLAN_DRAWINGS_PLAN', false))?.satisfied,
     ).toBe(false);
+  });
+  it.each([
+    [1, 1, 'approve', true],
+    [2, 1, 'revised', false],
+    [1, 0, 'approve', false],
+  ])('resolves the current Project Planner after snapshot %i with %i tasks', async (snapshotVersion, itemCount, reviewState, satisfied) => {
+    const { service, query } = setup();
+    const at = '2026-12-10T09:00:00Z';
+    query
+      .mockResolvedValueOnce([{
+        id: 'planner', status: 'PLANNED', is_active: 1, item_count: itemCount,
+        planned_start_date: '2026-12-10', planned_end_date: '2026-12-12',
+      }])
+      .mockResolvedValueOnce([{ entity_id: 'planner', action: 'approve', version: 2, n: 1, created_at: at }])
+      .mockResolvedValueOnce([{ entity_id: 'planner', v: snapshotVersion, n: snapshotVersion, at }]);
+    expect(await service.resolve('p', 'PLAN_DRAWINGS_PLAN', true)).toMatchObject({
+      sourceLabel: 'Project Planner',
+      recordId: 'planner',
+      reviewState,
+      satisfied,
+      actionUrl: '/projects/planner/planner',
+    });
+    expect(query.mock.calls[0][0]).toContain("type IN ('PROJECT', 'CONSULTANCY')");
+    expect(query.mock.calls[1][1].replacements).toMatchObject({ type: 'project-planner', ids: ['planner'] });
   });
   it('scopes token receipts through an active project payment schedule', async () => {
     const { service, query } = setup([{ id: 'paid', status: 'PAID' }]);

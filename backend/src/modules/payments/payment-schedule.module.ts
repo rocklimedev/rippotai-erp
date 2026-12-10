@@ -11,11 +11,13 @@ import { ClientCollectionsController } from './collections/client-collections.co
 import { ClientCollectionsService } from './collections/client-collections.service';
 import { TermsTemplate } from '../metas/models/terms-templates.model';
 import { TermsTemplateVersion } from '../metas/models/terms-template-version.model';
+import { GateEngineModule } from '../gates/gate-engine.module';
 
 @Module({
   imports: [
     UsersModule,
     ProjectsModule,
+    GateEngineModule,
     SequelizeModule.forFeature([
       PaymentSchedule,
       PaymentScheduleMilestone,

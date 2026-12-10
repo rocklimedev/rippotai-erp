@@ -81,6 +81,12 @@ export class ClientPortalController {
     return this.svc.responses(id);
   }
 
+  @RequirePermission('client-portal:read')
+  @Get('projects/:id/boq-approvals/:boqId')
+  boqApprovalHistory(@Param('id', ParseUUIDPipe) id: string, @Param('boqId', ParseUUIDPipe) boqId: string) {
+    return this.svc.boqApprovalHistory(id, boqId);
+  }
+
   @RequirePermission('client-home:read-own')
   @Get('client-home')
   home(@CurrentUser() user: any, @Headers('origin') origin?: string) {
@@ -152,6 +158,7 @@ export class PublicClientController {
   @RequirePermission('client-token:read')
   @Public()
   @Get('boq/:boqId')
+  @Header('Cache-Control', 'private, no-store')
   boq(@Param('token') token: string, @Param('boqId') boqId: string) {
     return this.svc.publicBoq(token, boqId);
   }
