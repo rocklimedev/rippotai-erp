@@ -1502,6 +1502,16 @@
   {
     "module": "client-portal",
     "controller": "ClientPortalController",
+    "handler": "boqApprovalHistory",
+    "method": "GET",
+    "path": "/projects/:id/boq-approvals/:boqId",
+    "permission": "client-portal:read",
+    "public": false,
+    "file": "src/modules/client-portal/client-portal.controller.ts"
+  },
+  {
+    "module": "client-portal",
+    "controller": "ClientPortalController",
     "handler": "create",
     "method": "POST",
     "path": "/client-links",
