@@ -1141,6 +1141,30 @@ export const DASHBOARD_CONFIG: Record<string, AppDashboardConfig> = {
         sizes: ['medium', 'large', 'full'],
         defaultSize: 'large',
       },
+      {
+        key: 'design_studio.drawing_status',
+        name: 'Drawing Status',
+        description: 'Drawing counts by review and issue status.',
+        category: 'Reports',
+        sizes: ['medium', 'large'],
+        defaultSize: 'medium',
+      },
+      {
+        key: 'design_studio.recent_revisions',
+        name: 'Recent Drawing Revisions',
+        description: 'The latest revisions with sheet numbers and project names.',
+        category: 'Recently Used',
+        sizes: ['medium', 'large'],
+        defaultSize: 'medium',
+      },
+      {
+        key: 'design_studio.drawings_to_revise',
+        name: 'Drawings to Revise',
+        description: 'Rejected drawings that need design changes.',
+        category: 'Alerts',
+        sizes: ['medium', 'large'],
+        defaultSize: 'medium',
+      },
     ],
     defaultLayout: [
       { key: 'design_studio.active_projects', x: 0, y: 0, w: 3, h: 2 },
@@ -1399,7 +1423,7 @@ function groupedDashboard(
 }
 
 DASHBOARD_CONFIG.design = groupedDashboard(
-  ['design_studio', 'crm', 'ledger'],
+  ['design_studio', 'crm'],
   [
     'design_studio.review_queue',
     'design_studio.next_tasks',
@@ -1410,7 +1434,7 @@ DASHBOARD_CONFIG.design = groupedDashboard(
     'design_studio.active_projects',
   ],
   ['design_studio.active_projects'],
-  ['ledger.outstanding', 'ledger.upcoming_payments', 'ledger.overdue_payments'],
+  ['crm.payable_amount', 'crm.payment_schedules', 'crm.upcoming_deadlines'],
 );
 
 DASHBOARD_CONFIG.build = groupedDashboard(

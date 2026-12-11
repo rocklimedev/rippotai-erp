@@ -154,6 +154,9 @@ import {
   DesignReviewQueue,
   DesignNextTasks,
   DesignProjectDesks,
+  DesignDrawingStatus,
+  DesignRecentRevisions,
+  DesignDrawingsToRevise,
 } from "./design-studio";
 
 import {
@@ -305,6 +308,9 @@ export const WIDGETS = {
   "design_studio.review_queue": DesignReviewQueue,
   "design_studio.next_tasks": DesignNextTasks,
   "design_studio.project_desks": DesignProjectDesks,
+  "design_studio.drawing_status": DesignDrawingStatus,
+  "design_studio.recent_revisions": DesignRecentRevisions,
+  "design_studio.drawings_to_revise": DesignDrawingsToRevise,
 
   // CRM
   "crm.total_leads": CrmTotalLeads,

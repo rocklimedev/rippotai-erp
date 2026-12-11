@@ -11,7 +11,7 @@ describe('Design and Build dashboards', () => {
     'utf8',
   );
 
-  it.each(['design', 'build'])(
+  it.each(['design', 'design_studio', 'build'])(
     '%s has renderable widgets and a valid default layout',
     (app) => {
       const config = getAppConfig(app)!;
@@ -19,7 +19,7 @@ describe('Design and Build dashboards', () => {
       expect(new Set(keys).size).toBe(keys.length);
       for (const widget of config.widgets) {
         expect(registry).toContain(`"${widget.key}":`);
-        expect(widget.locked_required).toBe(
+        expect(Boolean(widget.locked_required)).toBe(
           config.requiredKeys.includes(widget.key),
         );
       }
@@ -43,12 +43,17 @@ describe('Design and Build dashboards', () => {
     },
   );
 
-  it('assigns finance and drawing widgets to Design and construction widgets to Build', () => {
-    expect(
-      getAppConfig('design')!.widgets.some((widget) =>
-        widget.key.startsWith('ledger.'),
-      ),
-    ).toBe(true);
+  it('offers drawing widgets in Design and Design Studio, and construction widgets in Build', () => {
+    for (const app of ['design', 'design_studio']) {
+      const keys = getAppConfig(app)!.widgets.map((widget) => widget.key);
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          'design_studio.drawing_status',
+          'design_studio.recent_revisions',
+          'design_studio.drawings_to_revise',
+        ]),
+      );
+    }
     const build = getAppConfig('build')!.widgets.map((widget) => widget.key);
     for (const prefix of ['inventory.', 'procurement.', 'siteops.', 'boq.']) {
       expect(build.some((key) => key.startsWith(prefix))).toBe(true);
@@ -59,14 +64,21 @@ describe('Design and Build dashboards', () => {
   it('keeps payment widgets in Ledger and excludes them from Design', () => {
     const design = getAppConfig('design')!;
     const ledger = getAppConfig('ledger')!;
+    const crm = getAppConfig('crm')!;
+    const crmPaymentWidgets = [
+      'crm.payable_amount',
+      'crm.payment_schedules',
+      'crm.upcoming_deadlines',
+    ];
     for (const key of [
-      'ledger.outstanding',
-      'ledger.upcoming_payments',
-      'ledger.overdue_payments',
+      ...ledger.widgets.map((widget) => widget.key),
+      ...crmPaymentWidgets,
     ]) {
       expect(design.widgets.some((widget) => widget.key === key)).toBe(false);
       expect(design.defaultLayout.some((item) => item.key === key)).toBe(false);
-      expect(ledger.widgets.some((widget) => widget.key === key)).toBe(true);
     }
+    expect(crm.widgets.map((widget) => widget.key)).toEqual(
+      expect.arrayContaining(crmPaymentWidgets),
+    );
   });
 });
