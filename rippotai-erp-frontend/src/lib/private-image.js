@@ -1,15 +1,18 @@
+import { requestResponse } from './request-response.js';
+
 // The print document mounts both measuring and visible copies of each image.
 // Share one in-memory download between them and bound requests to the SSH proxy.
 const images = new Map();
 const waiting = [];
 let active = 0;
 
-async function download(src) {
+async function download(src, request) {
   if (active >= 2) await new Promise((resolve) => waiting.push(resolve));
   else active++;
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
-      const response = await fetch(src, {
+      const response = await request(src, {
+        anonymous: true,
         credentials: 'omit',
         signal: AbortSignal.timeout(20000),
       });
@@ -28,11 +31,11 @@ async function download(src) {
   }
 }
 
-export function acquirePrivateImage(src) {
+export function acquirePrivateImage(src, request = requestResponse) {
   let entry = images.get(src);
   if (!entry) {
     entry = { users: 0, objectUrl: null, settled: false };
-    entry.promise = download(src)
+    entry.promise = download(src, request)
       .then((url) => {
         entry.objectUrl = url;
         return url;

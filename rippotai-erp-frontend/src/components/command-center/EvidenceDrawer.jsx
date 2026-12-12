@@ -21,7 +21,7 @@ import {
   evidenceEntries,
   canApproveEvidence,
 } from './evidence-drawer-data';
-import { authenticatedFetch } from '@/lib/http-client';
+import { requestResponse } from '@/lib/request-response';
 import { downloadFile } from '@/lib/download-file';
 import { API_URL } from '@/lib/config';
 import { downloadName, filenameFromDisposition } from '@/lib/download-name';
@@ -96,7 +96,7 @@ export default function EvidenceDrawer({ target, onClose }) {
     setPreviewLoading(true);
     (async () => {
       try {
-        const response = await authenticatedFetch(`${API_URL}${previewRequest.path}`, {
+        const response = await requestResponse(`${API_URL}${previewRequest.path}`, {
           signal: controller.signal,
         });
         if (!response.ok)

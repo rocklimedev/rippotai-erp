@@ -1,8 +1,9 @@
 import { appConfirm } from "@/lib/app-dialog";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "@/lib/api";
 import { toast } from "sonner";
+import { requestErrorMessage, uploadSizeWarning } from "@/lib/upload-feedback";
+import { useProjectsList } from "@/components/projects/upload-docs/uploadDocs";
 import {
   Upload,
   FileText,
@@ -49,6 +50,7 @@ export function BusinessProposalAll() {
   const {
     data: rows = [],
     isFetching,
+    error: documentsError,
     refetch,
   } = useGetDocumentsQuery({ q, category: cat, project_id: projectFilter });
 
@@ -78,7 +80,8 @@ export function BusinessProposalAll() {
       }
       // no manual load() needed — invalidatesTags: ["Documents"] refetches for us
     } catch (e) {
-      toast.error(e?.data?.detail || "Failed");
+      const action = r.isLocked ? "remove approval from" : "approve";
+      toast.error(requestErrorMessage(e, `Could not ${action} the document. Try again.`));
     }
   };
 
@@ -93,7 +96,7 @@ export function BusinessProposalAll() {
       await deleteDocument(r.id).unwrap();
       toast.success("Deleted");
     } catch (e) {
-      toast.error(e?.data?.detail || "Failed");
+      toast.error(requestErrorMessage(e, "Could not delete the document. Try again."));
     }
   };
 
@@ -104,11 +107,11 @@ export function BusinessProposalAll() {
     if (mime.includes("pdf") || mime.startsWith("image/")) {
       try {
         // triggerDownload hits the same /documents/:id/download endpoint,
-        // via the shared RTK Query cache/dedup instead of a bespoke axios call.
+        // via the shared RTK Query cache/dedup instead of a separate request.
         const blob = await triggerDownload(r.id).unwrap();
         setPdfUrl(URL.createObjectURL(blob));
-      } catch {
-        toast.error("Preview failed");
+      } catch (error) {
+        toast.error(requestErrorMessage(error, "Could not open the document preview. Try again."));
       }
     }
   };
@@ -341,7 +344,15 @@ export function BusinessProposalAll() {
                   </React.Fragment>
                 );
               })}
-              {!isFetching && !rows.length && (
+              {documentsError && (
+                <tr>
+                  <td colSpan={7} role="alert">
+                    {requestErrorMessage(documentsError, "Could not load documents.")}{" "}
+                    <button type="button" className="underline" onClick={refetch}>Retry</button>
+                  </td>
+                </tr>
+              )}
+              {!documentsError && !isFetching && !rows.length && (
                 <tr>
                   <td colSpan={7} className="text-center text-[#B5C4B6] py-8">
                     No documents yet. Upload the first one or approve a BOQ.
@@ -435,25 +446,18 @@ export function EditDocumentModal({ doc, onClose }) {
     remarks: doc.remarks || "",
     project_id: doc.project_id || "",
   });
-  const [projects, setProjects] = useState([]);
+  const { projects, isError: projectsError, refetch: retryProjects } = useProjectsList();
   const [file, setFile] = useState(null);
 
   const [updateDocument, { isLoading: saving }] = useUpdateDocumentMutation();
   const [replaceDocumentFile] = useReplaceDocumentFileMutation();
 
-  useEffect(() => {
-    // No RTK endpoint for projects was provided alongside documentApi,
-    // so this list stays on the plain axios client.
-    api
-      .get("/projects?limit=100")
-      .then((r) => setProjects(r.data))
-      .catch(() => {});
-  }, []);
-
   const save = async (e) => {
     e.preventDefault();
+    let detailsSaved = false;
     try {
       await updateDocument({ id: doc.id, data: form }).unwrap();
+      detailsSaved = true;
       if (file) {
         await replaceDocumentFile({ id: doc.id, file }).unwrap();
       }
@@ -462,7 +466,12 @@ export function EditDocumentModal({ doc, onClose }) {
       // just close the modal.
       onClose();
     } catch (er) {
-      toast.error(er?.data?.detail || "Save failed");
+      const message = requestErrorMessage(
+        er,
+        detailsSaved ? "Could not upload the replacement file. Try again." : "Could not save the document details. Try again.",
+        { upload: detailsSaved },
+      );
+      toast.error(detailsSaved ? `Document details were saved. ${message}` : message);
     }
   };
 
@@ -520,6 +529,9 @@ export function EditDocumentModal({ doc, onClose }) {
                 </option>
               ))}
             </select>
+            {projectsError && (
+              <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+            )}
           </div>
           <div>
             <label className="text-[12px] font-semibold text-[#333333] mb-1 block">
@@ -538,7 +550,15 @@ export function EditDocumentModal({ doc, onClose }) {
             </label>
             <input
               type="file"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(event) => {
+                const selected = event.target.files?.[0];
+                const warning = uploadSizeWarning(selected);
+                if (warning) {
+                  event.target.value = "";
+                  toast.warning(warning);
+                }
+                setFile(warning ? null : selected || null);
+              }}
               className="text-[12px]"
             />
           </div>

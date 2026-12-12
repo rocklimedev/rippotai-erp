@@ -4,7 +4,7 @@
 // pointed at its object URL. The tab is opened synchronously (before the
 // fetch) so popup blockers allow it.
 import { toast } from "sonner";
-import { authenticatedFetch } from "@/lib/http-client";
+import { requestResponse } from "@/lib/request-response";
 import { API_URL } from "@/lib/config";
 
 const isSigned = (url) => /^https?:\/\//.test(url || "") && /[?&](signature|expires)=/.test(url);
@@ -28,7 +28,7 @@ export async function openInNewTab(source, { title } = {}) {
   }
   try {
     const path = /^https?:\/\//.test(source) ? source : `${API_URL}${source}`;
-    const res = await authenticatedFetch(path);
+    const res = await requestResponse(path);
     if (!res.ok) {
       let msg = "Could not open the file.";
       try {

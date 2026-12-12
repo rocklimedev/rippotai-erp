@@ -1,6 +1,7 @@
 import AppLayout from '@/layouts/AppLayout';
 import AppDashboard from '@/components/dashboard/AppDashboard';
 import DrawingUploadPage from '@/pages/design-studio/DrawingUploadPage';
+import CreateDocketPage from '@/pages/design-studio/CreateDocketPage';
 import { Navigate } from 'react-router-dom';
 import LocationRedirect from '../LocationRedirect';
 
@@ -16,7 +17,7 @@ export const designStudioRoutes = [
 
     dynamicSections: {
       appKey: 'design_studio',
-      exclude: ['all', 'new', 'upload', 'integrations'],
+      exclude: ['all', 'new', 'upload', 'create-docket', 'integrations'],
     },
 
     children: [
@@ -45,6 +46,10 @@ export const designStudioRoutes = [
       {
         path: 'upload',
         element: <DrawingUploadPage />,
+      },
+      {
+        path: 'create-docket',
+        element: <CreateDocketPage />,
       },
       {
         // Preserve saved links after consolidating integrations into Connectors.

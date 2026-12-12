@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { API_URL } from './config';
 import { awaitExportResponse } from './export-jobs';
 import { authenticatedFetch } from './http-client';
+import { requestResponse } from './request-response.js';
 import { responseDownloadName } from './download-name';
 
 export async function resolveExportResponse(response, { headers, signal } = {}) {
@@ -41,12 +42,11 @@ export async function resolveExportResponse(response, { headers, signal } = {}) 
               label: 'Retry',
               onClick: async () => {
                 try {
-                  const retried = await authenticatedFetch(
+                  const result = await requestResponse(
                     `${API_URL}/export-jobs/${error.jobId}/retry`,
                     { method: 'POST', headers },
                   );
-                  if (!retried.ok) throw new Error('Could not retry the export');
-                  const result = await resolveExportResponse(retried, { headers });
+                  if (!result.ok) throw new Error('Could not retry the export');
                   if (result.headers.get('content-disposition')) {
                     const href = URL.createObjectURL(await result.blob());
                     const link = document.createElement('a');
@@ -71,8 +71,9 @@ export async function resolveExportResponse(response, { headers, signal } = {}) 
   }
 }
 
-export async function exportAwareFetch(input, init) {
+export async function exportAwareFetch(input, { anonymous = false, ...init } = {}) {
   const request = new Request(input, init);
+  if (anonymous) return globalThis.fetch(request);
   return resolveExportResponse(await authenticatedFetch(request), {
     headers: request.headers,
     signal: request.signal,

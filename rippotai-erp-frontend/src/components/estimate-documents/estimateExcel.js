@@ -1,3 +1,4 @@
+import { requestResponse } from '@/lib/request-response';
 // Budget Estimate → Excel, rebuilt cell-for-cell on the original ESTIMATE TEMPLATE.xlsx: same
 // column widths, row heights, merges, Arial sizes, thin borders, green header fill (#6AA84F),
 // grey Grand Total cell, dd-mmm-yy date, logo anchor, A4 portrait fit-to-width print setup.
@@ -16,7 +17,7 @@ export const estimateExcelFileName = (model) =>
   `Estimate_${String(model?.number || model?.project?.name || 'draft').replace(/[^\w-]+/g, '-')}.xlsx`;
 
 async function logoBuffer() {
-  const res = await fetch(estimateLogo);
+  const res = await requestResponse(estimateLogo, { anonymous: true });
   return res.arrayBuffer();
 }
 

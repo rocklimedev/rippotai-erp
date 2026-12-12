@@ -15,6 +15,7 @@ import { Button, Field, SelectInput, TextArea, TextInput } from '@/components/in
 import { useAuth } from '@/context/AuthContext';
 import {
   drawingApi,
+  useAddDrawingRevisionMutation,
   useCreateDrawingMutation,
   useGetDrawingsQuery,
   useUpdateDrawingMutation,
@@ -28,7 +29,6 @@ import { useGetUsersQuery } from '@/api/users/user.api';
 import {
   ACCEPT,
   ACCEPT_EXT,
-  errMessage,
   extOf,
   formatBytes,
   latestRevision,
@@ -36,16 +36,14 @@ import {
   nextRevisionLabel,
   pad3,
   projectCode,
-  uploadRevision,
 } from '@/pages/design-studio/drawingUtils';
 import { asList, uploadVersionTerm, useFlowTypes, useProjectsList } from './uploadDocs';
 import DrawingAreaPicker from './DrawingAreaPicker';
 import UploadTypePicker from './UploadTypePicker';
 import DrawingRoomPicker from './DrawingRoomPicker';
-import './simple-drawing-upload.css';
 import { CONCEPT_DESIGN_02, designRevisionLabel } from '@/lib/design-revisions';
-
-const MAX_BYTES = 500 * 1024 * 1024;
+import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
+import './simple-drawing-upload.css';
 const today = () => new Date().toISOString().slice(0, 10);
 const day = (d) => (d ? String(d).slice(0, 10) : '');
 
@@ -74,14 +72,18 @@ export default function FileUploadForm({
   const savedDrawingRevision = isDrawing && editing ? latestRevision(record) : null;
   const savedIssueDate = day(savedDrawingRevision?.issueDate);
   const hasDrawingLocation =
-    isDrawing && (editing || (cfg.key !== 'tender-drawings' && cfg.key !== 'working-drawings'));
+    isDrawing &&
+    (editing ||
+      (!cfg.allDrawingCategories &&
+        cfg.key !== 'tender-drawings' &&
+        cfg.key !== 'working-drawings'));
   const hasArea = hasDrawingLocation || cfg.key === 'design';
-  const { types: loadedTypes } = useFlowTypes(cfg);
+  const { types: loadedTypes, isError: typesError, refetch: retryTypes } = useFlowTypes(cfg);
   const types = typesProp?.length ? typesProp : loadedTypes;
-  const isList = !!cfg.phaseCode; // Design / Tender / Working: categories with many records
+  const isList = Boolean(cfg.phaseCode || cfg.allDrawingCategories);
   const singleType = !isList && types.length === 1 ? types[0] : null;
 
-  const { projects, byId } = useProjectsList();
+  const { projects, byId, isError: projectsError, refetch: retryProjects } = useProjectsList();
   const { data: usersData = [] } = useGetUsersQuery({});
   const users = asList(usersData);
 
@@ -103,10 +105,10 @@ export default function FileUploadForm({
   );
   const [notes, setNotes] = useState(editing ? record.remarks || '' : '');
   const [file, setFile] = useState(null);
-  const [progress, setProgress] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [tried, setTried] = useState(false);
-  const busy = progress !== null || creating;
+  const busy = uploading || creating;
 
   const effectiveType =
     types.find((t) => t.id === (typeId || singleType?.id)) || category || singleType || null;
@@ -141,6 +143,7 @@ export default function FileUploadForm({
   }, [editing, record, isList, projectId, effectiveType, isDrawing, projectDrawings, rows]);
 
   const [createDrawing] = useCreateDrawingMutation();
+  const [addDrawingRevision] = useAddDrawingRevisionMutation();
   const [updateDrawing] = useUpdateDrawingMutation();
   const [createDocument] = useCreateDocumentMutation();
   const [updateDocument] = useUpdateDocumentMutation();
@@ -148,9 +151,10 @@ export default function FileUploadForm({
 
   const pickFile = (f) => {
     if (!f) return;
+    const warning = uploadSizeWarning(f);
+    if (warning) return toast.warning(warning);
     if (isDrawing && !ACCEPT_EXT.includes(extOf(f.name)))
       return toast.error('Use a PDF, DWG, DXF, JPG or PNG file');
-    if (f.size > MAX_BYTES) return toast.error('File size cannot exceed 500 MB');
     if (isDrawing && editing && !file && issueDate === savedIssueDate) setIssueDate(today());
     setFile(f);
   };
@@ -181,9 +185,7 @@ export default function FileUploadForm({
         ? docVersionLabel(existing, versionTerm)
         : 'V1';
   const fileRequired = !editing || (isDrawing && focusFile);
-  const changeRevisionDate = Boolean(
-    savedDrawingRevision && !file && issueDate !== savedIssueDate,
-  );
+  const changeRevisionDate = Boolean(savedDrawingRevision && !file && issueDate !== savedIssueDate);
   const needsIssueDate = changeRevisionDate && !issueDate;
 
   const refresh = () =>
@@ -207,10 +209,17 @@ export default function FileUploadForm({
   const submit = async () => {
     setTried(true);
     const typeOk = isDrawing && isList ? !!effectiveType : true;
-    if (busy || !projectId || !name.trim() || !typeOk || (fileRequired && !file) || needsIssueDate) {
+    if (
+      busy ||
+      !projectId ||
+      !name.trim() ||
+      !typeOk ||
+      (fileRequired && !file) ||
+      needsIssueDate
+    ) {
       return;
     }
-    setProgress(0);
+    setUploading(true);
     onBusyChange?.(true);
     const people = { ...(drawnBy ? { drawnBy } : {}), ...(checkedBy ? { checkedBy } : {}) };
     try {
@@ -246,8 +255,8 @@ export default function FileUploadForm({
           }).unwrap();
         }
         if (file)
-          await uploadRevision({
-            drawingId,
+          await addDrawingRevision({
+            id: drawingId,
             file,
             data: {
               issueDate,
@@ -255,8 +264,7 @@ export default function FileUploadForm({
               uploadedBy: user?.id,
               uploadedByName: user?.name,
             },
-            onProgress: setProgress,
-          });
+          }).unwrap();
       } else {
         const meta = {
           title: name.trim(),
@@ -297,11 +305,12 @@ export default function FileUploadForm({
             ? `${name.trim()} — ${versionLabel} uploaded`
             : `${name.trim()} uploaded (${versionLabel})`,
       );
-      onDone?.();
+      onDone?.({ projectId });
     } catch (e) {
-      toast.error(errMessage(e, 'Could not save'));
+      const action = file ? 'upload the file' : 'save the changes';
+      toast.error(requestErrorMessage(e, `Could not ${action}. Try again.`, { upload: Boolean(file) }));
     } finally {
-      setProgress(null);
+      setUploading(false);
       onBusyChange?.(false);
     }
   };
@@ -322,6 +331,12 @@ export default function FileUploadForm({
   const categoryLabel = isDrawing ? 'Drawing category' : 'Document';
   return (
     <div className="sdu" data-testid="file-upload-form">
+      {!fixedProject && !editing && projectsError && (
+        <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+      )}
+      {isList && typesError && (
+        <p role="alert">Could not load {isDrawing ? 'drawing categories' : 'document types'}. <button type="button" className="underline" onClick={retryTypes}>Retry</button></p>
+      )}
       <div className="inos-form-grid">
         <Field label="Project" required error={tried && !projectId ? 'Choose a project' : null}>
           <SelectInput
@@ -415,7 +430,11 @@ export default function FileUploadForm({
         <Field
           label="Issue date"
           htmlFor="upload-issue-date"
-          hint={savedDrawingRevision && !file && !focusFile ? `Revision ${savedDrawingRevision.revision}` : undefined}
+          hint={
+            savedDrawingRevision && !file && !focusFile
+              ? `Revision ${savedDrawingRevision.revision}`
+              : undefined
+          }
           error={tried && needsIssueDate ? 'Enter an issue date' : undefined}
         >
           <TextInput
@@ -476,12 +495,12 @@ export default function FileUploadForm({
           variant="primary"
           icon={editing && !file ? Save : CloudUpload}
           onClick={submit}
-          loading={progress !== null}
+          loading={uploading}
           disabled={creating}
           data-testid="sdu-submit"
         >
-          {progress !== null
-            ? `Uploading ${progress}%`
+          {uploading
+            ? 'Uploading…'
             : editing
               ? file
                 ? `Save & upload ${versionLabel}`

@@ -1,3 +1,4 @@
+import { requestResponse } from '@/lib/request-response';
 import { writeXlsx } from './xlsxTemplate.js';
 // Rippotai brand layer for browser-built ExcelJS workbooks (docs/BRAND-DOCUMENTS.md → Excel).
 // Mirrors backend/src/common/brand/excel-brand.ts: monogram + title / project / date block,
@@ -35,7 +36,7 @@ let monogramBase64;
 export async function addMonogram(workbook) {
   try {
     if (!monogramBase64) {
-      const blob = await (await fetch(monogramUrl)).blob();
+      const blob = await (await requestResponse(monogramUrl, { anonymous: true })).blob();
       monogramBase64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);

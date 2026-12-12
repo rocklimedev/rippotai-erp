@@ -29,28 +29,32 @@ const at = (r) => r?.updatedAt || r?.updated_at || r?.createdAt || r?.created_at
 
 /** Active document types of an upload config (exact codes or a whole phase). */
 export function useFlowTypes(cfg) {
-  const { data, isLoading, isError } = useGetDocumentTypesQuery({ isActive: true });
+  const { data, isLoading, isError, error, refetch } = useGetDocumentTypesQuery({
+    isActive: true,
+    ...(cfg.allDrawingCategories ? { targetType: 'DRAWING' } : {}),
+  });
   const allTypes = useMemo(() => asList(data).filter((t) => t.isActive !== false), [data]);
   const types = useMemo(() => {
     return allTypes
       .filter((t) =>
         cfg.typeCodes
           ? cfg.typeCodes.includes(t.code)
-          : t.phaseCode === cfg.phaseCode && !(cfg.excludeCodes || []).includes(t.code),
+          : (cfg.allDrawingCategories || t.phaseCode === cfg.phaseCode) &&
+            !(cfg.excludeCodes || []).includes(t.code),
       )
       .filter((t) =>
         cfg.target === 'DRAWING' ? t.targetType === 'DRAWING' : t.targetType !== 'DRAWING',
       )
       .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
   }, [allTypes, cfg]);
-  return { types, allTypes, isLoading, isError };
+  return { types, allTypes, isLoading, isError, error, refetch };
 }
 
 export function useProjectsList() {
-  const { data, isLoading, isError } = useGetProjectsQuery({});
+  const { data, isLoading, isError, refetch } = useGetProjectsQuery({});
   const projects = useMemo(() => asList(data), [data]);
   const byId = useMemo(() => Object.fromEntries(projects.map((p) => [p.id, p])), [projects]);
-  return { projects, byId, isLoading, isError };
+  return { projects, byId, isLoading, isError, refetch };
 }
 
 /**
@@ -58,7 +62,7 @@ export function useProjectsList() {
  * typeName, projectId, projectName, version, status, updatedAt, record }.
  */
 export function useUploadRows(cfg, projectId) {
-  const { types, isLoading: typesLoading } = useFlowTypes(cfg);
+  const { types, isLoading: typesLoading, error: typesError, refetch: refetchTypes } = useFlowTypes(cfg);
   const { byId } = useProjectsList();
   const isDrawing = cfg.target === 'DRAWING';
   const docsQ = useGetDocumentsQuery(projectId ? { projectId } : {}, { skip: isDrawing });
@@ -133,6 +137,8 @@ export function useUploadRows(cfg, projectId) {
     types,
     isLoading: typesLoading || q.isLoading,
     isFetching: q.isFetching,
+    error: typesError || q.error,
+    retry: typesError ? refetchTypes : q.refetch,
     refetch: q.refetch,
   };
 }
@@ -141,7 +147,8 @@ export async function saveBlob(path, fallbackName, { filename, ...options } = {}
   await downloadFile(path, {
     ...options,
     fallbackName,
-    resolveName: (headers) => filename || responseDownloadName(headers.get('Content-Disposition'), fallbackName),
+    resolveName: (headers) =>
+      filename || responseDownloadName(headers.get('Content-Disposition'), fallbackName),
   });
 }
 

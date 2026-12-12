@@ -6,7 +6,7 @@ import {
   Routes,
   Route,
 } from "react-router-dom";
-import axios from "axios";
+import { createApiClient } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { toast } from "sonner";
 import { fmtINR, relativeTime } from "@/lib/format";
@@ -15,8 +15,7 @@ import { decodeAmpersands } from "@/lib/rich-text";
 import { BoqDecision } from "@/components/boqs/BoqDecision";
 
 const API = API_URL;
-// Public axios instance (no auth header)
-const publicApi = axios.create({ baseURL: API });
+const publicApi = createApiClient(API, { anonymous: true });
 
 function ClientShell({ children, project, purpose }) {
   return (

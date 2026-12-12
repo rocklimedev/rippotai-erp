@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, EmptyState } from "@/components/inos";
-import { authenticatedFetch } from "@/lib/http-client";
+import { requestResponse } from "@/lib/request-response";
 import { API_URL } from "@/lib/config";
 import DrawingReview from "./DrawingReview";
 import RecordComments from "@/components/record-context/RecordComments";
@@ -20,7 +20,7 @@ export default function DrawingPreview({ drawingId, revision, kind, title, downl
     (async () => {
       try {
         const path = downloadPath || `/drawings/${drawingId}/revisions/${revision.id}/download`;
-        const response = await authenticatedFetch(/^https?:\/\//i.test(path) ? path : `${API_URL}${path}`, { signal: controller.signal });
+        const response = await requestResponse(/^https?:\/\//i.test(path) ? path : `${API_URL}${path}`, { signal: controller.signal });
         if (!response.ok) throw new Error("Could not load the drawing preview. Try again or download the file.");
         const bytes = await response.blob();
         if (controller.signal.aborted) return;

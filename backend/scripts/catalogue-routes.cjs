@@ -117,7 +117,7 @@ function artefacts(routes) {
       render(routes),
     ],
     [path.join(root, 'migrations/20261010_staff_route_permissions.sql'), sql],
-    [path.join(root, '../documentation/staff-api-permissions.md'), doc],
+    [path.join(root, '../documentation/access/staff-api-permissions.md'), doc],
   ];
 }
 if (require.main === module) {

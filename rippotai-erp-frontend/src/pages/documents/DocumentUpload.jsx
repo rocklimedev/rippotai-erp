@@ -27,6 +27,7 @@ import {
 
 import { useGetProjectsQuery } from "../../api/projects/project.api";
 import { useUploadCommandCenterDocumentMutation } from "../../api/projects/command-center.api";
+import { requestErrorMessage, uploadSizeWarning } from "@/lib/upload-feedback";
 
 /* ============================================================
    Upload Document
@@ -84,13 +85,15 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
     useUploadCommandCenterDocumentMutation();
   const uploading = creating || uploadingFromCommandCenter;
 
-  const { data: projectsResponse, isLoading: projectsLoading } =
+  const { data: projectsResponse, isLoading: projectsLoading, isError: projectsError, refetch: retryProjects } =
     useGetProjectsQuery({});
 
   const {
     data: documentTypesResponse,
     isLoading: documentTypesLoading,
     isFetching: documentTypesFetching,
+    isError: documentTypesError,
+    refetch: retryDocumentTypes,
   } = useGetDocumentTypesQuery({
     isActive: true,
   });
@@ -263,18 +266,9 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
       return;
     }
 
-    /*
-     * Backend:
-     *
-     * limits: {
-     *   fileSize: 500 * 1024 * 1024
-     * }
-     */
-
-    const maxSize = 500 * 1024 * 1024;
-
-    if (selectedFile.size > maxSize) {
-      toast.error("File size cannot exceed 500 MB");
+    const warning = uploadSizeWarning(selectedFile);
+    if (warning) {
+      toast.warning(warning);
 
       event.target.value = "";
       setFile(null);
@@ -385,12 +379,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
     } catch (error) {
       console.error("Document upload failed:", error);
 
-      toast.error(
-        error?.data?.message ||
-          error?.data?.detail ||
-          error?.message ||
-          "Upload failed",
-      );
+      toast.error(requestErrorMessage(error, "Could not upload the document. Try again.", { upload: true }));
     }
   };
 
@@ -433,6 +422,12 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
       />}
 
       <form onSubmit={submit} className="inos-form">
+        {!target && projectsError && (
+          <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+        )}
+        {!target && documentTypesError && (
+          <p role="alert">Could not load document types. <button type="button" className="underline" onClick={retryDocumentTypes}>Retry</button></p>
+        )}
         <FormSection
           step={1}
           title="Where it belongs"

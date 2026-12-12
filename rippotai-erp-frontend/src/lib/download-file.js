@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { API_URL } from './config';
 import { responseDownloadName } from './download-name';
-import { authenticatedFetch } from './http-client';
+import { requestResponse } from './request-response';
 
 const toastOptions = { position: 'bottom-center' };
 
@@ -24,7 +24,7 @@ export async function downloadFile(path, {
   const timer = setTimeout(showProgress, 650);
 
   try {
-    const response = await authenticatedFetch(url, requestOptions);
+    const response = await requestResponse(url, requestOptions);
     if (!response.ok) {
       const error = await response.json().catch(() => null);
       throw new Error(error?.message || errorMessage);

@@ -3,7 +3,7 @@
 // recent drawings of the chosen project underneath the queue so the page never sits empty.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   CheckCircle2,
@@ -23,7 +23,6 @@ import {
   Button,
   Pill,
   EmptyState,
-  Progress,
   Field,
   TextInput,
   SelectInput,
@@ -35,6 +34,7 @@ import {
   drawingApi,
   useGetDrawingsQuery,
   useGetDrawingByIdQuery,
+  useAddDrawingRevisionMutation,
   useCreateDrawingMutation,
 } from '@/api/documents/drawing.api';
 import { useGetProjectsQuery } from '@/api/projects/project.api';
@@ -50,7 +50,6 @@ import {
   ACCEPT_EXT,
   PHASES,
   STATUSES,
-  errMessage,
   extOf,
   fileKind,
   formatBytes,
@@ -64,12 +63,16 @@ import {
   statusTone,
   titleFromFilename,
   updatedAt,
-  uploadRevision,
 } from './drawingUtils';
 import './drawings.css';
+import {
+  MAX_UPLOAD_MB,
+  MAX_UPLOAD_BYTES,
+  requestErrorMessage,
+  uploadSizeWarning,
+} from '@/lib/upload-feedback';
 
 const MIXED = Symbol('mixed');
-const MAX_BYTES = 500 * 1024 * 1024;
 const today = () => new Date().toISOString().slice(0, 10);
 let keySeq = 0;
 
@@ -85,14 +88,21 @@ export default function DrawingUploadPage({
   const [params] = useSearchParams();
   const { id: routeDrawingId } = useParams();
   const { user } = useAuth();
+  const location = useLocation();
+  const queuedDocket = useRef(null);
 
   const presetDrawingId = target ? '' : routeDrawingId || params.get('drawing') || '';
-  const { currentData: presetDrawing, isError: presetError } = useGetDrawingByIdQuery(presetDrawingId, {
-    skip: !presetDrawingId,
-  });
-  const [selectedProjectId, setProjectId] = useState(target?.projectId || params.get('project') || '');
+  const { currentData: presetDrawing, isError: presetError } = useGetDrawingByIdQuery(
+    presetDrawingId,
+    {
+      skip: !presetDrawingId,
+    },
+  );
+  const [selectedProjectId, setProjectId] = useState(
+    target?.projectId || params.get('project') || '',
+  );
   const projectId = presetDrawingId ? presetDrawing?.projectId || '' : selectedProjectId;
-  const [floorId, setFloorId] = useState(() => target ? '' : params.get('floor') || '');
+  const [floorId, setFloorId] = useState(() => (target ? '' : params.get('floor') || ''));
   const [defaults, setDefaults] = useState(() => ({
     title: target?.name || '',
     documentTypeId: target?.documentTypeId || params.get('documentTypeId') || '',
@@ -115,9 +125,9 @@ export default function DrawingUploadPage({
   const [triedSubmit, setTriedSubmit] = useState(false);
   const inputRef = useRef(null);
 
-  const { data: projects = [] } = useGetProjectsQuery({});
+  const { data: projects = [], isError: projectsError, refetch: retryProjects } = useGetProjectsQuery({});
   const { data: users = [] } = useGetUsersQuery({});
-  const { data: typesResponse = [] } = useGetDocumentTypesQuery({ isActive: true });
+  const { data: typesResponse = [], isError: typesError, refetch: retryTypes } = useGetDocumentTypesQuery({ isActive: true });
   const drawingTypes = (
     Array.isArray(typesResponse) ? typesResponse : typesResponse.items || typesResponse.data || []
   ).filter((type) => type.targetType === 'DRAWING');
@@ -125,6 +135,7 @@ export default function DrawingUploadPage({
     projectId ? { projectId } : {},
   );
   const [createDrawing] = useCreateDrawingMutation();
+  const [addDrawingRevision] = useAddDrawingRevisionMutation();
 
   const project =
     projects.find((p) => p.id === projectId) ||
@@ -239,11 +250,13 @@ export default function DrawingUploadPage({
       }
       const files = Array.from(fileList || []);
       const skipped = [];
+      const oversized = [];
       const fresh = [];
       files.forEach((file) => {
-        if (presetDrawing && fresh.length) return skipped.push(`${file.name} (one revision at a time)`);
-        if (!ACCEPT_EXT.includes(extOf(file.name))) return skipped.push(`${file.name} (type)`);
-        if (file.size > MAX_BYTES) return skipped.push(`${file.name} (over 500 MB)`);
+        if (file.size > MAX_UPLOAD_BYTES) return oversized.push(file);
+        if (presetDrawing && fresh.length)
+          return skipped.push(`${file.name} (one revision at a time)`);
+        if (!ACCEPT_EXT.includes(extOf(file.name))) return skipped.push(`${file.name} (unsupported file type)`);
         const kind = fileKind({ name: file.name, mime: file.type });
         fresh.push({
           key: `f${++keySeq}`,
@@ -258,11 +271,14 @@ export default function DrawingUploadPage({
           drawingNumber: presetDrawing?.drawingNumber || '',
           autoNumber: !presetDrawing,
           state: 'ready',
-          progress: 0,
           error: null,
           drawingId: presetDrawing?.id || null,
         });
       });
+      if (oversized.length)
+        toast.warning(oversized.length === 1
+          ? uploadSizeWarning(oversized[0])
+          : `${oversized.length} files exceed the ${MAX_UPLOAD_MB} MB limit and were skipped. Choose smaller files.`);
       if (skipped.length)
         toast.error(
           `Skipped ${skipped.length} file${skipped.length > 1 ? 's' : ''}: ${skipped.join(', ')}`,
@@ -273,6 +289,21 @@ export default function DrawingUploadPage({
     },
     [defaults, presetDrawing, presetDrawingId, presetError, user?.id],
   );
+
+  useEffect(() => {
+    const file = location.state?.docketFile;
+    if (
+      !(file instanceof File) ||
+      file.type !== 'application/pdf' ||
+      queuedDocket.current === location.key
+    )
+      return;
+    if (presetDrawingId && !presetDrawing && !presetError) return;
+
+    queuedDocket.current = location.key;
+    addFiles([file]);
+    nav({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+  }, [addFiles, location, nav, presetDrawing, presetDrawingId, presetError]);
 
   const removeItem = (key) => {
     setItems((list) => {
@@ -376,7 +407,7 @@ export default function DrawingUploadPage({
     setBusy(true);
     let ok = 0;
     for (const it of snapshot) {
-      patch(it.key, { state: 'uploading', progress: 0, error: null });
+      patch(it.key, { state: 'uploading', error: null });
       try {
         const existing = existingByNumber.get(String(it.drawingNumber).toUpperCase());
         if (it.documentTypeId && existing && existing.documentTypeId !== it.documentTypeId) {
@@ -404,8 +435,8 @@ export default function DrawingUploadPage({
           drawingId = created.id;
           patch(it.key, { drawingId });
         }
-        await uploadRevision({
-          drawingId,
+        await addDrawingRevision({
+          id: drawingId,
           file: it.file,
           data: clean({
             revision: it.revision?.trim(),
@@ -414,12 +445,11 @@ export default function DrawingUploadPage({
             uploadedBy: user?.id,
             uploadedByName: user?.name,
           }),
-          onProgress: (p) => patch(it.key, { progress: p }),
-        });
-        patch(it.key, { state: 'done', progress: 100, drawingId });
+        }).unwrap();
+        patch(it.key, { state: 'done', drawingId });
         ok += 1;
       } catch (e) {
-        patch(it.key, { state: 'error', error: errMessage(e, 'Upload failed') });
+        patch(it.key, { state: 'error', error: requestErrorMessage(e, 'Could not upload this drawing. Retry from the queue.', { upload: true }) });
       }
     }
     setBusy(false);
@@ -503,6 +533,30 @@ export default function DrawingUploadPage({
   const registerHref = projectId
     ? `/design/dock?project=${encodeURIComponent(projectId)}`
     : '/design/dock';
+  const openDocket = () => {
+    const uploadParams = new URLSearchParams(params);
+    if (presetDrawingId) uploadParams.set('drawing', presetDrawingId);
+    if (target?.documentTypeId) uploadParams.set('documentTypeId', target.documentTypeId);
+    if (target?.phaseCode) uploadParams.set('phase', target.phaseCode);
+    if (floorId) uploadParams.set('floor', floorId);
+    const search = projectId ? `?project=${encodeURIComponent(projectId)}` : '';
+    nav(
+      { pathname: '/design-studio/create-docket', search },
+      {
+        state: { uploadSearch: uploadParams.toString(), uploadProjectId: projectId },
+      },
+    );
+  };
+  const createDocketButton = (
+    <Button
+      variant="secondary"
+      icon={LayoutGrid}
+      disabled={busy || creatingCategory}
+      onClick={openDocket}
+    >
+      Create docket
+    </Button>
+  );
   return (
     <Container>
       {!embedded && (
@@ -518,14 +572,11 @@ export default function DrawingUploadPage({
           subtitle="Drop in PDFs, CAD files or images, tag them once, and they land in the project's drawing register with revision history."
           actions={
             <>
+              {createDocketButton}
               <Button variant="ghost" icon={Plug} onClick={() => nav('/settings/connectors')}>
                 Connectors
               </Button>
-              <Button
-                variant="secondary"
-                icon={FolderOpen}
-                onClick={() => nav(registerHref)}
-              >
+              <Button variant="secondary" icon={FolderOpen} onClick={() => nav(registerHref)}>
                 Drawing register
               </Button>
             </>
@@ -533,6 +584,13 @@ export default function DrawingUploadPage({
         />
       )}
 
+      {embedded && createDocketButton}
+      {projectsError && (
+        <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+      )}
+      {typesError && (
+        <p role="alert">Could not load drawing categories. <button type="button" className="underline" onClick={retryTypes}>Retry</button></p>
+      )}
       <div className="ds-upload">
         {/* ============================== LEFT: drop + queue + recent */}
         <div className="ds-upload__left">
@@ -707,12 +765,7 @@ export default function DrawingUploadPage({
                         </div>
                         <div className="ds-qrow__state">
                           {it.state === 'uploading' ? (
-                            <>
-                              <span style={{ fontSize: 12, color: 'var(--text-2)' }}>
-                                Uploading {it.progress}%
-                              </span>
-                              <Progress value={it.progress} />
-                            </>
+                              <span style={{ fontSize: 12, color: 'var(--text-2)' }}>Uploading…</span>
                           ) : it.state === 'done' ? (
                             <button
                               type="button"
@@ -766,16 +819,18 @@ export default function DrawingUploadPage({
                 ? `${projectDrawings.length} drawing${projectDrawings.length === 1 ? '' : 's'} in this project's register`
                 : 'Latest drawings across all projects — pick a project to focus'
             }
-            actions={!projectId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={FolderOpen}
-                onClick={() => nav(registerHref)}
-              >
-                Open register
-              </Button>
-            )}
+            actions={
+              !projectId && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={FolderOpen}
+                  onClick={() => nav(registerHref)}
+                >
+                  Open register
+                </Button>
+              )
+            }
           >
             {Object.keys(statusCounts).length > 0 && (
               <div className="ds-summary" style={{ marginBottom: 16 }}>
@@ -880,8 +935,12 @@ export default function DrawingUploadPage({
                   />
                 )}
               </Field>
-              <DrawingAreaPicker projectId={projectId} value={singleExisting?.floorId ?? floorId}
-                onChange={setFloorId} disabled={busy || includesRevision} />
+              <DrawingAreaPicker
+                projectId={projectId}
+                value={singleExisting?.floorId ?? floorId}
+                onChange={setFloorId}
+                disabled={busy || includesRevision}
+              />
               <DrawingRoomPicker
                 projectId={projectId}
                 value={
@@ -1115,11 +1174,7 @@ export default function DrawingUploadPage({
           }
           extra={
             doneCount > 0 && !busy ? (
-              <Button
-                variant="secondary"
-                icon={FolderOpen}
-                onClick={() => nav(registerHref)}
-              >
+              <Button variant="secondary" icon={FolderOpen} onClick={() => nav(registerHref)}>
                 View in register
               </Button>
             ) : null

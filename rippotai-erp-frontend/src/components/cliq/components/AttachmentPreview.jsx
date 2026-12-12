@@ -1,3 +1,4 @@
+import { requestResponse } from '@/lib/request-response';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { downloadName } from '@/lib/download-name';
 // Adjust this path to match your project layout (same as original cliq.api import)
@@ -62,7 +63,7 @@ export function AttachmentPreview({
       // Content-Type/Content-Disposition. That breaks inline PDF/video
       // preview and makes the browser's own viewer download button save
       // the file under its blob UUID instead of the real name. Re-wrap it.
-      const rawBlob = await (await fetch(rawUrl)).blob();
+      const rawBlob = await (await requestResponse(rawUrl, { anonymous: true })).blob();
       const properType =
         mimeType || (isPdf ? 'application/pdf' : isVideo ? 'video/mp4' : rawBlob.type);
       const typedBlob =

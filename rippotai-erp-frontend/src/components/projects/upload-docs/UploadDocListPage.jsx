@@ -32,7 +32,7 @@ export default function UploadDocListPage({ docKey, actions }) {
   const [docket, setDocket] = useState(false);
   const [templates, setTemplates] = useState(false);
   const [revisions, setRevisions] = useState(null);
-  const { rows, types, isLoading } = useUploadRows(cfg);
+  const { rows, types, isLoading, error, retry } = useUploadRows(cfg);
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteDrawing] = useDeleteDrawingMutation();
   const isDrawing = cfg.target === 'DRAWING';
@@ -62,6 +62,8 @@ export default function UploadDocListPage({ docKey, actions }) {
         icon={FileText}
         rows={rows}
         loading={isLoading}
+        error={error}
+        onRetry={retry}
         getRow={(r) => ({
           id: r.id,
           name: isDrawing

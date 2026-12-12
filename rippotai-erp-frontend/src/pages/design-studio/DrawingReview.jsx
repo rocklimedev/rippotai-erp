@@ -5,6 +5,7 @@ import { Button } from '@/components/inos';
 import PdfPreview from '@/components/print-document/PdfPreview';
 import { usePermission } from '@/hooks/use-permission';
 import { toast } from 'sonner';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, requestErrorMessage } from '@/lib/upload-feedback';
 import RecordComments from '@/components/record-context/RecordComments';
 import { imageWithRedlines, pdfWithRedlines } from './save-drawing-redlines';
 
@@ -57,11 +58,15 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
     try {
       const render = kind === 'pdf' ? pdfWithRedlines : imageWithRedlines;
       const file = await render(bytes, strokes, title || 'Drawing');
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast.warning(`The marked-up drawing exceeds ${MAX_UPLOAD_MB} MB. Your redlines are still in the draft.`);
+        return;
+      }
       const revision = await addRevision({ id: drawingId, data: { baseRevisionId: revisionId }, file }).unwrap();
       toast.success('Redlines saved. Use Review in the status bar to give an approval decision.');
       onSaved(revision.id);
     } catch (failure) {
-      toast.error(failure?.data?.message || failure?.message || 'Could not save redlines. Your draft is still here.');
+      toast.error(`${requestErrorMessage(failure, 'Could not save redlines.', { upload: true })} Your draft is still here.`);
     } finally {
       setSaving(false);
     }

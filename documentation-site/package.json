@@ -1,0 +1,31 @@
+{
+  "name": "inos-documentation",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare:content": "node scripts/prepare.mjs",
+    "start": "npm run prepare:content && docusaurus start",
+    "build": "npm run prepare:content && docusaurus build && node scripts/verify.mjs",
+    "serve": "docusaurus serve --no-open",
+    "clear": "docusaurus clear",
+    "test:browser": "playwright test"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/theme-mermaid": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.8",
+    "@mermaid-js/layout-elk": "^0.1.9",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "cheerio": "^1.1.2"
+  }
+}

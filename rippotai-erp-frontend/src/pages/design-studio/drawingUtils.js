@@ -1,6 +1,4 @@
-import { getSessionToken } from '../../lib/session';
 // Shared helpers for Design Studio drawing pages (upload, register, detail).
-import { API_URL } from '@/lib/config';
 
 export const DISCIPLINES = [
   { value: 'Architecture', code: 'AR' },
@@ -217,51 +215,6 @@ export function nextRevisionLabel(drawing) {
   const last = latestRevision(drawing)?.revision;
   if (/^[A-Y]$/i.test(last || '')) return String.fromCharCode(last.toUpperCase().charCodeAt(0) + 1);
   return `V${labels.length}`;
-}
-
-/**
- * Upload a file as a drawing revision with real progress events.
- * POST /drawings/:id/revisions (multipart). RTK Query's fetch can't report progress, so XHR here.
- */
-export function uploadRevision({ drawingId, file, data = {}, onProgress }) {
-  return new Promise((resolve, reject) => {
-    const fd = new FormData();
-    Object.entries(data).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== '') fd.append(k, String(v));
-    });
-    fd.append('file', file);
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${API_URL}/drawings/${drawingId}/revisions`);
-    xhr.withCredentials = true;
-    let token;
-    try {
-      token = getSessionToken();
-    } catch {
-      token = null;
-    }
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onload = () => {
-      let body;
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        body = null;
-      }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(body);
-      else
-        reject(
-          new Error(
-            body?.message ? [].concat(body.message).join(', ') : `Upload failed (${xhr.status})`,
-          ),
-        );
-    };
-    xhr.onerror = () => reject(new Error('Network error while uploading'));
-    xhr.send(fd);
-  });
 }
 
 export const errMessage = (e, fallback = 'Something went wrong') =>

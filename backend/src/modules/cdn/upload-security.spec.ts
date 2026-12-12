@@ -7,15 +7,15 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import type { ReadStream } from 'fs';
 import { access, mkdtemp, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { Writable } from 'stream';
+import { Readable, Writable } from 'stream';
 import { randomUUID } from 'crypto';
 import { CdnService } from './cdn.service';
 import {
   DiskUploadInterceptor,
-  MAX_UPLOAD_BYTES,
   UploadRateGuard,
   validateUploadType,
 } from './upload-security';
@@ -93,15 +93,32 @@ describe('Bounded CDN transfers', () => {
     ).toThrow('Unsupported');
   });
 
-  it('rejects uploads over 25 MB', async () => {
-    await request(app.getHttpServer())
-      .post('/upload')
-      .attach('file', Buffer.alloc(MAX_UPLOAD_BYTES + 1), {
+  it.each([
+    [500 * 1024 * 1024, 201],
+    [500 * 1024 * 1024 + 1, 413],
+  ])(
+    'responds to a %i-byte upload with HTTP %i',
+    async (size, status) => {
+      const chunk = Buffer.alloc(1024 * 1024);
+      function* fileChunks() {
+        for (let remaining = size; remaining > 0; remaining -= chunk.length)
+          yield chunk.subarray(0, remaining);
+      }
+      const options = {
         filename: 'large.pdf',
         contentType: 'application/pdf',
-      })
-      .expect(413);
-  });
+        knownLength: size,
+      };
+      // Superagent accepts any readable stream, though its types require fs.ReadStream.
+      const file = Readable.from(fileChunks()) as ReadStream;
+      const response = await request(app.getHttpServer())
+        .post('/upload')
+        .attach('file', file, options)
+        .expect(status);
+      if (status === 201) expect(response.body.size).toBe(size);
+    },
+    30_000,
+  );
 
   it('shares the upload budget across routes for the authenticated user', () => {
     const id = randomUUID();

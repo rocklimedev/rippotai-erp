@@ -1,3 +1,4 @@
+import { requestResponse } from './request-response.js';
 // Fill the user's ORIGINAL Excel templates (src/assets/xlsx-templates/*.xlsx) in the
 // browser. Mirrors backend/src/common/xlsx-template/xlsx-template.ts: the reference
 // workbook is loaded as-is (sheets, title blocks, merges, fonts, fills, borders,
@@ -42,7 +43,7 @@ const fmtRange = (b) =>
 
 /** Fetch (browser) or accept (tests) the template bytes and load them. */
 export async function loadXlsxTemplate(source) {
-  const buffer = typeof source === 'string' ? await (await fetch(source)).arrayBuffer() : source;
+  const buffer = typeof source === 'string' ? await (await requestResponse(source, { anonymous: true })).arrayBuffer() : source;
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer);
   await restoreTemplateFidelity(workbook, buffer);

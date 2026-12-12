@@ -1,7 +1,7 @@
 # Synology NAS setup and rollout
 
 For the step-by-step administrator walkthrough, start with
-[Synology NAS setup](documentation/NAS-SETUP.md).
+[Synology NAS setup](documentation/storage/NAS-SETUP.md).
 
 ## Behavior
 

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { fmtINR, relativeTime, StatusChip } from '@/lib/format';
 // Excel export (blob download) isn't covered by the RTK Query slice below,
-// so that call still goes through the plain axios client.
+// so that call still goes through the imperative RTK Query client.
 import api, { API } from '@/lib/api';
 import { projectDownloadName } from '@/lib/download-name';
 import QuotationDocument, {
@@ -177,7 +177,7 @@ export default function QuotationDetail() {
 
   const exportXlsx = async () => {
     try {
-      // Absolute /api/v1 URL — the legacy axios base is /api (no /v1).
+      // Absolute /api/v1 URL — the client base is /api (no /v1).
       const res = await api.get(`${API}/v1/quotations/${id}/export/excel`, {
         responseType: 'blob',
       });

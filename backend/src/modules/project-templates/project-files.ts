@@ -33,6 +33,8 @@ export interface ProjectFile {
   typeName: string | null;
   targetType: 'DRAWING' | 'DOCUMENT' | null;
   state: 'queued' | 'staging' | 'uploading' | 'uploaded' | 'retry' | null;
+  transferUpdatedAt?: Date | null;
+  staleTransfer?: number;
 }
 
 // Both the browser and worker read the same file identities. Drawing revisions
@@ -110,6 +112,17 @@ const archiveReady = `(COALESCE(f.approved, FALSE) OR f.build_archive_ready OR s
       AND previous.storage_filename IS NOT NULL AND previous.created_at <= f.uploaded_at)
   ELSE FALSE END)`;
 
+const stagingOrder = `
+  CASE
+    WHEN s.state IN ('uploading', 'staging') AND s.updated_at >= NOW() - INTERVAL 30 MINUTE THEN 0
+    WHEN s.state = 'queued' THEN 1
+    WHEN s.state IS NULL AND ${archiveReady} AND f.storage_filename IS NOT NULL THEN 2
+    WHEN s.state = 'uploaded' THEN 4
+    ELSE 3
+  END,
+  CASE WHEN s.state = 'uploaded' THEN s.updated_at END DESC,
+  COALESCE(s.updated_at, f.uploaded_at), f.id`;
+
 // The union combines IDs from ERP tables and synthetic folder IDs from the connection.
 const fileType = `(COALESCE(CONVERT(f.document_type_id USING utf8mb4) COLLATE utf8mb4_unicode_ci,
   IF(f.storage_filename LIKE 'generated-xlsx:%', CONCAT('build-', f.kind),
@@ -136,6 +149,7 @@ export function queryProjectFiles(
         kind?: ProjectFile['kind'];
       }
     | { pending: true }
+    | { staging: true; typeIds: string[]; sync?: boolean }
     | { check: ProjectFile },
 ) {
   let where: string;
@@ -163,6 +177,12 @@ export function queryProjectFiles(
       typeId,
     };
     limit = 'LIMIT 1';
+  } else if ('staging' in filter) {
+    if (!filter.typeIds.length) return Promise.resolve([]);
+    where = `${fileType} IN (:typeIds) AND ${filter.sync
+      ? `${archiveReady} AND f.storage_filename IS NOT NULL`
+      : `(${archiveReady} OR s.file_key IS NOT NULL OR f.storage_filename LIKE 'generated-xlsx:%')`}`;
+    replacements = { typeIds: filter.typeIds };
   } else {
     if (!filter.typeIds.length) return Promise.resolve([]);
     where = `f.project_id = :projectId AND ${fileType} IN (:typeIds)`;
@@ -179,7 +199,9 @@ export function queryProjectFiles(
            ${fileType} AS typeId, f.storage_filename AS storageFilename,
            f.approved, ${archiveReady} AS archiveReady, f.revision, COALESCE(dt.code, '') AS folderCode,
            COALESCE(dt.phase_code, f.phase_code, '') AS phaseCode,
-           p.name AS projectName, dt.name AS typeName, dt.target_type AS targetType, s.state
+           p.name AS projectName, dt.name AS typeName, dt.target_type AS targetType, s.state,
+           s.updated_at AS transferUpdatedAt,
+           (s.state IN ('staging', 'uploading') AND s.updated_at < NOW() - INTERVAL 30 MINUTE) AS staleTransfer
       FROM (${files}) f
       JOIN projects p ON p.id = f.project_id AND p.deleted_at IS NULL
       LEFT JOIN document_types dt ON dt.id = f.document_type_id AND dt.is_active = 1
@@ -187,7 +209,11 @@ export function queryProjectFiles(
         SHA2(CONCAT(IF(f.kind = 'document-version', 'document', f.kind), ':', f.source_id, ':', f.storage_filename), 256)
      WHERE (f.document_type_id IS NULL OR dt.id IS NOT NULL) AND (${where})
        ${keepCurrentAlias ? '' : 'AND NOT f.current_version_alias'}
-     ORDER BY ${'pending' in filter ? "IF(s.state = 'queued', 0, 1), s.updated_at, f.uploaded_at, f.id" : 'f.name, f.uploaded_at DESC, f.id'}
+     ORDER BY ${'pending' in filter
+       ? "IF(s.state = 'queued', 0, 1), s.updated_at, f.uploaded_at, f.id"
+       : 'staging' in filter
+         ? stagingOrder
+         : 'f.name, f.uploaded_at DESC, f.id'}
      ${limit}
   `,
     { type: QueryTypes.SELECT, replacements },

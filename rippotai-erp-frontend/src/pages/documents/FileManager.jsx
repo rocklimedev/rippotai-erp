@@ -18,6 +18,9 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/context/AuthContext';
 import { saveBlob } from '@/components/projects/upload-docs/uploadDocs';
 import { baseApi } from '@/store/baseApi';
+import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
+import FileManagerStaging, { SelectFiles } from './FileManagerStaging';
+import { fileKey } from './file-manager-key';
 
 const templatesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -30,6 +33,12 @@ const templatesApi = baseApi.injectEndpoints({
     }),
     getProjectFiles: builder.query({
       query: (projectId) => `/project-files/${projectId}`,
+    }),
+    getProjectFileStaging: builder.query({
+      query: () => '/project-files/staging',
+    }),
+    syncProjectFileStaging: builder.mutation({
+      query: () => ({ url: '/project-files/staging/sync', method: 'POST' }),
     }),
     archiveBuildFile: builder.mutation({
       query: ({ projectId, kind, id }) => ({
@@ -80,14 +89,18 @@ export default function FileManager({ projectFiles = false }) {
   const [search, setSearch] = useState('');
   const [downloading, setDownloading] = useState(null);
   const [archiving, setArchiving] = useState(null);
+  const [selected, setSelected] = useState([]);
   const picker = useRef(null);
+  const showStaging = projectFiles && params.get('view') === 'staging';
   const { user } = useAuth();
   const roleName =
     user?.roleName ?? (typeof user?.role === 'string' ? user.role : user?.role?.name);
   const canUpload = !projectFiles && roleName?.toUpperCase() === 'SUPERADMIN';
   const collectionName = projectFiles ? 'File Manager' : 'Templates';
   const projects = templatesApi.useGetFileManagerProjectsQuery(undefined, { skip: !projectFiles });
-  const project = projects.currentData?.find(({ id }) => id === params.get('projectId'));
+  const project = showStaging
+    ? undefined
+    : projects.currentData?.find(({ id }) => id === params.get('projectId'));
   const templates = templatesApi.useGetSharedTemplatesQuery(undefined, {
     skip: projectFiles,
     refetchOnMountOrArgChange: true,
@@ -100,6 +113,12 @@ export default function FileManager({ projectFiles = false }) {
   const library = projectFiles ? (project ? documents : projects) : templates;
   const [uploadTemplate, uploadState] = templatesApi.useUploadSharedTemplateMutation();
   const [archiveBuildFile] = templatesApi.useArchiveBuildFileMutation();
+  const [syncStaging] = templatesApi.useSyncProjectFileStagingMutation();
+  const staging = templatesApi.useGetProjectFileStagingQuery(undefined, {
+    skip: !showStaging,
+    pollingInterval: 15000,
+    refetchOnMountOrArgChange: true,
+  });
 
   const projectRoot = projectFiles && !project;
   const folder = projectRoot ? undefined : folders.find(({ id }) => id === params.get('folder'));
@@ -129,58 +148,98 @@ export default function FileManager({ projectFiles = false }) {
   const matching = entries.filter(({ name, revision }) =>
     [name, revision].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()),
   );
+  const selectedFiles = type ? matching.filter((file) => selected.includes(fileKey(file))) : [];
+  const downloadable = selectedFiles.filter((file) => !projectFiles || file.canDownload);
+  const archivable = selectedFiles.filter(({ canQueueNas }) => canQueueNas);
 
   function open(nextFolder, nextSubfolder, nextType, nextProject = project?.id) {
     const next = new URLSearchParams(params);
-    for (const key of ['projectid', 'projectId', 'folder', 'source', 'subfolder', 'type'])
+    for (const key of ['projectid', 'projectId', 'folder', 'source', 'subfolder', 'type', 'view'])
       next.delete(key);
     if (nextProject) next.set('projectId', nextProject);
     if (nextFolder) next.set('folder', nextFolder);
     if (nextSubfolder) next.set('subfolder', nextSubfolder);
     if (nextType) next.set('type', nextType);
     setSearch('');
+    setSelected([]);
     setParams(next);
+  }
+
+  function openStaging() {
+    setSearch('');
+    setSelected([]);
+    setParams({ view: 'staging' });
   }
 
   async function upload(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!type || !file) return;
+    const warning = uploadSizeWarning(file);
+    if (warning) return toast.warning(warning);
     try {
       await uploadTemplate({ typeId: type.id, file }).unwrap();
       toast.success('Template uploaded');
       library.refetch();
     } catch (error) {
       toast.error(
-        typeof error.data?.message === 'string'
-          ? error.data.message
-          : 'Could not upload the template',
+        requestErrorMessage(error, 'Could not upload the template. Try again.', { upload: true }),
       );
     }
   }
 
-  async function download(file) {
-    setDownloading(file.id);
+  async function downloadFiles(files) {
+    setDownloading(files.length === 1 ? fileKey(files[0]) : 'selected');
+    let failed = 0;
+    let firstError;
     try {
-      const url = projectFiles
-        ? `/project-files/${project.id}/${file.kind}/${file.id}/download`
-        : `/project-templates/files/${file.id}/download`;
-      await saveBlob(url, file.name);
-    } catch (error) {
-      toast.error(error.message || 'Could not download the file');
+      for (const file of files) {
+        const url = projectFiles
+          ? `/project-files/${project.id}/${file.kind}/${file.id}/download`
+          : `/project-templates/files/${file.id}/download`;
+        try {
+          await saveBlob(url, file.name);
+        } catch (error) {
+          failed++;
+          firstError ??= `${file.name}. ${requestErrorMessage(error, 'Could not download the file.')}`;
+        }
+      }
+      if (failed) toast.error(`${failed} of ${files.length} downloads failed. ${firstError}`);
     } finally {
       setDownloading(null);
     }
   }
 
-  async function archive(file) {
-    setArchiving(file.id);
+  async function queueFiles(files) {
+    const queued = new Set();
+    let firstError;
+    for (const file of files) {
+      try {
+        await archiveBuildFile({
+          projectId: file.projectId ?? project.id,
+          kind: file.kind,
+          id: file.id,
+        }).unwrap();
+        queued.add(fileKey(file));
+      } catch (error) {
+        firstError ??= `${file.name}. ${requestErrorMessage(error, 'Could not queue this file for NAS.')}`;
+      }
+    }
+    if (queued.size)
+      toast.success(`${queued.size} ${queued.size === 1 ? 'file' : 'files'} queued for NAS`);
+    if (firstError)
+      toast.error(
+        `${files.length - queued.size} of ${files.length} files could not be queued. ${firstError}`,
+      );
+    return queued;
+  }
+
+  async function archiveFiles(files) {
+    setArchiving(files.length === 1 ? fileKey(files[0]) : 'selected');
     try {
-      await archiveBuildFile({ projectId: project.id, kind: file.kind, id: file.id }).unwrap();
-      toast.success('File queued for NAS');
-      documents.refetch();
-    } catch (error) {
-      toast.error(error.data?.message || 'Could not queue the file for NAS');
+      const queued = await queueFiles(files);
+      setSelected((current) => current.filter((key) => !queued.has(key)));
+      await documents.refetch();
     } finally {
       setArchiving(null);
     }
@@ -189,6 +248,26 @@ export default function FileManager({ projectFiles = false }) {
   return (
     <section className="flex min-h-[560px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
       <header className="space-y-3 border-b bg-background px-5 py-4">
+        {projectFiles && projectRoot && (
+          <nav aria-label="File Manager views" className="flex gap-2">
+            <Button
+              variant={showStaging ? 'ghost' : 'secondary'}
+              aria-current={!showStaging ? 'page' : undefined}
+              icon={FolderOpen}
+              onClick={() => open(undefined, undefined, undefined, null)}
+            >
+              Projects
+            </Button>
+            <Button
+              variant={showStaging ? 'secondary' : 'ghost'}
+              aria-current={showStaging ? 'page' : undefined}
+              icon={HardDriveUpload}
+              onClick={openStaging}
+            >
+              Staging
+            </Button>
+          </nav>
+        )}
         <nav aria-label="Folder breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
           <button
             type="button"
@@ -247,8 +326,8 @@ export default function FileManager({ projectFiles = false }) {
               aria-hidden="true"
             />
             <Input
-              aria-label="Search this folder"
-              placeholder="Search this folder…"
+              aria-label={showStaging ? 'Search staging' : 'Search this folder'}
+              placeholder={showStaging ? 'Search files and projects…' : 'Search this folder…'}
               className="pl-9"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -272,12 +351,27 @@ export default function FileManager({ projectFiles = false }) {
 
       <div className="p-5">
         <h1 className="mb-4 text-lg font-semibold">
-          {type?.name ?? subfolder?.name ?? folder?.name ?? project?.name ?? collectionName}
+          {showStaging
+            ? 'Staging'
+            : (type?.name ?? subfolder?.name ?? folder?.name ?? project?.name ?? collectionName)}
         </h1>
-        {library.isLoading || (project && !library.currentData && library.isFetching) ? (
+        {showStaging ? (
+          <FileManagerStaging
+            query={staging}
+            search={search}
+            sync={() => syncStaging().unwrap()}
+            queue={queueFiles}
+            openProject={(id) => open(undefined, undefined, undefined, id)}
+          />
+        ) : library.isLoading || (project && !library.currentData && library.isFetching) ? (
           <p role="status">Loading…</p>
         ) : library.isError ? (
-          <EmptyState icon={FolderOpen} title={`${collectionName} unavailable`} />
+          <EmptyState
+            icon={FolderOpen}
+            title={`Could not load ${collectionName}`}
+            text={requestErrorMessage(library.error, 'Try loading this folder again.')}
+            action={<Button onClick={library.refetch}>Retry</Button>}
+          />
         ) : !matching.length ? (
           <EmptyState
             icon={FolderOpen}
@@ -294,47 +388,97 @@ export default function FileManager({ projectFiles = false }) {
             }
           />
         ) : type ? (
-          <ul className="divide-y rounded-[var(--r-lg)] border bg-background">
-            {matching.map((file) => (
-              <li
-                key={`${file.kind ?? 'template'}:${file.id}`}
-                className="flex items-center gap-3 px-4 py-3"
-              >
-                <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
-                <div className="min-w-0 flex-1 break-words text-sm">
-                  <div>{file.name}</div>
-                  {file.revision && (
-                    <div className="text-xs text-muted-foreground">
-                      {file.kind === 'drawing' ? 'Revision' : 'Version'} {file.revision}
-                      {' · '}
-                      {file.approved ? 'Approved' : 'Unapproved'}
-                    </div>
+          <>
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <SelectFiles
+                  label="Select all files in this view"
+                  checked={selectedFiles.length === matching.length}
+                  mixed={selectedFiles.length > 0 && selectedFiles.length < matching.length}
+                  disabled={!!downloading || !!archiving}
+                  onChange={(checked) => setSelected(checked ? matching.map(fileKey) : [])}
+                />
+                {selectedFiles.length ? `${selectedFiles.length} selected` : 'Select all'}
+              </label>
+              {!!downloadable.length && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={Download}
+                  disabled={!!downloading || !!archiving}
+                  loading={downloading === 'selected'}
+                  onClick={() => downloadFiles(downloadable)}
+                >
+                  Download selected ({downloadable.length})
+                </Button>
+              )}
+              {!!archivable.length && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={HardDriveUpload}
+                  disabled={!!archiving || !!downloading}
+                  loading={archiving === 'selected'}
+                  onClick={() => archiveFiles(archivable)}
+                >
+                  Upload selected to NAS ({archivable.length})
+                </Button>
+              )}
+            </div>
+            <ul className="divide-y rounded-[var(--r-lg)] border bg-background">
+              {matching.map((file) => (
+                <li
+                  key={fileKey(file)}
+                  className={`flex flex-wrap items-center gap-3 px-4 py-3 ${selected.includes(fileKey(file)) ? 'bg-muted' : ''}`}
+                >
+                  <SelectFiles
+                    label={`Select ${file.name}`}
+                    checked={selected.includes(fileKey(file))}
+                    disabled={!!downloading || !!archiving}
+                    onChange={(checked) =>
+                      setSelected((current) =>
+                        checked
+                          ? [...current, fileKey(file)]
+                          : current.filter((key) => key !== fileKey(file)),
+                      )
+                    }
+                  />
+                  <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+                  <div className="min-w-0 flex-1 break-words text-sm">
+                    <div>{file.name}</div>
+                    {file.revision && (
+                      <div className="text-xs text-muted-foreground">
+                        {file.kind === 'drawing' ? 'Revision' : 'Version'} {file.revision}
+                        {' · '}
+                        {file.approved ? 'Approved' : 'Unapproved'}
+                      </div>
+                    )}
+                  </div>
+                  <NasStatus status={file.nasStatus} />
+                  {file.canQueueNas && (
+                    <Button
+                      icon={HardDriveUpload}
+                      disabled={!!archiving || !!downloading}
+                      loading={archiving === fileKey(file)}
+                      onClick={() => archiveFiles([file])}
+                    >
+                      Upload to NAS
+                    </Button>
                   )}
-                </div>
-                <NasStatus status={file.nasStatus} />
-                {file.canQueueNas && (
-                  <Button
-                    icon={HardDriveUpload}
-                    disabled={!!archiving}
-                    loading={archiving === file.id}
-                    onClick={() => archive(file)}
-                  >
-                    Upload to NAS
-                  </Button>
-                )}
-                {(!projectFiles || file.canDownload) && (
-                  <Button
-                    icon={Download}
-                    disabled={!!downloading}
-                    loading={downloading === file.id}
-                    onClick={() => download(file)}
-                  >
-                    Download
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
+                  {(!projectFiles || file.canDownload) && (
+                    <Button
+                      icon={Download}
+                      disabled={!!downloading || !!archiving}
+                      loading={downloading === fileKey(file)}
+                      onClick={() => downloadFiles([file])}
+                    >
+                      Download
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {matching.map((entry) => (

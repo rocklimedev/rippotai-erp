@@ -386,7 +386,7 @@ function artefacts() {
       path.join(root, 'migrations/20261010_non_admin_role_permissions.sql'),
       sql,
     ],
-    [path.join(root, '../documentation/non-admin-role-permissions.md'), doc],
+    [path.join(root, '../documentation/access/non-admin-role-permissions.md'), doc],
   ];
 }
 if (require.main === module) {

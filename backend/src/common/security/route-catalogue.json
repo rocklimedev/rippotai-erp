@@ -4811,6 +4811,26 @@
   },
   {
     "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "staging",
+    "method": "GET",
+    "path": "/project-files/staging",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
+  },
+  {
+    "module": "project-templates",
+    "controller": "ProjectFilesController",
+    "handler": "syncStaging",
+    "method": "POST",
+    "path": "/project-files/staging/sync",
+    "permission": "templates:open",
+    "public": false,
+    "file": "src/modules/project-templates/project-files.controller.ts"
+  },
+  {
+    "module": "project-templates",
     "controller": "ProjectTemplatesController",
     "handler": "download",
     "method": "GET",
