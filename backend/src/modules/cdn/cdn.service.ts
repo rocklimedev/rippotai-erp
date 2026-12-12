@@ -13,7 +13,11 @@ import { pipeline } from 'stream/promises';
 import type { Writable } from 'stream';
 import { streamSftpFile } from './sftp-stream';
 import { withCdnDownloadSlot } from './cdn-download-gate';
-import { MAX_UPLOAD_BYTES, validateUploadType } from './upload-security';
+import {
+  MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_MB,
+  validateUploadType,
+} from './upload-security';
 import { NasService } from './nas.service';
 import { NasStagingService } from './nas-staging.service';
 import {
@@ -138,7 +142,9 @@ export class CdnService {
     if (!file) throw new BadRequestException('File is required');
     validateUploadType(file);
     if (file.size > MAX_UPLOAD_BYTES || file.buffer?.length > MAX_UPLOAD_BYTES)
-      throw new BadRequestException('Files must be 25 MB or smaller');
+      throw new BadRequestException(
+        `Files must be ${MAX_UPLOAD_MB} MB or smaller`,
+      );
     if (file.path) {
       const useNas = this.nas.shouldStore(file.size);
       if (

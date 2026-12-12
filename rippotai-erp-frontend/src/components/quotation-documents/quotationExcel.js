@@ -1,3 +1,4 @@
+import { requestResponse } from '@/lib/request-response';
 // Procurement Quotation → the user's QUOTATION TEMPLATE.xlsx ("QUOTATION TEMPLATE" sheet), filled
 // in place: logo, Date box, Vendor / Project block, the green S.NO … REMARKS table (rows 15–34,
 // grows past 20 lines), Subtotal (+ GST rows) / Grand Total, Payment Terms (rows 39–42, grows),
@@ -164,7 +165,7 @@ export async function buildQuotationWorkbook(template, model, signatureUrl) {
     if (signatureUrl) {
       const lease = acquirePrivateImage(signatureUrl);
       try {
-        const image = await (await fetch(await lease.promise)).blob();
+        const image = await (await requestResponse(await lease.promise, { anonymous: true })).blob();
         const extension = image.type === "image/png" ? "png" : "jpeg";
         const id = wb.addImage({ buffer: await image.arrayBuffer(), extension });
         ws.addImage(id, {

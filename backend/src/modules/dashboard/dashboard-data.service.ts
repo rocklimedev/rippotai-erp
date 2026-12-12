@@ -675,7 +675,7 @@ export class DashboardDataService {
   /* ------------------------------------------------------------ Design Studio */
 
   private async designStudio() {
-    const [projects, tasks, approvals, team, upcoming, activity] =
+    const [projects, tasks, approvals, team, upcoming, activity, drawingStatus, revisions, drawingsToRevise] =
       await Promise.all([
         this.projectStages(),
         this
@@ -685,7 +685,7 @@ export class DashboardDataService {
         this
           .q(`SELECT d.id, d.title, d.drawing_number, d.status, d.updated_at, p.name project_name, u.name submitted_by, d.discipline
               FROM drawings d LEFT JOIN projects p ON p.id = d.project_id LEFT JOIN users u ON u.id = d.drawn_by
-              WHERE LOWER(COALESCE(d.status,'')) IN ('submitted','for_approval','pending_approval','under_review','review','in_review')
+              WHERE LOWER(COALESCE(d.status,'')) IN ('for review','submitted','for_approval','pending_approval','under_review','review','in_review')
               ORDER BY d.updated_at DESC LIMIT 20`),
         this.q(`SELECT u.id, u.name, u.job_title role,
                 (SELECT COUNT(*) FROM milestones m WHERE m.assignee_id = u.id AND m.deleted_at IS NULL AND m.status IN ('PENDING','IN_PROGRESS')) active_tasks,
@@ -712,6 +712,21 @@ export class DashboardDataService {
           ],
           8,
         ),
+        this.q(`SELECT COALESCE(d.status, 'Draft') status, COUNT(*) count
+                  FROM drawings d JOIN projects p ON p.id = d.project_id
+                 WHERE p.deleted_at IS NULL
+                 GROUP BY COALESCE(d.status, 'Draft') ORDER BY status`),
+        this.q(`SELECT r.id, d.id drawing_id, d.title, d.drawing_number, p.name project_name,
+                       r.revision, r.created_at
+                  FROM drawing_revisions r
+                  JOIN drawings d ON d.id = r.drawing_id
+                  JOIN projects p ON p.id = d.project_id
+                 WHERE p.deleted_at IS NULL
+                 ORDER BY r.created_at DESC, r.id DESC LIMIT 8`),
+        this.q(`SELECT d.id, d.title, d.drawing_number, p.name project_name, d.updated_at
+                  FROM drawings d JOIN projects p ON p.id = d.project_id
+                 WHERE p.deleted_at IS NULL AND d.status = 'Rejected'
+                 ORDER BY d.updated_at DESC, d.id DESC LIMIT 8`),
       ]);
     const active = projects.filter((p) => p.raw_status === 'active');
     const teamRows = team.map((m) => {
@@ -746,6 +761,12 @@ export class DashboardDataService {
           : 0,
       },
       project_stats: stats,
+      drawing_status: drawingStatus.map((row) => ({
+        status: row.status,
+        count: n(row.count),
+      })),
+      recent_revisions: revisions,
+      drawings_to_revise: drawingsToRevise,
       projects: (active.length ? active : projects).slice(0, 8),
       approvals: approvals.map((a) => ({
         id: a.id,

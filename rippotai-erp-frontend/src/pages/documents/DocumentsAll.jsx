@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
 import {
   Upload,
   ArrowRight,
@@ -1274,6 +1275,7 @@ export function EditDocumentModal({ doc, onClose }) {
 
   const save = async (event) => {
     event.preventDefault();
+    let detailsSaved = false;
 
     try {
       const payload = {
@@ -1284,6 +1286,7 @@ export function EditDocumentModal({ doc, onClose }) {
       };
 
       await updateDocument({ id: doc.id, data: payload }).unwrap();
+      detailsSaved = true;
 
       if (file) {
         await replaceDocumentFile({ id: doc.id, file }).unwrap();
@@ -1292,9 +1295,12 @@ export function EditDocumentModal({ doc, onClose }) {
       toast.success('Document updated.');
       onClose();
     } catch (error) {
-      toast.error(
-        error?.data?.message || error?.data?.detail || 'The document could not be saved.',
+      const message = requestErrorMessage(
+        error,
+        detailsSaved ? 'Could not upload the replacement file. Try again.' : 'Could not save the document details. Try again.',
+        { upload: detailsSaved },
       );
+      toast.error(detailsSaved ? `Document details were saved. ${message}` : message);
     }
   };
 
@@ -1385,7 +1391,15 @@ export function EditDocumentModal({ doc, onClose }) {
             <Input
               id="doc_file"
               type="file"
-              onChange={(event) => setFile(event.target.files?.[0] || null)}
+              onChange={(event) => {
+                const selected = event.target.files?.[0];
+                const warning = uploadSizeWarning(selected);
+                if (warning) {
+                  event.target.value = '';
+                  toast.warning(warning);
+                }
+                setFile(warning ? null : selected || null);
+              }}
               className="text-xs"
             />
             {file && <p className="text-xs text-muted-foreground">New file: {file.name}</p>}

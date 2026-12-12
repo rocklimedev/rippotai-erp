@@ -15,7 +15,9 @@ import {
   privateFileUrl,
   verifyFileAccess,
 } from './file-access';
-import { MAX_UPLOAD_BYTES, validateUploadType } from './upload-security';
+import { validateUploadType } from './upload-security';
+
+const MAX_TEST_FILE_BYTES = 25 * 1024 * 1024;
 
 @Injectable()
 export class NasTestService {
@@ -46,7 +48,7 @@ export class NasTestService {
   ) {
     if (scope !== 'documents' && scope !== 'drawings')
       throw new BadRequestException('Choose documents or drawings');
-    if (size <= 0 || size > MAX_UPLOAD_BYTES)
+    if (size <= 0 || size > MAX_TEST_FILE_BYTES)
       throw new BadRequestException(
         'Test files must be between 1 byte and 25 MiB',
       );
@@ -112,7 +114,7 @@ export class NasTestService {
       new Writable({
         write(chunk, _encoding, callback) {
           size += chunk.length;
-          if (size > MAX_UPLOAD_BYTES)
+          if (size > MAX_TEST_FILE_BYTES)
             return callback(
               new BadRequestException('Test files must be 25 MiB or smaller'),
             );

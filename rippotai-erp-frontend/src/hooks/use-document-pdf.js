@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { API_URL } from '@/lib/config';
-import { authenticatedFetch } from '@/lib/http-client';
+import { requestResponse } from '@/lib/request-response';
 import { responseDownloadName } from '@/lib/download-name';
 import { usePdfBlob } from './use-pdf-blob';
 
@@ -18,7 +18,7 @@ export function useDocumentPdf(
 
   const load = useCallback(
     async (signal) => {
-      const response = await authenticatedFetch(endpoint, { signal });
+      const response = await requestResponse(endpoint, { signal });
       if (!response.ok) {
         const error = await response.json().catch(() => null);
         throw new Error(error?.message || `Could not generate the ${title} PDF`);

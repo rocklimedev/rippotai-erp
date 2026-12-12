@@ -1,3 +1,4 @@
+import { requestResponse } from '@/lib/request-response';
 import { appConfirm } from "@/lib/app-dialog";
 "use client";
 
@@ -222,8 +223,9 @@ export default function ZohoBiginTestConsole() {
     const startedAt = performance.now();
 
     try {
-      const res = await fetch(`${apiBaseUrl}${path}`, {
+      const res = await requestResponse(`${apiBaseUrl}${path}`, {
         ...options,
+        anonymous: true,
         headers: {
           "Content-Type": "application/json",
           ...(options.headers || {}),

@@ -6,6 +6,7 @@ import { Button, Field, SelectInput, TextArea, TextInput } from '@/components/in
 import { useAuth } from '@/context/AuthContext';
 import {
   drawingApi,
+  useAddDrawingRevisionMutation,
   useCreateDrawingMutation,
   useGetDrawingsQuery,
   useUpdateDrawingMutation,
@@ -14,19 +15,16 @@ import { useGetUsersQuery } from '@/api/users/user.api';
 import {
   ACCEPT,
   ACCEPT_EXT,
-  errMessage,
   extOf,
   formatBytes,
   maxSequence,
   pad3,
   projectCode,
-  uploadRevision,
 } from '@/pages/design-studio/drawingUtils';
 import { asList, useProjectsList } from './uploadDocs';
 import UploadTypePicker from './UploadTypePicker';
+import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
 import './simple-drawing-upload.css';
-
-const MAX_BYTES = 500 * 1024 * 1024;
 const today = () => new Date().toISOString().slice(0, 10);
 const norm = (s) =>
   String(s || '')
@@ -45,7 +43,7 @@ export default function SimpleDrawingUpload({
 }) {
   const { user } = useAuth();
   const dispatch = useDispatch();
-  const { projects, byId } = useProjectsList();
+  const { projects, byId, isError: projectsError, refetch: retryProjects } = useProjectsList();
   const { data: usersData = [] } = useGetUsersQuery({});
   const users = asList(usersData);
   // A single-type slot (Pre Design layouts) keeps its name; phase lists (Tender / Working) are editable.
@@ -62,7 +60,7 @@ export default function SimpleDrawingUpload({
   const [checkedBy, setCheckedBy] = useState('');
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState(null);
-  const [progress, setProgress] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [tried, setTried] = useState(false);
 
   const { data: projectDrawingsData } = useGetDrawingsQuery({ projectId }, { skip: !projectId });
@@ -71,8 +69,9 @@ export default function SimpleDrawingUpload({
     [projectDrawingsData, projectId],
   );
   const [createDrawing] = useCreateDrawingMutation();
+  const [addDrawingRevision] = useAddDrawingRevisionMutation();
   const [updateDrawing] = useUpdateDrawingMutation();
-  const busy = progress !== null || creatingCategory;
+  const busy = uploading || creatingCategory;
 
   // Default names (the phase's drawing list) + names already used in this project for this document.
   const suggestions = useMemo(() => {
@@ -108,9 +107,10 @@ export default function SimpleDrawingUpload({
 
   const pickFile = (f) => {
     if (!f) return;
+    const warning = uploadSizeWarning(f);
+    if (warning) return toast.warning(warning);
     if (!ACCEPT_EXT.includes(extOf(f.name)))
       return toast.error('Use a PDF, DWG, DXF, JPG, PNG, WebP or GLB file');
-    if (f.size > MAX_BYTES) return toast.error('File size cannot exceed 500 MB');
     setFile(f);
   };
 
@@ -131,7 +131,7 @@ export default function SimpleDrawingUpload({
   const submit = async () => {
     setTried(true);
     if (busy || !projectId || !name.trim() || !file) return;
-    setProgress(0);
+    setUploading(true);
     onBusyChange?.(true);
     try {
       let drawingId = existing?.id;
@@ -150,8 +150,8 @@ export default function SimpleDrawingUpload({
       } else if (Object.keys(people).length || norm(existing.title) !== norm(name)) {
         await updateDrawing({ id: drawingId, data: { title: name.trim(), ...people } }).unwrap();
       }
-      await uploadRevision({
-        drawingId,
+      await addDrawingRevision({
+        id: drawingId,
         file,
         data: {
           issueDate,
@@ -159,8 +159,7 @@ export default function SimpleDrawingUpload({
           uploadedBy: user?.id,
           uploadedByName: user?.name,
         },
-        onProgress: setProgress,
-      });
+      }).unwrap();
       dispatch(
         drawingApi.util.invalidateTags([
           'Drawing',
@@ -179,9 +178,9 @@ export default function SimpleDrawingUpload({
       );
       onDone?.();
     } catch (e) {
-      toast.error(errMessage(e, 'Upload failed'));
+      toast.error(requestErrorMessage(e, 'Could not upload the drawing. Try again.', { upload: true }));
     } finally {
-      setProgress(null);
+      setUploading(false);
       onBusyChange?.(false);
     }
   };
@@ -189,6 +188,9 @@ export default function SimpleDrawingUpload({
   const listId = `drawing-names-${cfg.key}`;
   return (
     <div className="sdu" data-testid="simple-drawing-upload">
+      {!fixedProject && projectsError && (
+        <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+      )}
       <div className="inos-form-grid">
         <Field label="Project" required error={tried && !projectId ? 'Choose a project' : null}>
           <SelectInput
@@ -329,11 +331,11 @@ export default function SimpleDrawingUpload({
           variant="primary"
           icon={CloudUpload}
           onClick={submit}
-          loading={progress !== null}
+          loading={uploading}
           disabled={creatingCategory}
           data-testid="sdu-submit"
         >
-          {progress !== null ? `Uploading ${progress}%` : existing ? 'Upload new revision' : 'Upload drawing'}
+          {uploading ? 'Uploading…' : existing ? 'Upload new revision' : 'Upload drawing'}
         </Button>
       </div>
     </div>

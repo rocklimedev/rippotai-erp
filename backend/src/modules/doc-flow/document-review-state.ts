@@ -15,7 +15,7 @@ export async function loadDocumentReviewStates(
   const scope = d.projectLevel ? 'id' : d.projectCol;
   const visible =
     scope && restrictedProjects.length
-      ? `AND entity_id IN (SELECT id FROM ${q(d.table)}
+      ? `AND ${approvalText('entity_id')} IN (SELECT ${approvalText('id')} FROM ${q(d.table)}
          WHERE ${q(scope)} IS NULL OR ${q(scope)} NOT IN (:restrictedProjects))`
       : '';
   const filter = `${ids?.length ? 'AND entity_id IN (:ids)' : ''} ${visible}`;

@@ -73,7 +73,7 @@ export class InventoryService {
   }
 
   /**
-   * Zero quantity is an explicit business requirement; see documentation/inventory.md.
+   * Zero quantity is an explicit business requirement; see documentation/site-operations/inventory.md.
    */
   private validateQuantity(quantity: number | string) {
     const value = Number(quantity);

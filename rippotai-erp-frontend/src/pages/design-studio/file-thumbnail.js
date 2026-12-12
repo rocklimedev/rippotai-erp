@@ -1,6 +1,6 @@
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { API_URL } from '@/lib/config';
-import { authenticatedFetch } from '@/lib/http-client';
+import { requestResponse } from '@/lib/request-response';
 
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_SIDE = 192;
@@ -64,7 +64,7 @@ export async function loadFileThumbnail({ path, kind, bytes }, signal) {
     signal.throwIfAborted();
     const url = /^https?:\/\//i.test(path) ? path : `${API_URL}${path.startsWith('/') ? '' : '/'}${path}`;
     signal = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
-    const response = await authenticatedFetch(url, { signal });
+    const response = await requestResponse(url, { signal });
     if (!response.ok) {
       await response.body?.cancel();
       return null;

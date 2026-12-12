@@ -5,23 +5,6 @@ import { WidgetShell, Stat, RowList, useEndpoint } from "../common/hooks";
 /* -------- Phase J: Design Studio widgets --------
  * Mirrors the shape of ./boqs, ./vendors, ./quots, ./materials, ./siteops, ./ledger, ./calendar:
  * small dashboard-grid widgets backed by useEndpoint("/design-studio/dashboard").
- *
- * Expected shape of GET /design-studio/dashboard (adjust to match the real API):
- * {
- *   overview: {
- *     active_projects, active_projects_change,
- *     design_tasks, design_tasks_change,
- *     pending_approvals, pending_approvals_change,
- *     team_utilization, team_utilization_change,
- *   },
- *   project_stats: { concept, design_development, working_drawings, completed },
- *   projects: [{ id, name, client, type, stage, progress, priority, due_date, team }],
- *   approvals: [{ id, title, project_name, type, submitted_by, submitted_at, status }],
- *   tasks: [{ id, title, project_name, assignee, due_date, priority, status }],
- *   upcoming: [{ id, title, date, type, priority }],
- *   team: [{ id, name, role, active_tasks, completed, utilization }],
- *   activity: [{ id, user, action, target, project_name, time }],
- * }
  */
 
 const formatDate = (value) => {
@@ -29,6 +12,62 @@ const formatDate = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+};
+
+export const DesignDrawingStatus = () => {
+  const nav = useNavigate();
+  const d = useEndpoint("/design-studio/dashboard");
+  const rows = (d?.drawing_status || []).map(({ status, count }) => ({
+    id: status,
+    title: status,
+    right: String(count),
+  }));
+  return (
+    <WidgetShell title="Drawing Status" href="/design/dock">
+      <RowList rows={rows} empty="No drawings yet" onClick={() => nav("/design/dock")} />
+    </WidgetShell>
+  );
+};
+
+export const DesignRecentRevisions = () => {
+  const nav = useNavigate();
+  const d = useEndpoint("/design-studio/dashboard");
+  const rows = (d?.recent_revisions || []).map((r) => ({
+    id: r.id,
+    drawingId: r.drawing_id,
+    title: r.title || r.drawing_number,
+    subtitle: [r.project_name, r.drawing_number, `Rev ${r.revision}`].filter(Boolean).join(" · "),
+    right: formatDate(r.created_at),
+  }));
+  return (
+    <WidgetShell title="Recent Drawing Revisions" href="/design/dock">
+      <RowList
+        rows={rows}
+        empty="No drawing revisions yet"
+        onClick={(row) => nav(`/design/drawings/${row.drawingId}`)}
+      />
+    </WidgetShell>
+  );
+};
+
+export const DesignDrawingsToRevise = () => {
+  const nav = useNavigate();
+  const d = useEndpoint("/design-studio/dashboard");
+  const rows = (d?.drawings_to_revise || []).map((drawing) => ({
+    id: drawing.id,
+    title: drawing.title || drawing.drawing_number,
+    subtitle: [drawing.project_name, drawing.drawing_number].filter(Boolean).join(" · "),
+    right: formatDate(drawing.updated_at),
+  }));
+  return (
+    <WidgetShell title="Drawings to Revise" href="/design/dock">
+      <RowList
+        rows={rows}
+        empty="No drawings need revision"
+        onClick={(row) => nav(`/design/drawings/${row.id}`)}
+      />
+    </WidgetShell>
+  );
 };
 
 /* ============================================================

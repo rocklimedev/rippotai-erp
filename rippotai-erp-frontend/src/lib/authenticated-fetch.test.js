@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import axios from 'axios';
+import { createApiClient } from './api-client.js';
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 import { createAuthenticatedFetch, withSessionExpiry } from './authenticated-fetch.js';
 import { subscribeSessionNavigation } from './session-navigation.js';
@@ -36,9 +36,9 @@ test('RTK 401 clears auth once and navigates with router replacement', async () 
   env.unsubscribe();
 });
 
-test('axios facade uses the same fetch transport, bearer header and 401 behavior', async () => {
+test('imperative API client uses the same HTTP transport, bearer header and 401 behavior', async () => {
   const env = setup(async () => Response.json({ message: 'Unauthorized' }, { status: 401 }));
-  const client = axios.create({ baseURL: apiBase, adapter: 'fetch', env: { fetch: env.fetch }, withCredentials: false });
+  const client = createApiClient(apiBase, { send: env.fetch });
   await assert.rejects(client.get('/v1/users'), error => error.response.status === 401);
   assert.equal(env.requests[0].headers.get('Authorization'), 'Bearer old-token');
   assert.equal(env.requests[0].credentials, 'omit');
@@ -107,18 +107,16 @@ test('preserves explicit tokens and abort signals while overriding cookie creden
   env.unsubscribe();
 });
 
-test('axios compatibility preserves FormData uploads and blob responses', async () => {
+test('imperative API client preserves FormData uploads and blob responses', async () => {
   const env = setup(async request => {
     const form = await request.formData();
     assert.equal(await form.get('file').text(), 'file content');
     return new Response('download content', { headers: { 'Content-Type': 'application/pdf' } });
   });
-  const client = axios.create({ baseURL: apiBase, adapter: 'fetch', env: { fetch: env.fetch } });
+  const client = createApiClient(apiBase, { send: env.fetch });
   const form = new FormData();
   form.append('file', new Blob(['file content']), 'document.txt');
-  // Node's axios platform does not perform the browser's automatic FormData
-  // content-type clearing. Unset it explicitly to exercise the same request.
-  const response = await client.post('/v1/documents', form, { responseType: 'blob', headers: { 'Content-Type': null } });
+  const response = await client.post('/v1/documents', form, { responseType: 'blob', headers: { 'Content-Type': 'multipart/form-data' } });
   assert.equal(await response.data.text(), 'download content');
   env.unsubscribe();
 });

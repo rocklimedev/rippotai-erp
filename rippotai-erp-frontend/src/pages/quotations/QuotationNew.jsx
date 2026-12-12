@@ -376,14 +376,14 @@ export default function EstimateForm() {
   }, [vendorSearch]);
 
   // Vendor search — goes through vendorsApi's getVendors query instead of a
-  // raw axios call, so it stays in sync with the vendors cache/tags.
+  // separate request, so it stays in sync with the vendors cache/tags.
   const { data: vendorResults = [] } = useGetVendorsQuery(
     debouncedVendorSearch ? { q: debouncedVendorSearch } : {},
     { skip: !!vendor },
   );
 
   // Project — a dropdown backed by projectsApi's getProjects query instead
-  // of a free-text axios search, so it stays in sync with the projects
+  // of a separate project search, so it stays in sync with the projects
   // cache/tags too.
   const { data: projectsData, isLoading: projectsLoading } = useGetProjectsQuery({});
   const projects = Array.isArray(projectsData) ? projectsData : projectsData?.data || [];

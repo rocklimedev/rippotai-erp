@@ -23,7 +23,7 @@ export default function UploadDocModal({ cfg, types, rows = [], projectId, typeI
         typeId={typeId}
         onBusyChange={setBusy}
         onCancel={() => onClose(false)}
-        onDone={() => onClose(true)}
+        onDone={({ projectId: uploadedProjectId }) => onClose(true, uploadedProjectId)}
       />
     </Modal>
   );

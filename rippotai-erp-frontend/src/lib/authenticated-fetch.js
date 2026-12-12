@@ -1,4 +1,4 @@
-// Shared by RTK Query, the axios compatibility facade, and export polling.
+// HTTP transport and session expiry shared by RTK Query and export polling.
 // Capture the token sent on a request so a late 401 cannot log out a newer login.
 export function expireRequestSession(token, { getToken, clearSession }) {
   if (token && getToken() === token) clearSession();

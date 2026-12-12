@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
 import { Upload } from 'lucide-react';
 import DrawingRoomPicker from '@/components/projects/upload-docs/DrawingRoomPicker';
 
@@ -247,7 +248,7 @@ export function DrawingUpload() {
     } catch (error) {
       console.error('Drawing upload failed:', error);
 
-      toast.error(error?.data?.message || error?.message || 'Failed to upload drawing');
+      toast.error(requestErrorMessage(error, 'Could not save the drawing or its first revision. Try again.', { upload: true }));
     }
   };
 
@@ -365,7 +366,15 @@ export function DrawingUpload() {
             {/* File */}
             <div className="md:col-span-2 space-y-2">
               <Label>Drawing File</Label>
-              <Input type="file" required onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              <Input type="file" required onChange={(event) => {
+                const selected = event.target.files?.[0];
+                const warning = uploadSizeWarning(selected);
+                if (warning) {
+                  event.target.value = '';
+                  toast.warning(warning);
+                }
+                setFile(warning ? null : selected || null);
+              }} />
               {file && <p className="text-xs text-muted-foreground">Selected: {file.name}</p>}
             </div>
 

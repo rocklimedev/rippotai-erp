@@ -15,6 +15,7 @@ import {
 } from '@/components/inos';
 import { useGetDocCapabilitiesQuery, useGetDocMetaQuery } from '@/api/doc-flow/doc-flow.api';
 import { useGetProjectOptionsQuery } from '@/api/projects/project.api';
+import { requestErrorMessage } from '@/lib/upload-feedback';
 import DrawingAreaFilter from '@/components/projects/upload-docs/DrawingAreaFilter';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
 import {
@@ -294,7 +295,7 @@ export default function DocumentListPage({
       {error ? (
         <EmptyState
           title={`Could not load ${title}`}
-          text={error?.data?.message || 'Try again in a moment.'}
+          text={requestErrorMessage(error, 'Try again in a moment.')}
           action={onRetry && <Button onClick={onRetry}>Retry</Button>}
         />
       ) : loading ? (

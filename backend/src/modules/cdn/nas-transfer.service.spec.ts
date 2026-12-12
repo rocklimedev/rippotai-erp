@@ -59,6 +59,22 @@ describe('Durable CDN staging and NAS transfers', () => {
     await fs.rm(directory, { recursive: true, force: true });
   });
 
+  it('routes a disk upload at the default 50 MB threshold to NAS', async () => {
+    delete process.env.NAS_MIN_FILE_SIZE_MB;
+    jest.mocked(nas.put).mockResolvedValue(undefined);
+    const file = {
+      originalname: 'drawing.pdf',
+      mimetype: 'application/pdf',
+      size: 50 * 1024 * 1024,
+      path: path.join(directory, 'upload'),
+    } as Express.Multer.File;
+
+    const uploaded = await storage.uploadFile(file, 'drawings');
+
+    expect(uploaded.filename).toMatch(/^private-drawings-nas-/);
+    expect(nas.put).toHaveBeenCalledWith(uploaded.filename, file.path);
+  });
+
   it('accepts offline NAS uploads and keeps them readable across restart until a verified transfer succeeds', async () => {
     const uploaded = await storage.uploadBuffer(
       data,

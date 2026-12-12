@@ -1,69 +1,31 @@
-# rippotai-erp / vendors-quote — Documentation
+# Rippotai ERP documentation
 
-Review owner: ERP maintainers
-Last reviewed: 2026-10-10
+Rippotai ERP brings project delivery into one workspace. Design covers CRM, project setup and drawing work. Build covers procurement, commercial records and site operations. The Projects workspace ties both areas to the same project, client, team and document history.
 
-Internal ERP module for managing vendor quotations against architecture/construction projects. Monorepo with a NestJS API and a React SPA.
+| Area            | Start here                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Platform        | [Architecture and local setup](platform/architecture-and-setup.md) and [frontend and API](platform/frontend-and-api.md) |
+| Access          | [RBAC and access architecture](access/identity-and-permissions.md)                                                      |
+| Projects        | [CRM, project setup and planning](projects/crm-projects-and-planning.md)                                                |
+| Design          | [Design Studio and drawing revisions](design/design-studio.md)                                                          |
+| Documents       | [Document control and approvals](documents/documents-and-approvals.md)                                                  |
+| Commercial      | [BOQ, procurement and ledger](commercial/procurement-and-ledger.md)                                                     |
+| Site operations | [Visits, reporting, quality and handover](site-operations/site-operations.md)                                           |
+| Storage         | [File delivery, CDN and NAS](storage/file-storage-and-nas.md)                                                           |
+| Command Center  | [Dashboards, gates and evidence](command-center/README.md)                                                              |
+| Search          | [Indexing and record visibility](search/README.md)                                                                      |
+| Integrations    | [Provider connections, sync and notifications](integrations/README.md)                                                  |
+| Delivery        | [Verification, migrations and deployment](delivery/delivery-and-maintenance.md)                                         |
+| History         | [Implementation timeline](history/implementation-history.md)                                                            |
 
-The linked module documents have individual scopes and review histories. The dashboard read model document reflects the current implementation; older module notes may require verification against source.
+The opening guide in each module explains how the workflow operates. Module folders also hold detailed runbooks and technical notes. [Templates](templates) holds the reference documents and spreadsheets used to develop the ERP forms and outputs. [Implementation guide](updatefd_documentation/README.md) provides a reading order across modules. Historical release and audit material lives under [history](history).
 
-## Repo layout
+# ERP implementation guide
 
-```
-rippotai-erp/
-├── backend/          NestJS API (Sequelize + MySQL, JWT auth, Socket.IO)
-├── rippotai-erp-frontend/ React ERP SPA
-├── vendor-quote/      React SPA (Redux Toolkit Query, Radix/shadcn UI, Tailwind)
-├── docker-compose.yml Backend service definition (prod image from GHCR)
-├── db.sql             Partial schema dump — see note in SETUP.md
-└── .github/workflows/ CI: builds & deploys backend on push to main
-```
+Start with the [module map](../README.md) to find the current guides. Each guide lives with its module’s detailed notes so the workflow and its runbooks can be maintained together.
 
-## Where to start
+For an end-to-end read, follow a lead through [project setup and planning](../projects/crm-projects-and-planning.md), into [Design Studio](../design/design-studio.md) and [document review](../documents/documents-and-approvals.md), then through [procurement](../commercial/procurement-and-ledger.md) and [site execution](../site-operations/site-operations.md). Those records supply the [Command Center](../command-center/README.md) portfolio view.
 
-| I want to... | Read |
-|---|---|
-| Understand the overall system | [ARCHITECTURE.md](./ARCHITECTURE.md) |
-| Run the project locally | [SETUP.md](./SETUP.md) |
-| Ship/deploy it | [DEPLOYMENT.md](./DEPLOYMENT.md) |
-| Set up Synology NAS and CDN staging | [NAS setup guide](./NAS-SETUP.md) |
-| Work on a specific backend feature | [API README](../backend/README.md) and module documents below |
-| Work on the frontend | [ERP frontend README](../rippotai-erp-frontend/README.md) |
-| Understand Command Center and portfolio aggregation | [Dashboard read models](./dashboard-read-models.md) |
-| Review session administration and retired verification routes | [Auth token administration](./auth-token-administration.md) |
-| Review search access and staging index validation | [Search security](./search-security.md) |
+Read [RBAC and access](../access/identity-and-permissions.md) alongside the workflow to understand who can act and what they can see. [Storage](../storage/file-storage-and-nas.md) explains where files go and how downloads work. [Delivery and maintenance](../delivery/delivery-and-maintenance.md) explains how the team verifies and ships changes.
 
-## Domain in one paragraph
-
-A **Project** (a construction/architecture job) needs materials or contractor work, so the team requests a **Quotation** from a **Vendor**. A quotation has line **items** (unit, quantity, rate) and moves through a review workflow — `draft → submitted → approved` (or `returned_for_editing` / `declined` / `cancelled`) — with full **version** snapshots kept at each significant edit. **RBAC** (roles/permissions) gates who can do what, every meaningful action is written to an **activity log**, and users get live **notifications** over WebSockets when something they care about changes.
-
-## Backend modules
-
-| Module | Doc |
-|---|---|
-| Auth (login, JWT, tokens, verification) | [backend/auth.md](./backend/auth.md) |
-| RBAC (roles, permissions) | [backend/rbac.md](./backend/rbac.md) |
-| Users (+ signatures) | [backend/users.md](./backend/users.md) |
-| Vendors (+ categories, business types) | [backend/vendors.md](./backend/vendors.md) |
-| Quotations (+ items, versions) | [backend/quotations.md](./backend/quotations.md) |
-| Projects | [backend/projects.md](./backend/projects.md) |
-| Reports | [backend/reports.md](./backend/reports.md) |
-| Settings | [backend/settings.md](./backend/settings.md) |
-| Engagement (activity logs, notifications) | [backend/engagement.md](./backend/engagement.md) |
-| Metas (units) | [backend/metas.md](./backend/metas.md) |
-| Common (guards, gateway, enums) | [backend/common.md](./backend/common.md) |
-
-## Frontend
-
-| Topic | Doc |
-|---|---|
-| Routing & pages | [frontend/routing.md](./frontend/routing.md) |
-| State management (RTK Query) | [frontend/state-management.md](./frontend/state-management.md) |
-| API layer conventions | [frontend/api-layer.md](./frontend/api-layer.md) |
-| Components | [frontend/components.md](./frontend/components.md) |
-
-## Known gaps (flagged for the team, not guessed at)
-
-- No `.env.example` in either `backend/` or `vendor-quote/` — required env vars are inferred from source and listed in [SETUP.md](./SETUP.md); worth committing a real example file.
-- `db.sql` at the repo root only contains **13** of the ~19 tables the Sequelize models define (missing `quotation_versions`, `units`, `vendor_business_types`, `vendor_categories`, `user_signatures`, `auth`/`verification` extras) — it looks like an early/partial dump rather than the current schema. Don't treat it as authoritative.
-- Some mutation endpoints (e.g. most of `PATCH /vendors/:id`, `PATCH /quotations/:id/*`) don't show a guard at the controller level in static analysis — confirm whether auth is enforced globally, per-module, or actually missing before relying on this for anything security-sensitive.
+When changing a module’s behavior, update its opening guide with the user entry point, what the system records, how access or review affects the next step, and what to verify. Keep citations to implementation and deeper runbooks next to the details they support. The [implementation timeline](../history/implementation-history.md) records the reviewed baseline and subsequent working-tree observations.

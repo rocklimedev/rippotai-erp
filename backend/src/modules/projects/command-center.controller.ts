@@ -13,9 +13,9 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth-guard';
+import { DiskUploadInterceptor, UploadRateGuard } from '../cdn/upload-security';
 // Adjust to your actual guard — every route here assumes an authenticated
 // req.user shaped like ActorContext (id, email, role, isAdmin).
 
@@ -113,7 +113,8 @@ export class CommandCenterController {
   @RequirePermission('command-center:upload')
   @Post('projects/:projectId/documents/upload')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseGuards(UploadRateGuard)
+  @UseInterceptors(DiskUploadInterceptor)
   uploadDocument(
     @Param('projectId') projectId: string,
     @Body() dto: UploadDocumentDto,

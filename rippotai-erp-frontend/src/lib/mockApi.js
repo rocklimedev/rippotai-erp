@@ -1,8 +1,8 @@
-import { getSessionToken } from './session';
+import { requestResponse } from './request-response';
 // src/lib/mockApi.js
 // -----------------------------------------------------------------------------
 // Stand-in for real endpoints. Every function returns a Promise and resolves
-// with the exact shape the UI expects, so swapping these for real `fetch()`
+// with the exact shape the UI expects, so swapping these for backend requests
 // calls later is a drop-in change — just keep the return shape identical.
 // -----------------------------------------------------------------------------
 
@@ -335,12 +335,10 @@ const nextStepsKey = (projectId) =>
   `proposal_next_steps.${projectId || "unassigned"}`;
 async function settingsRequest(key, init = {}) {
   const { API_URL } = await import("./config");
-  const token = getSessionToken();
-  const res = await fetch(`${API_URL}/settings/${encodeURIComponent(key)}`, {
+  const res = await requestResponse(`${API_URL}/settings/${encodeURIComponent(key)}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers || {}),
     },
   });

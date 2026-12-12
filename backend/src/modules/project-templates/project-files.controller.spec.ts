@@ -114,7 +114,7 @@ describe('Project file manager', () => {
         replacements: { projectId: project, kind: file.kind, id: project, typeIds: ['build-site-inventory'] },
       }));
       expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("'queued'"), {
-        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/) },
+        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/), manual: true },
       });
 
       await expect(controller.archive(project, file.kind, project, { user })).rejects.toMatchObject({ status: 403 });
@@ -154,5 +154,81 @@ describe('Project file manager', () => {
       },
     );
     expect(cdn.streamFile).not.toHaveBeenCalled();
+  });
+
+  describe('NAS staging', () => {
+    const manager = { ...user, permissions: ['documents:read', 'settings:update'] };
+    const file = {
+      id: project,
+      projectId: project,
+      kind: 'document',
+      sourceId: project,
+      storageFilename: 'contract.pdf',
+      archiveReady: 1,
+      state: null,
+    };
+    let previous: string | undefined;
+
+    beforeEach(() => {
+      previous = process.env.NAS_PROJECT_FILES_ENABLED;
+      process.env.NAS_PROJECT_FILES_ENABLED = 'true';
+    });
+
+    afterEach(() => {
+      if (previous === undefined) delete process.env.NAS_PROJECT_FILES_ENABLED;
+      else process.env.NAS_PROJECT_FILES_ENABLED = previous;
+    });
+
+    it('shows uploaded, stalled and blocked records with safe actions', async () => {
+      query.mockResolvedValue([
+        { ...file, state: 'uploading', staleTransfer: 1 },
+        { ...file, storageFilename: null },
+        { ...file, state: 'uploaded' },
+      ]);
+
+      await expect(controller.staging({ user: manager })).resolves.toMatchObject({
+        canManage: true,
+        files: [
+          { status: 'retry', canQueue: true },
+          { status: 'blocked', canQueue: false },
+          { status: 'uploaded', canQueue: false },
+        ],
+      });
+      await expect(controller.staging({ user })).resolves.toMatchObject({
+        canManage: false,
+        files: [{ canQueue: false }, { canQueue: false }, { canQueue: false }],
+      });
+    });
+
+    it('queues only missing eligible transfers when syncing', async () => {
+      query.mockResolvedValueOnce([
+        file,
+        { ...file, state: 'retry' },
+        { ...file, state: 'uploaded' },
+      ]).mockResolvedValueOnce([undefined, 1]);
+
+      await expect(controller.syncStaging({ user: manager })).resolves.toEqual({
+        eligible: 3, uploaded: 1, pending: 2, queued: 1,
+      });
+      expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining('INSERT IGNORE'), {
+        type: 'INSERT',
+        replacements: [expect.stringMatching(/^[0-9a-f]{64}$/)],
+      });
+      await expect(controller.syncStaging({ user })).rejects.toMatchObject({ status: 403 });
+      expect(query).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries an eligible document without overriding approval rules', async () => {
+      query.mockResolvedValueOnce([{ ...file, state: 'retry' }]).mockResolvedValueOnce([]);
+      await expect(controller.archive(project, 'document', file.id, { user: manager }))
+        .resolves.toEqual({ queued: true });
+      expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("state = 'retry'"), {
+        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/), manual: false },
+      });
+      query.mockResolvedValueOnce([{ ...file, archiveReady: 0 }]);
+      await expect(controller.archive(project, 'document', file.id, { user: manager }))
+        .rejects.toMatchObject({ status: 409 });
+      expect(query).toHaveBeenCalledTimes(3);
+    });
   });
 });

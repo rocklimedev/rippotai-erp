@@ -16,7 +16,8 @@ import { extname, join } from 'path';
 import { randomUUID } from 'crypto';
 import { finalize } from 'rxjs';
 
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+export const MAX_UPLOAD_MB = 500;
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 const TYPES: Record<string, string[]> = {
   '.pdf': ['application/pdf'],
   '.jpg': ['image/jpeg'],
@@ -67,7 +68,8 @@ const MulterUpload = FileInterceptor('file', {
     filename: (_req, _file, callback) => callback(null, randomUUID()),
   }),
   limits: {
-    fileSize: MAX_UPLOAD_BYTES,
+    // Multer rejects at the limit itself. Allow exactly MAX_UPLOAD_BYTES.
+    fileSize: MAX_UPLOAD_BYTES + 1,
     files: 1,
     fields: 40,
     parts: 41,
@@ -135,6 +137,8 @@ export class DiskUploadInterceptor
     };
     try {
       const result = await super.intercept(context, next);
+      if (request.file?.size > MAX_UPLOAD_BYTES)
+        throw new HttpException('File too large', 413);
       return result.pipe(finalize(cleanup));
     } catch (error) {
       cleanup();
