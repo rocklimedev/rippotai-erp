@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { recordNativeSubmission } from '../doc-flow/record-native-submission';
 import { fn, col, literal, Op, Transaction } from 'sequelize';
 import { Boq } from './models/boq.model';
 import { LibraryService } from './library.service';
@@ -520,18 +521,14 @@ export class BoqService {
     if (!actorId?.trim()) {
       throw new UnauthorizedException('An authenticated BOQ actor is required');
     }
-    const boq = await this.getOrThrow(id);
-    if (
-      boq.status !== BoqStatus.DRAFT &&
-      boq.status !== BoqStatus.IN_PROGRESS
-    ) {
-      throw new BadRequestException(
-        'Only draft/in-progress BOQs can be submitted',
-      );
-    }
-    await boq.update({
-      status: BoqStatus.AWAITING_APPROVAL,
-      updated_by: actorId,
+    const boq = await this.sequelize.transaction(async (transaction) => {
+      const current = await this.getOrThrow(id, transaction);
+      if (current.status !== BoqStatus.DRAFT && current.status !== BoqStatus.IN_PROGRESS) {
+        throw new BadRequestException('Only draft/in-progress BOQs can be submitted');
+      }
+      await current.update({ status: BoqStatus.AWAITING_APPROVAL, updated_by: actorId }, { transaction });
+      await recordNativeSubmission(this.sequelize, 'boq', id, actorId, transaction);
+      return current;
     });
 
     await this.activity.log({

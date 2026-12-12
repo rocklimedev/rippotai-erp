@@ -22,20 +22,22 @@ const pdfjs = () =>
   }));
 const pdflib = () => (libP ??= import('pdf-lib'));
 
-export async function pageImage(r, index, width) {
-  const ck = index + '@' + width;
+export async function pageImage(r, index, maxSide) {
+  const ck = index + '@' + maxSide;
   if (r.kind === 'image') return r.url;
   if (r.cache.has(ck)) return r.cache.get(ck);
   const preview = (async () => {
     const doc = await r.doc;
     const page = await doc.getPage(index + 1);
     const base = page.getViewport({ scale: 1 });
-    const vp = page.getViewport({ scale: width / base.width });
+    const vp = page.getViewport({ scale: maxSide / Math.max(base.width, base.height) });
     const c = document.createElement('canvas');
-    c.width = Math.round(vp.width);
-    c.height = Math.round(vp.height);
-    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-    return c.toDataURL('image/jpeg', 0.9);
+    c.width = Math.max(1, Math.ceil(vp.width));
+    c.height = Math.max(1, Math.ceil(vp.height));
+    await page.render({ canvas: c, viewport: vp }).promise;
+    const url = c.toDataURL('image/jpeg', 0.9);
+    if (url === 'data:,') throw new Error('Could not encode the drawing preview');
+    return url;
   })();
   r.cache.set(ck, preview);
   try {

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Param,
   Put,
@@ -8,8 +9,12 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { ApprovalsService } from './approvals.service';
-import { ApprovalPolicyService } from './approval-policy.service';
+import {
+  ApprovalPolicyService,
+  hasApprovalRole,
+} from './approval-policy.service';
 
 @Controller('approval-queue')
 export class ApprovalQueueController {
@@ -49,22 +54,27 @@ export class ApprovalQueueController {
   }
 }
 
-// My approvals: documents waiting for the current user's decision. Every
-// staff role holds documents:read; the service only returns document types
-// the user can review.
+// My approvals lists documents awaiting a decision from the current user.
 @Controller('document-reviews/pending')
 export class DocumentApprovalsController {
   constructor(private readonly approvals: ApprovalsService) {}
 
+  private assertAccess(user: CurrentUserPayload) {
+    if (!hasApprovalRole(user?.roleName))
+      throw new ForbiddenException('Approvals is unavailable for this role');
+  }
+
   @RequirePermission('documents:read')
   @Get()
-  pending(@Req() req: any) {
-    return this.approvals.pending(req.user);
+  pending(@Req() { user }: { user: CurrentUserPayload }) {
+    this.assertAccess(user);
+    return this.approvals.pending(user);
   }
 
   @RequirePermission('documents:read')
   @Get('count')
-  count(@Req() req: any) {
-    return this.approvals.count(req.user);
+  count(@Req() { user }: { user: CurrentUserPayload }) {
+    this.assertAccess(user);
+    return this.approvals.count(user);
   }
 }

@@ -95,7 +95,11 @@ export class CommandCenterController {
     @Param('phaseId') phaseId: string,
     @Req() req?: AuthedRequest,
   ) {
-    return this.commandCenterService.getPhaseDetail(projectId, phaseId, hiddenDocumentTypes(req?.user));
+    return this.commandCenterService.getPhaseDetail(
+      projectId,
+      phaseId,
+      hiddenDocumentTypes(req?.user),
+    );
   }
 
   @RequirePermission('command-center:read')
@@ -107,7 +111,9 @@ export class CommandCenterController {
   @RequirePermission('command-center:read')
   @Get('documents')
   getDocumentControl(@Req() req?: AuthedRequest) {
-    return this.commandCenterService.getDocumentControl(hiddenDocumentTypes(req?.user));
+    return this.commandCenterService.getDocumentControl(
+      hiddenDocumentTypes(req?.user),
+    );
   }
 
   @RequirePermission('command-center:upload')

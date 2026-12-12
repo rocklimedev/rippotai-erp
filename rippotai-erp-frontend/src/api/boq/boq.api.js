@@ -60,7 +60,7 @@ export const boqApi = baseApi.injectEndpoints({
         method: 'POST',
         body: { note },
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'BOQ', id }],
+      invalidatesTags: (result, error, { id }) => [{ type: 'BOQ', id }, 'MySubmissions'],
     }),
 
     approveBoq: builder.mutation({
@@ -69,7 +69,7 @@ export const boqApi = baseApi.injectEndpoints({
         method: 'POST',
         body: { remarks },
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'BOQ', id }],
+      invalidatesTags: (result, error, { id }) => [{ type: 'BOQ', id }, 'MySubmissions'],
     }),
 
     duplicateBoqVersion: builder.mutation({

@@ -38,6 +38,8 @@ describe('Approved project file NAS worker', () => {
     }),
   };
   const previous = { ...process.env };
+  const recces = { export: jest.fn(async () => ({ bytes: Buffer.from('approved drawing') })) };
+  const payments = { export: jest.fn(async () => ({ bytes: Buffer.from('approved drawing') })) };
   let worker: ProjectFileNasWorker;
 
   beforeEach(() => {
@@ -54,6 +56,8 @@ describe('Approved project file NAS worker', () => {
       {} as never,
       {} as never,
       {} as never,
+      recces as never,
+      payments as never,
     );
   });
 
@@ -107,6 +111,29 @@ describe('Approved project file NAS worker', () => {
         replacements: { key: expect.any(String), state: 'retry' },
       },
     );
+  });
+
+  it.each([
+    ['recce', 'Site Recce.pdf', recces],
+    ['payment', 'Payment Schedule.pdf', payments],
+  ] as const)('generates an approved %s PDF before publishing it to NAS', async (kind, name, pdf) => {
+    const generated = { ...file, kind, name, storageFilename: 'generated-pdf' };
+    query
+      .mockResolvedValueOnce([generated])
+      .mockResolvedValueOnce([undefined, 1])
+      .mockResolvedValueOnce([generated])
+      .mockResolvedValue([]);
+    worker.onModuleInit();
+    await worker['run'];
+
+    expect(pdf.export).toHaveBeenCalledWith(generated.id, expect.objectContaining({ roleName: 'SUPERADMIN' }));
+    expect(cdn.streamFile).not.toHaveBeenCalled();
+    expect(nas.archiveProjectFile).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.stringMatching(/\.pdf$/)]), expect.any(String),
+    );
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('SET state = :state'), {
+      replacements: { key: expect.any(String), state: 'uploaded' },
+    });
   });
 
   it('writes a follow-up revision to the same folder using its own NAS filename', async () => {

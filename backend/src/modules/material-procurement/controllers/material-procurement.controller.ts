@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 
 import type { Request } from 'express';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 
 import { MaterialProcurementService } from '../services/material-procurement.service';
 
@@ -56,8 +57,8 @@ export class MaterialProcurementController {
 
   @RequirePermission('material-procurement:submit')
   @Post(':id/submit')
-  async submit(@Param('id') id: string) {
-    return this.materialProcurementService.submit(id);
+  async submit(@Param('id') id: string, @Req() { user }: { user: CurrentUserPayload }) {
+    return this.materialProcurementService.submit(id, user.id);
   }
 
   @RequirePermission('material-procurement:delete')

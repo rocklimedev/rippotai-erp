@@ -1,5 +1,6 @@
 import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { canReadProjectDocument } from '@/common/security/project-document-access';
+import { generatedFileApproved } from './project-file-approval';
 
 export const buildFileTypes = {
   checklist: {
@@ -108,7 +109,7 @@ export const buildFileQueries = Object.entries(buildFileTypes)
       const id = projectFileText('r.id');
       return `SELECT '${kind}', ${id}, ${id}, ${id}, NULL, ${projectFileText("'Site Inventory Register.xlsx'")},
       ${projectFileText("CONCAT('generated-xlsx:', movement.n, ':', UNIX_TIMESTAMP(movement.updated))")},
-      FALSE, NULL, NULL, movement.updated, ${id}, FALSE, TRUE
+      ${generatedFileApproved('site-inventory', 'r', 'TRUE')}, NULL, NULL, movement.updated, FALSE
       FROM projects r JOIN (
         SELECT project_id, COUNT(*) AS n, MAX(updated_at) AS updated
         FROM inventory_transactions GROUP BY project_id
@@ -119,15 +120,13 @@ export const buildFileQueries = Object.entries(buildFileTypes)
         'vendor-rate-comparison': 'vendor-comparison',
         'material-procurement': 'procurement-sheet',
       }[kind] ?? kind;
-    const approved = `COALESCE((SELECT a.action = 'approve'${revision === 'NULL' ? '' : ` AND (a.version IS NULL OR a.version = ${revision})`} FROM document_reviews a
-    WHERE a.entity_type = '${reviewType}' AND ${projectFileText('a.entity_id')} = ${projectFileText('r.id')}
-    ORDER BY a.created_at DESC, a.id DESC LIMIT 1), FALSE)`;
     const finalized = 'finalized' in type ? type.finalized : 'FALSE';
+    const approved = generatedFileApproved(reviewType, 'r', finalized);
     const id = projectFileText('r.id');
     return `SELECT '${kind}', ${id}, ${id}, ${projectFileText('r.project_id')}, NULL,
     ${projectFileText(`CONCAT(COALESCE(NULLIF(${title}, ''), '${type.name}'), '.xlsx')`)},
     ${projectFileText(`CONCAT('generated-xlsx:', COALESCE(UNIX_TIMESTAMP(r.${updated}), 0), ':', COALESCE(${revision}, 0))`)},
-    ${approved}, NULL, ${projectFileText(revision)}, r.${updated}, ${id}, FALSE, (${finalized})
+    ${approved}, NULL, ${projectFileText(revision)}, r.${updated}, FALSE
     FROM ${type.table} r ${'active' in type ? `WHERE ${type.active}` : ''}`;
   })
   .join('\nUNION ALL\n');

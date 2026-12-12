@@ -6,6 +6,7 @@ import {
 
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
+import { recordNativeSubmission } from '../../doc-flow/record-native-submission';
 
 import { WorkOrder } from '../models/work-order.model';
 
@@ -837,6 +838,18 @@ export class WorkOrdersService {
   // ============================================================
 
   async updateStatus(id: string, status: WorkOrderStatus, userId?: string) {
+    if (status === WorkOrderStatus.PENDING_APPROVAL && userId) {
+      const db = this.workOrderModel.sequelize!;
+      await db.transaction(async (transaction) => {
+        const order = await this.workOrderModel.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!order) throw new NotFoundException('Work order not found');
+
+        this.validateStatusTransition(order.status, status);
+        await order.update({ status, updated_by: userId }, { transaction });
+        await recordNativeSubmission(db, 'work-order', id, userId, transaction);
+      });
+      return this.findOne(id);
+    }
     const workOrder = await this.workOrderModel.findByPk(id);
 
     if (!workOrder) {

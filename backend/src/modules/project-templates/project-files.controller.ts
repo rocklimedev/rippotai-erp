@@ -68,7 +68,9 @@ export class ProjectFilesController {
   }
 
   private canManageStaging(user: CurrentUserPayload) {
-    return projectArchivesEnabled() && user.permissions.includes('settings:update');
+    return (
+      projectArchivesEnabled() && user.permissions.includes('settings:update')
+    );
   }
 
   private assertStagingManagement(user: CurrentUserPayload) {
@@ -140,13 +142,10 @@ export class ProjectFilesController {
       enabled: projectArchivesEnabled(),
       canManage,
       files: files.map((file) => {
-        const canArchive = Boolean(file.storageFilename) &&
-          (Boolean(file.archiveReady) || isBuildFileKind(file.kind));
+        const canArchive = Boolean(file.storageFilename && file.archiveReady);
         const blocked = !file.storageFilename
           ? 'The original file is missing. Upload a replacement from its project.'
-          : !file.archiveReady && !isBuildFileKind(file.kind)
-            ? 'This file no longer qualifies for NAS archiving.'
-            : undefined;
+          : undefined;
         return {
           id: file.id,
           kind: file.kind,
@@ -155,14 +154,21 @@ export class ProjectFilesController {
           projectId: file.projectId,
           projectName: file.projectName,
           updatedAt: file.transferUpdatedAt,
-          status: file.state === 'uploaded' ? 'uploaded'
-            : blocked ? 'blocked'
-              : !file.archiveReady ? 'manual'
-                : file.staleTransfer ? 'retry'
+          status:
+            file.state === 'uploaded'
+              ? 'uploaded'
+              : blocked
+                ? 'blocked'
+                : file.staleTransfer
+                  ? 'retry'
                   : (file.state ?? 'pending'),
           blocked: file.state === 'uploaded' ? undefined : blocked,
-          canQueue: canManage && canArchive &&
-            (!file.state || file.state === 'retry' || Boolean(file.staleTransfer)),
+          canQueue:
+            canManage &&
+            canArchive &&
+            (!file.state ||
+              file.state === 'retry' ||
+              Boolean(file.staleTransfer)),
         };
       }),
     };
@@ -191,7 +197,12 @@ export class ProjectFilesController {
       queued += inserted;
     }
     const uploaded = files.filter(({ state }) => state === 'uploaded').length;
-    return { eligible: files.length, uploaded, pending: files.length - uploaded, queued };
+    return {
+      eligible: files.length,
+      uploaded,
+      pending: files.length - uploaded,
+      queued,
+    };
   }
 
   @RequirePermission('templates:open')
@@ -233,18 +244,18 @@ export class ProjectFilesController {
                   projectArchivesEnabled() &&
                   user.permissions.includes('settings:update') &&
                   Boolean(file.storageFilename) &&
-                  !file.archiveReady &&
-                  !file.state,
+                  Boolean(file.archiveReady) &&
+                  (!file.state ||
+                    file.state === 'retry' ||
+                    Boolean(file.staleTransfer)),
               }
             : {}),
           nasStatus:
-            file.state === 'uploaded'
-              ? file.state
-              : file.archiveReady &&
-                  file.storageFilename &&
-                  projectArchivesEnabled()
-                ? (file.state ?? 'queued')
-                : null,
+            file.archiveReady &&
+            file.storageFilename &&
+            (projectArchivesEnabled() || file.state === 'uploaded')
+              ? (file.state ?? 'queued')
+              : null,
         })),
       }));
   }
@@ -260,7 +271,9 @@ export class ProjectFilesController {
   ) {
     this.assertStagingManagement(user);
     const build = isBuildFileKind(kind);
-    const folders = build ? visibleBuildFolders(user) : await this.visibleFolders(user);
+    const folders = build
+      ? visibleBuildFolders(user)
+      : await this.visibleFolders(user);
     const typeIds = folders.map((type) => type.id);
     const [file] = await queryProjectFiles(this.db, {
       projectId,
@@ -270,18 +283,19 @@ export class ProjectFilesController {
     });
     if (!file?.storageFilename)
       throw new NotFoundException('The original project file is unavailable');
-    if (!build && !file.archiveReady)
-      throw new ConflictException('This file does not qualify for NAS archiving');
+    if (!file.archiveReady)
+      throw new ConflictException(
+        'This file does not qualify for NAS archiving',
+      );
     await this.db.query(
-      `INSERT INTO project_file_nas_transfers (file_key, state, requested_at)
-       VALUES (:key, 'queued', IF(:manual, NOW(), NULL))
+      `INSERT INTO project_file_nas_transfers (file_key, state)
+       VALUES (:key, 'queued')
        ON DUPLICATE KEY UPDATE
-         requested_at = IF(:manual, COALESCE(requested_at, NOW()), requested_at),
          state = IF(
            state = 'retry' OR (state IN ('staging', 'uploading') AND updated_at < NOW() - INTERVAL 30 MINUTE),
            'queued', state
          )`,
-      { replacements: { key: projectFileKey(file), manual: build && !file.archiveReady } },
+      { replacements: { key: projectFileKey(file) } },
     );
     return { queued: true };
   }

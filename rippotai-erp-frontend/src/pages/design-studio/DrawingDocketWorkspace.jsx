@@ -91,7 +91,33 @@ function reorderVisiblePages(pages, visibleKeys, reorder) {
 const previewCallbacks = new WeakMap();
 let previewObserver;
 
-function PageImage({ entry, width, defer = false }) {
+function ExtractedPagePreview({ entry }) {
+  const [preview, setPreview] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    let url;
+    buildPdf([{ entry, revision: entry.revision }], false).then(
+      (bytes) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        setPreview({ url });
+      },
+      () => {
+        if (!cancelled) setPreview({ error: true });
+      },
+    );
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [entry]);
+
+  if (preview?.error) return 'Preview unavailable';
+  if (!preview) return <span role="status">Loading page preview…</span>;
+  return <iframe className="docket-page-pdf" src={preview.url} title="Drawing page PDF" />;
+}
+
+function PageImage({ entry, maxSide, defer = false, pdfFallback = false }) {
   const target = useRef(null);
   const { revision, index, rotate } = entry;
   const [preview, setPreview] = useState(null);
@@ -99,7 +125,7 @@ function PageImage({ entry, width, defer = false }) {
     let cancelled = false;
     const node = target.current;
     const load = () => {
-      pageImage(revision, index, width)
+      pageImage(revision, index, maxSide)
         .then((url) => {
           if (!cancelled) setPreview({ revision, index, url });
         })
@@ -130,15 +156,23 @@ function PageImage({ entry, width, defer = false }) {
         previewObserver.unobserve(node);
       }
     };
-  }, [defer, index, revision, width]);
+  }, [defer, index, revision, maxSide]);
 
   const shown = preview?.revision === revision && preview.index === index ? preview : null;
+  if (shown?.error && pdfFallback && revision.kind === 'pdf') {
+    return <ExtractedPagePreview key={`${entry.key}:${rotate}`} entry={entry} />;
+  }
   return (
     <span ref={target} className="page-image">
       {shown?.error
         ? 'Preview unavailable'
         : shown?.url && (
-            <img src={shown.url} alt="" style={{ transform: 'rotate(' + rotate + 'deg)' }} />
+            <img
+              src={shown.url}
+              alt=""
+              style={{ transform: 'rotate(' + rotate + 'deg)' }}
+              onError={() => setPreview({ revision, index, error: true })}
+            />
           )}
     </span>
   );
@@ -892,7 +926,7 @@ export default function DrawingDocketWorkspace({
                       aria-label={'Open page ' + pageNumbers.get(entry.key)}
                       onClick={() => setViewKey(entry.key)}
                     >
-                      <PageImage entry={entry} width={320} defer />
+                      <PageImage entry={entry} maxSide={320} defer />
                     </button>
                     <div className="pmeta">
                       <strong>{pageNumbers.get(entry.key)}</strong> ·{' '}
@@ -974,7 +1008,7 @@ export default function DrawingDocketWorkspace({
                 <Tool icon={X} label="Close preview" onClick={() => setViewKey(null)} />
               </div>
               <div className="vbody">
-                <PageImage entry={viewed} width={1400} />
+                <PageImage entry={viewed} maxSide={1400} pdfFallback />
               </div>
               <div className="vfoot">
                 <div className="group">

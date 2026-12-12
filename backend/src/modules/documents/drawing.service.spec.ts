@@ -102,9 +102,9 @@ describe('Connected drawing uploads', () => {
 
   it('saves a date-only edit to the current revision without uploading a file', async () => {
     const transaction = { LOCK: { UPDATE: 'UPDATE' } };
-    const drawing = { update: jest.fn() };
+    const drawing = { set: jest.fn(), changed: () => false, save: jest.fn() };
     const revision = { id: 'current', update: jest.fn() };
-    const drawings = { sequelize: { transaction: (run) => run(transaction) } };
+    const drawings = { sequelize: { query: jest.fn(), transaction: (run) => run(transaction) } };
     const revisions = { findOne: jest.fn().mockResolvedValue(revision) };
     const service = new DrawingsService(
       drawings as any,
@@ -131,17 +131,19 @@ describe('Connected drawing uploads', () => {
       { issueDate: '2026-12-09' },
       { transaction },
     );
-    expect(drawing.update).toHaveBeenCalledWith({}, { transaction });
+    expect(drawing.save).not.toHaveBeenCalled();
+    expect(drawings.sequelize.query).toHaveBeenCalledWith(expect.stringContaining('UPDATE document_approval_requests'),
+      expect.objectContaining({ transaction, replacements: { type: 'drawing', id: 'drawing' } }));
 
     revision.update.mockClear();
-    drawing.update.mockClear();
+    drawing.set.mockClear();
     await expect(
       service.update('drawing', {
         revisionIssueDate: { revisionId: 'older', issueDate: '2026-12-09' },
       }),
     ).rejects.toThrow('This drawing has a newer revision');
     expect(revision.update).not.toHaveBeenCalled();
-    expect(drawing.update).not.toHaveBeenCalled();
+    expect(drawing.set).not.toHaveBeenCalled();
   });
 
   it('requires a valid calendar date for an issue date edit', async () => {

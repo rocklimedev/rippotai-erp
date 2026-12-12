@@ -46,6 +46,11 @@ function Assignment({ type, rule, roles, users, entityId }) {
           }}
         >
           <option value="">{entityId ? 'Use document type assignment' : 'Unassigned'}</option>
+          {role && !roles.some(({ id }) => id === role) && (
+            <option value={role} disabled>
+              Assigned role is ineligible
+            </option>
+          )}
           {roles.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -100,11 +105,11 @@ export default function ApprovalQueue() {
     data?.rules?.map((rule) => [`${rule.entity_type}:${rule.entity_id}`, rule]),
   );
   const pending = data?.pending?.filter((row) => !filter || row.type === filter) ?? [];
-  const roles = data?.roles?.filter(({ name }) => name.toUpperCase() !== 'CLIENT') ?? [];
+  const roles = data?.roles ?? [];
   const assignee = ({ type, id }) => {
     const rule = rules.get(`${type}:${id}`) ?? rules.get(`${type}:`);
     const role = roles.find(({ id }) => id === rule?.role_id);
-    if (!role) return null;
+    if (!role) return rule ? 'Assigned role is ineligible' : null;
     const assignedUser =
       rule.user_id &&
       data.users.find(({ id, role_id }) => id === rule.user_id && role_id === role.id);
@@ -250,7 +255,9 @@ export default function ApprovalQueue() {
                     <tbody role="rowgroup">
                       {pending.map((row) => {
                         const path = approvalPath(row);
-                        const code = [row.code, row.name, row.revision_label].filter(Boolean).join(' · ');
+                        const code = [row.code, row.name, row.revision_label]
+                          .filter(Boolean)
+                          .join(' · ');
                         const assignment = assignee(row);
                         const canOpen = path && canUseDocumentRoute(user, path);
                         const file = canOpen ? approvalThumbnail(row) : null;
@@ -265,7 +272,9 @@ export default function ApprovalQueue() {
                             <td data-column-label="Project">{row.project_name || '—'}</td>
                             <td data-column-label="Submitted by">{row.submitted_by_name || '—'}</td>
                             <td data-column-label="Waiting since">{fmtDate(row.since) || '—'}</td>
-                            <td className="inos-table__status" data-column-label="Status">{prettyStatus(row.status)}</td>
+                            <td className="inos-table__status" data-column-label="Status">
+                              {prettyStatus(row.status)}
+                            </td>
                             <td data-column-label="Approver">
                               {assignment || <Pill tone="warn">Unassigned</Pill>}{' '}
                               <Button

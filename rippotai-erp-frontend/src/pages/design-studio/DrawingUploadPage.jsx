@@ -125,9 +125,17 @@ export default function DrawingUploadPage({
   const [triedSubmit, setTriedSubmit] = useState(false);
   const inputRef = useRef(null);
 
-  const { data: projects = [], isError: projectsError, refetch: retryProjects } = useGetProjectsQuery({});
+  const {
+    data: projects = [],
+    isError: projectsError,
+    refetch: retryProjects,
+  } = useGetProjectsQuery({});
   const { data: users = [] } = useGetUsersQuery({});
-  const { data: typesResponse = [], isError: typesError, refetch: retryTypes } = useGetDocumentTypesQuery({ isActive: true });
+  const {
+    data: typesResponse = [],
+    isError: typesError,
+    refetch: retryTypes,
+  } = useGetDocumentTypesQuery({ isActive: true });
   const drawingTypes = (
     Array.isArray(typesResponse) ? typesResponse : typesResponse.items || typesResponse.data || []
   ).filter((type) => type.targetType === 'DRAWING');
@@ -256,7 +264,8 @@ export default function DrawingUploadPage({
         if (file.size > MAX_UPLOAD_BYTES) return oversized.push(file);
         if (presetDrawing && fresh.length)
           return skipped.push(`${file.name} (one revision at a time)`);
-        if (!ACCEPT_EXT.includes(extOf(file.name))) return skipped.push(`${file.name} (unsupported file type)`);
+        if (!ACCEPT_EXT.includes(extOf(file.name)))
+          return skipped.push(`${file.name} (unsupported file type)`);
         const kind = fileKind({ name: file.name, mime: file.type });
         fresh.push({
           key: `f${++keySeq}`,
@@ -276,9 +285,11 @@ export default function DrawingUploadPage({
         });
       });
       if (oversized.length)
-        toast.warning(oversized.length === 1
-          ? uploadSizeWarning(oversized[0])
-          : `${oversized.length} files exceed the ${MAX_UPLOAD_MB} MB limit and were skipped. Choose smaller files.`);
+        toast.warning(
+          oversized.length === 1
+            ? uploadSizeWarning(oversized[0])
+            : `${oversized.length} files exceed the ${MAX_UPLOAD_MB} MB limit and were skipped. Choose smaller files.`,
+        );
       if (skipped.length)
         toast.error(
           `Skipped ${skipped.length} file${skipped.length > 1 ? 's' : ''}: ${skipped.join(', ')}`,
@@ -449,7 +460,12 @@ export default function DrawingUploadPage({
         patch(it.key, { state: 'done', drawingId });
         ok += 1;
       } catch (e) {
-        patch(it.key, { state: 'error', error: requestErrorMessage(e, 'Could not upload this drawing. Retry from the queue.', { upload: true }) });
+        patch(it.key, {
+          state: 'error',
+          error: requestErrorMessage(e, 'Could not upload this drawing. Retry from the queue.', {
+            upload: true,
+          }),
+        });
       }
     }
     setBusy(false);
@@ -586,10 +602,20 @@ export default function DrawingUploadPage({
 
       {embedded && createDocketButton}
       {projectsError && (
-        <p role="alert">Could not load projects. <button type="button" className="underline" onClick={retryProjects}>Retry</button></p>
+        <p role="alert">
+          Could not load projects.{' '}
+          <button type="button" className="underline" onClick={retryProjects}>
+            Retry
+          </button>
+        </p>
       )}
       {typesError && (
-        <p role="alert">Could not load drawing categories. <button type="button" className="underline" onClick={retryTypes}>Retry</button></p>
+        <p role="alert">
+          Could not load drawing categories.{' '}
+          <button type="button" className="underline" onClick={retryTypes}>
+            Retry
+          </button>
+        </p>
       )}
       <div className="ds-upload">
         {/* ============================== LEFT: drop + queue + recent */}
@@ -765,7 +791,7 @@ export default function DrawingUploadPage({
                         </div>
                         <div className="ds-qrow__state">
                           {it.state === 'uploading' ? (
-                              <span style={{ fontSize: 12, color: 'var(--text-2)' }}>Uploading…</span>
+                            <span style={{ fontSize: 12, color: 'var(--text-2)' }}>Uploading…</span>
                           ) : it.state === 'done' ? (
                             <button
                               type="button"

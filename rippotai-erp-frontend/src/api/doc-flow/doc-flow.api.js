@@ -12,7 +12,7 @@ const recordTags = {
 const commandCenterReviewTypes = new Set(['payment-schedule', 'project-planner']);
 
 export const docFlowApi = baseApi
-  .enhanceEndpoints({ addTagTypes: ['DocReviews', 'DocComments', 'MyApprovals', 'ApprovalQueue'] })
+  .enhanceEndpoints({ addTagTypes: ['DocReviews', 'DocComments', 'MyApprovals', 'ApprovalQueue', 'MySubmissions'] })
   .injectEndpoints({
     endpoints: (builder) => ({
       getDocComments: builder.query({
@@ -94,6 +94,7 @@ export const docFlowApi = baseApi
             : []),
           ...(r ? ['DocumentHub', 'Leads'] : []),
           'MyApprovals',
+          'MySubmissions',
           'ApprovalQueue',
           { type: 'DocReviews', id: `meta:${entity_type}` },
           { type: 'DocReviews', id: `${entity_type}:${entity_id}` },
@@ -108,6 +109,7 @@ export const docFlowApi = baseApi
           result
             ? [
                 'MyApprovals',
+                'MySubmissions',
                 'ApprovalQueue',
                 'DocumentHub',
                 ...(commandCenterReviewTypes.has(type) ? ['CommandCenterProjectPhases', 'CommandCenterDocuments'] : []),

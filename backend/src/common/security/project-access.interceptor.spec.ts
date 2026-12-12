@@ -7,10 +7,24 @@ import { projectAccessContext } from './project-access';
 
 describe('project access requests', () => {
   const user = { id: 'staff', permissions: ['projects:read'] };
-  const context = (path: string, params: Record<string, string> = {}) => ({
+  const context = (path: string, params: Record<string, string> = {}, roleName = 'STAFF') => ({
     getType: () => 'http',
-    switchToHttp: () => ({ getRequest: () => ({ user, route: { path }, params }) }),
+    switchToHttp: () => ({ getRequest: () => ({ user: { ...user, roleName }, route: { path }, params }) }),
   }) as unknown as ExecutionContext;
+
+  it.each(['SUPERADMIN', 'ADMIN', 'PRINCIPAL_ARCHITECT'])(
+    'ignores existing project restrictions for %s',
+    async (roleName) => {
+      const query = jest.fn().mockResolvedValue([{ project_id: 'private', client_id: null }]);
+      const service = new ProjectAccessInterceptor({ query } as unknown as Sequelize);
+      const response = await service.intercept(
+        context('/api/v1/projects/:id/document-hub', { id: 'private' }, roleName),
+        { handle: () => of(projectAccessContext.getStore()) },
+      );
+      await expect(lastValueFrom(response)).resolves.toBeUndefined();
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 
   it('blocks direct project routes before their handler runs', async () => {
     const service = new ProjectAccessInterceptor({

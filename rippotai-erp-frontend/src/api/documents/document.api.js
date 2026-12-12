@@ -4,6 +4,9 @@ export const documentUploadTags = [
   'Document',
   'DocumentHub',
   'DocReviews',
+  'MyApprovals',
+  'MySubmissions',
+  'ApprovalQueue',
   'Leads',
   'DocumentRequirement',
   'DocumentDashboard',
@@ -385,6 +388,10 @@ export const documentApi = baseApi
         invalidatesTags: (result, error, { documentId }) => [
           'Document',
           'DocumentAttachment',
+          'DocReviews',
+          'MyApprovals',
+          'MySubmissions',
+          'ApprovalQueue',
           'ProjectDocumentPhase',
           {
             type: 'Document',
@@ -431,6 +438,10 @@ export const documentApi = baseApi
         invalidatesTags: (result, error, { documentId }) => [
           'Document',
           'DocumentAttachment',
+          'DocReviews',
+          'MyApprovals',
+          'MySubmissions',
+          'ApprovalQueue',
           'ProjectDocumentPhase',
           {
             type: 'Document',

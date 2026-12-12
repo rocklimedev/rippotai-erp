@@ -23,7 +23,7 @@ describe('BOQ workflow authorization', () => {
     getOrThrow: jest.fn().mockResolvedValue(boq),
     findOne: jest.fn().mockResolvedValue({ id: 'boq' }),
     activity: { log: jest.fn() },
-    sequelize: { transaction: (callback: (tx: object) => unknown) => callback(transaction) },
+    sequelize: { query: jest.fn(), transaction: (callback: (tx: object) => unknown) => callback(transaction) },
   });
 
   beforeAll(async () => {
@@ -96,8 +96,14 @@ describe('BOQ workflow authorization', () => {
               }
             : { updated_by: 'actor', status: BoqStatus.AWAITING_APPROVAL },
         ),
-        ...(route === 'approve' ? [{ transaction }] : []),
+        { transaction },
       );
+      if (route === 'submit-for-approval') {
+        expect(service.sequelize.query).toHaveBeenCalledWith(
+          expect.stringContaining('INSERT INTO document_approval_submissions'),
+          { replacements: { userId: 'actor', type: 'boq', id: 'boq' }, transaction },
+        );
+      }
       expect(service.activity.log).toHaveBeenCalledWith(
         expect.objectContaining({ user_id: 'actor' }),
       );

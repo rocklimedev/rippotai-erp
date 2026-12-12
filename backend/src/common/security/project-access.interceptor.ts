@@ -19,6 +19,7 @@ import {
   assertClientAccess,
   assertProjectAccess,
   excludeRestrictedIds,
+  isProjectAccessExempt,
   projectAccessContext,
   protectedProjectRoleSql,
 } from './project-access';
@@ -72,7 +73,11 @@ export class ProjectAccessInterceptor
     if (context.getType() !== 'http') return next.handle();
     const request = context.switchToHttp().getRequest();
     const userId = request.user?.id;
-    if (!userId || !Array.isArray(request.user.permissions))
+    if (
+      !userId ||
+      !Array.isArray(request.user.permissions) ||
+      isProjectAccessExempt(request.user.roleName)
+    )
       return next.handle();
 
     const rows = await this.db.query<{

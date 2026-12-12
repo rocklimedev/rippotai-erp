@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 
 import { WorkOrdersService } from '../services/work-orders.service';
@@ -91,8 +92,9 @@ export class WorkOrdersController {
   updateStatus(
     @Param('id') id: string,
     @Body('status') status: WorkOrderStatus,
+    @Req() req: any,
   ) {
-    return this.workOrdersService.updateStatus(id, status);
+    return this.workOrdersService.updateStatus(id, status, req.user?.id);
   }
 
   // ============================================================

@@ -6,8 +6,8 @@ import { ApprovalPolicyService } from './approval-policy.service';
 import { DocFlowService } from './doc-flow.service';
 import { docType } from './doc-registry';
 
-const alice = { id: 'alice', roleId: 'lead' };
-const bob = { id: 'bob', roleId: 'lead' };
+const alice = { id: 'alice', roleId: 'lead', roleName: 'PRINCIPAL_ARCHITECT' };
+const bob = { id: 'bob', roleId: 'lead', roleName: 'PRINCIPAL_ARCHITECT' };
 const admin = { id: 'admin', roleId: 'admin', roleName: 'ADMIN' };
 
 describe('approval assignments', () => {
@@ -49,6 +49,45 @@ describe('approval assignments', () => {
     await expect(
       policy.mayDecide({ ...alice, roleId: 'other' }, 'boq'),
     ).resolves.toBe(false);
+  });
+
+  it.each(['ADMIN', 'SUPERADMIN', 'PRINCIPAL_ARCHITECT', 'DEVELOPER'])(
+    'allows an assigned %s to approve a drawing',
+    async (roleName) => {
+      query.mockResolvedValue([{ role_id: alice.roleId, user_id: alice.id }]);
+      await expect(guard.canActivate(context('DrawingsController', 'documents:approve', { ...alice, roleName })))
+        .resolves.toBe(true);
+    },
+  );
+
+  it.each(['document', 'drawing'])('lets staff submit a %s but blocks decisions even with a legacy assignment', async (type) => {
+    const staff = { ...alice, roleName: 'ARCHITECT' };
+    query.mockClear().mockResolvedValue([{ role_id: staff.roleId, user_id: staff.id }]);
+    await expect(policy.assertDecision(staff, type, 'record')).rejects.toThrow('assigned approver');
+    expect(query).not.toHaveBeenCalled();
+
+    const recordQuery = jest.fn().mockResolvedValue([{ id: 'record', status: 'draft' }]);
+    const flow = new DocFlowService(
+      { query: recordQuery, transaction: (run) => run({}) } as unknown as Sequelize,
+      null!, policy, null!, null!, null!,
+    );
+    jest.spyOn(flow, 'levelOf').mockResolvedValue('edit');
+    await expect(flow.canReview(staff, docType(type)!, 'record')).resolves.toBe(false);
+    await expect(flow.submitForReview(staff, type, 'record')).resolves.toEqual({ submitted: true });
+    expect(recordQuery).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO document_approval_requests'),
+      expect.objectContaining({ replacements: expect.objectContaining({ type, id: 'record', userId: staff.id }) }));
+    recordQuery.mockClear().mockResolvedValueOnce([{ id: 'record', status: 'draft' }])
+      .mockResolvedValueOnce([{ state: 'pending' }]);
+    await expect(flow.submitForReview(staff, type, 'record')).resolves.toEqual({ submitted: false, alreadyPending: true });
+    expect(recordQuery).toHaveBeenCalledTimes(2);
+
+    recordQuery.mockResolvedValueOnce([{ id: 'record', status: 'draft' }])
+      .mockResolvedValueOnce([{ state: 'resubmit' }]);
+    await expect(flow.submitForReview(staff, type, 'record')).resolves.toEqual({ submitted: true });
+    expect(recordQuery).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO document_approval_requests'),
+      expect.objectContaining({ replacements: expect.objectContaining({ resubmitting: true }) }));
+    expect(recordQuery).toHaveBeenLastCalledWith(expect.stringContaining('INSERT INTO document_approval_submissions'),
+      expect.objectContaining({ replacements: { type, id: 'record', userId: staff.id }, transaction: expect.any(Object) }));
   });
 
   it('guards legacy approval actions and approval through a status update', async () => {

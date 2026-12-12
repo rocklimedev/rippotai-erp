@@ -9,6 +9,18 @@ export interface ProjectAccess {
 
 export const projectAccessContext = new AsyncLocalStorage<ProjectAccess>();
 
+export const PROJECT_ACCESS_EXEMPT_ROLES: readonly string[] = [
+  'SUPERADMIN',
+  'ADMIN',
+  'PRINCIPAL_ARCHITECT',
+];
+
+export function isProjectAccessExempt(roleName?: string | null) {
+  return PROJECT_ACCESS_EXEMPT_ROLES.includes(
+    roleName?.trim().toUpperCase() ?? '',
+  );
+}
+
 // REGEXP is available on MySQL and Percona Server 5.7.
 export const protectedProjectRoleSql =
   "LOWER(tm.role_label) REGEXP '^[[:space:]]*(project[[:space:]]+lead|principal[[:space:]]+architect)[[:space:]]*$'";
