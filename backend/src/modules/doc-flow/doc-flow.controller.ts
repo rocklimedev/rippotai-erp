@@ -11,6 +11,8 @@ import {
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { DocFlowService } from './doc-flow.service';
 import { RecordContextService } from './record-context.service';
+import { ApprovalsService } from './approvals.service';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 
 // Every staff role holds documents:read; the service additionally enforces
 // the document type's own access part and configured approver assignment.
@@ -19,7 +21,14 @@ export class DocumentReviewsController {
   constructor(
     private readonly flow: DocFlowService,
     private readonly records: RecordContextService,
+    private readonly approvals: ApprovalsService,
   ) {}
+
+  @RequirePermission('documents:read')
+  @Get('submissions')
+  submissions(@Req() { user }: { user: CurrentUserPayload }) {
+    return this.approvals.submissions(user);
+  }
 
   @RequirePermission('documents:read')
   @Get('comments/:type/:id')

@@ -80,6 +80,7 @@ export const materialProcurementApi = baseApi.injectEndpoints({
         method: 'POST',
       }),
       invalidatesTags: (result, error, id) => [
+        'MySubmissions',
         'MaterialProcurement',
         {
           type: 'MaterialProcurement',

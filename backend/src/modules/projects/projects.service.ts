@@ -1,10 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { EXECUTION_PHASE, executionWorkFor } from './execution-work';
-import { col, fn, Op, QueryTypes, Transaction, where, WhereOptions } from 'sequelize';
+import {
+  col,
+  fn,
+  Op,
+  QueryTypes,
+  Transaction,
+  where,
+  WhereOptions,
+} from 'sequelize';
 import { ConflictException } from '@nestjs/common';
 import { Project } from './models/projects.model';
 import { normalizeGoogleMapsUrl } from '@/common/google-maps-url';
+import {
+  isProjectAccessExempt,
+  PROJECT_ACCESS_EXEMPT_ROLES,
+} from '@/common/security/project-access';
 import {
   CreateProjectDto,
   CreateProjectTeamMemberDto,
@@ -180,7 +192,10 @@ export class ProjectsService {
         attributes: ['id', 'name'],
         where,
         paranoid: !filters.includeDeleted,
-        order: [['name', 'ASC'], ['id', 'ASC']],
+        order: [
+          ['name', 'ASC'],
+          ['id', 'ASC'],
+        ],
       });
     }
 
@@ -370,7 +385,6 @@ export class ProjectsService {
       user,
       dto,
     );
-
 
     return project;
   }
@@ -563,23 +577,45 @@ export class ProjectsService {
 
   async getUserAccess(projectId: string) {
     await this.findOne(projectId);
-    const rows = await this.projectModel.sequelize!.query<{ user_id: string; allowed: number }>(
-      'SELECT user_id, allowed FROM project_user_restrictions WHERE project_id = :projectId',
-      { replacements: { projectId }, type: QueryTypes.SELECT },
+    const rows = await this.projectModel.sequelize!.query<{
+      user_id: string;
+      allowed: number;
+    }>(
+      `SELECT restriction.user_id,
+              CASE WHEN UPPER(TRIM(account_role.name)) IN (:exemptRoles) THEN 1 ELSE restriction.allowed END AS allowed
+         FROM project_user_restrictions restriction
+         JOIN users account ON account.id = restriction.user_id
+         LEFT JOIN roles account_role ON account_role.id = account.role_id
+        WHERE restriction.project_id = :projectId`,
+      {
+        replacements: { projectId, exemptRoles: PROJECT_ACCESS_EXEMPT_ROLES },
+        type: QueryTypes.SELECT,
+      },
     );
-    return rows.map(({ user_id, allowed }) => ({ user_id, allowed: Boolean(allowed) }));
+    return rows.map(({ user_id, allowed }) => ({
+      user_id,
+      allowed: Boolean(allowed),
+    }));
   }
 
   async setUserAccess(projectId: string, userId: string, allowed: boolean) {
     const db = this.projectModel.sequelize!;
     await db.transaction(async (transaction) => {
       await this.lockProjectTeam(projectId, transaction);
-      const person = await this.userModel.findByPk(userId, { include: [Role], transaction });
+      const person = await this.userModel.findByPk(userId, {
+        include: [Role],
+        transaction,
+      });
       if (!person || person.role?.name?.toUpperCase() === 'CLIENT') {
         throw new NotFoundException('Staff user not found');
       }
 
       if (!allowed) {
+        if (isProjectAccessExempt(person.role?.name))
+          throw new ConflictException(
+            'This staff role cannot be restricted from projects.',
+          );
+
         const assignments = await this.teamMemberModel.findAll({
           where: {
             owner_type: TeamMemberOwnerType.PROJECT,
@@ -591,8 +627,11 @@ export class ProjectsService {
         for (const assignment of assignments) {
           const role = normalizeRole(assignment.role_label);
           if (role === 'project lead' || role === 'principal architect') {
-            const label = role === 'project lead' ? 'Project Lead' : 'Principal Architect';
-            throw new ConflictException(`Cannot restrict this user because they are a ${label} on this project.`);
+            const label =
+              role === 'project lead' ? 'Project Lead' : 'Principal Architect';
+            throw new ConflictException(
+              `Cannot restrict this user because they are a ${label} on this project.`,
+            );
           }
         }
       }
@@ -600,7 +639,10 @@ export class ProjectsService {
       await db.query(
         `INSERT INTO project_user_restrictions (project_id, user_id, allowed)
          VALUES (:projectId, :userId, :allowed) ON DUPLICATE KEY UPDATE allowed = :allowed`,
-        { replacements: { projectId, userId, allowed: Number(allowed) }, transaction },
+        {
+          replacements: { projectId, userId, allowed: Number(allowed) },
+          transaction,
+        },
       );
     });
   }

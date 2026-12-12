@@ -16,7 +16,9 @@ import { PROJECT_FINANCIAL_VALUES_PERMISSION } from '@/common/security/project-f
 import { BriefPdfService } from '../brief/brief-pdf.service';
 import { CdnService } from '../cdn/cdn.service';
 import { NasService, projectArchiveRoot } from '../cdn/nas.service';
+import { PaymentSchedulePdfService } from '../payments/payment-schedule-pdf.service';
 import { PlanOfActionPdfService } from '../plan-of-action/plan-of-action-pdf.service';
+import { SiteReccePdfService } from '../reki/reki-pdf.service';
 import { ScopeOfWorkPdfService } from '../scope-of-work/scope-of-work-pdf.service';
 import { libraryFolder, otherLibraryFolders } from './library-folders';
 import { buildFileTypes, isBuildFileKind } from './build-project-files';
@@ -58,6 +60,8 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     private readonly briefs: BriefPdfService,
     private readonly scopes: ScopeOfWorkPdfService,
     private readonly plans: PlanOfActionPdfService,
+    private readonly recces: SiteReccePdfService,
+    private readonly payments: PaymentSchedulePdfService,
   ) {}
 
   onModuleInit() {
@@ -125,12 +129,16 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     }
     if (
       file.kind === 'brief' ||
+      file.kind === 'recce' ||
       file.kind === 'scope' ||
+      file.kind === 'payment' ||
       file.kind === 'plan'
     ) {
       const generator = {
         brief: this.briefs,
+        recce: this.recces,
         scope: this.scopes,
+        payment: this.payments,
         plan: this.plans,
       };
       const pdf = await generator[file.kind].export(file.id, {

@@ -34,6 +34,7 @@ const WRITE_TYPES: Record<string, string> = {
 
 const DECISION_STATES = new Set([
   'APPROVED',
+  'FOR CONSTRUCTION',
   'SIGNED_OFF',
   'PUBLISHED',
   'ACCEPTED',

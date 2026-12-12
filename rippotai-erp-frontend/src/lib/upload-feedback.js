@@ -16,15 +16,16 @@ export function requestErrorMessage(error, fallback, { upload = false } = {}) {
   if (status === 403) return 'You do not have permission to perform this action.';
   if (error?.status === 'FETCH_ERROR' || error?.message === 'Failed to fetch')
     return 'Could not reach the server. Check your connection and try again.';
-  if (error?.status === 'TIMEOUT_ERROR')
-    return 'The request timed out. Try again.';
+  if (error?.status === 'TIMEOUT_ERROR') return 'The request timed out. Try again.';
 
   for (const value of [error?.data?.message, error?.data?.detail, error?.message]) {
     const messages = Array.isArray(value) ? value : [value];
     const message = messages
       .filter((item) => typeof item === 'string')
       .map((item) => item.trim())
-      .filter((item) => item && !/^(internal server error|something went wrong|error)\.?$/i.test(item))
+      .filter(
+        (item) => item && !/^(internal server error|something went wrong|error)\.?$/i.test(item),
+      )
       .join(' ');
     if (message) return message;
   }

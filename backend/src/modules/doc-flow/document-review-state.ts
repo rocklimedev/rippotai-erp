@@ -1,5 +1,9 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { approvalText } from './approval-sql';
+import {
+  currentFileApproval,
+  isFileApprovalType,
+} from './file-approval-request';
 import { COMMAND_CENTER_REVIEW_TYPES, type DocType } from './doc-registry';
 
 const q = (name: string) => `\`${name}\``;
@@ -77,15 +81,22 @@ export async function loadDocumentReviewStates(
       by: r.user_name,
     };
     e.state = currentReviewState(
-      COMMAND_CENTER_REVIEW_TYPES.has(type) ? { ...r, current_version: e.snapshotVersion } : r,
+      COMMAND_CENTER_REVIEW_TYPES.has(type)
+        ? { ...r, current_version: e.snapshotVersion }
+        : r,
       e.savedAt,
     );
   }
-  const pending = await sequelize.query<{ entity_id: string }>(
-    `SELECT a.entity_id FROM document_approval_requests a
+  const fileRequest = isFileApprovalType(type);
+  const pending = await sequelize.query<{
+    entity_id: string;
+    state: 'pending' | 'resubmit';
+  }>(
+    `SELECT a.entity_id, ${fileRequest ? `IF(${currentFileApproval}, 'pending', 'resubmit')` : "'pending'"} AS state
+     FROM document_approval_requests a
      JOIN ${q(d.table)} t ON ${approvalText('t.id')} = ${approvalText('a.entity_id')}
      WHERE a.entity_type = :type ${ids?.length ? 'AND a.entity_id IN (:ids)' : ''}
-       AND (${approvalText('a.source_status')} <=> ${approvalText(d.statusCol ? `t.${q(d.statusCol)}` : 'NULL')})
+       ${fileRequest ? '' : `AND (${approvalText('a.source_status')} <=> ${approvalText(d.statusCol ? `t.${q(d.statusCol)}` : 'NULL')})`}
        ${
          scope && restrictedProjects.length
            ? `AND (t.${q(scope)} IS NULL OR t.${q(scope)} NOT IN (:restrictedProjects))`
@@ -93,7 +104,7 @@ export async function loadDocumentReviewStates(
        }`,
     { replacements, type: QueryTypes.SELECT },
   );
-  for (const request of pending) entry(request.entity_id).state = 'pending';
+  for (const request of pending) entry(request.entity_id).state = request.state;
   return out;
 }
 

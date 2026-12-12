@@ -66,6 +66,9 @@ export function ReviewMenu({
     { skip: (!open && !action) || !type || !id, refetchOnMountOrArgChange: true },
   );
   const mayReview = !readOnly && !isFetching && !isError && exact?.canReview === true;
+  const tracksSubmission = type === 'document' || type === 'drawing';
+  const submissionState = exact?.submissionState;
+  const maySubmit = !readOnly && (canSubmit ?? (tracksSubmission && exact?.canSubmit));
   const decisions = type === 'drawing' ? [{ key: 'choose', label: 'Give review', icon: MessageSquare }] : REVIEW_ACTIONS;
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
@@ -111,24 +114,27 @@ export function ReviewMenu({
       {open &&
         createPortal(
           <div className="dl-menu" role="menu" style={pos} ref={menu}>
-            {canSubmit && !readOnly && (
+            {maySubmit && (
               <button
                 type="button"
                 role="menuitem"
                 className="dl-menu__item"
-                disabled={submitting}
+                disabled={submitting || submissionState === 'pending' || (tracksSubmission && (isFetching || !exact))}
                 onClick={async () => {
                   try {
-                    await submit({ type, id }).unwrap();
+                    const result = await submit({ type, id }).unwrap();
                     setOpen(false);
-                    toast.success('Submitted for approval');
+                    if (result.alreadyPending) toast.info('This version is already pending approval');
+                    else toast.success(submissionState === 'resubmit' ? 'Updated version sent for approval' : 'Submitted for approval');
                     onDone?.();
                   } catch (error) {
                     toast.error(error?.data?.message || 'Could not submit for approval');
                   }
                 }}
               >
-                Submit for approval
+                {submissionState === 'pending' ? 'Already pending approval'
+                  : submissionState === 'resubmit' ? 'Send updated version for approval'
+                    : 'Submit for approval'}
               </button>
             )}
             {mayReview &&
@@ -147,7 +153,7 @@ export function ReviewMenu({
                   {a.label}
                 </button>
               ))}
-            {((canSubmit && !readOnly) || mayReview) && <div className="dl-menu__sep" />}
+            {(maySubmit || mayReview) && <div className="dl-menu__sep" />}
             <button
               type="button"
               role="menuitem"

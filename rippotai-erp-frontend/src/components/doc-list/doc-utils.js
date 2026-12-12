@@ -44,6 +44,7 @@ export const REVIEW_ACTIONS = [
 
 export const REVIEW_STATE = {
   pending: { label: 'Pending approval', tone: 'warn' },
+  resubmit: { label: 'Updated · Send for approval again', tone: 'warn' },
   approve: { label: 'Approved', tone: 'ok' },
   revise: { label: 'Revision requested', tone: 'warn' },
   reject: { label: 'Rejected', tone: 'bad' },

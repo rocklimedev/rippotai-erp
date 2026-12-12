@@ -43,7 +43,10 @@ const fmtRange = (b) =>
 
 /** Fetch (browser) or accept (tests) the template bytes and load them. */
 export async function loadXlsxTemplate(source) {
-  const buffer = typeof source === 'string' ? await (await requestResponse(source, { anonymous: true })).arrayBuffer() : source;
+  const buffer =
+    typeof source === 'string'
+      ? await (await requestResponse(source, { anonymous: true })).arrayBuffer()
+      : source;
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer);
   await restoreTemplateFidelity(workbook, buffer);
@@ -322,7 +325,7 @@ export async function writeXlsx(wb) {
         const size = cell.font?.size ?? 11;
         const exportSize = size + 2;
         cell.style = { ...cell.style, font: { ...cell.font, size: exportSize } };
-        lineHeightRatio = Math.max(lineHeightRatio, (exportSize) / size);
+        lineHeightRatio = Math.max(lineHeightRatio, exportSize / size);
       });
       if (lineHeightRatio > 1) {
         row.height = (row.height ?? ws.properties.defaultRowHeight) * lineHeightRatio;

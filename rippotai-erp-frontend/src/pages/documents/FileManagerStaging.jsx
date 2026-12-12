@@ -11,14 +11,12 @@ const labels = {
   queued: 'Queued',
   pending: 'Waiting to queue',
   retry: 'Needs retry',
-  manual: 'Manual upload available',
   blocked: 'Blocked',
   uploaded: 'Uploaded',
 };
-const needsAttention = new Set(['retry', 'manual', 'blocked']);
+const needsAttention = new Set(['retry', 'blocked']);
 const statusDetails = {
   retry: 'Transfer failed or stalled. You can queue it again.',
-  manual: 'This file can be sent to NAS manually.',
 };
 
 export function SelectFiles({ label, checked, mixed, disabled, onChange }) {

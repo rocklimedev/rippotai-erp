@@ -18,6 +18,10 @@ import { CreateDrawingDto } from './dto/create-drawing.dto';
 import { UpdateDrawingDto } from './dto/update-drawing.dto';
 import { CreateDrawingRevisionDto } from './dto/create-drawing-revision.dto';
 import { CdnService } from '../cdn/cdn.service';
+import {
+  assertFileApprovalCurrent,
+  markFileApprovalChanged,
+} from '../doc-flow/file-approval-request';
 import { GateEngineService } from '../gates/gate-engine.service';
 import { projectDownloadName } from '@/common/download-name';
 import { validateProjectFloor } from '../projects/project-floor';
@@ -150,22 +154,32 @@ export class DrawingsService {
           );
         }
         await this.updateDrawingDetails(drawing, details, transaction);
-        await latest.update(
-          { issueDate: revisionIssueDate.issueDate },
-          { transaction },
-        );
+        if (latest.issueDate !== revisionIssueDate.issueDate) {
+          await latest.update(
+            { issueDate: revisionIssueDate.issueDate },
+            { transaction },
+          );
+          await markFileApprovalChanged(
+            this.drawingModel.sequelize!,
+            'drawing',
+            id,
+            transaction,
+          );
+        }
         return this.findOne(id, transaction);
       });
     }
 
-    const drawing = await this.findOne(id);
-    return this.updateDrawingDetails(drawing, details);
+    return this.drawingModel.sequelize!.transaction(async (transaction) => {
+      const drawing = await this.findOne(id, transaction);
+      return this.updateDrawingDetails(drawing, details, transaction);
+    });
   }
 
   private async updateDrawingDetails(
     drawing: Drawing,
     dto: Omit<UpdateDrawingDto, 'revisionIssueDate'>,
-    transaction?: Transaction,
+    transaction: Transaction,
   ): Promise<Drawing> {
     const floorId = dto.floorId === undefined ? drawing.floorId : dto.floorId;
     if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
@@ -173,7 +187,16 @@ export class DrawingsService {
     }
 
     try {
-      return await drawing.update({ ...dto }, { transaction });
+      const db = this.drawingModel.sequelize!;
+      const values = Object.fromEntries(
+        Object.entries(dto).filter(([, value]) => value !== undefined),
+      );
+      drawing.set(values);
+      if (drawing.changed()) {
+        await drawing.save({ transaction });
+        await markFileApprovalChanged(db, 'drawing', drawing.id, transaction);
+      }
+      return drawing;
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
         throw new ConflictException(
@@ -228,6 +251,12 @@ export class DrawingsService {
     expectedRevisionId?: string,
   ) {
     const drawing = await this.findOne(id, transaction);
+    await assertFileApprovalCurrent(
+      this.drawingModel.sequelize!,
+      'drawing',
+      id,
+      transaction,
+    );
     if (drawing.status === 'Superseded')
       throw new BadRequestException('Superseded drawings cannot be reviewed');
     const revision = await this.revisionModel.findOne({
@@ -468,9 +497,11 @@ export class DrawingsService {
             },
             { transaction },
           );
-          await this.drawingModel.sequelize!.query(
-            "DELETE FROM document_approval_requests WHERE entity_type = 'drawing' AND entity_id = :drawingId",
-            { replacements: { drawingId }, transaction },
+          await markFileApprovalChanged(
+            this.drawingModel.sequelize!,
+            'drawing',
+            drawingId,
+            transaction,
           );
           if (drawing.requirementId) {
             const requirement = await this.requirementModel.findByPk(

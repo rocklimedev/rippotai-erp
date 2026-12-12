@@ -107,14 +107,14 @@ describe('Project file manager', () => {
     process.env.NAS_PROJECT_FILES_ENABLED = 'true';
     try {
       const actor = { ...user, permissions: ['inventory:read', 'settings:update'] };
-      const file = { id: project, kind: 'site-inventory', sourceId: project, storageFilename: 'generated-xlsx:1:100' };
+      const file = { id: project, kind: 'site-inventory', sourceId: project, storageFilename: 'generated-xlsx:1:100', archiveReady: 1 };
       query.mockResolvedValueOnce([file]).mockResolvedValueOnce([]);
       await expect(controller.archive(project, file.kind, project, { user: actor })).resolves.toEqual({ queued: true });
       expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining('f.project_id = :projectId'), expect.objectContaining({
         replacements: { projectId: project, kind: file.kind, id: project, typeIds: ['build-site-inventory'] },
       }));
       expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("'queued'"), {
-        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/), manual: true },
+        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/) },
       });
 
       await expect(controller.archive(project, file.kind, project, { user })).rejects.toMatchObject({ status: 403 });
@@ -223,12 +223,26 @@ describe('Project file manager', () => {
       await expect(controller.archive(project, 'document', file.id, { user: manager }))
         .resolves.toEqual({ queued: true });
       expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("state = 'retry'"), {
-        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/), manual: false },
+        replacements: { key: expect.stringMatching(/^[0-9a-f]{64}$/) },
       });
       query.mockResolvedValueOnce([{ ...file, archiveReady: 0 }]);
       await expect(controller.archive(project, 'document', file.id, { user: manager }))
         .rejects.toMatchObject({ status: 409 });
       expect(query).toHaveBeenCalledTimes(3);
+    });
+
+    it('hides the upload action and rejects direct queueing for a comparison in review', async () => {
+      const actor = { ...manager, permissions: [...manager.permissions, 'vendor-rate-comparisons:read'] };
+      const comparison = { ...file, kind: 'vendor-rate-comparison', typeId: 'build-vendor-rate-comparison', archiveReady: 0 };
+      query.mockResolvedValue([comparison]);
+
+      const folders = await controller.list(project, { user: actor });
+      expect(folders.find(({ id }) => id === comparison.typeId)?.files).toEqual([
+        expect.objectContaining({ canQueueNas: false, nasStatus: null }),
+      ]);
+      await expect(controller.archive(project, 'vendor-rate-comparison', file.id, { user: actor }))
+        .rejects.toMatchObject({ status: 409 });
+      expect(query).toHaveBeenCalledTimes(2);
     });
   });
 });

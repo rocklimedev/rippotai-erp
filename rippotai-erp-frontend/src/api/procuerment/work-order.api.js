@@ -63,7 +63,7 @@ export const workOrdersApi = baseApi.injectEndpoints({
           status,
         },
       }),
-      invalidatesTags: ['WorkOrders'],
+      invalidatesTags: ['WorkOrders', 'MySubmissions'],
     }),
 
     // =========================================================

@@ -3,7 +3,7 @@ import { baseApi } from '../../store/baseApi';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 
 export const approvalsApi = baseApi
-  .enhanceEndpoints({ addTagTypes: ['MyApprovals', 'ApprovalQueue'] })
+  .enhanceEndpoints({ addTagTypes: ['MyApprovals', 'ApprovalQueue', 'MySubmissions'] })
   .injectEndpoints({
     endpoints: (builder) => ({
       getMyApprovals: builder.query({
@@ -13,6 +13,10 @@ export const approvalsApi = baseApi
       getMyApprovalsCount: builder.query({
         query: () => ({ url: '/document-reviews/pending/count' }),
         providesTags: [{ type: 'MyApprovals', id: 'count' }],
+      }),
+      getMySubmissions: builder.query({
+        query: () => ({ url: '/document-reviews/submissions' }),
+        providesTags: ['MySubmissions'],
       }),
       getApprovalQueue: builder.query({
         query: () => '/approval-queue',
@@ -32,6 +36,7 @@ export const approvalsApi = baseApi
 export const {
   useGetMyApprovalsQuery,
   useGetMyApprovalsCountQuery,
+  useGetMySubmissionsQuery,
   useGetApprovalQueueQuery,
   useSetApprovalRuleMutation,
 } = approvalsApi;

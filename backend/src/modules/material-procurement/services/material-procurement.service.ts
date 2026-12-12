@@ -20,6 +20,7 @@ import { UpdateMaterialProcurementDto } from '../dto/update-material-procurement
 
 import { MaterialMaster } from '../models/material-master.model';
 import { Unit } from '@/modules/metas/models/unit.model';
+import { recordNativeSubmission } from '../../doc-flow/record-native-submission';
 
 @Injectable()
 export class MaterialProcurementService {
@@ -242,15 +243,12 @@ export class MaterialProcurementService {
   // SUBMIT
   // ============================================================
 
-  async submit(id: string) {
-    const procurement = await this.procurementModel.findByPk(id);
-
-    if (!procurement) {
-      throw new NotFoundException(`Material procurement ${id} not found`);
-    }
-
-    await procurement.update({
-      status: MaterialProcurementStatus.SUBMITTED,
+  async submit(id: string, userId: string) {
+    await this.sequelize.transaction(async (transaction) => {
+      const procurement = await this.procurementModel.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!procurement) throw new NotFoundException(`Material procurement ${id} not found`);
+      await procurement.update({ status: MaterialProcurementStatus.SUBMITTED }, { transaction });
+      await recordNativeSubmission(this.sequelize, 'procurement-sheet', id, userId, transaction);
     });
 
     return this.findOne(id);

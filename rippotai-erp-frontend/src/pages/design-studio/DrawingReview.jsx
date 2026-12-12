@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Maximize, Minimize, Pencil, Redo2, RotateCw, Scan, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  Hand,
+  Maximize,
+  Minimize,
+  Pencil,
+  Redo2,
+  RotateCw,
+  Scan,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { useAddDrawingRevisionMutation } from '@/api/documents/drawing.api';
 import { Button } from '@/components/inos';
 import PdfPreview from '@/components/print-document/PdfPreview';
@@ -9,7 +20,17 @@ import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, requestErrorMessage } from '@/lib/uplo
 import RecordComments from '@/components/record-context/RecordComments';
 import { imageWithRedlines, pdfWithRedlines } from './save-drawing-redlines';
 
-export default function DrawingReview({ drawingId, revisionId, kind, bytes, url, title, isLatest, onSaved, recordType }) {
+export default function DrawingReview({
+  drawingId,
+  revisionId,
+  kind,
+  bytes,
+  url,
+  title,
+  isLatest,
+  onSaved,
+  recordType,
+}) {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [imageRatio, setImageRatio] = useState(null);
@@ -59,14 +80,22 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
       const render = kind === 'pdf' ? pdfWithRedlines : imageWithRedlines;
       const file = await render(bytes, strokes, title || 'Drawing');
       if (file.size > MAX_UPLOAD_BYTES) {
-        toast.warning(`The marked-up drawing exceeds ${MAX_UPLOAD_MB} MB. Your redlines are still in the draft.`);
+        toast.warning(
+          `The marked-up drawing exceeds ${MAX_UPLOAD_MB} MB. Your redlines are still in the draft.`,
+        );
         return;
       }
-      const revision = await addRevision({ id: drawingId, data: { baseRevisionId: revisionId }, file }).unwrap();
+      const revision = await addRevision({
+        id: drawingId,
+        data: { baseRevisionId: revisionId },
+        file,
+      }).unwrap();
       toast.success('Redlines saved. Use Review in the status bar to give an approval decision.');
       onSaved(revision.id);
     } catch (failure) {
-      toast.error(`${requestErrorMessage(failure, 'Could not save redlines.', { upload: true })} Your draft is still here.`);
+      toast.error(
+        `${requestErrorMessage(failure, 'Could not save redlines.', { upload: true })} Your draft is still here.`,
+      );
     } finally {
       setSaving(false);
     }
@@ -74,7 +103,9 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
 
   function fit() {
     setZoom(1);
-    viewer.current.querySelector('.pdf-preview, .ds-review-image-scroll')?.scrollTo({ top: 0, left: 0 });
+    viewer.current
+      .querySelector('.pdf-preview, .ds-review-image-scroll')
+      ?.scrollTo({ top: 0, left: 0 });
   }
 
   function point(event) {
@@ -102,16 +133,25 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
           if (!marking || saving || active.current || event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           const start = point(event);
-          active.current = { page, pointer: event.pointerId, points: `${start} ${start}`, last: start };
+          active.current = {
+            page,
+            pointer: event.pointerId,
+            points: `${start} ${start}`,
+            last: start,
+          };
           setDraft(active.current);
         }}
         onPointerMove={(event) => {
           if (active.current?.pointer !== event.pointerId) return;
           const next = point(event);
           if (next === active.current.last) return;
-          const points = active.current.points.length > 12000
-            ? active.current.points.split(' ').filter((_point, index) => index % 2 === 0).join(' ')
-            : active.current.points;
+          const points =
+            active.current.points.length > 12000
+              ? active.current.points
+                  .split(' ')
+                  .filter((_point, index) => index % 2 === 0)
+                  .join(' ')
+              : active.current.points;
           active.current = { ...active.current, points: `${points} ${next}`, last: next };
           setDraft(active.current);
         }}
@@ -130,9 +170,11 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
         }}
       >
         <g transform={`rotate(${rotation} 500 500)`}>
-          {strokes.filter((stroke) => stroke.page === page).map((stroke, index) => (
-            <polyline key={index} points={stroke.points} />
-          ))}
+          {strokes
+            .filter((stroke) => stroke.page === page)
+            .map((stroke, index) => (
+              <polyline key={index} points={stroke.points} />
+            ))}
           {draft?.page === page && <polyline points={draft.points} />}
         </g>
       </svg>
@@ -140,7 +182,10 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
   }
 
   return (
-    <div ref={viewer} className={`ds-review ds-review--interactive${expanded ? ' ds-review--expanded' : ''}`}>
+    <div
+      ref={viewer}
+      className={`ds-review ds-review--interactive${expanded ? ' ds-review--expanded' : ''}`}
+    >
       <div
         className={`ds-review-stage${marking ? '' : ' ds-review-stage--pan'}`}
         onPointerDown={(event) => {
@@ -148,31 +193,57 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
           const region = event.target.closest('.pdf-preview, .ds-review-image-scroll');
           if (!region || event.target === region) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          pan.current = { region, x: event.clientX, y: event.clientY, left: region.scrollLeft, top: region.scrollTop };
+          pan.current = {
+            region,
+            x: event.clientX,
+            y: event.clientY,
+            left: region.scrollLeft,
+            top: region.scrollTop,
+          };
         }}
         onPointerMove={(event) => {
           if (!pan.current) return;
           const { region, x, y, left, top } = pan.current;
           region.scrollTo(left + x - event.clientX, top + y - event.clientY);
         }}
-        onLostPointerCapture={() => { pan.current = null; }}
+        onLostPointerCapture={() => {
+          pan.current = null;
+        }}
       >
         {kind === 'pdf' ? (
-          <PdfPreview bytes={bytes} title={title} zoom={zoom} rotation={rotation} renderOverlay={overlay} />
+          <PdfPreview
+            bytes={bytes}
+            title={title}
+            zoom={zoom}
+            rotation={rotation}
+            renderOverlay={overlay}
+          />
         ) : (
-          <div className="ds-review-image-scroll" role="region" aria-label={title || 'Drawing image'} tabIndex={0}>
+          <div
+            className="ds-review-image-scroll"
+            role="region"
+            aria-label={title || 'Drawing image'}
+            tabIndex={0}
+          >
             <div
               className={`ds-review-sheet${sideways ? ' ds-review-sheet--sideways' : ''}`}
-              style={{ width: `${zoom * 100}%`, aspectRatio: sideways ? 1 / imageRatio : undefined }}
+              style={{
+                width: `${zoom * 100}%`,
+                aspectRatio: sideways ? 1 / imageRatio : undefined,
+              }}
             >
               <img
                 src={url}
                 alt={title}
                 draggable={false}
-                onLoad={({ currentTarget }) => setImageRatio(currentTarget.naturalWidth / currentTarget.naturalHeight)}
+                onLoad={({ currentTarget }) =>
+                  setImageRatio(currentTarget.naturalWidth / currentTarget.naturalHeight)
+                }
                 style={{
                   width: sideways ? `${imageRatio * 100}%` : undefined,
-                  transform: sideways ? `translate(-50%, -50%) rotate(${rotation}deg)` : `rotate(${rotation}deg)`,
+                  transform: sideways
+                    ? `translate(-50%, -50%) rotate(${rotation}deg)`
+                    : `rotate(${rotation}deg)`,
                 }}
               />
               {overlay(1)}
@@ -182,10 +253,33 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
       </div>
       <div ref={dock} className="ds-review-dock">
         <div className="ds-review-tools" role="group" aria-label="Drawing review tools">
-          <Button size="sm" variant="ghost" icon={ZoomOut} title="Zoom out" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom((value) => value - 0.25)} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={ZoomOut}
+            title="Zoom out"
+            aria-label="Zoom out"
+            disabled={zoom <= 0.5}
+            onClick={() => setZoom((value) => value - 0.25)}
+          />
           <output aria-label="Zoom level">{zoom * 100}%</output>
-          <Button size="sm" variant="ghost" icon={ZoomIn} title="Zoom in" aria-label="Zoom in" disabled={zoom >= 4} onClick={() => setZoom((value) => value + 0.25)} />
-          <Button size="sm" variant="ghost" icon={Scan} title="Fit width" aria-label="Fit width" onClick={fit} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={ZoomIn}
+            title="Zoom in"
+            aria-label="Zoom in"
+            disabled={zoom >= 4}
+            onClick={() => setZoom((value) => value + 0.25)}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Scan}
+            title="Fit width"
+            aria-label="Fit width"
+            onClick={fit}
+          />
           <Button
             size="sm"
             variant="ghost"
@@ -195,13 +289,68 @@ export default function DrawingReview({ drawingId, revisionId, kind, bytes, url,
             disabled={!!draft || (kind === 'image' && !imageRatio)}
             onClick={() => setRotation((angle) => (angle + 90) % 360)}
           />
-          <Button size="sm" variant="ghost" icon={expanded ? Minimize : Maximize} title={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-label={expanded ? 'Exit expanded view' : 'Expand viewer'} aria-pressed={expanded} onClick={() => setExpanded(!expanded)} />
-          <Button size="sm" variant={!marking ? 'soft' : 'ghost'} icon={Hand} title="Pan and scroll" aria-label="Pan and scroll" aria-pressed={!marking} onClick={() => setMarking(false)} />
-          <Button size="sm" variant={marking ? 'primary' : 'ghost'} icon={Pencil} title="Redline" aria-label="Redline" aria-pressed={marking} onClick={() => setMarking(true)} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={expanded ? Minimize : Maximize}
+            title={expanded ? 'Exit expanded view' : 'Expand viewer'}
+            aria-label={expanded ? 'Exit expanded view' : 'Expand viewer'}
+            aria-pressed={expanded}
+            onClick={() => setExpanded(!expanded)}
+          />
+          <Button
+            size="sm"
+            variant={!marking ? 'soft' : 'ghost'}
+            icon={Hand}
+            title="Pan and scroll"
+            aria-label="Pan and scroll"
+            aria-pressed={!marking}
+            onClick={() => setMarking(false)}
+          />
+          <Button
+            size="sm"
+            variant={marking ? 'primary' : 'ghost'}
+            icon={Pencil}
+            title="Redline"
+            aria-label="Redline"
+            aria-pressed={marking}
+            onClick={() => setMarking(true)}
+          />
           <RecordComments type={recordType} id={drawingId} />
-          <Button size="sm" variant="ghost" icon={Undo2} title="Undo redline" aria-label="Undo redline" disabled={saving || !strokes.length} onClick={() => { setUndone([...undone, strokes.at(-1)]); setStrokes(strokes.slice(0, -1)); }} />
-          <Button size="sm" variant="ghost" icon={Redo2} title="Redo redline" aria-label="Redo redline" disabled={saving || !undone.length} onClick={() => { setStrokes([...strokes, undone.at(-1)]); setUndone(undone.slice(0, -1)); }} />
-          {canSave && <Button size="sm" variant="primary" disabled={saving || !strokes.length || !!draft} onClick={saveRedlines}>{saving ? 'Saving…' : 'Save redlines'}</Button>}
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Undo2}
+            title="Undo redline"
+            aria-label="Undo redline"
+            disabled={saving || !strokes.length}
+            onClick={() => {
+              setUndone([...undone, strokes.at(-1)]);
+              setStrokes(strokes.slice(0, -1));
+            }}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Redo2}
+            title="Redo redline"
+            aria-label="Redo redline"
+            disabled={saving || !undone.length}
+            onClick={() => {
+              setStrokes([...strokes, undone.at(-1)]);
+              setUndone(undone.slice(0, -1));
+            }}
+          />
+          {canSave && (
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={saving || !strokes.length || !!draft}
+              onClick={saveRedlines}
+            >
+              {saving ? 'Saving…' : 'Save redlines'}
+            </Button>
+          )}
         </div>
       </div>
     </div>

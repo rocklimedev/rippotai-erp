@@ -7,7 +7,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { QueryTypes } from 'sequelize';
+import { QueryTypes, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import {
   assertProjectAccess,
@@ -22,6 +22,11 @@ import {
 import { ApprovalPolicyService } from './approval-policy.service';
 import { approvalText } from './approval-sql';
 import { loadDocumentReviewStates } from './document-review-state';
+import {
+  assertFileApprovalCurrent,
+  fileApprovalRequestState,
+  isFileApprovalType,
+} from './file-approval-request';
 import { BoqService, LOCKED_STATUSES } from '../boqs/boq.service';
 import { assertSiteRecceNotApproved } from '../reki/site-recce-approval';
 import { DocumentsService } from '../documents/document.service';
@@ -153,28 +158,47 @@ export class DocFlowService {
       throw new ForbiddenException(
         `Edit access to ${d.label} is required to submit it.`,
       );
-    const row = await this.row(d, id);
-    if (!row || row[d.deletedCol ?? 'deleted_at'])
-      throw new NotFoundException(`${d.label} not found.`);
-    assertDocumentTypeAccess(actor, row.document_type_id, 'update');
-    await this.sequelize.query(
-      `INSERT INTO document_approval_requests (entity_type, entity_id, requested_by, source_status)
-       VALUES (:type, :id, :userId, :status)
-       ON DUPLICATE KEY UPDATE
-         requested_at = IF(source_status <=> VALUES(source_status), requested_at, CURRENT_TIMESTAMP(6)),
-         requested_by = IF(source_status <=> VALUES(source_status), requested_by, VALUES(requested_by)),
-         source_status = VALUES(source_status)`,
-      {
-        replacements: {
-          type,
-          id,
-          userId: actor.id,
-          status: d.statusCol ? (row[d.statusCol] ?? null) : null,
+    const submit = async (transaction: Transaction) => {
+      const row = await this.row(d, id, transaction);
+      if (!row || row[d.deletedCol ?? 'deleted_at'])
+        throw new NotFoundException(`${d.label} not found.`);
+      assertDocumentTypeAccess(actor, row.document_type_id, 'update');
+      const state = isFileApprovalType(type)
+        ? await fileApprovalRequestState(this.sequelize, type, id, transaction)
+        : undefined;
+      if (state === 'pending')
+        return { submitted: false, alreadyPending: true };
+      await this.sequelize.query(
+        `INSERT INTO document_approval_requests (entity_type, entity_id, requested_by, source_status)
+         VALUES (:type, :id, :userId, :status)
+         ON DUPLICATE KEY UPDATE
+           requested_at = IF(NOT :resubmitting AND (source_status <=> VALUES(source_status)), requested_at, CURRENT_TIMESTAMP(6)),
+           requested_by = IF(NOT :resubmitting AND (source_status <=> VALUES(source_status)), requested_by, VALUES(requested_by)),
+           source_status = VALUES(source_status)`,
+        {
+          transaction,
+          replacements: {
+            type,
+            id,
+            userId: actor.id,
+            status: d.statusCol ? (row[d.statusCol] ?? null) : null,
+            resubmitting: state === 'resubmit',
+          },
         },
-      },
-    );
-    if (COMMAND_CENTER_REVIEW_TYPES.has(type)) await this.commandCenterCache?.invalidate();
-    return { submitted: true };
+      );
+      await this.sequelize.query(
+        `INSERT INTO document_approval_submissions (submitted_by, entity_type, entity_id, submitted_at)
+         SELECT requested_by, entity_type, entity_id, requested_at FROM document_approval_requests
+         WHERE entity_type = :type AND entity_id = :id AND requested_by = :userId
+         ON DUPLICATE KEY UPDATE submitted_at = VALUES(submitted_at)`,
+        { replacements: { type, id, userId: actor.id }, transaction },
+      );
+      return { submitted: true };
+    };
+    const result = await this.sequelize.transaction(submit);
+    if (COMMAND_CENTER_REVIEW_TYPES.has(type))
+      await this.commandCenterCache?.invalidate();
+    return result;
   }
 
   private async assertRead(actor: Actor, d: DocType) {
@@ -195,10 +219,10 @@ export class DocFlowService {
 
   /* ------------------------------------------------------------ rows */
 
-  private async row(d: DocType, id: string) {
+  private async row(d: DocType, id: string, transaction?: Transaction) {
     const [row] = await this.sequelize.query<any>(
-      `SELECT * FROM ${q(d.table)} WHERE id = :id LIMIT 1`,
-      { replacements: { id }, type: QueryTypes.SELECT },
+      `SELECT * FROM ${q(d.table)} WHERE id = :id LIMIT 1${transaction ? ' FOR UPDATE' : ''}`,
+      { replacements: { id }, type: QueryTypes.SELECT, transaction },
     );
     assertProjectAccess(
       d.projectLevel ? id : d.projectCol && row?.[d.projectCol],
@@ -250,7 +274,9 @@ export class DocFlowService {
 
   private async assertCommentAccess(actor: Actor, type: string, id: string) {
     if (type !== 'drawing' && type !== 'document')
-      throw new BadRequestException('Comments are available on drawings and uploaded documents.');
+      throw new BadRequestException(
+        'Comments are available on drawings and uploaded documents.',
+      );
     const d = this.type(type);
     await this.assertRead(actor, d);
     const row = await this.row(d, id);
@@ -270,10 +296,17 @@ export class DocFlowService {
     );
   }
 
-  async addComment(actor: Actor, type: string, id: string, input: unknown, parentId?: unknown) {
+  async addComment(
+    actor: Actor,
+    type: string,
+    id: string,
+    input: unknown,
+    parentId?: unknown,
+  ) {
     const comment = typeof input === 'string' ? input.trim() : '';
     if (!comment) throw new BadRequestException('A comment is required.');
-    if (comment.length > 4000) throw new BadRequestException('Comment is too long.');
+    if (comment.length > 4000)
+      throw new BadRequestException('Comment is too long.');
     await this.assertCommentAccess(actor, type, id);
     if (parentId != null) {
       if (typeof parentId !== 'string' || parentId.length !== 36)
@@ -289,7 +322,16 @@ export class DocFlowService {
     await this.sequelize.query(
       `INSERT INTO document_comments (id, entity_type, entity_id, user_id, comment, parent_id)
        VALUES (:commentId, :type, :id, :userId, :comment, :parentId)`,
-      { replacements: { commentId, type, id, userId: actor.id, parentId: parentId ?? null, comment } },
+      {
+        replacements: {
+          commentId,
+          type,
+          id,
+          userId: actor.id,
+          parentId: parentId ?? null,
+          comment,
+        },
+      },
     );
     return { id: commentId };
   }
@@ -415,19 +457,16 @@ export class DocFlowService {
       );
     const nativeApproval =
       action === 'approve' && ['boq', 'document', 'drawing'].includes(d.key);
-    if (nativeApproval && d.key !== 'drawing') {
+    if (nativeApproval && d.key === 'boq') {
       const row = await this.row(d, entityId);
       if (!row || row[d.deletedCol ?? 'deleted_at'])
         throw new NotFoundException(`${d.label} not found.`);
       assertDocumentTypeAccess(actor, row.document_type_id, 'read');
-      if (d.key === 'boq')
-        await this.boq.approve(
-          entityId,
-          { remarks: comment || undefined },
-          actor.id,
-        );
-      else if (d.key === 'document')
-        await this.documents.approveUploaded(entityId);
+      await this.boq.approve(
+        entityId,
+        { remarks: comment || undefined },
+        actor.id,
+      );
     }
     const owner = await this.sequelize.transaction(async (transaction) => {
       const [row] = await this.sequelize.query<any>(
@@ -437,6 +476,21 @@ export class DocFlowService {
       if (!row || row[d.deletedCol ?? 'deleted_at'])
         throw new NotFoundException(`${d.label} not found.`);
       assertDocumentTypeAccess(actor, row.document_type_id, 'read');
+      if (d.key === 'document') {
+        if (nativeApproval)
+          await this.documents.approveUploaded(
+            entityId,
+            undefined,
+            transaction,
+          );
+        else
+          await assertFileApprovalCurrent(
+            this.sequelize,
+            d.key,
+            entityId,
+            transaction,
+          );
+      }
       if (action === 'approve' && d.key === 'client-brief') {
         const [latest] = await this.sequelize.query<{ id: string }>(
           `SELECT id FROM project_briefs WHERE project_id = :projectId AND deleted_at IS NULL
@@ -515,7 +569,8 @@ export class DocFlowService {
       }
       return d.ownerCol ? row[d.ownerCol] : null;
     });
-    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key)) await this.commandCenterCache?.invalidate();
+    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key))
+      await this.commandCenterCache?.invalidate();
     if (owner && owner !== actor.id)
       this.notifications
         .create({
@@ -565,10 +620,24 @@ export class DocFlowService {
   async capabilities(actor: Actor, type: string, id?: string) {
     const d = this.type(type);
     const level = await this.levelOf(actor, d);
+    const canReview = await this.canReview(actor, d, id);
+    const canSubmit = type !== 'boq' && LEVEL_RANK[level] >= LEVEL_RANK.edit;
+    let submissionState;
+    if (id && isFileApprovalType(type) && (canSubmit || canReview)) {
+      const row = await this.row(d, id);
+      assertDocumentTypeAccess(actor, row?.document_type_id, 'read');
+      if (row)
+        submissionState = await fileApprovalRequestState(
+          this.sequelize,
+          type,
+          id,
+        );
+    }
     return {
       level,
-      canReview: await this.canReview(actor, d, id),
-      canSubmit: type !== 'boq' && LEVEL_RANK[level] >= LEVEL_RANK.edit,
+      canReview: canReview && submissionState !== 'resubmit',
+      canSubmit,
+      submissionState,
     };
   }
 
@@ -694,9 +763,13 @@ export class DocFlowService {
           `SELECT id FROM document_snapshots
         WHERE entity_type = :type AND entity_id = :id
           AND created_at > NOW() - INTERVAL 60 SECOND
-          ${d.key === 'project-planner' ? `AND version >= COALESCE(
+          ${
+            d.key === 'project-planner'
+              ? `AND version >= COALESCE(
             (SELECT MAX(version) FROM document_reviews
-              WHERE entity_type = :type AND entity_id = :id AND action = 'approve'), 0)` : ''}
+              WHERE entity_type = :type AND entity_id = :id AND action = 'approve'), 0)`
+              : ''
+          }
         LIMIT 1`,
           {
             replacements: { type: d.key, id: row.id },
@@ -721,7 +794,8 @@ export class DocFlowService {
         },
       },
     );
-    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key)) await this.commandCenterCache?.invalidate();
+    if (COMMAND_CENTER_REVIEW_TYPES.has(d.key))
+      await this.commandCenterCache?.invalidate();
     if (d.bumpVersion && d.versionCol) {
       const col = q(d.versionCol);
       if (d.versionChain && d.projectCol)

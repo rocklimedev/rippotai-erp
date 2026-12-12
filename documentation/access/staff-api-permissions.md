@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 1006 routes, 967 staff routes and 382 assignable staff capabilities.
+There are 1007 routes, 968 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -256,6 +256,7 @@ There are 1006 routes, 967 staff routes and 382 assignable staff capabilities.
 | doc-flow | `POST /document-reviews` | DocumentReviewsController.review | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/revisions/:id` | DocumentReviewsController.revision | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/rows` | DocumentReviewsController.rows | `documents:read` | staff |
+| doc-flow | `GET /document-reviews/submissions` | DocumentReviewsController.submissions | `documents:read` | staff |
 | doc-flow | `POST /document-reviews/submit/:type/:id` | DocumentReviewsController.submit | `documents:read` | staff |
 | doc-flow | `GET /projects/:id/recent-activity` | ProjectRecentActivityController.recentActivity | `projects:read` | staff |
 | documents | `POST /contract-templates/:kind/:id/download` | ContractTemplatesController.download | `documents:read` | staff |

@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ClipboardList } from 'lucide-react';
 import { dashboardRefreshOptions, useGetAppBadgesQuery } from '@/api/reports/dashboard.api';
 import { useAuth } from '@/context/AuthContext';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { APP_META, LANDING_ORDER } from '@/config/appNav';
-import { canAccessMyApprovals, canOpenApp, canUseDocumentRoute } from '@/lib/permissions';
+import { canAccessMyApprovals, canAccessMySubmissions, canOpenApp, canUseDocumentRoute } from '@/lib/permissions';
 import GlobalTopBar from '@/components/shell/GlobalTopBar';
 import { useRecent } from '@/components/shell/recent';
-import { approvalPath, useGetMyApprovalsQuery, useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import { approvalPath, useGetMyApprovalsQuery, useGetMySubmissionsQuery, useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import { submissionLabel } from '@/pages/approvals/MySubmissions';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 import '../components/shell/shell.css';
 
@@ -123,6 +124,45 @@ function PendingApprovals() {
   );
 }
 
+function RecentSubmissions() {
+  const { user } = useAuth();
+  const allowed = canAccessMySubmissions(user);
+  const pollingInterval = usePollingInterval(60_000, allowed);
+  const { currentData } = useGetMySubmissionsQuery(user?.id, {
+    skip: !allowed, pollingInterval, refetchOnMountOrArgChange: 60, refetchOnFocus: true,
+  });
+  if (!allowed) return null;
+  return (
+    <section className="inos-continue" aria-labelledby="home-submissions">
+      <div className="inos-home-approvals__header">
+        <h2 id="home-submissions">My Submissions {currentData && <span>{currentData.length}</span>}</h2>
+        <Link to="/submissions" className="inos-chip" data-testid="continue-submissions">
+          <ClipboardList size={15} aria-hidden />
+          Open submissions queue
+        </Link>
+      </div>
+      {!!currentData?.length && (
+        <ul className="inos-home-approvals__items">
+          {currentData.slice(0, 3).map((item) => {
+            const path = approvalPath(item);
+            return (
+              <li key={`${item.type}:${item.id}`}>
+                <Link to={canUseDocumentRoute(user, path) ? path : '/submissions'}>
+                  <span>
+                    <strong>{item.name || item.code || item.type_label}</strong>
+                    <small>{[item.type_label, item.project_name, submissionLabel(item.status)].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <ArrowUpRight size={15} aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -197,6 +237,7 @@ export default function Dashboard() {
         </nav>
 
         <PendingApprovals />
+        <RecentSubmissions />
         <ContinueWorking />
       </main>
     </div>

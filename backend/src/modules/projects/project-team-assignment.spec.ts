@@ -108,4 +108,15 @@ describe('project team assignments', () => {
       transaction,
     });
   });
+
+  it.each(['SUPERADMIN', 'ADMIN', 'PRINCIPAL_ARCHITECT'])(
+    'rejects new project restrictions for %s without requiring a project assignment',
+    async (name) => {
+      users.findByPk.mockResolvedValue({ role: { name } });
+
+      await expect(service.setUserAccess('project', 'staff', false)).rejects.toMatchObject({ status: 409 });
+      expect(assignments.findAll).not.toHaveBeenCalled();
+      expect(projects.sequelize.query).not.toHaveBeenCalled();
+    },
+  );
 });

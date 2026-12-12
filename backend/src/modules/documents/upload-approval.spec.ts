@@ -24,7 +24,7 @@ describe('Uploaded evidence approval', () => {
       findOne: jest.fn(async () => document),
       documentModel: {
         findOne: jest.fn(async () => document),
-        sequelize: { query: jest.fn(), transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
+        sequelize: { query: jest.fn().mockResolvedValue([]), transaction: (save: (tx: typeof transaction) => unknown) => save(transaction) },
       },
       versionModel: { create: jest.fn(async (record) => record) },
       requirementModel: { findByPk: jest.fn(async () => requirement) },
@@ -86,6 +86,10 @@ describe('Uploaded evidence approval', () => {
       version: 'V2', storageFilename: 'new.pdf', status: 'submitted',
     }), { transaction });
     expect(service.cdnService.deleteFile).not.toHaveBeenCalled();
+    expect(service.documentModel.sequelize.query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE document_approval_requests'),
+      { replacements: { type: 'document', id: 'document' }, transaction },
+    );
     expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });
@@ -113,7 +117,7 @@ describe('Uploaded evidence approval', () => {
       drawingModel: {
         findAll: jest.fn(async () => [drawing, { status: 'Superseded' }]),
         sequelize: {
-          query: jest.fn(),
+          query: jest.fn().mockResolvedValue([]),
           transaction: async (save: (tx: typeof transaction) => unknown) => {
             const result = await save(transaction);
             for (const callback of afterCommit.splice(0)) await callback();
@@ -147,6 +151,18 @@ describe('Uploaded evidence approval', () => {
       expect.objectContaining({ replacements: expect.objectContaining({ version: 2 }), transaction }),
     );
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
+  });
+
+  it('requires resubmission before deciding on an updated drawing or document', async () => {
+    const { service: drawings, revision } = drawingSetup();
+    drawings.drawingModel.sequelize.query.mockResolvedValueOnce([{ state: 'resubmit' }]);
+    await expect(drawings.approveUploaded('drawing', 'reviewer')).rejects.toMatchObject({ status: 409 });
+    expect(revision.update).not.toHaveBeenCalled();
+
+    const { service: documents, document } = documentSetup();
+    documents.documentModel.sequelize.query.mockResolvedValueOnce([{ state: 'resubmit' }]);
+    await expect(documents.approveUploaded('document', 'reviewer')).rejects.toMatchObject({ status: 409 });
+    expect(document.update).not.toHaveBeenCalled();
   });
 
   it('keeps the checklist pending until every current drawing is approved', async () => {
@@ -195,6 +211,10 @@ describe('Uploaded evidence approval', () => {
     drawing.approvedBy = 'old-reviewer';
     await service.addRevision('drawing', {}, { originalname: 'new.pdf', mimetype: 'application/pdf', size: 10 });
     expect(drawing).toMatchObject({ status: 'Draft', approvedBy: null });
+    expect(service.drawingModel.sequelize.query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE document_approval_requests'),
+      { replacements: { type: 'drawing', id: 'drawing' }, transaction },
+    );
     expect(requirement.update).toHaveBeenCalledWith({ isCompleted: false, completedAt: null }, { transaction });
     expect(service.gateEngine.invalidateReadinessCache).toHaveBeenCalledWith('project');
   });

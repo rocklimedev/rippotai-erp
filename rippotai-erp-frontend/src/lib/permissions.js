@@ -144,7 +144,7 @@ const NOT_RECORD = new Set([
 
 /** What a path needs: resource plus the action implied by the URL. */
 export function routeRequirement(pathname = '', search = '') {
-  if (/^\/approvals\/?$/i.test(pathname)) return { resource: 'documents', action: 'read' };
+  if (/^\/(approvals|submissions)\/?$/i.test(pathname)) return { resource: 'documents', action: 'read' };
   const hit = ROUTE_RESOURCES.find(([re]) => re.test(pathname));
   if (!hit) return null;
   const resource = hit[1];
@@ -194,8 +194,17 @@ export function canUseDocumentRoute(user, destination) {
 }
 
 export function canAccessMyApprovals(user) {
-  return !!user?.id && String(user.roleName ?? user.role).toLowerCase() !== 'client' &&
-    canUseDocumentRoute(user, '/approvals');
+  const role = String(user?.roleName ?? user?.role).toUpperCase();
+  return (
+    !!user?.id &&
+    ['ADMIN', 'SUPERADMIN', 'PRINCIPAL_ARCHITECT'].includes(role) &&
+    canUseDocumentRoute(user, '/approvals')
+  );
+}
+
+export function canAccessMySubmissions(user) {
+  return !!user?.id && String(user.roleName ?? user.role).toUpperCase() !== 'CLIENT' &&
+    canUseDocumentRoute(user, '/submissions');
 }
 
 /** Drop nav items the user cannot open; drop groups left empty. */
@@ -204,6 +213,7 @@ export function filterMenus(menus = [], app, user, toPath) {
     if (!slug) return true;
     const destination = toPath(app, slug);
     if (!canOpenFrontendRoute(user, destination)) return false;
+    if (destination === '/approvals') return canAccessMyApprovals(user);
     if (destination === '/settings/my-approvals/estimate-signature')
       return ['ADMIN', 'SUPERADMIN'].includes(user?.role);
     if (destination === '/console/approval-queue')

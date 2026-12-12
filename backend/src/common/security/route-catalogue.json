@@ -1932,6 +1932,16 @@
   {
     "module": "doc-flow",
     "controller": "DocumentReviewsController",
+    "handler": "submissions",
+    "method": "GET",
+    "path": "/document-reviews/submissions",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/doc-flow/doc-flow.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "DocumentReviewsController",
     "handler": "submit",
     "method": "POST",
     "path": "/document-reviews/submit/:type/:id",

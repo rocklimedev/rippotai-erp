@@ -164,6 +164,15 @@ export default function RecordContext({
             />
           </span>
         )}
+      {type === 'drawing' && ['pending', 'resubmit'].includes(reviews?.state?.state) && (
+        <span role="status">
+          <ReviewStatusPill
+            state={reviews.state.state}
+            prettyStatus={prettyStatus}
+            toneFor={toneFor}
+          />
+        </span>
+      )}
       <ShareDocument key={`${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
       <ReviewMenu
         type={type}

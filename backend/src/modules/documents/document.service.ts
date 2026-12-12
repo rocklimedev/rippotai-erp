@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -19,6 +20,11 @@ import { CreateDocumentVersionDto } from './dto/create-document-version.dto';
 import { CreateDocumentAttachmentDto } from './dto/create-document-attachment.dto';
 
 import { CdnService } from '../cdn/cdn.service';
+import {
+  assertFileApprovalCurrent,
+  fileApprovalRequestState,
+  markFileApprovalChanged,
+} from '../doc-flow/file-approval-request';
 import { GateEngineService } from '../gates/gate-engine.service';
 import { Project } from '../projects/models/projects.model';
 import { ProjectLocation } from '../projects/models/project_locations.model';
@@ -218,111 +224,158 @@ export class DocumentsService {
   // ============================================================
 
   async update(id: string, dto: UpdateDocumentDto): Promise<Document> {
-    const document = await this.findOne(id);
+    const db = this.documentModel.sequelize!;
+    await db.transaction(async (transaction) => {
+      const document = await this.findOne(id, transaction);
 
-    this.assertNotLocked(document);
-    if (
-      document.status === 'approved' &&
-      dto.status !== undefined &&
-      dto.status !== 'approved'
-    ) {
-      throw new ForbiddenException(
-        'Upload a new version to change the status of an approved document',
-      );
-    }
-    const floorId = dto.floorId === undefined ? document.floorId : dto.floorId;
-    if (floorId && (dto.floorId !== undefined || dto.projectId !== undefined)) {
-      const projectId =
-        dto.projectId === undefined ? document.projectId : dto.projectId;
-      if (!projectId)
-        throw new BadRequestException(
-          'Choose a project before assigning an area',
+      this.assertNotLocked(document);
+      if (
+        document.status === 'approved' &&
+        dto.status !== undefined &&
+        dto.status !== 'approved'
+      ) {
+        throw new ForbiddenException(
+          'Upload a new version to change the status of an approved document',
         );
-      await validateProjectFloor(projectId, floorId);
-    }
+      }
+      const floorId =
+        dto.floorId === undefined ? document.floorId : dto.floorId;
+      if (
+        floorId &&
+        (dto.floorId !== undefined || dto.projectId !== undefined)
+      ) {
+        const projectId =
+          dto.projectId === undefined ? document.projectId : dto.projectId;
+        if (!projectId)
+          throw new BadRequestException(
+            'Choose a project before assigning an area',
+          );
+        await validateProjectFloor(projectId, floorId);
+      }
 
-    await document.update({
-      ...dto,
-    } as any);
+      const values = Object.fromEntries(
+        Object.entries(dto).filter(([, value]) => value !== undefined),
+      );
+      document.set(values);
+      const changes = document.changed();
+      if (changes) {
+        const decision = dto.status === 'approved' || dto.status === 'rejected';
+        if (decision) {
+          const submission = await fileApprovalRequestState(
+            db,
+            'document',
+            id,
+            transaction,
+          );
+          if (
+            submission === 'resubmit' ||
+            (submission && changes.some((field) => field !== 'status'))
+          )
+            throw new ConflictException(
+              'Send the updated document for approval before recording a decision.',
+            );
+        }
+        await document.save({ transaction });
+        if (decision && changes.includes('status')) {
+          await db.query(
+            "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :id",
+            { replacements: { id }, transaction },
+          );
+        } else {
+          await markFileApprovalChanged(db, 'document', id, transaction);
+        }
+      }
+    });
 
     return this.findOne(id);
   }
 
-  async approveUploaded(id: string, reviewerId?: string): Promise<Document> {
-    const document = await this.documentModel.sequelize!.transaction(
-      async (transaction) => {
-        const current = await this.findOne(id, transaction);
-        this.assertNotLocked(current);
-        if (!current.storageFilename && !current.url) {
-          throw new BadRequestException(
-            'Upload a file before approving this document',
-          );
-        }
-        if (current.status === 'archived') {
-          throw new BadRequestException(
-            'Archived documents cannot be approved',
-          );
-        }
-        if (current.projectId && current.documentTypeId) {
-          const latest = await this.documentModel.findOne({
-            where: {
-              projectId: current.projectId,
-              documentTypeId: current.documentTypeId,
-            },
-            order: [
-              ['created_at', 'DESC'],
-              ['id', 'DESC'],
-            ],
-            transaction,
-          });
-          if (latest?.id !== current.id)
-            throw new BadRequestException(
-              'Approve the latest uploaded document',
-            );
-        }
-        const currentVersion = current.versions?.find(
-          (version) => version.storageFilename === current.storageFilename,
+  async approveUploaded(
+    id: string,
+    reviewerId?: string,
+    existingTransaction?: Transaction,
+  ): Promise<Document> {
+    const approve = async (transaction: Transaction) => {
+      const current = await this.findOne(id, transaction);
+      await assertFileApprovalCurrent(
+        this.documentModel.sequelize!,
+        'document',
+        id,
+        transaction,
+      );
+      this.assertNotLocked(current);
+      if (!current.storageFilename && !current.url) {
+        throw new BadRequestException(
+          'Upload a file before approving this document',
         );
-        if (currentVersion)
-          await currentVersion.update({ status: 'approved' }, { transaction });
-        else if (current.storageFilename)
-          await this.recordCurrentVersion(current, 'approved', transaction);
-        await current.update({ status: 'approved' }, { transaction });
-        if (reviewerId) {
-          const version = /^v?(\d+)$/i.exec(current.version ?? '')?.[1];
-          await this.documentModel.sequelize!.query(
-            `INSERT INTO document_reviews (id, entity_type, entity_id, project_id, action, version, user_id, created_at)
-             VALUES (UUID(), 'document', :id, :projectId, 'approve', :version, :reviewerId, NOW())`,
-            {
-              replacements: {
-                id,
-                projectId: current.projectId ?? null,
-                version: version == null ? null : Number(version),
-                reviewerId,
-              },
-              transaction,
+      }
+      if (current.status === 'archived') {
+        throw new BadRequestException('Archived documents cannot be approved');
+      }
+      if (current.projectId && current.documentTypeId) {
+        const latest = await this.documentModel.findOne({
+          where: {
+            projectId: current.projectId,
+            documentTypeId: current.documentTypeId,
+          },
+          order: [
+            ['created_at', 'DESC'],
+            ['id', 'DESC'],
+          ],
+          transaction,
+        });
+        if (latest?.id !== current.id)
+          throw new BadRequestException('Approve the latest uploaded document');
+      }
+      const currentVersion = current.versions?.find(
+        (version) => version.storageFilename === current.storageFilename,
+      );
+      if (currentVersion)
+        await currentVersion.update({ status: 'approved' }, { transaction });
+      else if (current.storageFilename)
+        await this.recordCurrentVersion(current, 'approved', transaction);
+      await current.update({ status: 'approved' }, { transaction });
+      if (reviewerId) {
+        const version = /^v?(\d+)$/i.exec(current.version ?? '')?.[1];
+        await this.documentModel.sequelize!.query(
+          `INSERT INTO document_reviews (id, entity_type, entity_id, project_id, action, version, user_id, created_at)
+           VALUES (UUID(), 'document', :id, :projectId, 'approve', :version, :reviewerId, NOW())`,
+          {
+            replacements: {
+              id,
+              projectId: current.projectId ?? null,
+              version: version == null ? null : Number(version),
+              reviewerId,
             },
-          );
-          await this.documentModel.sequelize!.query(
-            "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :id",
-            { replacements: { id }, transaction },
-          );
-        }
-        if (current.requirementId) {
-          const requirement = await this.requirementModel.findByPk(
-            current.requirementId,
-            { transaction },
-          );
-          await requirement?.update(
-            { isCompleted: true, completedAt: new Date() },
-            { transaction },
-          );
-        }
-        return current;
-      },
-    );
-    if (document.projectId)
-      await this.gateEngine.invalidateReadinessCache(document.projectId);
+            transaction,
+          },
+        );
+        await this.documentModel.sequelize!.query(
+          "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :id",
+          { replacements: { id }, transaction },
+        );
+      }
+      if (current.requirementId) {
+        const requirement = await this.requirementModel.findByPk(
+          current.requirementId,
+          { transaction },
+        );
+        await requirement?.update(
+          { isCompleted: true, completedAt: new Date() },
+          { transaction },
+        );
+      }
+      return current;
+    };
+    const document = existingTransaction
+      ? await approve(existingTransaction)
+      : await this.documentModel.sequelize!.transaction(approve);
+    if (document.projectId) {
+      const invalidate = () =>
+        this.gateEngine.invalidateReadinessCache(document.projectId!);
+      if (existingTransaction) existingTransaction.afterCommit(invalidate);
+      else await invalidate();
+    }
     return document;
   }
 
@@ -452,6 +505,19 @@ export class DocumentsService {
         async (transaction) => {
           const document = await this.findOne(documentId, transaction);
           this.assertNotLocked(document);
+          const submission = await fileApprovalRequestState(
+            this.documentModel.sequelize!,
+            'document',
+            documentId,
+            transaction,
+          );
+          if (
+            submission &&
+            (dto.status === 'approved' || dto.status === 'rejected')
+          )
+            throw new ConflictException(
+              'Send the new version for approval before recording a decision.',
+            );
           if (
             document.storageFilename &&
             !document.versions?.some(
@@ -466,7 +532,9 @@ export class DocumentsService {
 
           const type = document.documentType;
           const replacementStatus =
-            type && !type.requiresApproval ? 'approved' : 'submitted';
+            type && !type.requiresApproval && !submission
+              ? 'approved'
+              : 'submitted';
           const status =
             type && PRE_DESIGN_UPLOAD_TYPES.has(type.code)
               ? 'draft'
@@ -489,9 +557,11 @@ export class DocumentsService {
             { ...fileFields, version: versionLabel, status },
             { transaction },
           );
-          await this.documentModel.sequelize!.query(
-            "DELETE FROM document_approval_requests WHERE entity_type = 'document' AND entity_id = :documentId",
-            { replacements: { documentId }, transaction },
+          await markFileApprovalChanged(
+            this.documentModel.sequelize!,
+            'document',
+            documentId,
+            transaction,
           );
           if (document.requirementId) {
             const requirement = await this.requirementModel.findByPk(
@@ -578,16 +648,29 @@ export class DocumentsService {
     await this.findOne(documentId);
 
     const { filename, url } = await this.cdnService.uploadFile(file);
-
-    return this.attachmentModel.create({
-      documentId,
-      filename: file.originalname,
-      storageFilename: filename,
-      url,
-      mime: file.mimetype,
-      size: file.size,
-      remark: dto.remark,
-    } as any);
+    const db = this.documentModel.sequelize!;
+    try {
+      return await db.transaction(async (transaction) => {
+        await this.findOne(documentId, transaction);
+        const attachment = await this.attachmentModel.create(
+          {
+            documentId,
+            filename: file.originalname,
+            storageFilename: filename,
+            url,
+            mime: file.mimetype,
+            size: file.size,
+            remark: dto.remark,
+          } as any,
+          { transaction },
+        );
+        await markFileApprovalChanged(db, 'document', documentId, transaction);
+        return attachment;
+      });
+    } catch (error) {
+      await this.cdnService.deleteFile(filename).catch(() => undefined);
+      throw error;
+    }
   }
 
   async listAttachments(documentId: string): Promise<DocumentAttachment[]> {
@@ -603,22 +686,22 @@ export class DocumentsService {
     documentId: string,
     attachmentId: string,
   ): Promise<void> {
-    const attachment = await this.attachmentModel.findOne({
-      where: {
-        id: attachmentId,
-        documentId,
-      },
+    const db = this.documentModel.sequelize!;
+    const storageFilename = await db.transaction(async (transaction) => {
+      await this.findOne(documentId, transaction);
+      const attachment = await this.attachmentModel.findOne({
+        where: { id: attachmentId, documentId },
+        transaction,
+      });
+      if (!attachment) {
+        throw new NotFoundException(
+          `Attachment ${attachmentId} not found for document ${documentId}`,
+        );
+      }
+      await attachment.destroy({ transaction });
+      await markFileApprovalChanged(db, 'document', documentId, transaction);
+      return attachment.storageFilename;
     });
-
-    if (!attachment) {
-      throw new NotFoundException(
-        `Attachment ${attachmentId} not found for document ${documentId}`,
-      );
-    }
-
-    const storageFilename = attachment.storageFilename;
-
-    await attachment.destroy();
 
     if (storageFilename) {
       await this.cdnService.deleteFile(storageFilename);
