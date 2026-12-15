@@ -1,16 +1,64 @@
 /* Business proposal workspace + library screens. The proposal document itself uses the shared
    print kit (components/print-document) and the brand rules in docs/BRAND-DOCUMENTS.md. */
-.bp-workspace { background:#f7f5ef; }
-.bp-workspace .crmf-stepper { background:#fff; border:1px solid #ded9cc; border-radius:0; }
-.bp-workspace .inos-card, .bp-workspace .inos-form { border-radius:2px; }
-.bp-workspace .inos-form { border-top:3px solid #123e33; }
-.bp-library-header { border-bottom:1px solid #ded9cc; padding:20px 0 28px; }
-.bp-eyebrow { font-size:10px; letter-spacing:.16em; color:#78897e; margin-bottom:12px; }
-.bp-library h1 { color:#123e33; font-weight:400; font-size:32px; }
-.bp-library-description { color:#78897e; margin-top:8px; font-size:14px; }
-.bp-workspace .bc-btn-primary { background:#123e33; color:#fff; border-radius:3px; }
-.bp-library .bc-card { background:#fff; border:1px solid #ded9cc; border-radius:3px; }
-.bp-library thead { background:#eee7d5; color:#123e33; font-size:12px; }
-.bp-library tbody tr:hover { background:#f7f5ef; }
-.bp-library tbody a { color:#123e33; }
-.bp-library .bc-input { max-width:480px; background:#fff; border:1px solid #ded9cc; border-radius:3px; }
+.bp-workspace {
+  background: #f7f5ef;
+}
+.bp-workspace .crmf-stepper {
+  background: #fff;
+  border: 1px solid #ded9cc;
+  border-radius: 0;
+}
+.bp-workspace .inos-card,
+.bp-workspace .inos-form {
+  border-radius: 2px;
+}
+.bp-workspace .inos-form {
+  border-top: 3px solid #123e33;
+}
+.bp-library-header {
+  border-bottom: 1px solid #ded9cc;
+  padding: 20px 0 28px;
+}
+.bp-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #78897e;
+  margin-bottom: 12px;
+}
+.bp-library h1 {
+  color: #123e33;
+  font-weight: 400;
+  font-size: 32px;
+}
+.bp-library-description {
+  color: #78897e;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.bp-workspace .bc-btn-primary {
+  background: #123e33;
+  color: #fff;
+  border-radius: 3px;
+}
+.bp-library .bc-card {
+  background: #fff;
+  border: 1px solid #ded9cc;
+  border-radius: 3px;
+}
+.bp-library thead {
+  background: #eee7d5;
+  color: #123e33;
+  font-size: 12px;
+}
+.bp-library tbody tr:hover {
+  background: #f7f5ef;
+}
+.bp-library tbody a {
+  color: #123e33;
+}
+.bp-library .bc-input {
+  max-width: 480px;
+  background: #fff;
+  border: 1px solid #ded9cc;
+  border-radius: 3px;
+}

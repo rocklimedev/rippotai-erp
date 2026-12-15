@@ -430,6 +430,17 @@ export class DocFlowService {
     };
   }
 
+  async saveDrawingRedlines(
+    actor: Actor,
+    id: string,
+    revisionId: string,
+    strokes: unknown,
+  ) {
+    if (!(await this.canReview(actor, this.type('drawing'), id)))
+      throw new ForbiddenException('Only the assigned approver can share redlines.');
+    return this.drawings.saveRedlines(id, revisionId, actor, strokes);
+  }
+
   async review(
     actor: Actor,
     body: {
@@ -514,6 +525,7 @@ export class DocFlowService {
           action,
           transaction,
           expectedRevision,
+          comment,
         );
         const number = /^v?(\d+)$/i.exec(revision.revision)?.[1];
         version = number === undefined ? null : Number(number);

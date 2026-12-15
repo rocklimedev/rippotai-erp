@@ -13,6 +13,7 @@ describe('Admin DPR Excel export', () => {
       [
         {
           report_date: '2026-10-06',
+          video_links: ['https://example.org/a', 'https://example.org/b?x=1&y=2'],
           project: { name: 'Test project' },
           work_status: 'In Progress',
           work_details: 'Ceiling installation',
@@ -27,6 +28,7 @@ describe('Admin DPR Excel export', () => {
       [
         {
           work_type: 'PO',
+          video_links: ['https://example.org/c'],
           project: { name: 'Test project' },
           details: 'Purchase order approved',
           status: 'Completed',
@@ -40,6 +42,9 @@ describe('Admin DPR Excel export', () => {
     await book.xlsx.load(buffer as any);
     const report = book.getWorksheet('ADMIN DAILY REPORT')!;
     const log = book.getWorksheet('Admin Daily Log')!;
+    expect(report.getCell('L6').hyperlink).toBe('https://example.org/a');
+    expect(report.getCell('M6').hyperlink).toBe('https://example.org/b?x=1&y=2');
+    expect(log.getCell('H6').hyperlink).toBe('https://example.org/c');
     // Title block, headings and dropdown sheet come from ADMIN DPR TEMPLATE.xlsx.
     expect(book.worksheets.map((s) => s.name)).toEqual([
       'ADMIN DAILY REPORT',
@@ -67,6 +72,9 @@ describe('Admin DPR Excel export', () => {
       'Boards',
       'Tools',
       'Access pending',
+      ,
+      { text: 'Watch video 1', hyperlink: 'https://example.org/a' },
+      { text: 'Watch video 2', hyperlink: 'https://example.org/b?x=1&y=2' },
     ]);
     expect(report.getCell('B6').font).toMatchObject({ name: 'Lato', size: 12 });
     expect(log.getCell('A6').value).toBe('PO');

@@ -5,6 +5,7 @@ import { Drawing } from './models/drawing.model';
 import { DrawingRevision } from './models/drawing-revision.model';
 import { DrawingsService } from './drawing.service';
 import { DrawingsController } from './drawing.controller';
+import { DrawingReminderController } from './drawing-reminder.controller';
 import { CdnModule } from '../cdn/cdn.module';
 import { DocumentsModule } from './document.module';
 import { GateEngineModule } from '../gates/gate-engine.module';
@@ -17,7 +18,7 @@ import { GateEngineModule } from '../gates/gate-engine.module';
     DocumentsModule, // reuses DocumentType / DocumentRequirement models & services
     GateEngineModule,
   ],
-  controllers: [DrawingsController],
+  controllers: [DrawingsController, DrawingReminderController],
   providers: [DrawingsService],
   exports: [DrawingsService],
 })

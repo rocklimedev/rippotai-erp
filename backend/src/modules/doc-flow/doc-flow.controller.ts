@@ -137,6 +137,17 @@ export class DocumentReviewsController {
   }
 
   @RequirePermission('documents:read')
+  @Post('drawing/:id/revisions/:revisionId/redlines')
+  saveRedlines(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revisionId', ParseUUIDPipe) revisionId: string,
+    @Req() { user }: { user: CurrentUserPayload },
+    @Body('strokes') strokes: unknown,
+  ) {
+    return this.flow.saveDrawingRedlines(user, id, revisionId, strokes);
+  }
+
+  @RequirePermission('documents:read')
   @Post()
   review(@Req() req: any, @Body() body: any) {
     return this.flow.review(req.user, body ?? {});

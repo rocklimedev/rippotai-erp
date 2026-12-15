@@ -641,6 +641,10 @@
   max-width: 380px;
 }
 
+.ds-register-view {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
 .ds-register-folders {
   display: grid;
   gap: 12px;
@@ -707,6 +711,30 @@
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+.ds-category-review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.ds-reminder-feedback {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--surface-2);
+}
+.ds-reminder-feedback span {
+  flex: 1 1 240px;
+  overflow-wrap: anywhere;
+}
+.ds-register-empty-folders .ds-reminder-feedback button,
+.ds-register-empty-folders .ds-category-notify {
+  width: auto;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
 }
 .ds-register-empty-folders button:hover {
   background: var(--surface-2);

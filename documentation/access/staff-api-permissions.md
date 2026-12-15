@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 1007 routes, 968 staff routes and 382 assignable staff capabilities.
+There are 1010 routes, 971 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -256,6 +256,7 @@ There are 1007 routes, 968 staff routes and 382 assignable staff capabilities.
 | doc-flow | `POST /document-reviews` | DocumentReviewsController.review | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/revisions/:id` | DocumentReviewsController.revision | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/rows` | DocumentReviewsController.rows | `documents:read` | staff |
+| doc-flow | `POST /document-reviews/drawing/:id/revisions/:revisionId/redlines` | DocumentReviewsController.saveRedlines | `documents:read` | staff |
 | doc-flow | `GET /document-reviews/submissions` | DocumentReviewsController.submissions | `documents:read` | staff |
 | doc-flow | `POST /document-reviews/submit/:type/:id` | DocumentReviewsController.submit | `documents:read` | staff |
 | doc-flow | `GET /projects/:id/recent-activity` | ProjectRecentActivityController.recentActivity | `projects:read` | staff |
@@ -298,6 +299,7 @@ There are 1007 routes, 968 staff routes and 382 assignable staff capabilities.
 | documents | `GET /document-types/project-phase-tree` | DocumentTypesController.getProjectDocumentPhaseTree | `document-types:read` | staff |
 | documents | `DELETE /document-types/:id` | DocumentTypesController.remove | `document-types:delete` | staff |
 | documents | `PATCH /document-types/:id` | DocumentTypesController.update | `document-types:update` | staff |
+| documents | `POST /drawings/projects/:projectId/categories/:typeId/notify` | DrawingReminderController.notify | `drawings:read` | staff |
 | documents | `POST /drawings/:id/revisions` | DrawingsController.addRevision | `drawings:create` | staff |
 | documents | `POST /drawings/:id/approve` | DrawingsController.approve | `documents:approve` | staff |
 | documents | `POST /drawings` | DrawingsController.create | `drawings:create` | staff |
@@ -307,6 +309,7 @@ There are 1007 routes, 968 staff routes and 382 assignable staff capabilities.
 | documents | `GET /drawings/:id` | DrawingsController.findOne | `drawings:read` | staff |
 | documents | `POST /drawings/:id/revisions/:revisionId/issue-for-construction` | DrawingsController.issueForConstruction | `documents:approve` | staff |
 | documents | `GET /drawings/:id/revisions` | DrawingsController.listRevisions | `drawings:read` | staff |
+| documents | `GET /drawings/:id/revisions/:revisionId/redlines` | DrawingsController.redlines | `drawings:read` | staff |
 | documents | `DELETE /drawings/:id` | DrawingsController.remove | `drawings:delete` | staff |
 | documents | `DELETE /drawings/:id/revisions/:revisionId` | DrawingsController.removeRevision | `drawings:delete` | staff |
 | documents | `PATCH /drawings/:id` | DrawingsController.update | `drawings:update` | staff |

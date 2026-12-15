@@ -1,3 +1,4 @@
+import { jsonColumn } from '@/common/types/json-column';
 import {
   Table,
   Column,
@@ -25,6 +26,9 @@ import { SiteReccePhoto } from './site-recce-photo.model';
   deletedAt: 'deleted_at',
 })
 export class SiteRecce extends Model<SiteRecce> {
+  @Column(jsonColumn('video_links', true))
+  declare video_links: string[] | null;
+
   // ============================================================
   // PRIMARY KEY
   // ============================================================

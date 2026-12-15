@@ -1,3 +1,4 @@
+import { jsonColumn } from '@/common/types/json-column';
 import {
   Table,
   Column,
@@ -29,6 +30,9 @@ import { DprWorkStatus } from '@/common/enums/dpr.enums';
   ],
 })
 export class AdminDailyReport extends Model<AdminDailyReport> {
+  @Column(jsonColumn('video_links', true))
+  declare video_links: string[] | null;
+
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column({ type: DataType.CHAR(36) })

@@ -11,7 +11,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useAddDrawingRevisionMutation } from '@/api/documents/drawing.api';
+import {
+  useAddDrawingRevisionMutation,
+  useGetDrawingRedlinesQuery,
+  useSaveDrawingRedlinesMutation,
+} from '@/api/documents/drawing.api';
+import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { Button } from '@/components/inos';
 import PdfPreview from '@/components/print-document/PdfPreview';
 import { usePermission } from '@/hooks/use-permission';
@@ -45,8 +50,20 @@ export default function DrawingReview({
   const viewer = useRef(null);
   const dock = useRef(null);
   const canUpload = usePermission('drawings', 'create');
+  const isDrawing = recordType === 'drawing';
+  const capabilities = useGetDocCapabilitiesQuery(
+    { type: 'drawing', id: drawingId },
+    { skip: !isDrawing || !isLatest, refetchOnMountOrArgChange: true },
+  );
+  const shared = useGetDrawingRedlinesQuery(
+    { id: drawingId, revisionId },
+    { skip: !isDrawing, refetchOnMountOrArgChange: true, pollingInterval: 30000, skipPollingIfUnfocused: true },
+  );
+  const [saveShared] = useSaveDrawingRedlinesMutation();
+  const reviewer = capabilities.currentData?.canReview === true;
   const [addRevision] = useAddDrawingRevisionMutation();
-  const canSave = canUpload && isLatest;
+  const canSave = isDrawing && isLatest && !capabilities.isFetching &&
+    !capabilities.isError && (reviewer || canUpload);
   const sideways = rotation === 90 || rotation === 270;
 
   useEffect(() => {
@@ -77,6 +94,18 @@ export default function DrawingReview({
     if (saving || !canSave || !strokes.length) return;
     setSaving(true);
     try {
+      if (reviewer) {
+        await saveShared({
+          id: drawingId,
+          revisionId,
+          strokes: strokes.map(({ page, points }) => ({ page, points })),
+        }).unwrap();
+        setStrokes([]);
+        setUndone([]);
+        setMarking(false);
+        toast.success('Redlines shared with everyone who can view this revision.');
+        return;
+      }
       const render = kind === 'pdf' ? pdfWithRedlines : imageWithRedlines;
       const file = await render(bytes, strokes, title || 'Drawing');
       if (file.size > MAX_UPLOAD_BYTES) {
@@ -170,6 +199,9 @@ export default function DrawingReview({
         }}
       >
         <g transform={`rotate(${rotation} 500 500)`}>
+          {shared.currentData?.map((stroke, index) =>
+            stroke.page === page ? <polyline key={`shared-${index}`} points={stroke.points} /> : null,
+          )}
           {strokes
             .filter((stroke) => stroke.page === page)
             .map((stroke, index) => (
@@ -253,6 +285,12 @@ export default function DrawingReview({
       </div>
       <div ref={dock} className="ds-review-dock">
         <div className="ds-review-tools" role="group" aria-label="Drawing review tools">
+          {reviewer && strokes.length > 0 && <span role="status">Unshared redlines · Share before reviewing</span>}
+          {shared.isError ? (
+            <button type="button" onClick={shared.refetch}>Redlines unavailable · Retry</button>
+          ) : shared.currentData?.length > 0 && (
+            <span role="status">Shared redlines ({shared.currentData.length})</span>
+          )}
           <Button
             size="sm"
             variant="ghost"
@@ -348,7 +386,7 @@ export default function DrawingReview({
               disabled={saving || !strokes.length || !!draft}
               onClick={saveRedlines}
             >
-              {saving ? 'Saving…' : 'Save redlines'}
+              {saving ? 'Saving…' : reviewer ? 'Share redlines' : 'Save as revision'}
             </Button>
           )}
         </div>

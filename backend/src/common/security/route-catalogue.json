@@ -1932,6 +1932,16 @@
   {
     "module": "doc-flow",
     "controller": "DocumentReviewsController",
+    "handler": "saveRedlines",
+    "method": "POST",
+    "path": "/document-reviews/drawing/:id/revisions/:revisionId/redlines",
+    "permission": "documents:read",
+    "public": false,
+    "file": "src/modules/doc-flow/doc-flow.controller.ts"
+  },
+  {
+    "module": "doc-flow",
+    "controller": "DocumentReviewsController",
     "handler": "submissions",
     "method": "GET",
     "path": "/document-reviews/submissions",
@@ -2351,6 +2361,16 @@
   },
   {
     "module": "documents",
+    "controller": "DrawingReminderController",
+    "handler": "notify",
+    "method": "POST",
+    "path": "/drawings/projects/:projectId/categories/:typeId/notify",
+    "permission": "drawings:read",
+    "public": false,
+    "file": "src/modules/documents/drawing-reminder.controller.ts"
+  },
+  {
+    "module": "documents",
     "controller": "DrawingsController",
     "handler": "addRevision",
     "method": "POST",
@@ -2435,6 +2455,16 @@
     "handler": "listRevisions",
     "method": "GET",
     "path": "/drawings/:id/revisions",
+    "permission": "drawings:read",
+    "public": false,
+    "file": "src/modules/documents/drawing.controller.ts"
+  },
+  {
+    "module": "documents",
+    "controller": "DrawingsController",
+    "handler": "redlines",
+    "method": "GET",
+    "path": "/drawings/:id/revisions/:revisionId/redlines",
     "permission": "drawings:read",
     "public": false,
     "file": "src/modules/documents/drawing.controller.ts"

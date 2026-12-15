@@ -117,6 +117,7 @@ export class SiteRecceService {
           material_movement_rule: dto.material_movement_rule ?? null,
 
           existing_condition: dto.existing_condition ?? null,
+          video_links: dto.video_links ?? [],
           existing_site_layouts: dto.existing_site_layouts ?? [],
 
           created_by: userId ?? null,
@@ -650,6 +651,7 @@ export class SiteRecceService {
         'working_hours_allowed',
         'material_movement_rule',
         'existing_condition',
+        'video_links',
         'existing_site_layouts',
       ];
 

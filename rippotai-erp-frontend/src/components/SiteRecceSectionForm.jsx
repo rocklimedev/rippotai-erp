@@ -1,3 +1,4 @@
+import { VideoLinksField } from '@/components/VideoLinks';
 import { appAlert, appConfirm } from '@/lib/app-dialog';
 import React, { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -1171,13 +1172,16 @@ export function SiteRecceSectionForm({
   const renderSectionBody = (section) => {
     if (section.type === 'existing-layouts') {
       return (
-        <ExistingSiteLayouts
-          images={values.existing_site_layouts || []}
-          onChange={(images) => handleFieldChange(section.title, 'existing_site_layouts', images)}
-          onFileUpload={onFileUpload}
-          busy={uploadingSiteLayouts}
-          onBusyChange={setUploadingSiteLayouts}
-        />
+        <>
+          <VideoLinksField links={values.video_links} onChange={(links) => handleFieldChange(section.title, 'video_links', links)} />
+          <ExistingSiteLayouts
+            images={values.existing_site_layouts || []}
+            onChange={(images) => handleFieldChange(section.title, 'existing_site_layouts', images)}
+            onFileUpload={onFileUpload}
+            busy={uploadingSiteLayouts}
+            onBusyChange={setUploadingSiteLayouts}
+          />
+        </>
       );
     }
     if (section.type === 'rooms') {

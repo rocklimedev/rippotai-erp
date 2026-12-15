@@ -8,6 +8,7 @@ describe('Site Recce HTML', () => {
       project_type: 'RESIDENTIAL',
       site_condition_category: 'COMMERCIAL',
       site_condition: 'OCCUPIED',
+      video_links: ['https://example.org/a?x=1&y=2', 'https://example.org/b', 'javascript:bad'],
       rooms: [
         {
           room_name: 'Kitchen',
@@ -29,6 +30,9 @@ describe('Site Recce HTML', () => {
     const blocks = document.measurementHtml.match(/class="pd-block"/g) ?? [];
     const markup = document.printHtml(blocks.map(() => 100));
 
+    expect(markup).toContain('href="https://example.org/a?x=1&amp;y=2"');
+    expect(markup).toContain('href="https://example.org/b"');
+    expect(markup).not.toContain('javascript:bad');
     expect(markup).toContain('Site &lt;One&gt;');
     expect(markup).toContain('Commercial — Existing Operational');
     expect(markup).toContain('80 sq ft');
