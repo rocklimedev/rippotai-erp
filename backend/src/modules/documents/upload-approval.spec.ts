@@ -136,6 +136,53 @@ describe('Uploaded evidence approval', () => {
     return { service, drawing, revision, requirement };
   }
 
+  it.each([
+    ['revise', 'Changes requested'],
+    ['reject', 'Rejected'],
+    ['approve', 'Approved'],
+  ])('notifies the uploader and drafter after committing %s', async (action, label) => {
+    const { service, drawing, revision } = drawingSetup();
+    drawing.drawnBy = 'drafter';
+    Object.assign(revision, { uploadedBy: 'uploader' });
+    const createMany = jest.fn();
+    service.notifications = { createMany };
+    await service.recordReviewDecision('drawing', 'approver', action, transaction, undefined, 'Check dimensions');
+    expect(createMany).not.toHaveBeenCalled();
+    for (const callback of afterCommit) await callback();
+    expect(createMany).toHaveBeenCalledWith(['uploader', 'drafter'].map((user_id) => expect.objectContaining({
+      user_id, entity_type: 'drawing', entity_id: 'drawing',
+      title: expect.stringContaining(label), message: expect.stringContaining('Check dimensions'),
+    })));
+  });
+
+  it('deduplicates the direct approval notification', async () => {
+    const { service, drawing, revision } = drawingSetup();
+    drawing.drawnBy = 'author';
+    Object.assign(revision, { uploadedBy: 'author' });
+    service.notifications = { createMany: jest.fn() };
+    await service.approveUploaded('drawing', 'approver');
+    expect(service.notifications.createMany).toHaveBeenCalledWith([expect.objectContaining({ user_id: 'author' })]);
+  });
+
+  it('shares marks on the same revision without changing the uploader or approval request', async () => {
+    const { service, drawing, revision } = drawingSetup();
+    const marks = [{ page: 2, points: '0,10 1000,20' }];
+    Object.assign(revision, { id: 'rev', uploadedBy: 'uploader' });
+    drawing.revisions = [revision];
+    const db = service.drawingModel.sequelize;
+    await service.saveRedlines('drawing', 'rev', { id: 'approver' }, marks);
+    expect(db.query).toHaveBeenCalledTimes(1);
+    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO drawing_redlines'),
+      expect.objectContaining({ replacements: expect.objectContaining({ strokes: JSON.stringify(marks), revisionId: 'rev' }) }));
+    expect(drawing.update).not.toHaveBeenCalled();
+    expect(revision.update).not.toHaveBeenCalled();
+    db.query.mockResolvedValueOnce([{ strokes: JSON.stringify(marks) }, { strokes: marks }]);
+    await expect(service.redlines('drawing', 'rev', { id: 'viewer' })).resolves.toEqual([...marks, ...marks]);
+    await expect(service.saveRedlines('drawing', 'old', { id: 'approver' }, marks)).rejects.toMatchObject({ status: 409 });
+    await expect(service.saveRedlines('drawing', 'rev', { id: 'approver' }, [{ page: 1, points: 'bad' }])).rejects.toMatchObject({ status: 400 });
+    await expect(service.redlines('drawing', 'rev', { document_type_access: { type: 'none' } })).rejects.toMatchObject({ status: 403 });
+  });
+
   it('moves a draft drawing and its latest revision to Approved', async () => {
     const { service, drawing, revision, requirement } = drawingSetup();
     drawing.status = 'Draft';

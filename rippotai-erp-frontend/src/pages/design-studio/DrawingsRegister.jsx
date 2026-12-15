@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, CloudUpload, Download, Folder } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CloudUpload, Download, Folder, List } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
@@ -14,8 +14,11 @@ import {
 } from '@/components/inos';
 import { useGetDocumentTypesQuery } from '@/api/documents/document.api';
 import { useApproveDrawingMutation, useGetDrawingsQuery } from '@/api/documents/drawing.api';
+import DrawingReminder from './DrawingReminder';
 import { useGetProjectOptionsQuery } from '@/api/projects/project.api';
 import { useCanApproveUpload } from '@/hooks/use-approval-access';
+import { useAuth } from '@/context/AuthContext';
+import { canReviewPendingCategories, drawingAlerts, receivesDrawingAlerts } from './drawingAlerts';
 import DrawingAdvancedFilters from '@/components/projects/upload-docs/DrawingAdvancedFilters';
 import DocketModal from '@/components/projects/upload-docs/DocketModal';
 import {
@@ -72,12 +75,14 @@ function ApproveDrawingButton({ drawing, latest }) {
 }
 
 export default function DrawingsRegister() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const projectId = params.get('project') || '';
   const phase = params.get('phase') || '';
   const constructionOnly = phase === WORKING_DRAWINGS_PHASE && params.get('set') === 'construction';
-  const folderId = params.get('folder');
+  const listMode = params.get('view') === 'list';
+  const folderId = listMode ? null : params.get('folder');
   const drawingId = params.get('drawing');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -125,7 +130,8 @@ export default function DrawingsRegister() {
     [rows, types],
   );
 
-  const { folders, foldersById } = useMemo(() => {
+  const { folders, foldersById, matchingDrawings } = useMemo(() => {
+    const matchingDrawings = [];
     const byId = new Map(
       [...types.values()]
         .filter((type) => !phase || type.phaseCode === phase)
@@ -176,17 +182,27 @@ export default function DrawingsRegister() {
               .toLowerCase()
               .includes(search),
           ))
-      )
+      ) {
         folder.matching.push(drawing);
+        matchingDrawings.push(drawing);
+      }
     }
 
     return {
       folders: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name)),
       foldersById: byId,
+      matchingDrawings,
     };
   }, [advancedFilters, filterRows, phase, projectNames, query, rows, status, types]);
 
   const folder = foldersById.get(folderId);
+  const adminReview = canReviewPendingCategories(user);
+  const alerts =
+    listMode && !constructionOnly && (adminReview || receivesDrawingAlerts(user)) &&
+    drawings.isSuccess && !drawings.isError && drawings.currentData && typeData
+      ? drawingAlerts(folders.filter(({ id }) => types.has(id)))
+      : null;
+  const files = listMode ? matchingDrawings : folder?.matching;
   const docketPhase = ['06_TENDER', WORKING_DRAWINGS_PHASE].includes(phase) ? phase : undefined;
   const docketRows = rows.flatMap((item) => {
     const typeId = drawingCategoryId(item);
@@ -218,17 +234,19 @@ export default function DrawingsRegister() {
     nextProject = projectId,
     nextPhase = phase,
     issuedOnly = constructionOnly,
+    showList = listMode,
   ) {
     const next = new URLSearchParams();
     if (nextProject) next.set('project', nextProject);
     if (nextPhase) next.set('phase', nextPhase);
-    if (nextFolder) next.set('folder', nextFolder);
+    if (showList) next.set('view', 'list');
+    else if (nextFolder) next.set('folder', nextFolder);
     if (issuedOnly && nextPhase === WORKING_DRAWINGS_PHASE) next.set('set', 'construction');
     return next.toString() ? `${REGISTER_PATH}?${next}` : REGISTER_PATH;
   }
 
   function detailsHref(id, revisionId) {
-    const next = new URLSearchParams({ back: registerHref(folder.id) });
+    const next = new URLSearchParams({ back: registerHref(folder?.id) });
     if (revisionId) next.set('revision', revisionId);
     return `/design-studio/${encodeURIComponent(id)}?${next}`;
   }
@@ -251,6 +269,53 @@ export default function DrawingsRegister() {
   ];
   if (folder) breadcrumbTrail.push({ label: folder.name, to: registerHref(folder.id) });
   if (drawing) return <Navigate to={detailsHref(drawing.id)} replace />;
+
+  const categoryReview = alerts && (adminReview || alerts.length > 0) && (
+    <Card>
+      <strong role="status">
+        {adminReview ? 'Pending drawing categories' : 'Drawing categories needing attention'} ·{' '}
+        {projectId ? projectNames.get(projectId) || 'Selected project' : 'All projects combined'}
+      </strong>
+      {!alerts.length && <p>No pending categories.</p>}
+      {adminReview && !projectId && alerts.length > 0 && (
+        <p>Select a project to notify its architects and interior designers.</p>
+      )}
+      {alerts.map(({ label, items }) => (
+        <details className="ds-register-empty-folders" key={label} open={!adminReview && items.length <= 5}>
+          <summary>
+            <ChevronRight size={16} aria-hidden="true" />
+            {label} ({items.length})
+          </summary>
+          <ul>
+            {items.map((item) => (
+              <li key={item.id} className="ds-category-review-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setStatus('');
+                    setAdvancedFilters(EMPTY_DRAWING_FILTERS);
+                    setShown(30);
+                    navigate(registerHref(item.id, projectId, phase, false, false));
+                  }}
+                >
+                  {item.name}
+                </button>
+                {adminReview && projectId && (
+                  <DrawingReminder
+                    key={projectId}
+                    projectId={projectId}
+                    projectName={projectNames.get(projectId)}
+                    category={item}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </Card>
+  );
 
   return (
     <Page>
@@ -332,6 +397,7 @@ export default function DrawingsRegister() {
             ))}
           </SelectInput>
           <SelectInput
+            style={{ marginLeft: 'auto' }}
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Status"
@@ -343,6 +409,23 @@ export default function DrawingsRegister() {
               </option>
             ))}
           </SelectInput>
+          <div role="group" aria-label="Drawing view" className="ds-filters ds-register-view">
+            {[false, true].map((showList) => (
+              <Button
+                key={String(showList)}
+                icon={showList ? List : Folder}
+                variant={showList === listMode ? 'primary' : 'secondary'}
+                aria-pressed={showList === listMode}
+                onClick={() => {
+                  if (showList === listMode) return;
+                  setShown(30);
+                  navigate(registerHref(undefined, projectId, phase, constructionOnly, showList));
+                }}
+              >
+                {showList ? 'List' : 'Folders'}
+              </Button>
+            ))}
+          </div>
         </div>
         <DrawingAdvancedFilters
           rows={[...filterRows.values()]}
@@ -352,6 +435,7 @@ export default function DrawingsRegister() {
         />
       </>
 
+      {!adminReview && categoryReview}
       {drawings.isLoading || (drawings.isFetching && !drawings.currentData) ? (
         <Card>
           <p role="status">Loading drawings…</p>
@@ -363,12 +447,13 @@ export default function DrawingsRegister() {
             action={<Button onClick={drawings.refetch}>Retry</Button>}
           />
         </Card>
-      ) : folder?.matching.length ? (
+      ) : files?.length ? (
         <Card flush>
-          <ul className="ds-register-files" aria-label="Drawings in this category">
-            {folder.matching.slice(0, shown).map((item) => {
+          <ul className="ds-register-files" aria-label={listMode ? 'Drawings' : 'Drawings in this category'}>
+            {files.slice(0, shown).map((item) => {
               const versions = sortedRevisions(item);
               const issued = constructionRevision(item, phase || undefined);
+              const completed = constructionOnly || ['Approved', 'For Construction'].includes(item.status);
               const previewRevision = constructionOnly ? issued : versions[0];
               return (
                 <li key={item.id} data-testid={`drawing-row-${item.id}`}>
@@ -382,6 +467,7 @@ export default function DrawingsRegister() {
                       <span>
                         {[
                           previewRevision?.filename || item.drawingNumber,
+                          listMode && filterRows.get(item.id)?.category?.name,
                           projectNames.get(item.projectId),
                           `${versions.length} ${versions.length === 1 ? 'revision' : 'revisions'}`,
                         ]
@@ -390,7 +476,12 @@ export default function DrawingsRegister() {
                       </span>
                     </span>
                   </Link>
-                  {!constructionOnly && item.status !== 'For Construction' && (
+                  {listMode && item.status !== 'Superseded' && (
+                    <Pill tone={completed ? 'ok' : 'mute'} size="sm">
+                      {completed ? 'Completed' : 'Incomplete'}
+                    </Pill>
+                  )}
+                  {!constructionOnly && (item.status !== 'For Construction' || (listMode && !issued)) && (
                     <Pill tone={statusTone(item.status)} size="sm">
                       {item.status || 'Draft'}
                     </Pill>
@@ -409,7 +500,7 @@ export default function DrawingsRegister() {
               );
             })}
           </ul>
-          {folder.matching.length > shown && (
+          {files.length > shown && (
             <div className="ds-register-more">
               <Button variant="secondary" onClick={() => setShown(shown + 30)}>
                 Show more
@@ -417,7 +508,7 @@ export default function DrawingsRegister() {
             </div>
           )}
         </Card>
-      ) : !folder && (visibleFolders.length || emptyFolders.length) ? (
+      ) : !listMode && !folder && (visibleFolders.length || emptyFolders.length) ? (
         <>
           {visibleFolders.length > 0 && (
             <div className="ds-register-folders">
@@ -478,7 +569,7 @@ export default function DrawingsRegister() {
       ) : (
         <Card>
           <EmptyState
-            icon={Folder}
+            icon={listMode ? List : Folder}
             title={
               filtersActive
                 ? 'No drawings match these filters'
@@ -486,7 +577,9 @@ export default function DrawingsRegister() {
                   ? 'No drawings issued For Construction'
                   : folder
                     ? 'This folder is empty'
-                    : 'No drawing categories yet'
+                    : listMode
+                      ? 'No drawings yet'
+                      : 'No drawing categories yet'
             }
             action={
               filtersActive && (
@@ -505,6 +598,7 @@ export default function DrawingsRegister() {
           />
         </Card>
       )}
+      {adminReview && categoryReview}
     </Page>
   );
 }

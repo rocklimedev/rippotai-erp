@@ -3,6 +3,29 @@ import { documentUploadTags } from './document.api';
 
 export const drawingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getDrawingRedlines: builder.query({
+      query: ({ id, revisionId }) => `/drawings/${id}/revisions/${revisionId}/redlines`,
+      transformResponse: (response) => response.data ?? response,
+      providesTags: (_data, _error, { revisionId }) => [
+        { type: 'DrawingRevision', id: `redlines-${revisionId}` },
+      ],
+    }),
+    saveDrawingRedlines: builder.mutation({
+      query: ({ id, revisionId, strokes }) => ({
+        url: `/document-reviews/drawing/${id}/revisions/${revisionId}/redlines`,
+        method: 'POST',
+        body: { strokes },
+      }),
+      invalidatesTags: (_data, error, { revisionId }) =>
+        error ? [] : [{ type: 'DrawingRevision', id: `redlines-${revisionId}` }],
+    }),
+    notifyDrawingCategory: builder.mutation({
+      query: ({ projectId, typeId }) => ({
+        url: `/drawings/projects/${projectId}/categories/${typeId}/notify`,
+        method: 'POST',
+      }),
+      transformResponse: (response) => response.data ?? response,
+    }),
     getDrawingAreas: builder.query({
       query: (projectId) => `/drawings/projects/${projectId}/areas`,
       providesTags: (_result, _error, projectId) => [
@@ -217,6 +240,9 @@ export const drawingApi = baseApi.injectEndpoints({
 export const {
   useIssueDrawingForConstructionMutation,
   useApproveDrawingMutation,
+  useNotifyDrawingCategoryMutation,
+  useGetDrawingRedlinesQuery,
+  useSaveDrawingRedlinesMutation,
   useGetDrawingsQuery,
   useGetDrawingByIdQuery,
   useCreateDrawingMutation,

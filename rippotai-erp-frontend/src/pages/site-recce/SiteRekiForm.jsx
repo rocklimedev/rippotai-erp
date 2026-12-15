@@ -1,3 +1,4 @@
+import { cleanLinks, validLink } from '@/lib/video-links';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRefill } from '@/components/doc-list/useRefill';
 import { PrefillNotice } from '@/components/PrefillNotice';
@@ -322,6 +323,7 @@ const mapBackendToFormValues = (data) => {
     material_movement_rule: data.material_movement_rule || '',
 
     existing_condition: data.existing_condition || '',
+    video_links: data.video_links || [],
     existing_site_layouts: data.existing_site_layouts || [],
 
     // ========================================================
@@ -458,6 +460,7 @@ const buildSiteReccePayload = (projectId, values) => {
     material_movement_rule: strOrUndefined(values.material_movement_rule),
 
     existing_condition: strOrUndefined(values.existing_condition),
+    video_links: cleanLinks(values.video_links),
     existing_site_layouts: values.existing_site_layouts || [],
 
     rooms,
@@ -609,7 +612,6 @@ export function SiteRekiForm() {
 
     if (!existingSiteRecce) return;
 
-    console.log('========== EXISTING SITE RECCE ==========', existingSiteRecce);
 
     const mappedValues = mapBackendToFormValues(existingSiteRecce);
 
@@ -1373,6 +1375,10 @@ export function SiteRekiForm() {
   // ============================================================
 
   const handleSubmit = async () => {
+    if (!cleanLinks(values.video_links).every(validLink)) {
+      toast.error('Check the video links in Existing Site Layout.');
+      return;
+    }
     if (!projectId) {
       toast.error('Please select a project.');
 
@@ -1387,10 +1393,6 @@ export function SiteRekiForm() {
 
     try {
       const payload = buildSiteReccePayload(projectId, values);
-
-      console.log('========== SITE RECCE VALUES ==========', values);
-
-      console.log('========== SITE RECCE PAYLOAD ==========', JSON.stringify(payload, null, 2));
 
       // ========================================================
       // UPDATE

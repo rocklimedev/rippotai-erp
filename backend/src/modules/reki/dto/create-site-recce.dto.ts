@@ -1,3 +1,4 @@
+import { VideoLinks } from '@/common/video-links';
 import {
   IsArray,
   IsUrl,
@@ -25,6 +26,9 @@ export enum SiteType {
 }
 
 export class CreateSiteRecceDto {
+  @VideoLinks()
+  video_links?: string[];
+
   // ============================================================
   // PROJECT
   // ============================================================

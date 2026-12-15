@@ -1,3 +1,4 @@
+import { safeVideoLinks } from '@/common/video-links';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { COMPANY_NAME } from '../../common/brand/brand-assets';
 import {
@@ -145,6 +146,23 @@ export class AdminDprExportService {
     if (typeof note.value === 'string')
       note.value = note.value.replace(/^Row 6 is an example[^.]*\.\s*/, '');
     log.state = logs.length ? 'visible' : 'hidden';
+    for (const [sheet, entries, firstColumn] of [
+      [report, reports, 12],
+      [log, logs, 8],
+    ] as const) {
+      entries.forEach((entry, row) => {
+        safeVideoLinks(entry.video_links).forEach((url, index) => {
+          const column = firstColumn + index;
+          const header = sheet.getCell(5, column);
+          header.style = JSON.parse(JSON.stringify(sheet.getCell(5, 2).style));
+          header.value = 'VIDEO ' + (index + 1);
+          sheet.getColumn(column).width = 18;
+          const cell = sheet.getCell(row + 6, column);
+          cell.value = { text: 'Watch video ' + (index + 1), hyperlink: url };
+          cell.font = { color: { argb: 'FF1259AA' }, underline: true };
+        });
+      });
+    }
     return writeXlsx(workbook);
   }
 }

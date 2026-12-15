@@ -1,3 +1,4 @@
+import { jsonColumn } from '@/common/types/json-column';
 import {
   Table,
   Column,
@@ -28,6 +29,9 @@ import { DprWorkStatus } from '@/common/enums/dpr.enums';
   indexes: [{ name: 'idx_adl_status_due', fields: ['status', 'due_date'] }],
 })
 export class AdminDailyLog extends Model<AdminDailyLog> {
+  @Column(jsonColumn('video_links', true))
+  declare video_links: string[] | null;
+
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column({ type: DataType.CHAR(36) })

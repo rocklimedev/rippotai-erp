@@ -1,3 +1,4 @@
+import { VideoLinks } from '@/components/VideoLinks';
 import { useNavigate, useParams } from 'react-router-dom';
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
@@ -43,6 +44,7 @@ function DocumentSection({ title, rows, fields }) {
                 {fields.map(([key, label]) => (
                   <th key={key}>{label}</th>
                 ))}
+                <th>Video links</th>
               </tr>
             </thead>
             <tbody>
@@ -60,6 +62,7 @@ function DocumentSection({ title, rows, fields }) {
                       {(key === 'project' ? row.project?.name : row[key]) || '—'}
                     </td>
                   ))}
+                  <td><VideoLinks links={row.video_links} /></td>
                 </tr>
               ))}
             </tbody>

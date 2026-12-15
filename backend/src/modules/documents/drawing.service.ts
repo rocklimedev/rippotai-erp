@@ -3,10 +3,16 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Inject,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, Transaction, UniqueConstraintError } from 'sequelize';
+import { Op, QueryTypes, Transaction, UniqueConstraintError } from 'sequelize';
+import { NotificationType } from '@/common/enums';
+import { NotificationsService } from '../engagement/notifications.service';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
+import { assertDocumentTypeAccess } from '@/common/security/document-type-access';
 import { open } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
@@ -46,6 +52,9 @@ const DRAWING_INCLUDES = [
 
 @Injectable()
 export class DrawingsService {
+  @Inject(NotificationsService)
+  private readonly notifications: NotificationsService;
+
   constructor(
     @InjectModel(Drawing)
     private readonly drawingModel: typeof Drawing,
@@ -132,6 +141,80 @@ export class DrawingsService {
     }
 
     return drawing;
+  }
+
+  async redlines(id: string, revisionId: string, user: CurrentUserPayload) {
+    const drawing = await this.findOne(id);
+    assertDocumentTypeAccess(user, drawing.documentTypeId, 'read');
+    if (!drawing.revisions.some((r) => r.id === revisionId))
+      throw new NotFoundException('Drawing revision not found');
+    const rows = await this.drawingModel.sequelize!.query<{
+      strokes: string | object[];
+    }>(
+      'SELECT strokes FROM drawing_redlines WHERE revision_id = :revisionId ORDER BY created_at, id',
+      { replacements: { revisionId }, type: QueryTypes.SELECT },
+    );
+    return rows.flatMap(({ strokes }) =>
+      typeof strokes === 'string' ? JSON.parse(strokes) : strokes,
+    );
+  }
+
+  async saveRedlines(
+    id: string,
+    revisionId: string,
+    user: Pick<CurrentUserPayload, 'id' | 'document_type_access'>,
+    strokes: unknown,
+  ) {
+    if (!Array.isArray(strokes) || !strokes.length || strokes.length > 500)
+      throw new BadRequestException('Save between 1 and 500 redlines.');
+    const marks = strokes.map((stroke) => {
+      const { page, points } = stroke ?? {};
+      if (
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        typeof points !== 'string' ||
+        points.length > 12100 ||
+        !/^(?:1000|\d{1,3}),(?:1000|\d{1,3})(?: (?:1000|\d{1,3}),(?:1000|\d{1,3}))+$/.test(
+          points,
+        )
+      )
+        throw new BadRequestException('Invalid redline coordinates.');
+      return { page, points };
+    });
+    return this.drawingModel.sequelize!.transaction(async (transaction) => {
+      const drawing = await this.findOne(id, transaction);
+      assertDocumentTypeAccess(user, drawing.documentTypeId, 'read');
+      const latest = await this.revisionModel.findOne({
+        where: { drawingId: id },
+        order: [
+          ['created_at', 'DESC'],
+          ['id', 'DESC'],
+        ],
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (
+        !latest ||
+        latest.id !== revisionId ||
+        drawing.status === 'Superseded'
+      )
+        throw new ConflictException(
+          'Open the current drawing revision before saving redlines.',
+        );
+      await this.drawingModel.sequelize!.query(
+        'INSERT INTO drawing_redlines (id, revision_id, reviewer_id, strokes) VALUES (:markId, :revisionId, :reviewer, :strokes)',
+        {
+          replacements: {
+            markId: randomUUID(),
+            revisionId,
+            reviewer: user.id,
+            strokes: JSON.stringify(marks),
+          },
+          transaction,
+        },
+      );
+      return { revisionId };
+    });
   }
 
   async update(id: string, dto: UpdateDrawingDto): Promise<Drawing> {
@@ -249,6 +332,7 @@ export class DrawingsService {
     action: 'approve' | 'revise' | 'reject' | 'archive',
     transaction: Transaction,
     expectedRevisionId?: string,
+    comment?: string,
   ) {
     const drawing = await this.findOne(id, transaction);
     await assertFileApprovalCurrent(
@@ -327,6 +411,35 @@ export class DrawingsService {
     transaction.afterCommit(() =>
       this.gateEngine.invalidateReadinessCache(drawing.projectId),
     );
+    if (action !== 'archive') {
+      const recipients = new Set([revision.uploadedBy, drawing.drawnBy]);
+      const decision = {
+        approve: 'Approved',
+        revise: 'Changes requested',
+        reject: 'Rejected',
+      }[action];
+      const messages = [...recipients]
+        .filter((id): id is string => !!id && id !== actorId)
+        .map((user_id) => ({
+          user_id,
+          type: NotificationType.SYSTEM,
+          entity_type: 'drawing',
+          entity_id: drawing.id,
+          title: `Drawing · ${decision}`,
+          message: `${drawing.drawingNumber} — ${drawing.title} (${revision.revision}): ${decision}.${comment ? ' ' + comment.slice(0, 400) : ''}`,
+        }));
+      if (messages.length)
+        transaction.afterCommit(async () => {
+          try {
+            await this.notifications.createMany(messages);
+          } catch (error) {
+            Logger.warn(
+              `Review notification failed for drawing ${drawing.id}: ${error}`,
+              DrawingsService.name,
+            );
+          }
+        });
+    }
     return { drawing, revision };
   }
 

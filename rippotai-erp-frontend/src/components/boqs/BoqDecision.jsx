@@ -29,7 +29,12 @@ export function BoqDecision({ decision }) {
       </p>
       {(decision.data?.version != null || total != null) && (
         <p className="text-[#6B7B7C]">
-          {decision.data?.version != null && <>Version {decision.data.version}{total != null && ' · '}</>}
+          {decision.data?.version != null && (
+            <>
+              Version {decision.data.version}
+              {total != null && ' · '}
+            </>
+          )}
           {total != null && fmtINR(total)}
         </p>
       )}

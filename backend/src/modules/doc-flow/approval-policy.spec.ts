@@ -137,6 +137,9 @@ describe('approval assignments', () => {
     const restricted = { ...admin, document_type_access: { 'restricted-type': 'none' as const } };
 
     await expect(flow.canReview(restricted, docType(type)!, 'record')).resolves.toBe(false);
+    if (type === 'drawing') {
+      await expect(flow.saveDrawingRedlines(restricted, 'record', 'rev', [])).rejects.toMatchObject({ status: 403 });
+    }
     await expect(flow.canReview(admin, docType(type)!, 'record')).resolves.toBe(true);
   });
 

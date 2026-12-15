@@ -1,3 +1,4 @@
+import { VideoLinks } from '@/components/VideoLinks';
 import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
@@ -92,6 +93,7 @@ export function SiteRekiView() {
         }
       />
       <RecordContext type="site-recce" id={id} />
+      <VideoLinks links={recce.video_links} />
       <DocumentPdfPreview pdf={pdf} title="Site Recce" />
       <VersionHistory type="site-recce" id={id} />
     </Page>

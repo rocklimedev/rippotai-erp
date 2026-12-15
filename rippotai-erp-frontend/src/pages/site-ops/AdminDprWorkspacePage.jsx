@@ -1,3 +1,5 @@
+import { cleanLinks, validLink } from '@/lib/video-links';
+import { VideoLinks, VideoLinksField } from '@/components/VideoLinks';
 import { appConfirm } from '@/lib/app-dialog';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -102,6 +104,11 @@ export default function AdminDprWorkspacePage() {
       [dateKey]: form[dateKey],
       [statusKey]: form[statusKey],
     };
+    body.video_links = cleanLinks(form.video_links);
+    if (!body.video_links.every(validLink)) {
+      toast.error('Check the video links before saving.');
+      return;
+    }
     if (form.id) body.id = form.id;
     // Explicit nulls let edits clear optional dates and project associations.
     body.project_id = form.project_id || null;
@@ -283,6 +290,7 @@ export default function AdminDprWorkspacePage() {
                   )}
                 </Field>
               ))}
+              <VideoLinksField links={form.video_links} onChange={(links) => change('video_links', links)} />
             </div>
             <div className="dpr-form-footer">
               <Button type="submit" variant="primary" icon={Save} loading={saving.isLoading}>
@@ -324,6 +332,7 @@ export default function AdminDprWorkspacePage() {
                   {fields.map(([key, label]) => (
                     <th key={key}>{label}</th>
                   ))}
+                  <th>Video links</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -340,6 +349,7 @@ export default function AdminDprWorkspacePage() {
                         {row[key] || '—'}
                       </td>
                     ))}
+                    <td><VideoLinks links={row.video_links} /></td>
                     <td>
                       <Button size="sm" icon={Pencil} onClick={() => setForm(row)}>
                         Edit

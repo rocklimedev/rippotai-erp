@@ -1,3 +1,4 @@
+import { safeVideoLinks } from '@/common/video-links';
 import { has, fmtDate } from '@/common/document-pdf/format';
 import { html, styleAttr, isInlineImage } from '@/common/document-pdf/html';
 import {
@@ -475,5 +476,16 @@ export function buildRecceSections(
   });
   sections.push({ title: 'Layout & Photo Sheets', no: '04', blocks });
 
+  const videos = safeVideoLinks(recce.video_links);
+  if (videos.length) {
+    sections.push({
+      title: 'Video links',
+      no: '05',
+      blocks: videos.map((url, index) => ({
+        newPage: false,
+        node: html`<p><a href="${url}" style="color:#1259aa;text-decoration:underline">Watch video ${index + 1}</a></p>`,
+      })),
+    });
+  }
   return sections;
 }

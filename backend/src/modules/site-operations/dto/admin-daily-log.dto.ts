@@ -1,3 +1,4 @@
+import { VideoLinks } from '@/common/video-links';
 import { PartialType } from '@nestjs/mapped-types';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -17,6 +18,9 @@ import {
 import { DprWorkStatus } from '@/common/enums/dpr.enums';
 
 export class CreateAdminDailyLogDto {
+  @VideoLinks()
+  video_links?: string[];
+
   /** Defaults to today on the server if omitted */
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)

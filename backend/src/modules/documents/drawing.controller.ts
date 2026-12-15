@@ -1,4 +1,5 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import type { CurrentUserPayload } from '@/common/interfaces/current-user-payload.interface';
 import { downloadDisposition } from '@/common/download-name';
 import {
   BadRequestException,
@@ -147,6 +148,16 @@ export class DrawingsController {
   @Get(':id/revisions')
   listRevisions(@Param('id', ParseUUIDPipe) id: string) {
     return this.drawingsService.listRevisions(id);
+  }
+
+  @RequirePermission('drawings:read')
+  @Get(':id/revisions/:revisionId/redlines')
+  redlines(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revisionId', ParseUUIDPipe) revisionId: string,
+    @Req() { user }: { user: CurrentUserPayload },
+  ) {
+    return this.drawingsService.redlines(id, revisionId, user);
   }
 
   @RequirePermission('drawings:read')
