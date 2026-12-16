@@ -1,4 +1,37 @@
-import { IsInt, IsOptional, IsString, Min, MaxLength } from 'class-validator';
+import { IsArray, IsInt, IsNumber, IsObject, IsOptional, IsString, Min, MaxLength, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+
+class LayoutPoint {
+  @IsNumber()
+  @Min(0)
+  x!: number;
+
+  @IsNumber()
+  @Min(0)
+  y!: number;
+}
+
+class LayoutArrow {
+  @IsObject()
+  @ValidateNested()
+  @Type(() => LayoutPoint)
+  start!: LayoutPoint;
+
+  @IsObject()
+  @ValidateNested()
+  @Type(() => LayoutPoint)
+  end!: LayoutPoint;
+}
+
+class LayoutAnnotations {
+  @IsString()
+  originalUrl!: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => LayoutArrow)
+  arrows!: LayoutArrow[];
+}
 
 export class CreateSiteReccePhotoDto {
   @IsOptional()
@@ -13,6 +46,12 @@ export class CreateSiteReccePhotoDto {
   @IsOptional()
   @IsString()
   layout_image_url?: string;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => LayoutAnnotations)
+  layout_annotations?: LayoutAnnotations;
 
   @IsOptional()
   @IsString()

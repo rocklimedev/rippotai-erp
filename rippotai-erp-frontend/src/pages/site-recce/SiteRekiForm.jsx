@@ -152,6 +152,7 @@ const mapBackendToFormValues = (data) => {
             : String(photo.shot_number),
 
         layout_image_url: photo.layout_image_url || '',
+        layout_annotations: photo.layout_annotations ?? null,
         marking_image_url: photo.marking_image_url || '',
         layout_file_name: photo.layout_file_name || '',
 
@@ -360,6 +361,7 @@ const buildRoomsPayload = (rooms, photos) => {
       .filter((photo) => String(photo.room_id) === String(room.id))
       .map((photo) => ({
         layout_image_url: strOrUndefined(photo.layout_image_url),
+        layout_annotations: photo.layout_annotations ?? undefined,
         marking_image_url: strOrUndefined(photo.marking_image_url),
 
         layout_file_name: strOrUndefined(photo.layout_file_name),
@@ -478,11 +480,14 @@ export function SiteRekiForm() {
   const [searchParams] = useSearchParams();
 
   const isEditMode = Boolean(siteRecceId);
-  const { currentData: review, isFetching: checkingApproval, isError: approvalError } =
-    useGetDocReviewsQuery(
-      { type: 'site-recce', id: siteRecceId },
-      { skip: !isEditMode, refetchOnMountOrArgChange: true },
-    );
+  const {
+    currentData: review,
+    isFetching: checkingApproval,
+    isError: approvalError,
+  } = useGetDocReviewsQuery(
+    { type: 'site-recce', id: siteRecceId },
+    { skip: !isEditMode, refetchOnMountOrArgChange: true },
+  );
 
   // ==========================================================
   // PROJECTS
@@ -491,10 +496,11 @@ export function SiteRekiForm() {
   const { data: projects = [] } = useGetProjectsQuery();
 
   // ==========================================================
-  // SITE ENGINEERS
+  // SITE ENGINEERS AND SUPERVISORS
   // ==========================================================
 
   const { data: siteEngineers = [] } = useGetUsersByRoleNameQuery('SITE_ENGINEER');
+  const { data: siteSupervisors = [] } = useGetUsersByRoleNameQuery('SITE_SUPERVISOR');
   const { data: users = [] } = useGetUsersQuery();
 
   // ==========================================================
@@ -612,7 +618,6 @@ export function SiteRekiForm() {
 
     if (!existingSiteRecce) return;
 
-
     const mappedValues = mapBackendToFormValues(existingSiteRecce);
 
     setProjectId(existingSiteRecce.project_id || '');
@@ -661,15 +666,22 @@ export function SiteRekiForm() {
   }, [isSiteRecceError, navigate]);
 
   // ==========================================================
-  // SITE ENGINEER OPTIONS
+  // SITE RECCE ASSIGNEES
   // ==========================================================
 
   const sections = useMemo(() => {
-    const engineerOptions = siteEngineers.map((user) => ({
-      label: user.name || user.full_name || user.email,
-
-      value: user.id,
-    }));
+    const assignees = new Map();
+    for (const [people, role] of [
+      [siteEngineers, 'Site Engineer'],
+      [siteSupervisors, 'Site Supervisor'],
+    ]) {
+      for (const user of people) {
+        const name = user.name || user.full_name || user.email;
+        const previous = assignees.get(user.id);
+        const label = previous ? `${previous.label} / ${role}` : `${name} — ${role}`;
+        assignees.set(user.id, { label, value: user.id });
+      }
+    }
     const userOptions = (Array.isArray(users) ? users : users.data || [])
       .map((user) => ({
         label: user.name || user.full_name || user.email,
@@ -689,7 +701,7 @@ export function SiteRekiForm() {
           field.key === 'site_engineer_id'
             ? {
                 ...field,
-                options: engineerOptions,
+                options: Array.from(assignees.values()),
               }
             : field.key === 'accompanied_by'
               ? { ...field, options: userOptions }
@@ -697,7 +709,7 @@ export function SiteRekiForm() {
         ),
       };
     });
-  }, [siteEngineers, users]);
+  }, [siteEngineers, siteSupervisors, users]);
 
   // ==========================================================
   // FIELD CHANGE
@@ -1453,7 +1465,11 @@ export function SiteRekiForm() {
     );
   }
   if (isEditMode && (approvalError || !review)) {
-    return <Page width="form"><EmptyState title="Could not verify Site Recce approval status" /></Page>;
+    return (
+      <Page width="form">
+        <EmptyState title="Could not verify Site Recce approval status" />
+      </Page>
+    );
   }
   if (isEditMode && review.reviews?.some(({ action }) => action === 'approve')) {
     return <Navigate to={`/crm/recce/${siteRecceId}`} replace />;
@@ -1466,14 +1482,14 @@ export function SiteRekiForm() {
   return (
     <SiteRecceSectionForm
       title={isEditMode ? 'Edit site recce' : 'Site recce'}
-      subtitle={
-        <>
-          {isEditMode
-            ? 'Update the site inspection record for this project.'
-            : 'Record what you found on the site visit — rooms, measurements, photos and site rules. Produces the site recce report.'}
-          <PrefillNotice prefill={prefill} />
-        </>
-      }
+      // subtitle={
+      //   <>
+      //     {isEditMode
+      //       ? 'Update the site inspection record for this project.'
+      //       : 'Record what you found on the site visit — rooms, measurements, photos and site rules. Produces the site recce report.'}
+      //     <PrefillNotice prefill={prefill} />
+      //   </>
+      // }
       crumbs={[
         { label: 'CRM', to: '/crm' },
         { label: 'Forms' },
