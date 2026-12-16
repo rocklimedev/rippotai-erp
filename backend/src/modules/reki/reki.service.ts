@@ -298,6 +298,7 @@ export class SiteRecceService {
           photo_url: photoDto?.photo_url ?? null,
 
           layout_file_name: photoDto?.layout_file_name ?? null,
+          layout_annotations: photoDto?.layout_annotations ?? null,
 
           photo_file_name: photoDto?.photo_file_name ?? null,
 
@@ -809,7 +810,7 @@ export class SiteRecceService {
       const upload = await this.cdnService.uploadFile(file, 'recce');
       const previous = kind === 'layout' ? photo.layout_file_name : photo.photo_file_name;
       const fields = kind === 'layout'
-        ? { layout_image_url: upload.url, layout_file_name: upload.filename }
+        ? { layout_image_url: upload.url, layout_file_name: upload.filename, layout_annotations: null }
         : { photo_url: upload.url, photo_file_name: upload.filename };
       await photo.update(fields, { transaction });
       return { photo, previous };

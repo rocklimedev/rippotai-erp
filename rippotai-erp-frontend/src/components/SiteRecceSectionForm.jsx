@@ -1,6 +1,7 @@
 import { VideoLinksField } from '@/components/VideoLinks';
+import LayoutArrowEditor from './LayoutArrowEditor';
 import { appAlert, appConfirm } from '@/lib/app-dialog';
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Image as ImageIcon, Pencil, Ruler, Upload, X, ShieldCheck } from 'lucide-react';
 import {
@@ -23,7 +24,6 @@ import {
   AddRowButton,
   EmptyRows,
   KV,
-  SubHead,
   isFilled,
   slugId,
   useAutosaveNote,
@@ -96,7 +96,7 @@ const withUnit = (value, unit) =>
 // PREVIEW
 // ============================================================
 
-function Preview({ label, url }) {
+function Preview({ label, url, children }) {
   if (!url) return null;
 
   return (
@@ -109,6 +109,7 @@ function Preview({ label, url }) {
             event.currentTarget.style.display = 'none';
           }}
         />
+        {children}
       </div>
       <div className="crmf-thumb__foot inos-hint">{label}</div>
     </div>
@@ -487,6 +488,8 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
 
 function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, embedded = false }) {
   const [uploading, setUploading] = useState(null);
+  const [editingLayout, setEditingLayout] = useState(null);
+  const localLayout = useRef(null);
 
   const update = (key, value) => {
     onChange({
@@ -495,7 +498,8 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
     });
   };
 
-  const uploadFile = async (file, type) => {
+  const originalUrl = photo.layout_annotations?.originalUrl || photo.layout_image_url;
+  const uploadFile = async (file, type, annotations = null) => {
     if (!file || !onFileUpload || uploading) return;
     const urlField = type === 'photo' ? 'photo_url' : `${type}_image_url`;
 
@@ -503,16 +507,19 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
       setUploading(type);
       const url = await onFileUpload(file, type);
       if (!url) return;
+      if (type === 'layout' && !annotations) localLayout.current = { url, file };
 
       onChange((prev) => ({
         ...prev,
         [urlField]: url,
+        ...(type === 'layout' && { layout_annotations: annotations }),
         ...(type !== 'marking' && { [`${type}_file_name`]: file.name }),
       }));
+      return true;
     } catch (error) {
       console.error(`Failed to upload ${type}:`, error);
 
-      await appAlert(`Failed to upload ${type} image. Please try again.`);
+      if (!editingLayout) await appAlert(`Failed to upload ${type} image. Please try again.`);
     } finally {
       setUploading(null);
     }
@@ -571,7 +578,23 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
             <Preview
               label={photo.layout_file_name || 'Current layout'}
               url={photo.layout_image_url}
-            />
+            >
+              {!/\.pdf(?:$|[?#])/i.test(photo.layout_file_name || photo.layout_image_url) && (
+                <button
+                  type="button"
+                  aria-label="Edit layout arrows"
+                  title="Edit layout arrows"
+                  className="absolute right-2 top-2 grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-white text-slate-800 shadow-md hover:bg-slate-100 disabled:opacity-50"
+                  disabled={Boolean(uploading) || !onFileUpload}
+                  onClick={() => {
+                    const local = localLayout.current;
+                    setEditingLayout(local?.url === originalUrl ? local.file : originalUrl);
+                  }}
+                >
+                  <Pencil size={18} aria-hidden />
+                </button>
+              )}
+            </Preview>
           )}
           <UploadButton
             label={photo.layout_image_url ? 'Replace layout' : 'Upload layout'}
@@ -580,9 +603,20 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
             accept="image/*,.pdf"
             onFile={(file) => uploadFile(file, 'layout')}
           />
+          {editingLayout && (
+            <LayoutArrowEditor
+              source={editingLayout}
+              initialArrows={photo.layout_annotations?.arrows}
+              onSave={(file, arrows) => uploadFile(file, 'layout', { originalUrl, arrows })}
+              onClose={() => setEditingLayout(null)}
+            />
+          )}
         </Field>
 
-        <Field label="Shot marking image" hint="Appears as a small image at the right edge of the shot.">
+        <Field
+          label="Shot marking image"
+          hint="Appears as a small image at the right edge of the shot."
+        >
           {photo.marking_image_url && (
             <Preview label="Current marking" url={photo.marking_image_url} />
           )}
@@ -595,7 +629,12 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
               onFile={(file) => uploadFile(file, 'marking')}
             />
             {photo.marking_image_url && (
-              <Button type="button" variant="ghost" disabled={Boolean(uploading)} onClick={() => update('marking_image_url', '')}>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={Boolean(uploading)}
+                onClick={() => update('marking_image_url', '')}
+              >
                 Remove marking
               </Button>
             )}
@@ -1115,7 +1154,7 @@ export function SiteRecceSectionForm({
             full={field.type === 'textarea'}
             hint={
               emptyOptions && field.key === 'site_engineer_id'
-                ? 'No site engineers found. Add users with the Site Engineer role in Admin Console.'
+                ? 'No site engineers or site supervisors found.'
                 : field.hint
             }
           >
@@ -1173,7 +1212,10 @@ export function SiteRecceSectionForm({
     if (section.type === 'existing-layouts') {
       return (
         <>
-          <VideoLinksField links={values.video_links} onChange={(links) => handleFieldChange(section.title, 'video_links', links)} />
+          <VideoLinksField
+            links={values.video_links}
+            onChange={(links) => handleFieldChange(section.title, 'video_links', links)}
+          />
           <ExistingSiteLayouts
             images={values.existing_site_layouts || []}
             onChange={(images) => handleFieldChange(section.title, 'existing_site_layouts', images)}

@@ -14,7 +14,7 @@ export const REKI_SECTIONS = [
       },
       {
         key: "site_engineer_id",
-        label: "Site Engineer",
+        label: "Site Engineer / Site Supervisor",
         type: "select",
         options: [],
         required: true,
