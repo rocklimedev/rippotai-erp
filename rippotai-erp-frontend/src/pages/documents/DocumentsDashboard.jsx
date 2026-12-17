@@ -331,25 +331,25 @@ export default function DocumentsDashboard() {
       {!loading && projectGroups.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 mb-5">
           <div className="bc-card px-4 py-3">
-            <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B7B7C]">Projects</div>
+            <div className="text-[11px] normal-case tracking-[0.12em] text-[#6B7B7C]">Projects</div>
 
             <div className="text-[25px] font-bold text-[#333333] mt-1">{projectGroups.length}</div>
           </div>
 
           <div className="bc-card px-4 py-3">
-            <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B7B7C]">Documents</div>
+            <div className="text-[11px] normal-case tracking-[0.12em] text-[#6B7B7C]">Documents</div>
 
             <div className="text-[25px] font-bold text-[#333333] mt-1">{documents.length}</div>
           </div>
 
           <div className="bc-card px-4 py-3">
-            <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B7B7C]">Drawings</div>
+            <div className="text-[11px] normal-case tracking-[0.12em] text-[#6B7B7C]">Drawings</div>
 
             <div className="text-[25px] font-bold text-[#333333] mt-1">{drawings.length}</div>
           </div>
 
           <div className="bc-card px-4 py-3">
-            <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+            <div className="text-[11px] normal-case tracking-[0.12em] text-[#6B7B7C]">
               Total Files
             </div>
 
@@ -386,7 +386,7 @@ export default function DocumentsDashboard() {
         >
           <FolderOpen size={40} className="mx-auto mb-3" />
 
-          <div className="text-[14px]">No documents found</div>
+          <div className="text-[14px]">No Documents Found</div>
 
           <div className="text-[12px] mt-1 text-[#8A9697]">Upload a document to get started.</div>
         </div>
@@ -460,7 +460,7 @@ export default function DocumentsDashboard() {
                     {project.project_name}
                   </div>
 
-                  <div className="text-[11px] text-[#8A9697] mt-1">Project files</div>
+                  <div className="text-[11px] text-[#8A9697] mt-1">Project Files</div>
                 </div>
               </div>
 
@@ -499,7 +499,7 @@ export default function DocumentsDashboard() {
                 ========================================== */}
 
               <div className="border-t pt-3">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#8A9697] mb-2">
+                <div className="text-[10px] normal-case tracking-[0.12em] text-[#8A9697] mb-2">
                   Document Types
                 </div>
 
@@ -580,7 +580,7 @@ export default function DocumentsDashboard() {
                       text-[#1F453B]
                     "
                 >
-                  View files →
+                  View Files →
                 </span>
               </div>
             </div>

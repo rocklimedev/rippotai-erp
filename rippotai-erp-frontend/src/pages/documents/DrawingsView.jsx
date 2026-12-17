@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Design Studio → single drawing: large preview, status and full revision history.
 import { useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -77,7 +78,7 @@ export default function DrawingsView() {
         <Card>
           <EmptyState
             icon={ImageOff}
-            title="Drawing not found"
+            title="Drawing Not Found"
             text="It may have been deleted, or you don't have access to it."
             action={
               <Button variant="soft" onClick={() => nav('/design/dock')}>
@@ -122,7 +123,7 @@ export default function DrawingsView() {
     <Page>
       <PageHeader
         crumbs={crumbs}
-        title={drawing.title || 'Untitled drawing'}
+        title={drawing.title || 'Untitled Drawing'}
         info={
           <>
             {headingInfo && (
@@ -144,7 +145,7 @@ export default function DrawingsView() {
                 className="inos-btn inos-btn--secondary inos-btn--sm"
                 data-testid="drawing-open"
               >
-                Open in new tab
+                Open in New Tab
                 <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             )}
@@ -157,23 +158,23 @@ export default function DrawingsView() {
                 disabled={issuing.isLoading}
                 onClick={async () => {
                   const confirmed = await appConfirm(
-                    `The site team will build from revision ${revision.revision}.`,
+                    `The site team will build from ${formatRevision(revision.revision)}.`,
                     {
-                      title: 'Issue drawing For Construction?',
-                      confirmLabel: 'Issue For Construction',
+                      title: 'Issue drawing for construction?',
+                      confirmLabel: 'Issue for Construction',
                       tone: 'danger',
                     },
                   );
                   if (!confirmed) return;
                   try {
                     await issue({ drawingId: drawing.id, revisionId: revision.id }).unwrap();
-                    toast.success(`Revision ${revision.revision} issued For Construction`);
+                    toast.success(`${formatRevision(revision.revision)} issued For Construction`);
                   } catch (error) {
                     toast.error(error?.data?.message || 'Could not issue this revision');
                   }
                 }}
               >
-                {issuing.isLoading ? 'Issuing…' : 'Issue For Construction'}
+                {issuing.isLoading ? 'Issuing…' : 'Issue for Construction'}
               </Button>
             )}
             <RecordEditDelete kind="drawing" record={drawing} backTo={back} />
@@ -184,21 +185,21 @@ export default function DrawingsView() {
         <Card>
           <div className="ds-filters">
             {showingIssued ? (
-              <strong>For Construction · {issued.revision} · Build from this revision</strong>
+              <strong>For Construction · {formatRevision(issued.revision)} · Build from this revision</strong>
             ) : issued ? (
               <>
                 <span>
-                  Site issue: <strong>{issued.revision} · For Construction</strong>
+                  Site Issue: <strong>{formatRevision(issued.revision)} · For construction</strong>
                 </span>
                 <Link
                   className="inos-btn inos-btn--secondary inos-btn--sm"
                   to={`${location.pathname}?${issuedParams}`}
                 >
-                  Open issued revision
+                  Open Issued Revision
                 </Link>
               </>
             ) : (
-              <span>No revision issued For Construction</span>
+              <span>No Revision Issued for Construction</span>
             )}
           </div>
         </Card>
@@ -207,7 +208,7 @@ export default function DrawingsView() {
         type="drawing"
         id={drawing.id}
         listTo={back || `/projects/${drawing.projectId}?tab=drawings`}
-        listLabel="Project drawings"
+        listLabel="Project Drawings"
         drawingRevision={revision}
         drawingStatus={status}
         drawingTone={statusTone(status)}
@@ -220,7 +221,7 @@ export default function DrawingsView() {
             <div className="ds-register-revision-label">
               {[
                 historicalDrawing ? 'Earlier revision' : 'Latest revision',
-                revision.revision && `Rev ${revision.revision}`,
+                revision.revision && formatRevision(revision.revision),
                 revision.issueDate && `Issue date ${revision.issueDate.slice(0, 10)}`,
                 revision.filename,
               ]
@@ -232,7 +233,7 @@ export default function DrawingsView() {
             {!hasFile ? (
               <EmptyState
                 icon={ImageOff}
-                title={revisionId ? 'Revision file unavailable' : 'No file yet'}
+                title={revisionId ? 'Revision File Unavailable' : 'No File Yet'}
                 text={revisionId ? undefined : 'Upload a revision to see the drawing here.'}
               />
             ) : canPreview ? (

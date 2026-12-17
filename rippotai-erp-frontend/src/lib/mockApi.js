@@ -295,17 +295,17 @@ export async function fetchPaymentSchedule(projectId) {
     ],
     keyTerms: [
       {
-        label: "Invoicing and due date",
+        label: "Invoicing and Due Date",
         value: "Payment due within three working days of invoice",
       },
       {
-        label: "Mode of payment",
+        label: "Mode of Payment",
         value:
           "NEFT, RTGS or cheque to the Rippotai account only. No cash, and no payment to anyone at site.",
       },
       { label: "Taxes", value: "All figures exclusive of GST" },
       {
-        label: "Delay in release",
+        label: "Delay in Release",
         value:
           "Beyond seven days, work may pause. Timeline extends day for day.",
       },
@@ -318,7 +318,7 @@ export async function fetchPaymentSchedule(projectId) {
         value: "Final 5% held until the snag list is signed",
       },
       {
-        label: "Title of materials",
+        label: "Title of Materials",
         value: "Passes to the Client on full milestone payment",
       },
       {
@@ -377,21 +377,21 @@ function defaultNextSteps() {
     steps: [
       {
         id: "review",
-        title: "Review this proposal",
+        title: "Review This Proposal",
         detail:
           "Take a week. Mark anything unclear — we will walk it through with you.",
         done: false,
       },
       {
         id: "confirm",
-        title: "Confirm the scope",
+        title: "Confirm the Scope",
         detail:
           "Tick the engagement and optional items — we revise the BOQ against your ticks.",
         done: false,
       },
       {
         id: "freeze",
-        title: "Freeze cost at Gate 02",
+        title: "Freeze Cost at Gate 02",
         detail:
           "BOQ priced line by line and signed — the estimate becomes a firm number.",
         done: false,
@@ -405,7 +405,7 @@ function defaultNextSteps() {
       },
       {
         id: "mobilise",
-        title: "Release M1 and mobilise",
+        title: "Release M1 and Mobilise",
         detail:
           "15% booking and mobilisation — site team on the ground within five days.",
         done: false,
@@ -413,25 +413,25 @@ function defaultNextSteps() {
     ],
     checklist: [
       { id: "sow", label: "Signed Scope of Work and Agreement", done: false },
-      { id: "payment", label: "Booking and mobilisation payment", done: false },
+      { id: "payment", label: "Booking and Mobilisation Payment", done: false },
       {
         id: "society",
-        label: "Society permission for work and material lift",
+        label: "Society Permission for Work and Material Lift",
         done: false,
       },
       {
         id: "access",
-        label: "Access, keys and a point of contact at site",
+        label: "Access, Keys and a Point of Contact at Site",
         done: false,
       },
       {
         id: "utilities",
-        label: "Water and power connection at the unit",
+        label: "Water and Power Connection at the Unit",
         done: false,
       },
       {
         id: "material",
-        label: "Any client-supplied material schedule",
+        label: "Any Client-Supplied Material Schedule",
         done: false,
       },
     ],

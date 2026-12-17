@@ -19,7 +19,7 @@ import BoqReview from '@/components/commerce-documents/BoqReview';
 
 const MODES = [
   { value: 'review', label: 'Review' },
-  { value: 'print', label: 'Print layout' },
+  { value: 'print', label: 'Print Layout' },
 ];
 const COPY_OPTIONS = Object.entries(BOQ_VARIANTS).map(([value, label]) => ({ value, label }));
 const PHONE_VIEW = '(max-width: 767px)';
@@ -63,7 +63,7 @@ export default function BoqPreview() {
   if (isLoading) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="BOQ preview" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="BOQ Preview" subtitle="Loading…" />
       </Page>
     );
   }
@@ -71,11 +71,11 @@ export default function BoqPreview() {
   if (isError || !boq) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="BOQ preview" />
+        <PageHeader crumbs={crumbs} title="BOQ Preview" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="BOQ not found"
+            title="BOQ Not Found"
             text="It may have been archived, or you don't have access to it."
           />
         </div>
@@ -95,7 +95,7 @@ export default function BoqPreview() {
         actions={
           <>
             <Button variant="secondary" icon={Edit3} onClick={() => nav(`${base}/${id}`)}>
-              {canEdit && !isBoqDisabled(boq) ? 'Edit' : 'Open workspace'}
+              {canEdit && !isBoqDisabled(boq) ? 'Edit' : 'Open Workspace'}
             </Button>
             <Button
               variant="primary"
@@ -112,7 +112,7 @@ export default function BoqPreview() {
 
       <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         {phoneView ? (
-          <SelectInput aria-label="BOQ copy" value={variant} onChange={(event) => setVariant(event.target.value)}>
+          <SelectInput aria-label="BOQ Copy" value={variant} onChange={(event) => setVariant(event.target.value)}>
             {COPY_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </SelectInput>
         ) : (

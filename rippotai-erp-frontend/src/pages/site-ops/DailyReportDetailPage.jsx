@@ -34,7 +34,7 @@ export default function DailyReportDetailPage() {
   if (error || !report) {
     return (
       <div className="bg-page min-h-full p-6">
-        <PageHeader title="Report not found" backTo="/site-ops/daily-reports" />
+        <PageHeader title="Report Not Found" backTo="/site-ops/daily-reports" />
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function DailyReportDetailPage() {
           !report.sharedAt ? (
             <Button className="bc-btn-primary" onClick={handleShare} disabled={sharing}>
               <Share2 className="h-4 w-4 mr-1.5" />
-              Mark shared
+              Mark Shared
             </Button>
           ) : undefined
         }
@@ -71,12 +71,12 @@ export default function DailyReportDetailPage() {
           </div>
           {report.weatherNotes && (
             <div className="sm:col-span-2">
-              <dt className="text-[var(--muted)]">Weather notes</dt>
+              <dt className="text-[var(--muted)]">Weather Notes</dt>
               <dd className="text-[var(--ink-green)]">{report.weatherNotes}</dd>
             </div>
           )}
           <div className="sm:col-span-2">
-            <dt className="text-[var(--muted)]">Work completed</dt>
+            <dt className="text-[var(--muted)]">Work Completed</dt>
             <dd className="text-[var(--ink-green)] whitespace-pre-wrap mt-1">
               {report.workCompleted}
             </dd>

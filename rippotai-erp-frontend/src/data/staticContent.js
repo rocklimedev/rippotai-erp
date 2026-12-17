@@ -10,46 +10,46 @@ export const BRAND = {
 
 export const COVER = {
   title: "Business Proposal",
-  subtitle: "Interior Design & Turnkey Execution",
+  subtitle: "Interior design & turnkey execution",
 };
 
 export const CONTENTS = [
   {
     no: "01",
-    title: "Welcome note",
+    title: "Welcome Note",
     desc: "Why we are the right team for this",
   },
   {
     no: "02",
-    title: "Project detail",
+    title: "Project Detail",
     desc: "The unit, the brief and the engagement",
   },
   {
     no: "03",
-    title: "Scope of work",
+    title: "Scope of Work",
     desc: "What is included, and what is not",
   },
   {
     no: "04",
-    title: "How we work",
+    title: "How We Work",
     desc: "Our process, from first call to handover",
   },
   {
     no: "05",
-    title: "Plan of action",
+    title: "Plan of Action",
     desc: "Seven phases across four to five months",
   },
   {
     no: "06",
-    title: "Budget estimate",
+    title: "Budget Estimate",
     desc: "Indicative cost, discipline by discipline",
   },
   {
     no: "07",
-    title: "Payment schedule",
+    title: "Payment Schedule",
     desc: "Seven milestones against stages of work",
   },
-  { no: "08", title: "Next steps", desc: "What happens after you say yes" },
+  { no: "08", title: "Next Steps", desc: "What happens after you say yes" },
 ];
 
 export const WELCOME_NOTE = {
@@ -77,25 +77,25 @@ export const WELCOME_NOTE = {
 export const HOW_WE_WORK = {
   principles: [
     {
-      title: "One point of contact",
+      title: "One Point of Contact",
       points: [
         "You speak to the Project Lead, start to finish",
         "Decisions confirmed in writing, on one channel",
       ],
     },
     {
-      title: "Nothing hidden in the BOQ",
+      title: "Nothing Hidden in the BOQ",
       points: ["Every item priced line by line", "No lump sums, no allowances"],
     },
     {
-      title: "Sign-off before spend",
+      title: "Sign-Off Before Spend",
       points: [
         "Nothing ordered before you approve it",
         "Changes quoted in writing, first",
       ],
     },
     {
-      title: "Payment follows progress",
+      title: "Payment Follows Progress",
       points: [
         "Milestones release against stages of work",
         "Never against calendar dates",

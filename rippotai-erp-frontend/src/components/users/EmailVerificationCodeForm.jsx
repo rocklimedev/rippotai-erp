@@ -67,7 +67,7 @@ export default function EmailVerificationCodeForm({ email: accountEmail, onVerif
         </Field>
       )}
       {enteringCode && (
-        <Field label="Verification code" htmlFor={`${id}-code`} required>
+        <Field label="Verification Code" htmlFor={`${id}-code`} required>
           <TextInput
             id={`${id}-code`}
             autoComplete="one-time-code"
@@ -85,7 +85,7 @@ export default function EmailVerificationCodeForm({ email: accountEmail, onVerif
         </Button>
         {enteringCode && (
           <Button type="button" variant="outline" disabled={busy} onClick={send}>
-            {sending ? 'Sending…' : 'Send another code'}
+            {sending ? 'Sending…' : 'Send Another Code'}
           </Button>
         )}
       </div>

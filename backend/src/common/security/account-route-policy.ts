@@ -3,6 +3,10 @@ import { ExecutionContext } from '@nestjs/common';
 // Inherent account capabilities, not assignable staff grants. Target ownership
 // remains mandatory in the controller/service (and in the profile guard).
 export const ACCOUNT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
+  'AuthController.saveShortcutVisit': 'shortcuts:update-own',
+  'AuthController.shortcuts': 'shortcuts:read',
+  'AuthController.saveShortcuts': 'shortcuts:update-own',
+  'AuthController.saveShortcutProject': 'shortcuts:update-own',
   'AuthController.me': 'account:read',
   'AuthController.renew': 'account:renew',
   'AuthController.logout': 'account:logout',

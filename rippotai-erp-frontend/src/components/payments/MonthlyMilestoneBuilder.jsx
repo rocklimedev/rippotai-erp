@@ -45,7 +45,7 @@ export default function MonthlyMilestoneBuilder({
   return (
     <details className="rounded-lg border p-4 bg-white">
       <summary className="cursor-pointer font-semibold text-sm">
-        Add monthly payment milestones
+        Add Monthly Payment Milestones
       </summary>
       <p className="text-sm text-muted-foreground my-3">
         Split a share of the contract into monthly installments. Each payment has an editable due
@@ -53,10 +53,10 @@ export default function MonthlyMilestoneBuilder({
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <label className="text-sm">
-          First payment date
+          First Payment Date
           <input
             form={helperFormId}
-            aria-label="First monthly payment date"
+            aria-label="First Monthly Payment Date"
             className="bc-input mt-1"
             type="date"
             value={firstDate}
@@ -64,10 +64,10 @@ export default function MonthlyMilestoneBuilder({
           />
         </label>
         <label className="text-sm">
-          Number of months
+          Number of Months
           <input
             form={helperFormId}
-            aria-label="Number of monthly payments"
+            aria-label="Number of Monthly Payments"
             className="bc-input mt-1"
             type="number"
             min="1"
@@ -78,10 +78,10 @@ export default function MonthlyMilestoneBuilder({
           />
         </label>
         <label className="text-sm">
-          Total share to split (%)
+          Total Share to Split (%)
           <input
             form={helperFormId}
-            aria-label="Monthly payment share"
+            aria-label="Monthly Payment Share"
             className="bc-input mt-1"
             type="number"
             min="0.01"
@@ -92,10 +92,10 @@ export default function MonthlyMilestoneBuilder({
           />
         </label>
         <label className="text-sm">
-          Add to schedule
+          Add to Schedule
           <select
             form={helperFormId}
-            aria-label="Monthly payment mode"
+            aria-label="Monthly Payment Mode"
             className="bc-input mt-1"
             value={mode}
             onChange={(e) => {
@@ -119,7 +119,7 @@ export default function MonthlyMilestoneBuilder({
         </p>
       )}
       <button type="button" className="bc-btn-primary mt-3" onClick={generate}>
-        Generate monthly milestones
+        Generate Monthly Milestones
       </button>
     </details>
   );

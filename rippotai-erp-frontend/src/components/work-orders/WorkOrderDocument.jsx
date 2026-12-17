@@ -52,7 +52,7 @@ function Header({ workOrder, pageNumber, totalPages }) {
           <img src={logo} alt="Rippotai" />
           <span>RIPPŌTAI</span>
         </div>
-        <p className="wo-tagline">Architecture · Interiors · Turnkey</p>
+        <p className="wo-tagline">Architecture · interiors · turnkey</p>
         <p>Address: {workOrder.company_address || 'b-3/33, Mianwali Nagar, New Delhi 110087'}</p>
         <p>
           Phone: {workOrder.company_phone || '8882830560'} | Email:{' '}
@@ -171,8 +171,8 @@ function Parties({ workOrder }) {
 function ItemHeading() {
   return (
     <div className="wo-items-heading wo-items-grid">
-      <span>S.No</span>
-      <span>Description of service/deliverables</span>
+      <span>S.no</span>
+      <span>Description of Service/deliverables</span>
       <span>Qty</span>
       <span>Rate (₹)</span>
       <span>Amount (₹)</span>

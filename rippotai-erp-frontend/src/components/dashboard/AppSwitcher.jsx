@@ -16,8 +16,8 @@ export default function AppSwitcher({ currentApp }) {
         <button
           data-testid="app-switcher-btn"
           className="inos-topbar__icon-btn"
-          aria-label="Switch app"
-          title="All apps"
+          aria-label="Switch App"
+          title="All Apps"
         >
           <LayoutGrid size={19} />
         </button>
@@ -72,7 +72,7 @@ export default function AppSwitcher({ currentApp }) {
             }}
             className="inos-btn inos-btn--ghost w-full"
           >
-            <ArrowLeft size={15} /> All apps home
+            <ArrowLeft size={15} /> All Apps Home
           </button>
         </div>
       </PopoverContent>

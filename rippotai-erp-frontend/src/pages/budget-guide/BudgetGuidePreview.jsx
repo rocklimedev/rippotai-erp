@@ -84,7 +84,7 @@ function buildGuideSections(guide) {
     blocks: [
       <div key="ov">
         <Eyebrow style={{ letterSpacing: '4pt', marginBottom: '4mm' }}>
-          {(guide.project_type || '(PROJECT TYPE) CONSTRUCTION').toUpperCase()}
+          {guide.project_type || '(Project type) construction'}
         </Eyebrow>
         <h1 className="wd-sbg-title">Specification &amp; Budget Guide</h1>
         {has(guide.title) && <p className="wd-sbg-guide">{guide.title}</p>}
@@ -134,7 +134,7 @@ function buildGuideSections(guide) {
           sub={plan.specification}
         />
         <div className="wd-sbg-target">
-          <span className="wd-sbg-target__k">TARGET BUDGET</span>
+          <span className="wd-sbg-target__k">Target Budget</span>
           <span className="wd-sbg-target__v">
             {range(plan.rate_low, plan.rate_high, plan.upper_open)} per {perUnit}
           </span>
@@ -142,7 +142,7 @@ function buildGuideSections(guide) {
             {dist ? 'of built-up area' : 'itemised from quantities and item rates'}
           </span>
         </div>
-        <Eyebrow style={{ margin: '6.4mm 0 2.2mm' }}>COST DISTRIBUTION</Eyebrow>
+        <Eyebrow style={{ margin: '6.4mm 0 2.2mm' }}>Cost Distribution</Eyebrow>
       </div>,
       t(
         [
@@ -210,7 +210,7 @@ function buildGuideSections(guide) {
             {
               headNode: (
                 <Eyebrow style={{ margin: '6.4mm 0 2.2mm' }}>
-                  {`${head.name} — dedicated items`.toUpperCase()}
+                  {`${head.name} — dedicated items`}
                 </Eyebrow>
               ),
             },
@@ -228,7 +228,7 @@ function buildGuideSections(guide) {
     sections.push({
       unnumbered: true,
       blocks: [
-        <Heading key="h" eyebrow={plan.name.toUpperCase()} title="Material Rate Schedule" />,
+        <Heading key="h" eyebrow={plan.name} title="Material Rate Schedule" />,
         plan.materials.length ? (
           t(
             ['Category', 'Brand / Make', 'Indicative rate'],
@@ -297,7 +297,7 @@ function buildGuideSections(guide) {
           { className: 'wd-table--open wd-sbg-t wd-sbg-steps', keepWhole: true },
         ),
       <div key="q" style={{ marginTop: '14mm' }}>
-        <Eyebrow style={{ marginBottom: '2.6mm' }}>HOLDING ANOTHER QUOTATION?</Eyebrow>
+        <Eyebrow style={{ marginBottom: '2.6mm' }}>Holding another quotation?</Eyebrow>
         <p className="wd-sbg-p">
           Bring it. We will place our specification sheet beside it and identify, head by head,
           where the two differ. A lower headline rate is usually a different specification rather
@@ -334,7 +334,7 @@ export const BudgetGuideDocument = forwardRef(function BudgetGuideDocument({ gui
       bodyHeight={252}
       title={guide.title}
       wordCover={{
-        title: 'SPECIFICATION & BUDGET GUIDE',
+        title: 'Specification & Budget Guide',
         className: 'wd-sbg-cover',
         logoWidth: 39.5,
         logoTop: 117,
@@ -378,7 +378,7 @@ export default function BudgetGuidePreview() {
           <>
             {user?.permissions?.includes('budget-guides:update') && (
               <Button icon={Pencil} onClick={() => navigate(`/ledger/budget-guides/${id}/edit`)}>
-                Edit guide
+                Edit Guide
               </Button>
             )}
             <Button
@@ -394,7 +394,7 @@ export default function BudgetGuidePreview() {
                     data?.revision || 1,
                   ),
                   {
-                    title: `Budget Guide — ${data?.title || ''}`,
+                    title: `Budget guide — ${data?.title || ''}`,
                     label: 'budget guide',
                   },
                 )
@@ -415,12 +415,12 @@ export default function BudgetGuidePreview() {
       {data && canCopy && (
         <div className="bg-preview-actions">
           <details>
-            <summary>Copy this guide to a project</summary>
+            <summary>Copy This Guide to a Project</summary>
             <p>The original remains unchanged; the project gets an independent draft.</p>
             <div className="bg-toolbar">
               <select
                 className="inos-input"
-                aria-label="Copy destination project"
+                aria-label="Copy Destination Project"
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
               >
@@ -453,7 +453,7 @@ export default function BudgetGuidePreview() {
                   }
                 }}
               >
-                Create project copy
+                Create Project Copy
               </Button>
             </div>
             {projectQuery.isError && (
@@ -471,7 +471,7 @@ export default function BudgetGuidePreview() {
       ) : isError ? (
         <Card>
           <p role="alert">
-            {error?.data?.message || 'Could not load guide'}{' '}
+            {error?.data?.message || 'Could Not Load Guide'}{' '}
             <Button onClick={refetch}>Retry</Button>
           </p>
         </Card>

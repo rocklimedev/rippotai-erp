@@ -46,7 +46,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
-const TABS = ['Items', 'Commercial Terms', 'Document', 'Approval History', 'Versions'];
+const TABS = ['Items', 'Commercial Terms', 'Document', 'Approval History', 'Revisions'];
 
 export default function QuotationDetail() {
   const { id } = useParams();
@@ -117,13 +117,13 @@ export default function QuotationDetail() {
   const handleDecline = (remarks) => runAction(declineQuotation, { id, remarks }, 'Declined');
   const handleCancel = async () => {
     if (!(await appConfirm('This will change the quotation status to Cancelled.', {
-      title: 'Cancel quotation?', confirmLabel: 'Cancel quotation', tone: 'danger',
+      title: 'Cancel quotation?', confirmLabel: 'Cancel Quotation', tone: 'danger',
     }))) return;
     await runAction(cancelQuotation, { id, updated_by: user?.id }, 'Cancelled');
   };
   const handleRestore = () => runAction(restoreQuotation, id, 'Restored');
   const handleSoftDelete = async () => {
-    if (!(await appConfirm('Move this quotation out of active quotations?', { title: 'Move quotation to trash?', confirmLabel: 'Move to trash', tone: 'danger' }))) return;
+    if (!(await appConfirm('Move this quotation out of active quotations?', { title: 'Move quotation to trash?', confirmLabel: 'Move to Trash', tone: 'danger' }))) return;
     await runAction(softDeleteQuotation, { id, deleted_by: user?.id }, 'Moved to trash');
   };
 
@@ -208,7 +208,7 @@ export default function QuotationDetail() {
       {isDeleted && (
         <div className="mb-3 flex items-center justify-between bg-[#EAEEF0] border border-[#B5C4B6] rounded-lg px-4 py-2 text-[13px]">
           <span className="text-[#333333]">
-            This quotation was deleted{q.deletedBy ? ` by ${q.deletedBy}` : ''}.
+            This Quotation was Deleted{q.deletedBy ? ` by ${q.deletedBy}` : ''}.
           </span>
           {isAdmin && (
             <button
@@ -226,12 +226,12 @@ export default function QuotationDetail() {
         <div className="flex flex-wrap justify-between gap-4">
           <div className="flex-1 min-w-[300px]">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] uppercase tracking-widest text-[#B5C4B6] font-semibold">
-                QUOTATION
+              <span className="text-[11px] normal-case tracking-widest text-[#B5C4B6] font-semibold">
+                Quotation
               </span>
               <StatusChip status={q.status} />
               <span className="text-[11px] font-semibold text-[#333333] bg-[#EAEEF0] px-1.5 py-0.5 rounded">
-                V{q.currentVersion ?? 1}
+                Rev {q.currentVersion ?? 1}
               </span>
             </div>
             <h1
@@ -262,7 +262,7 @@ export default function QuotationDetail() {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
+            <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">
               Estimate Total
             </div>
             <div
@@ -366,7 +366,7 @@ export default function QuotationDetail() {
               </button>
             )}
             {isAdmin && !isDeleted && (
-              <DestructiveActionMenu label="Move quotation to trash" onSelect={handleSoftDelete} disabled={busy} />
+              <DestructiveActionMenu label="Move Quotation to Trash" onSelect={handleSoftDelete} disabled={busy} />
             )}
           </div>
         </div>
@@ -401,13 +401,13 @@ export default function QuotationDetail() {
                   className="px-3 py-1.5 rounded-lg bg-[#1F453B] text-white text-[12px] font-semibold"
                   data-testid="btn-add-item"
                 >
-                  + Add Item
+                  + Add item
                 </button>
               )}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-[12.5px]">
-                <thead className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">
+                <thead className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">
                   <tr className="border-b border-[#B5C4B6]">
                     <th className="text-left py-2 pr-2">#</th>
                     <th className="text-left py-2 pr-2">Particular</th>
@@ -507,13 +507,13 @@ export default function QuotationDetail() {
           <div className="bg-white border border-[#B5C4B6] rounded-xl p-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">Tax</div>
+                <div className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">Tax</div>
                 <div className="text-[#333333] font-semibold">
                   {q.taxPercent || 0}% ({fmtINR(taxAmount)})
                 </div>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">Discount</div>
+                <div className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">Discount</div>
                 <div className="text-[#333333] font-semibold">
                   {discountValue > 0
                     ? q.globalDiscountType === 'percent'
@@ -523,17 +523,17 @@ export default function QuotationDetail() {
                 </div>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">
+                <div className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">
                   Additional Charges
                 </div>
                 <div className="text-[#333333] font-semibold">{fmtINR(additionalCharges)}</div>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">Created</div>
+                <div className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">Created</div>
                 <div className="text-[#333333] font-semibold">{relativeTime(q.created_at)}</div>
               </div>
               <div className="md:col-span-2">
-                <div className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">
+                <div className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">
                   Terms &amp; Conditions
                 </div>
                 <div className="text-[#333333] whitespace-pre-wrap">{q.termsConditions || '—'}</div>
@@ -548,7 +548,7 @@ export default function QuotationDetail() {
           </div>
         )}
 
-        {tab === 'Versions' && (
+        {tab === 'Revisions' && (
           <VersionsTab id={id} currentVersion={q.currentVersion} isAdmin={isAdmin} />
         )}
       </div>
@@ -568,7 +568,7 @@ export default function QuotationDetail() {
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               rows={4}
-              placeholder="Add remarks (optional)…"
+              placeholder="Add Remarks (Optional)…"
               className="w-full px-3 py-2 border border-[#B5C4B6] rounded-lg text-[13px] bg-[#EAEEF0]"
               data-testid="remark-input"
             />
@@ -672,11 +672,11 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
         created_by: user?.id,
         remarks: remark,
       }).unwrap();
-      toast.success('Version saved');
+      toast.success('Revision saved');
       setRemarkModal(false);
       setRemark('');
     } catch {
-      toast.error('Failed to save version');
+      toast.error('Failed to save revision');
     }
   };
 
@@ -686,26 +686,26 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
         id: versionId,
         restored_by: user?.id,
       }).unwrap();
-      toast.success('Version restored');
+      toast.success('Revision restored');
     } catch {
-      toast.error('Failed to restore version');
+      toast.error('Failed to restore revision');
     }
   };
 
   const handleDeleteVersion = async (versionId) => {
-    if (!(await appConfirm('This quotation version will be permanently removed.', { title: 'Delete quotation version?', confirmLabel: 'Delete version', tone: 'danger' }))) return;
+    if (!(await appConfirm('This quotation revision will be permanently removed.', { title: 'Delete quotation revision?', confirmLabel: 'Delete Revision', tone: 'danger' }))) return;
     try {
       await deleteQuotationVersion(versionId).unwrap();
-      toast.success('Version deleted');
+      toast.success('Revision deleted');
     } catch {
-      toast.error('Failed to delete version');
+      toast.error('Failed to delete revision');
     }
   };
 
   if (isLoading) {
     return (
       <div className="bg-white border border-[#B5C4B6] rounded-xl p-5">
-        <div className="text-[#B5C4B6] text-center py-6">Loading versions…</div>
+        <div className="text-[#B5C4B6] text-center py-6">Loading revisions…</div>
       </div>
     );
   }
@@ -716,19 +716,19 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
     <div className="bg-white border border-[#B5C4B6] rounded-xl p-5">
       <div className="flex justify-between items-center mb-3">
         <div className="text-[13px] font-semibold text-[#333333]">
-          {rows.length} version{rows.length === 1 ? '' : 's'}
+          {rows.length} revision{rows.length === 1 ? '' : 's'}
         </div>
         <button
           onClick={() => setRemarkModal(true)}
           disabled={creating}
           className="px-3 py-1.5 rounded-lg bg-[#1F453B] text-white text-[12px] font-semibold inline-flex items-center gap-1"
         >
-          <Copy size={12} /> Save Version
+          <Copy size={12} /> Save Revision
         </button>
       </div>
 
       {sorted.length === 0 ? (
-        <div className="text-[#B5C4B6] text-center py-6">No versions yet.</div>
+        <div className="text-[#B5C4B6] text-center py-6">No revisions yet.</div>
       ) : (
         <div className="space-y-2">
           {sorted.map((r) => {
@@ -748,7 +748,7 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
                     )}
                     <div>
                       <div className="text-[13px] font-semibold text-[#333333] flex items-center gap-2">
-                        V{r.version}
+                        Rev {r.version}
                         {r.version === currentVersion && (
                           <span className="text-[10px] font-semibold text-[#1F453B] bg-[#EAEEF0] px-1.5 py-0.5 rounded-full">
                             Current
@@ -757,7 +757,7 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
                         <StatusChip status={snap.status} />
                       </div>
                       <div className="text-[12px] text-[#6B7B7C]">
-                        {r.remarks || 'No remarks'} · {relativeTime(r.created_at)}
+                        {r.remarks || 'No Remarks'} · {relativeTime(r.created_at)}
                       </div>
                     </div>
                   </button>
@@ -769,14 +769,14 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
                       <>
                         <button
                           onClick={() => handleRestoreVersion(r.id)}
-                          title="Restore this version"
+                          title="Restore This Revision"
                           className="text-[#6B7B7C] hover:text-[#1F453B]"
                         >
                           <RotateCcw size={14} />
                         </button>
                         <button
                           onClick={() => handleDeleteVersion(r.id)}
-                          title="Delete this version"
+                          title="Delete This Revision"
                           className="text-[#6B7B7C] hover:text-[#333333]"
                         >
                           <Trash2 size={14} />
@@ -790,32 +790,32 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
                   <div className="border-t border-[#EAEEF0] p-3 bg-[#FAF8F5]">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-[12px] mb-3">
                       <div>
-                        <div className="text-[10px] uppercase text-[#B5C4B6]">Subtotal</div>
+                        <div className="text-[10px] normal-case text-[#B5C4B6]">Subtotal</div>
                         <div className="font-semibold text-[#333333]">
                           {fmtINR(snap.subtotal || 0)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase text-[#B5C4B6]">Tax</div>
+                        <div className="text-[10px] normal-case text-[#B5C4B6]">Tax</div>
                         <div className="font-semibold text-[#333333]">
                           {fmtINR(snap.taxAmount || 0)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase text-[#B5C4B6]">Discount</div>
+                        <div className="text-[10px] normal-case text-[#B5C4B6]">Discount</div>
                         <div className="font-semibold text-[#333333]">
                           {snap.discount ? fmtINR(snap.discount) : '—'}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase text-[#B5C4B6]">Items</div>
+                        <div className="text-[10px] normal-case text-[#B5C4B6]">Items</div>
                         <div className="font-semibold text-[#333333]">
                           {snap.items?.length || 0}
                         </div>
                       </div>
                     </div>
                     <table className="w-full text-[12px]">
-                      <thead className="text-[10px] uppercase text-[#B5C4B6]">
+                      <thead className="text-[10px] normal-case text-[#B5C4B6]">
                         <tr className="border-b border-[#B5C4B6]">
                           <th className="text-left py-1">#</th>
                           <th className="text-left py-1">Particular</th>
@@ -853,13 +853,13 @@ function VersionsTab({ id, currentVersion, isAdmin }) {
             className="bg-white rounded-xl max-w-md w-full p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-[15px] font-bold mb-2">Save Version</div>
+            <div className="text-[15px] font-bold mb-2">Save Revision</div>
             <textarea
               autoFocus
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               rows={4}
-              placeholder="Add remarks (optional)…"
+              placeholder="Add Remarks (Optional)…"
               className="w-full px-3 py-2 border border-[#B5C4B6] rounded-lg text-[13px] bg-[#EAEEF0]"
             />
             <div className="flex justify-end gap-2 mt-3">

@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import React, { useEffect, useState } from "react";
 import api from "@/lib/api";
 import { FileText, Download } from "lucide-react";
@@ -24,7 +25,7 @@ export function ProjectDocuments() {
     >
       <Card>
         <label className="text-[13px] font-semibold text-[#333333] mb-1 block">
-          Select project
+          Select Project
         </label>
         <select
           className="bc-input h-10 max-w-md"
@@ -63,7 +64,7 @@ export function ProjectDocuments() {
                           {d.title}
                         </div>
                         <div className="text-[12px] text-[#6B7B7C]">
-                          {d.source_app} · {d.version} ·{" "}
+                          {d.source_app} · {formatRevision(d.version)} ·{" "}
                           {(d.created_at || "").slice(0, 10)}
                         </div>
                       </div>

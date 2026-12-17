@@ -38,7 +38,7 @@ export default function BoqDashboard() {
             Templates
           </Button>
           <Button icon={BookOpen} onClick={() => nav('/ledger/boq/rate-and-item-library')}>
-            Rate library
+            Rate Library
           </Button>
         </>
       }

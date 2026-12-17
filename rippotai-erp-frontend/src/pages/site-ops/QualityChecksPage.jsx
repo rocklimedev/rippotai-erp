@@ -1,7 +1,8 @@
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
-import { useRecordInfo } from '@/components/record-context/useRecordInfo';
-import { Fragment, useState, useEffect, useMemo } from 'react';
+import { useHeaderPresence, usePageTitle } from '@/components/shell/page-title';
+import './quality-workspace.css';
+import { Fragment, useState, useMemo } from 'react';
 import DeleteChecklist from './DeleteChecklist';
 import {
   PrintBlankChecklist,
@@ -9,7 +10,17 @@ import {
   PrintTemplateButton,
 } from '@/components/site-ops/ChecklistPrint';
 import { ArrowLeft, ClipboardCheck, Download, Plus, Save } from 'lucide-react';
-import { Button, Card, EmptyState, Field, Page, PageHeader, SelectInput, StatusPill, TextArea, TextInput } from '@/components/inos';
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Page,
+  SelectInput,
+  StatusPill,
+  TextArea,
+  TextInput,
+} from '@/components/inos';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useGetProjectsQuery } from '../../api/projects/project.api';
@@ -71,87 +82,82 @@ function dateInput(value) {
 }
 
 export default function QualityChecksPage() {
+  usePageTitle('Quality checklist workspace');
+  useHeaderPresence(true);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const projectId = params.get('projectId') || '';
   const checklistId = params.get('checklistId') || '';
-  const recordInfo = useRecordInfo('checklist', checklistId);
-  const {
-    data: response,
-    isLoading,
-    error,
-    refetch,
-  } = useGetProjectsQuery({ includeArchived: false });
+
+  const { data: response, isLoading, error, refetch } = useGetProjectsQuery({ includeArchived: false });
   const projects = array(response);
   const project = projects.find((project) => project.id === projectId);
   return (
-    <Page>
-      <PageHeader
-        crumbs={[
-          { label: 'Site Operations' },
-          { label: 'Checklists', to: '/site-operations/checklists' },
-          { label: 'Workspace' },
-        ]}
-        icon={<ClipboardCheck size={22} />}
-        title="Quality checklist workspace"
-        info={checklistId ? recordInfo : undefined}
-        actions={
-          <Button icon={ArrowLeft} onClick={() => navigate('/site-operations/checklists')}>
-            Checklists list
-          </Button>
-        }
-      />
-      <Card title="Project details">
-        <div className="inos-form-grid">
-          <Field label="Project" htmlFor="quality-project">
-            <SelectInput
-              id="quality-project"
-              className="w-full"
-              value={projectId}
-              disabled={isLoading}
-              onChange={(event) => {
-                const next = new URLSearchParams(params);
-                next.delete('checklistId');
-                if (event.target.value) next.set('projectId', event.target.value);
-                else next.delete('projectId');
-                setParams(next);
-              }}
-            >
-              <option value="">{isLoading ? 'Loading projects…' : 'Select a project'}</option>
-              {projectId && !project && <option value={projectId}>{projectId}</option>}
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name || project.project_name}
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-        </div>
-        {error && <Button className="mt-3" onClick={refetch}>Retry loading projects</Button>}
-      </Card>
-      {checklistId && <RecordContext type="checklist" id={checklistId} />}
+    <Page className="qc-workspace">
+      <header className="qc-top">
+        <button type="button" onClick={() => navigate('/site-operations/checklists')}>
+          <ArrowLeft size={16} /> Checklists
+        </button>
+        <span className="qc-divider" aria-hidden>
+          /
+        </span>
+        <span className="qc-context">Quality Workspace</span>
+        <label className="qc-picker">
+          <span>Project</span>
+          <SelectInput
+            id="quality-project"
+            className="w-full"
+            value={projectId}
+            disabled={isLoading}
+            onChange={(event) => {
+              const next = new URLSearchParams(params);
+              next.delete('checklistId');
+              next.delete('view');
+              if (event.target.value) next.set('projectId', event.target.value);
+              else next.delete('projectId');
+              setParams(next);
+            }}
+          >
+            <option value="">{isLoading ? 'Loading projects…' : 'Select a Project'}</option>
+            {projectId && !project && <option value={projectId}>{projectId}</option>}
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name || project.project_name}
+              </option>
+            ))}
+          </SelectInput>
+        </label>
+        {error && <Button onClick={refetch}>Retry Loading Projects</Button>}
+      </header>
       {projectId ? (
         <QualityProject
           key={projectId}
           projectId={projectId}
-          projectName={project?.name || projectId}
-          initialId={params.get('checklistId')}
+          projectName={project?.name || project?.project_name || 'Project'}
+          activeId={checklistId}
+          setActiveId={(id) => {
+            const next = new URLSearchParams(params);
+            next.delete('view');
+            if (id) next.set('checklistId', id);
+            else next.delete('checklistId');
+            setParams(next);
+          }}
         />
       ) : (
         <Card>
-          <EmptyState icon={ClipboardCheck} title="Select a project" text="Choose a project to create and inspect its quality checklists." />
+          <EmptyState
+            icon={ClipboardCheck}
+            title="Select a Project"
+            text="Choose a project to create and inspect its quality checklists."
+          />
         </Card>
       )}
-      {checklistId && <VersionHistory type="checklist" id={checklistId} />}
     </Page>
   );
 }
 
-function QualityProject({ projectId, projectName, initialId }) {
-  const [activeId, setActiveId] = useState(initialId || '');
-  useEffect(() => {
-    setActiveId(initialId || '');
-  }, [initialId]);
+function QualityProject({ projectId, projectName, activeId, setActiveId }) {
+  const [showOverview, setShowOverview] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [page, setPage] = useState(1);
   const {
@@ -170,29 +176,42 @@ function QualityProject({ projectId, projectName, initialId }) {
   const [exportJson, { isFetching: exporting }] = useLazyExportProjectQualityWorkbookJsonQuery();
   return (
     <>
-      <Card title={projectName}>
-        <div className="flex flex-wrap gap-2">
-          <PrintBlankChecklist templates={templates} />
-          <Button
-            icon={Download}
-            disabled={exporting}
-            onClick={async () => {
-              try {
-                const data = await exportJson(projectId, false).unwrap();
-                const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
-                await downloadQualityWorkbook(data, { project: projectName, document: 'Quality Checks' });
-              } catch (error) {
-                toast.error(message(error));
-              }
-            }}
-          >
-            {exporting ? 'Preparing Excel…' : 'Download project Excel'}
-          </Button>
-          <Button variant="primary" icon={Plus} onClick={() => setShowCreate(true)}>
-            New checklist
-          </Button>
-        </div>
-      </Card>
+      <div className="qc-tools">
+        {activeId ? (
+          <button className="qc-back" onClick={() => setActiveId('')}>
+            <ArrowLeft size={15} /> Project Checklists
+          </button>
+        ) : (
+          <div>
+            <span className="qc-eyebrow">Quality Control</span>
+            <h1>{projectName}</h1>
+          </div>
+        )}
+        <details className="qc-project-actions" open={activeId ? undefined : true}>
+          <summary>Project Tools</summary>
+          <div className="qc-actions">
+            <PrintBlankChecklist templates={templates} />
+            <Button
+              icon={Download}
+              disabled={exporting}
+              onClick={async () => {
+                try {
+                  const data = await exportJson(projectId, false).unwrap();
+                  const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
+                  await downloadQualityWorkbook(data, { project: projectName, document: 'Quality Checks' });
+                } catch (error) {
+                  toast.error(message(error));
+                }
+              }}
+            >
+              {exporting ? 'Preparing Excel…' : 'Download Project Excel'}
+            </Button>
+            <Button variant="primary" icon={Plus} onClick={() => setShowCreate(true)}>
+              New Checklist
+            </Button>
+          </div>
+        </details>
+      </div>
       {showCreate && (
         <CreateChecklist
           projectId={projectId}
@@ -215,81 +234,99 @@ function QualityProject({ projectId, projectName, initialId }) {
         />
       ) : (
         <>
-          <OverviewTable
-            overview={overview}
-            overviewLoading={overviewLoading}
-            overviewError={overviewError}
-            refreshOverview={refreshOverview}
-            projectId={projectId}
-          />
-          <Card title="Project checklists" flush>
-            {error ? (
-              <Button className="m-4" onClick={refetch}>
-                Could not load checklists. Retry
-              </Button>
-            ) : isFetching ? (
-              <p className="p-4" role="status">Loading checklists…</p>
-            ) : !list?.data?.length ? (
-              <EmptyState icon={ClipboardCheck} title="No checklists yet" text="Create a checklist to start inspecting this project." />
-            ) : (
-              <div className="inos-table-wrap">
-                <table className="inos-table">
-                  <thead>
-                    <tr>
-                      <th>Checklist</th>
-                      <th>Status</th>
-                      <th>Checkpoints</th>
-                      <th>Inspected</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.data.map((checklist) => (
-                      <tr key={checklist.id}>
-                        <td>
-                          <span className="font-semibold">{checklist.checklist_name}</span>
-                          {checklist.description && (
-                            <p className="mt-1 whitespace-normal text-[var(--text-2)]">{checklist.description}</p>
-                          )}
-                        </td>
-                        <td><StatusPill status={checklist.status} /></td>
-                        <td>{checklist.checklist_items?.length || 0}</td>
-                        <td>{Number(checklist.completion_percentage)}%</td>
-                        <td>
-                          <Button
-                            size="sm"
-                            aria-label={`Open ${checklist.checklist_name}`}
-                            onClick={() => setActiveId(checklist.id)}
-                          >
-                            Open
-                          </Button>
-                        </td>
+          <div className="qc-tabs" role="group" aria-label="Project Views">
+            <button aria-pressed={!showOverview} onClick={() => setShowOverview(false)}>
+              Checklists
+            </button>
+            <button aria-pressed={showOverview} onClick={() => setShowOverview(true)}>
+              Work-Head Overview
+            </button>
+          </div>
+          <div hidden={!showOverview}>
+            <OverviewTable
+              overview={overview}
+              overviewLoading={overviewLoading}
+              overviewError={overviewError}
+              refreshOverview={refreshOverview}
+              projectId={projectId}
+            />
+          </div>
+          <div hidden={showOverview}>
+            <Card flush className="bc-card">
+              {error ? (
+                <Button className="m-4" onClick={refetch}>
+                  Could not load checklists. Retry
+                </Button>
+              ) : isFetching ? (
+                <p className="p-4" role="status">
+                  Loading checklists…
+                </p>
+              ) : !list?.data?.length ? (
+                <EmptyState
+                  icon={ClipboardCheck}
+                  title="No Checklists Yet"
+                  text="Create a checklist to start inspecting this project."
+                />
+              ) : (
+                <div className="inos-table-wrap">
+                  <table className="inos-table">
+                    <thead>
+                      <tr>
+                        <th>Checklist</th>
+                        <th>Status</th>
+                        <th>Checkpoints</th>
+                        <th>Inspected</th>
+                        <th>Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {list?.totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] p-4">
-                <Button
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <span>
-                  Page {page} of {list.totalPages}
-                </span>
-                <Button
-                  disabled={page >= list.totalPages}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </Card>
+                    </thead>
+                    <tbody>
+                      {list.data.map((checklist) => (
+                        <tr key={checklist.id}>
+                          <td>
+                            <span className="font-semibold">{checklist.checklist_name}</span>
+                            {checklist.description && (
+                              <p className="mt-1 whitespace-normal text-[var(--text-2)]">
+                                {checklist.description}
+                              </p>
+                            )}
+                          </td>
+                          <td>
+                            <StatusPill status={checklist.status} />
+                          </td>
+                          <td>{checklist.checklist_items?.length || 0}</td>
+                          <td>
+                            <InspectionProgress value={checklist.completion_percentage} compact />
+                          </td>
+                          <td>
+                            <Button
+                              size="sm"
+                              aria-label={`Open ${checklist.checklist_name}`}
+                              onClick={() => setActiveId(checklist.id)}
+                            >
+                              Open
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {list?.totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] p-4">
+                  <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                    Previous
+                  </Button>
+                  <span>
+                    Page {page} of {list.totalPages}
+                  </span>
+                  <Button disabled={page >= list.totalPages} onClick={() => setPage(page + 1)}>
+                    Next
+                  </Button>
+                </div>
+              )}
+            </Card>
+          </div>
         </>
       )}
     </>
@@ -308,17 +345,6 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
   const [drafts, setDrafts] = useState({});
   const [save, { isLoading }] = useUpsertQualityCheckMutation();
 
-  useEffect(() => {
-    const next = {};
-    for (const head of heads) {
-      next[head.item_id] = {
-        status: normalizeOverviewStatus(head.status),
-        remarks: head.remarks ?? '',
-      };
-    }
-    setDrafts(next);
-  }, [heads]);
-
   const dirtyIds = useMemo(() => {
     return heads
       .filter((head) => {
@@ -331,10 +357,10 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
       .map((head) => head.item_id);
   }, [heads, drafts]);
 
-  const updateDraft = (itemId, field, value) => {
+  const updateDraft = (itemId, draft, field, value) => {
     setDrafts((prev) => ({
       ...prev,
-      [itemId]: { ...prev[itemId], [field]: value },
+      [itemId]: { ...draft, [field]: value },
     }));
   };
 
@@ -352,18 +378,19 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
         ),
       );
       toast.success(
-        dirtyIds.length === 1
-          ? 'Work-head result saved'
-          : `${dirtyIds.length} work-head results saved`,
+        dirtyIds.length === 1 ? 'Work-head result saved' : `${dirtyIds.length} work-head results saved`,
       );
       await refreshOverview();
+      setDrafts((current) =>
+        Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== drafts[key])),
+      );
     } catch (error) {
       toast.error(message(error));
     }
   };
 
   return (
-    <Card title="Work-head overview" subtitle="Record each work head’s overall status and remarks." flush>
+    <Card title="Work-Head Overview" subtitle="Record each work head’s overall status and remarks." flush>
       {overviewLoading ? (
         <p className="p-4">Loading work heads…</p>
       ) : overviewError ? (
@@ -396,9 +423,7 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
                         <SelectInput
                           aria-label={`Status for ${head.name}`}
                           value={draft.status}
-                          onChange={(event) =>
-                            updateDraft(head.item_id, 'status', event.target.value)
-                          }
+                          onChange={(event) => updateDraft(head.item_id, draft, 'status', event.target.value)}
                         >
                           {OVERVIEW_STATUSES.map((value) => (
                             <option key={value} value={value}>
@@ -414,7 +439,7 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
                           rows={2}
                           value={draft.remarks}
                           onChange={(event) =>
-                            updateDraft(head.item_id, 'remarks', event.target.value)
+                            updateDraft(head.item_id, draft, 'remarks', event.target.value)
                           }
                         />
                       </td>
@@ -437,11 +462,7 @@ function OverviewTable({ overview, overviewLoading, overviewError, refreshOvervi
                 disabled={isLoading || dirtyIds.length === 0}
                 onClick={saveAll}
               >
-                {isLoading
-                  ? 'Saving…'
-                  : dirtyIds.length
-                    ? `Save all (${dirtyIds.length})`
-                    : 'Save all'}
+                {isLoading ? 'Saving…' : dirtyIds.length ? `Save all (${dirtyIds.length})` : 'Save all'}
               </Button>
             </div>
           )}
@@ -464,8 +485,12 @@ function CreateChecklist({ projectId, templates, templateError, onClose, onCreat
   const busy = templateState.isLoading || customState.isLoading;
   return (
     <Card
-      title="Create project checklist"
-      actions={<Button disabled={busy} onClick={onClose}>Cancel</Button>}
+      title="Create Project Checklist"
+      actions={
+        <Button disabled={busy} onClick={onClose}>
+          Cancel
+        </Button>
+      }
     >
       {templateError && (
         <p role="alert" className="text-red-600">
@@ -492,7 +517,7 @@ function CreateChecklist({ projectId, templates, templateError, onClose, onCreat
           }
         }}
       >
-        <Field label="Work head" htmlFor="quality-work-head">
+        <Field label="Work Head" htmlFor="quality-work-head">
           <SelectInput
             id="quality-work-head"
             value={workHead}
@@ -514,18 +539,18 @@ function CreateChecklist({ projectId, templates, templateError, onClose, onCreat
                 ? 'The supplied workbook has no detailed sheet for this head. Add your own checkpoints after creating it.'
                 : 'Add project-specific checkpoints after creating this checklist.'}
             </p>
-            <Field label="Checklist name" htmlFor="quality-checklist-name">
+            <Field label="Checklist Name" htmlFor="quality-checklist-name">
               <TextInput
                 id="quality-checklist-name"
                 maxLength={255}
                 value={name}
-                placeholder={selected?.label || 'Checklist name'}
+                placeholder={selected?.label || 'Checklist Name'}
                 onChange={(event) => setName(event.target.value)}
               />
             </Field>
           </>
         )}
-        <Field label="Description / location" htmlFor="quality-checklist-description">
+        <Field label="Description / Location" htmlFor="quality-checklist-description">
           <TextArea
             id="quality-checklist-description"
             rows={2}
@@ -553,15 +578,22 @@ function CreateChecklist({ projectId, templates, templateError, onClose, onCreat
         <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--line)] pt-4">
           {selected?.has_template && <PrintTemplateButton workHead={workHead} />}
           <Button type="submit" variant="primary" icon={Plus} disabled={busy || (!selected && !name.trim())}>
-            {busy
-              ? 'Creating…'
-              : selected?.has_template
-                ? 'Create from template'
-                : 'Create checklist'}
+            {busy ? 'Creating…' : selected?.has_template ? 'Create from template' : 'Create checklist'}
           </Button>
         </div>
       </form>
     </Card>
+  );
+}
+
+function InspectionProgress({ value, compact = false }) {
+  const percent = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  return (
+    <div className={compact ? 'qc-progress qc-progress--compact' : 'qc-progress'}>
+      {!compact && <span className="qc-eyebrow">Inspected</span>}
+      <strong>{percent}%</strong>
+      <progress aria-label="Inspected" max="100" value={percent} />
+    </div>
   );
 }
 
@@ -570,35 +602,20 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
   const [complete, completeState] = useCompleteQualityChecklistMutation();
   const [exportJson, exportState] = useLazyExportQualityChecklistJsonQuery();
   const [showAdd, setShowAdd] = useState(false);
-  const [updateItem, updateState] = useUpdateQualityChecklistItemMutation();
+  const [updateItem] = useUpdateQualityChecklistItemMutation();
+  const [savingItems, setSavingItems] = useState(false);
 
-  const items = checklist?.checklist_items || [];
-
+  const items = useMemo(() => checklist?.checklist_items || [], [checklist]);
   const [drafts, setDrafts] = useState({});
-
-  useEffect(() => {
-    if (!checklist) return;
-    const next = {};
-    for (const item of checklist.checklist_items || []) {
-      const initialAcceptance =
-        item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '';
-      next[item.id] = {
-        accepted: initialAcceptance,
-        status: item.status,
-        remarks: item.remarks || '',
-        date: dateInput(item.inspection_date),
-      };
-    }
-    setDrafts(next);
-  }, [checklist]);
+  const [phaseFilter, setPhaseFilter] = useState('');
+  const [query, setQuery] = useState('');
 
   const dirtyIds = useMemo(() => {
     return items
       .filter((item) => {
         const d = drafts[item.id];
         if (!d) return false;
-        const initialAcceptance =
-          item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '';
+        const initialAcceptance = item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '';
         return (
           d.accepted !== initialAcceptance ||
           d.status !== item.status ||
@@ -609,15 +626,16 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
       .map((item) => item.id);
   }, [items, drafts]);
 
-  const updateDraft = (itemId, patch) => {
+  const updateDraft = (itemId, draft, patch) => {
     setDrafts((prev) => ({
       ...prev,
-      [itemId]: { ...prev[itemId], ...patch },
+      [itemId]: { ...draft, ...patch },
     }));
   };
 
   const saveAll = async () => {
-    if (!dirtyIds.length) return;
+    if (!dirtyIds.length || savingItems) return;
+    setSavingItems(true);
     try {
       await Promise.all(
         dirtyIds.map((itemId) => {
@@ -631,21 +649,31 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
           }).unwrap();
         }),
       );
-      toast.success(
-        dirtyIds.length === 1 ? 'Checkpoint saved' : `${dirtyIds.length} checkpoints saved`,
-      );
+      toast.success(dirtyIds.length === 1 ? 'Checkpoint saved' : `${dirtyIds.length} checkpoints saved`);
       await refetch();
+      setDrafts((current) =>
+        Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== drafts[key])),
+      );
     } catch (error) {
       toast.error(message(error));
+    } finally {
+      setSavingItems(false);
     }
   };
 
-  if (isLoading) return <Card><p role="status">Loading checklist…</p></Card>;
+  if (isLoading)
+    return (
+      <Card>
+        <p role="status">Loading checklist…</p>
+      </Card>
+    );
   if (error || !checklist)
     return (
-      <Card title="Could not load checklist">
+      <Card title="Could Not Load Checklist">
         <div className="flex flex-wrap gap-2">
-          <Button icon={ArrowLeft} onClick={onBack}>Project checklists</Button>
+          <Button icon={ArrowLeft} onClick={onBack}>
+            Project Checklists
+          </Button>
           <Button onClick={refetch}>Retry</Button>
         </div>
       </Card>
@@ -654,224 +682,275 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
     return (
       <Card>
         <p role="alert">This checklist belongs to a different project.</p>
-        <Button className="mt-3" icon={ArrowLeft} onClick={onBack}>Back to project</Button>
+        <Button className="mt-3" icon={ArrowLeft} onClick={onBack}>
+          Back to Project
+        </Button>
       </Card>
     );
 
   const accepted = items.filter((item) => item.is_accepted === true).length;
+  const rejected = items.filter((item) => item.is_accepted === false).length;
+  const search = query.trim().toLowerCase();
+  const visible = items.filter(
+    (item) =>
+      (!phaseFilter || item.phase === phaseFilter) &&
+      [item.serial_number, item.checkpoint_name, item.remarks].join(' ').toLowerCase().includes(search),
+  );
+  const dirty = new Set(dirtyIds);
   return (
     <>
-      <Card title={checklist.checklist_name} subtitle={checklist.description}>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <StatusPill status={checklist.status} />
-          <p className="text-sm text-[var(--text-2)]">
-            {items.length} checkpoints · {accepted} accepted · {Number(checklist.completion_percentage)}% inspected
-          </p>
+      <section className="bc-card qc-summary">
+        <div>
+          <div className="qc-labels">
+            <span className="qc-eyebrow">Quality Checklist</span>
+            <StatusPill status={checklist.status} />
+          </div>
+          <h1>{checklist.checklist_name}</h1>
+          {checklist.description && <p>{checklist.description}</p>}
+          <dl className="qc-counts">
+            <div>
+              <dt>Checkpoints</dt>
+              <dd>{items.length}</dd>
+            </div>
+            <div>
+              <dt>Accepted</dt>
+              <dd>{accepted}</dd>
+            </div>
+            <div>
+              <dt>Rejected</dt>
+              <dd>{rejected}</dd>
+            </div>
+            <div>
+              <dt>Pending</dt>
+              <dd>{items.length - accepted - rejected}</dd>
+            </div>
+          </dl>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button icon={ArrowLeft} onClick={onBack}>Project checklists</Button>
-          <PrintChecklistButton checklist={checklist} projectName={projectName} />
-          <Button icon={Plus} aria-expanded={showAdd} onClick={() => setShowAdd(!showAdd)}>
-            Add checkpoint
-          </Button>
-          <Button
-            icon={Download}
-            disabled={exportState.isFetching}
-            onClick={async () => {
-              try {
-                const data = await exportJson(id, false).unwrap();
-                const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
-                await downloadQualityWorkbook(data, {
-                  project: projectName, document: checklist.checklist_name,
-                  date: checklist.created_at, version: checklist.version,
-                });
-              } catch (error) {
-                toast.error(message(error));
-              }
-            }}
-          >
-            {exportState.isFetching ? 'Preparing Excel…' : 'Download Excel'}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={
-              !items.length ||
-              accepted !== items.length ||
-              completeState.isLoading ||
-              checklist.status === 'PASSED'
+        <InspectionProgress value={checklist.completion_percentage} />
+      </section>
+      <RecordContext type="checklist" id={id} />
+      <div className="qc-actions qc-document-actions">
+        <PrintChecklistButton checklist={checklist} projectName={projectName} />
+        <Button icon={Plus} aria-expanded={showAdd} onClick={() => setShowAdd(!showAdd)}>
+          Add Checkpoint
+        </Button>
+        <Button
+          icon={Download}
+          disabled={exportState.isFetching}
+          onClick={async () => {
+            try {
+              const data = await exportJson(id, false).unwrap();
+              const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
+              await downloadQualityWorkbook(data, {
+                project: projectName,
+                document: checklist.checklist_name,
+                date: checklist.created_at,
+                version: checklist.version,
+              });
+            } catch (error) {
+              toast.error(message(error));
             }
-            onClick={async () => {
-              try {
-                await complete(id).unwrap();
-                toast.success('Checklist passed');
-              } catch (error) {
-                toast.error(message(error));
-              }
-            }}
-          >
-            Mark passed
-          </Button>
-          <DeleteChecklist checklist={checklist} onDeleted={onBack} />
-        </div>
-      </Card>
+          }}
+        >
+          {exportState.isFetching ? 'Preparing Excel…' : 'Download Excel'}
+        </Button>
+        <Button
+          variant="primary"
+          disabled={
+            !items.length ||
+            accepted !== items.length ||
+            dirtyIds.length > 0 ||
+            savingItems ||
+            completeState.isLoading ||
+            checklist.status === 'PASSED'
+          }
+          onClick={async () => {
+            try {
+              await complete(id).unwrap();
+              toast.success('Checklist passed');
+            } catch (error) {
+              toast.error(message(error));
+            }
+          }}
+        >
+          Mark Passed
+        </Button>
+        <DeleteChecklist checklist={checklist} onDeleted={onBack} />
+      </div>
       {showAdd && (
         <AddCheckpoint
           checklistId={id}
+          initialPhase={phaseFilter || PHASES[0][0]}
+          onAdded={(phase) => {
+            setQuery('');
+            if (phaseFilter) setPhaseFilter(phase);
+          }}
           nextSerial={Math.max(0, ...items.map((item) => item.serial_number)) + 1}
           onClose={() => setShowAdd(false)}
         />
       )}
-      <Card title="Checkpoints" flush>
-        <div className="inos-table-wrap">
-          <table className="inos-table">
-            <thead>
-              <tr>
-                <th>S. No.</th>
-                <th className="min-w-80">Checkpoint</th>
-                <th>Accepted (yes/no)</th>
-                <th>Status</th>
-                <th>Remarks / Observation</th>
-                <th>Inspection date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PHASES.map(([phase, label]) => (
-                <Fragment key={phase}>
-                  <tr className="bg-[var(--surface-2)]">
-                    <th colSpan={6} className="text-left">
-                      {label}
-                    </th>
-                  </tr>
-                  {items
-                    .filter((item) => item.phase === phase)
-                    .sort((a, b) => a.serial_number - b.serial_number)
-                    .map((item) => {
-                      const draft = drafts[item.id] || {
-                        accepted:
-                          item.is_accepted === true
-                            ? 'yes'
-                            : item.is_accepted === false
-                              ? 'no'
-                              : '',
-                        status: item.status,
-                        remarks: item.remarks || '',
-                        date: dateInput(item.inspection_date),
-                      };
-                      return (
-                        <tr key={item.id}>
-                          <td>{item.serial_number}</td>
-                          <td>{item.checkpoint_name}</td>
-                          <td>
-                            <SelectInput
-                              aria-label={`Acceptance for checkpoint ${item.serial_number}`}
-                              value={draft.accepted}
-                              onChange={(event) => {
-                                const next = event.target.value;
-                                updateDraft(item.id, {
-                                  accepted: next,
-                                  status:
-                                    next === 'yes'
-                                      ? 'ACCEPTED'
-                                      : next === 'no'
-                                        ? 'REJECTED'
-                                        : 'NOT_STARTED',
-                                });
-                              }}
-                            >
-                              <option value="">Pending</option>
-                              <option value="yes">Yes</option>
-                              <option value="no">No</option>
-                            </SelectInput>
-                          </td>
-                          <td>
-                            <SelectInput
-                              aria-label={`Status for checkpoint ${item.serial_number}`}
-                              value={draft.status}
-                              onChange={(event) => {
-                                const next = event.target.value;
-                                const patch = { status: next };
-                                if (next !== 'COMPLETED') {
-                                  patch.accepted =
-                                    next === 'ACCEPTED' ? 'yes' : next === 'REJECTED' ? 'no' : '';
-                                }
-                                updateDraft(item.id, patch);
-                              }}
-                            >
-                              {Object.entries(STATUSES).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                  {label}
-                                </option>
-                              ))}
-                            </SelectInput>
-                          </td>
-                          <td>
-                            <TextArea
-                              className="w-full min-w-52"
-                              aria-label={`Remarks for checkpoint ${item.serial_number}`}
-                              rows={2}
-                              maxLength={2000}
-                              value={draft.remarks}
-                              onChange={(event) =>
-                                updateDraft(item.id, {
-                                  remarks: event.target.value,
-                                })
-                              }
-                            />
-                          </td>
-                          <td>
-                            <TextInput
-                              aria-label={`Inspection date for checkpoint ${item.serial_number}`}
-                              type="date"
-                              value={draft.date}
-                              onChange={(event) =>
-                                updateDraft(item.id, {
-                                  date: event.target.value,
-                                })
-                              }
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  {!items.some((item) => item.phase === phase) && (
-                    <tr>
-                      <td colSpan={6} className="text-sm text-[var(--text-2)]">
-                        No checkpoints in this phase.
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
+      <div className="qc-edit-bar">
+        <div className="qc-tabs" role="group" aria-label="Execution Phase">
+          <button aria-pressed={!phaseFilter} onClick={() => setPhaseFilter('')}>
+            All ({items.length})
+          </button>
+          {PHASES.map(([phase, label]) => (
+            <button key={phase} aria-pressed={phaseFilter === phase} onClick={() => setPhaseFilter(phase)}>
+              {label.split(' ')[0]} ({items.filter((item) => item.phase === phase).length})
+            </button>
+          ))}
         </div>
-        {items.length > 0 && (
-          <div className="flex justify-end border-t border-[var(--line)] p-4">
-            <Button
-              variant="primary"
-              icon={Save}
-              disabled={updateState.isLoading || dirtyIds.length === 0}
-              onClick={saveAll}
-            >
-              {updateState.isLoading
-                ? 'Saving…'
-                : dirtyIds.length
-                  ? `Save all (${dirtyIds.length})`
-                  : 'Save all'}
-            </Button>
+        <TextInput
+          type="search"
+          aria-label="Search Checkpoints"
+          placeholder="Search Checkpoints"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <Button variant="primary" icon={Save} disabled={savingItems || !dirtyIds.length} onClick={saveAll}>
+          {savingItems ? 'Saving…' : dirtyIds.length ? `Save all (${dirtyIds.length})` : 'Save all'}
+        </Button>
+      </div>
+      <Card className="bc-card qc-sheet" flush>
+        {!visible.length ? (
+          <EmptyState
+            icon={ClipboardCheck}
+            title={search ? 'No Matching Checkpoints' : 'No Checkpoints in This Selection'}
+            text={
+              search
+                ? 'Try a different checkpoint name or observation.'
+                : 'Use add checkpoint to start this phase.'
+            }
+          />
+        ) : (
+          <div className="inos-table-wrap">
+            <table className="inos-table qc-table" aria-label="Checkpoints">
+              <thead>
+                <tr>
+                  <th>S. No.</th>
+                  <th>Checkpoint</th>
+                  <th>Accepted</th>
+                  <th>Status</th>
+                  <th>Observation</th>
+                  <th>Inspection Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PHASES.filter(([phase]) => visible.some((item) => item.phase === phase)).map(
+                  ([phase, label]) => (
+                    <Fragment key={phase}>
+                      <tr className="qc-phase">
+                        <th colSpan={6} className="text-left">
+                          {label}
+                        </th>
+                      </tr>
+                      {visible
+                        .filter((item) => item.phase === phase)
+                        .sort((a, b) => a.serial_number - b.serial_number)
+                        .map((item) => {
+                          const draft = drafts[item.id] || {
+                            accepted:
+                              item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '',
+                            status: item.status,
+                            remarks: item.remarks || '',
+                            date: dateInput(item.inspection_date),
+                          };
+                          return (
+                            <tr key={item.id} className={dirty.has(item.id) ? 'qc-dirty' : undefined}>
+                              <td>{item.serial_number}</td>
+                              <td>{item.checkpoint_name}</td>
+                              <td data-label="Accepted">
+                                <SelectInput
+                                  aria-label={`Acceptance for checkpoint ${item.serial_number}`}
+                                  data-result={draft.accepted}
+                                  value={draft.accepted}
+                                  onChange={(event) => {
+                                    const next = event.target.value;
+                                    updateDraft(item.id, draft, {
+                                      accepted: next,
+                                      status:
+                                        next === 'yes'
+                                          ? 'ACCEPTED'
+                                          : next === 'no'
+                                            ? 'REJECTED'
+                                            : 'NOT_STARTED',
+                                    });
+                                  }}
+                                >
+                                  <option value="">Pending</option>
+                                  <option value="yes">Yes</option>
+                                  <option value="no">No</option>
+                                </SelectInput>
+                              </td>
+                              <td data-label="Status">
+                                <SelectInput
+                                  aria-label={`Status for checkpoint ${item.serial_number}`}
+                                  value={draft.status}
+                                  onChange={(event) => {
+                                    const next = event.target.value;
+                                    const patch = { status: next };
+                                    if (next !== 'COMPLETED') {
+                                      patch.accepted =
+                                        next === 'ACCEPTED' ? 'yes' : next === 'REJECTED' ? 'no' : '';
+                                    }
+                                    updateDraft(item.id, draft, patch);
+                                  }}
+                                >
+                                  {Object.entries(STATUSES).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                      {label}
+                                    </option>
+                                  ))}
+                                </SelectInput>
+                              </td>
+                              <td data-label="Observation">
+                                <TextArea
+                                  placeholder="Add Remarks"
+                                  aria-label={`Remarks for checkpoint ${item.serial_number}`}
+                                  rows={2}
+                                  maxLength={2000}
+                                  value={draft.remarks}
+                                  onChange={(event) =>
+                                    updateDraft(item.id, draft, {
+                                      remarks: event.target.value,
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td data-label="Inspection date">
+                                <TextInput
+                                  aria-label={`Inspection date for checkpoint ${item.serial_number}`}
+                                  type="date"
+                                  value={draft.date}
+                                  onChange={(event) =>
+                                    updateDraft(item.id, draft, {
+                                      date: event.target.value,
+                                    })
+                                  }
+                                />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </Fragment>
+                  ),
+                )}
+              </tbody>
+            </table>
           </div>
         )}
       </Card>
+      <VersionHistory type="checklist" id={id} />
     </>
   );
 }
 
-function AddCheckpoint({ checklistId, nextSerial, onClose }) {
+function AddCheckpoint({ checklistId, initialPhase, nextSerial, onClose, onAdded }) {
   const [name, setName] = useState('');
-  const [phase, setPhase] = useState('BEFORE_EXECUTION');
+  const [phase, setPhase] = useState(initialPhase);
   const [add, { isLoading }] = useAddQualityChecklistItemMutation();
   return (
-    <Card title="Add checkpoint">
+    <Card title="Add Checkpoint">
       <form
         className="inos-form-grid"
         onSubmit={async (event) => {
@@ -884,6 +963,7 @@ function AddCheckpoint({ checklistId, nextSerial, onClose }) {
               phase,
             }).unwrap();
             onClose();
+            onAdded(phase);
             toast.success('Checkpoint added');
           } catch (error) {
             toast.error(message(error));

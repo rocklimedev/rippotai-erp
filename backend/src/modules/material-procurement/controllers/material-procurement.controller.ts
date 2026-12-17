@@ -1,6 +1,12 @@
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import { CdnService } from '../../cdn/cdn.service';
 import {
   Body,
+  BadRequestException,
+  UploadedFile,
+  UseInterceptors,
   Controller,
   Delete,
   Get,
@@ -20,11 +26,42 @@ import { CreateMaterialProcurementDto } from '../dto/create-material-procurement
 
 import { UpdateMaterialProcurementDto } from '../dto/update-material-procurement.dto';
 
+const ProcurementImageUpload = FileInterceptor('file', {
+  storage: memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
 @Controller('material-procurement')
 export class MaterialProcurementController {
   constructor(
     private readonly materialProcurementService: MaterialProcurementService,
+    private readonly cdn: CdnService,
   ) {}
+
+  @Post('images')
+  @RequirePermission('material-procurement:create')
+  @UseInterceptors(ProcurementImageUpload)
+  uploadImage(@UploadedFile() file: Express.Multer.File) {
+    return this.storeImage(file);
+  }
+
+  @Post(':id/images')
+  @RequirePermission('material-procurement:update')
+  @UseInterceptors(ProcurementImageUpload)
+  uploadEditImage(@UploadedFile() file: Express.Multer.File) {
+    return this.storeImage(file);
+  }
+
+  private storeImage(file: Express.Multer.File) {
+    const bytes = file?.buffer;
+    const jpeg = bytes?.subarray(0, 3).toString('hex') === 'ffd8ff';
+    const png = bytes?.subarray(0, 8).toString('hex') === '89504e470d0a1a0a';
+    const webp = bytes?.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+    const ext = jpeg ? 'jpg' : png ? 'png' : webp ? 'webp' : null;
+    if (!ext || file.mimetype !== (jpeg ? 'image/jpeg' : 'image/' + ext))
+      throw new BadRequestException('Choose a JPEG, PNG or WebP image');
+    return this.cdn.uploadFile({ ...file, originalname: 'item.' + ext }, 'procurement');
+  }
 
   @RequirePermission('material-procurement:create')
   @Post()
@@ -48,10 +85,7 @@ export class MaterialProcurementController {
 
   @RequirePermission('material-procurement:update')
   @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateMaterialProcurementDto,
-  ) {
+  async update(@Param('id') id: string, @Body() dto: UpdateMaterialProcurementDto) {
     return this.materialProcurementService.update(id, dto);
   }
 

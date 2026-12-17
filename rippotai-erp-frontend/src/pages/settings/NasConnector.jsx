@@ -18,7 +18,7 @@ export default function NasConnector({ status }) {
 
   return (
     <section
-      aria-label="Synology NAS connector"
+      aria-label="Synology NAS Connector"
       className="rounded-2xl border border-[#E4EAE7] bg-white transition-colors hover:border-[#D3DEDA]"
     >
       <div className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
@@ -51,7 +51,7 @@ export default function NasConnector({ status }) {
           className="w-full shrink-0 sm:w-auto"
         >
           <RefreshCw className={`mr-2 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          {isFetching ? 'Checking status' : 'Check connection'}
+          {isFetching ? 'Checking Status' : 'Check Connection'}
         </Button>
       </div>
       <Separator className="bg-[#EEF2F0]" />

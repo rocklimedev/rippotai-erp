@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ChevronRight, CloudUpload, Download, Folder, List } from 'lucide-react';
@@ -61,7 +62,7 @@ function ApproveDrawingButton({ drawing, latest }) {
   async function approve() {
     try {
       await approveDrawing(drawing.id).unwrap();
-      toast.success('Drawing approved. Command Center checks updated.');
+      toast.success('Drawing approved. Command center checks updated.');
     } catch (error) {
       toast.error(error?.data?.message || 'Could not approve drawing');
     }
@@ -69,7 +70,7 @@ function ApproveDrawingButton({ drawing, latest }) {
 
   return (
     <Button size="sm" variant="soft" icon={CheckCircle2} disabled={isLoading} onClick={approve}>
-      {isLoading ? 'Approving…' : 'Approve drawing'}
+      {isLoading ? 'Approving…' : 'Approve Drawing'}
     </Button>
   );
 }
@@ -265,7 +266,7 @@ export default function DrawingsRegister() {
   const breadcrumbTrail = [
     { label: 'Home', to: '/dashboard' },
     { label: 'Design', to: '/design' },
-    { label: 'Drawing register', to: registerHref() },
+    { label: 'Drawing Register', to: registerHref() },
   ];
   if (folder) breadcrumbTrail.push({ label: folder.name, to: registerHref(folder.id) });
   if (drawing) return <Navigate to={detailsHref(drawing.id)} replace />;
@@ -273,8 +274,8 @@ export default function DrawingsRegister() {
   const categoryReview = alerts && (adminReview || alerts.length > 0) && (
     <Card>
       <strong role="status">
-        {adminReview ? 'Pending drawing categories' : 'Drawing categories needing attention'} ·{' '}
-        {projectId ? projectNames.get(projectId) || 'Selected project' : 'All projects combined'}
+        {adminReview ? 'Pending Drawing Categories' : 'Drawing Categories Needing Attention'} ·{' '}
+        {projectId ? projectNames.get(projectId) || 'Selected project' : 'All Projects Combined'}
       </strong>
       {!alerts.length && <p>No pending categories.</p>}
       {adminReview && !projectId && alerts.length > 0 && (
@@ -321,7 +322,7 @@ export default function DrawingsRegister() {
     <Page>
       <PageHeader
         breadcrumbTrail={breadcrumbTrail}
-        title={constructionOnly ? 'For Construction set' : 'Drawing register'}
+        title={constructionOnly ? 'For Construction Set' : 'Drawing Register'}
         actions={
           <>
             <Button
@@ -333,7 +334,7 @@ export default function DrawingsRegister() {
               Download Docket
             </Button>
             <Button variant="primary" icon={CloudUpload} onClick={() => navigate(uploadHref)}>
-              Upload drawings
+              Upload Drawings
             </Button>
           </>
         }
@@ -355,7 +356,7 @@ export default function DrawingsRegister() {
             className="inos-btn inos-btn--secondary inos-btn--sm"
             to={registerHref(undefined, projectId, phase, !constructionOnly)}
           >
-            {constructionOnly ? 'All working drawings' : 'For Construction set'}
+            {constructionOnly ? 'All Working Drawings' : 'For Construction Set'}
           </Link>
           {constructionOnly && <span>Build from the issued revisions shown here.</span>}
         </div>
@@ -367,7 +368,7 @@ export default function DrawingsRegister() {
           <SelectInput
             value={projectId}
             aria-label="Project"
-            placeholder="All projects"
+            placeholder="All Projects"
             onChange={(event) => {
               setShown(30);
               navigate(registerHref(folder?.id, event.target.value), { replace: true });
@@ -382,8 +383,8 @@ export default function DrawingsRegister() {
           </SelectInput>
           <SelectInput
             value={phase}
-            aria-label="Drawing phase"
-            placeholder="All phases"
+            aria-label="Drawing Phase"
+            placeholder="All Phases"
             onChange={(event) => {
               setShown(30);
               navigate(registerHref(undefined, projectId, event.target.value), { replace: true });
@@ -401,7 +402,7 @@ export default function DrawingsRegister() {
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Status"
-            placeholder="All statuses"
+            placeholder="All Statuses"
           >
             {STATUSES.map((value) => (
               <option key={value} value={value}>
@@ -409,7 +410,7 @@ export default function DrawingsRegister() {
               </option>
             ))}
           </SelectInput>
-          <div role="group" aria-label="Drawing view" className="ds-filters ds-register-view">
+          <div role="group" aria-label="Drawing View" className="ds-filters ds-register-view">
             {[false, true].map((showList) => (
               <Button
                 key={String(showList)}
@@ -443,13 +444,13 @@ export default function DrawingsRegister() {
       ) : drawings.isError ? (
         <Card>
           <EmptyState
-            title="Couldn't load drawings"
+            title="Couldn't Load Drawings"
             action={<Button onClick={drawings.refetch}>Retry</Button>}
           />
         </Card>
       ) : files?.length ? (
         <Card flush>
-          <ul className="ds-register-files" aria-label={listMode ? 'Drawings' : 'Drawings in this category'}>
+          <ul className="ds-register-files" aria-label={listMode ? 'Drawings' : 'Drawings in This Category'}>
             {files.slice(0, shown).map((item) => {
               const versions = sortedRevisions(item);
               const issued = constructionRevision(item, phase || undefined);
@@ -463,7 +464,7 @@ export default function DrawingsRegister() {
                   >
                     <FileThumbnail file={recordThumbnail('drawing', item, previewRevision)} />
                     <span className="ds-register-entry-text">
-                      <strong>{item.title || item.drawingNumber || 'Untitled drawing'}</strong>
+                      <strong>{item.title || item.drawingNumber || 'Untitled Drawing'}</strong>
                       <span>
                         {[
                           previewRevision?.filename || item.drawingNumber,
@@ -489,7 +490,7 @@ export default function DrawingsRegister() {
                   {issued && (
                     <Link to={detailsHref(item.id, issued.id)}>
                       <Pill tone="ok" size="sm">
-                        For Construction · {issued.revision}
+                        For Construction · {formatRevision(issued.revision)}
                       </Pill>
                     </Link>
                   )}
@@ -503,7 +504,7 @@ export default function DrawingsRegister() {
           {files.length > shown && (
             <div className="ds-register-more">
               <Button variant="secondary" onClick={() => setShown(shown + 30)}>
-                Show more
+                Show More
               </Button>
             </div>
           )}
@@ -572,7 +573,7 @@ export default function DrawingsRegister() {
             icon={listMode ? List : Folder}
             title={
               filtersActive
-                ? 'No drawings match these filters'
+                ? 'No Drawings Match These Filters'
                 : constructionOnly
                   ? 'No drawings issued For Construction'
                   : folder
@@ -591,7 +592,7 @@ export default function DrawingsRegister() {
                     setAdvancedFilters(EMPTY_DRAWING_FILTERS);
                   }}
                 >
-                  Clear filters
+                  Clear Filters
                 </Button>
               )
             }

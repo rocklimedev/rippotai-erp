@@ -180,7 +180,7 @@ export default function UsersSettings() {
               onClick={() => setModalUser('new')}
               data-testid="invite-user-btn"
             >
-              Invite user
+              Invite User
             </Button>
           </>
         }
@@ -196,13 +196,13 @@ export default function UsersSettings() {
               setParams(next, { replace: true });
             }}
           >
-            Show all users
+            Show All Users
           </Button>
         )}
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search by name, email or role"
+          placeholder="Search by Name, Email or Role"
         />
         <Segmented
           value={statusFilter}
@@ -224,7 +224,7 @@ export default function UsersSettings() {
                 <th scope="col">Role</th>
                 <th scope="col">Joined</th>
                 <th scope="col">Status</th>
-                <th scope="col">Email verification</th>
+                <th scope="col">Email Verification</th>
                 <th scope="col" className="actions" aria-label="Actions" />
               </tr>
             </thead>
@@ -235,7 +235,7 @@ export default function UsersSettings() {
                 <TableEmpty
                   cols={7}
                   icon={Users}
-                  title={usersError ? "Couldn't load users" : 'No users yet'}
+                  title={usersError ? "Couldn't Load Users" : 'No Users Yet'}
                   text={
                     usersError
                       ? "The users service didn't respond. Try again in a moment."
@@ -244,7 +244,7 @@ export default function UsersSettings() {
                   action={
                     !usersError && (
                       <Button variant="soft" icon={UserPlus} onClick={() => setModalUser('new')}>
-                        Invite user
+                        Invite User
                       </Button>
                     )
                   }
@@ -253,7 +253,7 @@ export default function UsersSettings() {
                 <TableEmpty
                   cols={7}
                   icon={SearchX}
-                  title="No matching users"
+                  title="No Matching Users"
                   text="Try a different name, email or filter."
                 />
               ) : (
@@ -283,7 +283,7 @@ export default function UsersSettings() {
                               )}
                             </div>
                             <div className="adm-cell-sub">
-                              {u.role_label || u.job_title || humanize(u.role?.name) || 'Team member'}
+                              {u.role_label || u.job_title || humanize(u.role?.name) || 'Team Member'}
                             </div>
                           </div>
                         </div>

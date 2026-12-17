@@ -122,7 +122,7 @@ export default function ProjectDetailSection({ data, onChange }) {
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-base font-semibold leading-none tracking-tight">Project detail</h3>
+          <h3 className="text-base font-semibold leading-none tracking-tight">Project Detail</h3>
 
           <p className="text-sm text-muted-foreground">
             Fetched from the project record — edit before generating
@@ -136,32 +136,32 @@ export default function ProjectDetailSection({ data, onChange }) {
               BASIC PROJECT INFORMATION
           ==================================================== */}
 
-          <FormField id="projectName" label="Project name">
+          <FormField id="projectName" label="Project Name">
             <Input
               id="projectName"
               value={value('projectName')}
               onChange={set('projectName')}
-              placeholder="Project name"
+              placeholder="Project Name"
             />
           </FormField>
 
-          <FormField id="clientName" label="Client name" hint={hintFor('clientName')}>
+          <FormField id="clientName" label="Client Name" hint={hintFor('clientName')}>
             <Input
               id="clientName"
               value={value('clientName')}
-              placeholder="Client full name"
+              placeholder="Client Full Name"
               disabled
               readOnly
               className="cursor-not-allowed bg-muted/50 opacity-70"
             />
           </FormField>
 
-          <FormField id="siteAddress" label="Site address" className="md:col-span-2">
+          <FormField id="siteAddress" label="Site Address" className="md:col-span-2">
             <Input
               id="siteAddress"
               value={value('siteAddress')}
               onChange={set('siteAddress')}
-              placeholder="Project site address"
+              placeholder="Project Site Address"
             />
           </FormField>
 
@@ -169,19 +169,19 @@ export default function ProjectDetailSection({ data, onChange }) {
               PROPERTY DETAILS
           ==================================================== */}
 
-          <FormField id="unitType" label="Unit type" hint={hintFor('unitType')}>
+          <FormField id="unitType" label="Unit Type" hint={hintFor('unitType')}>
             <Input
               id="unitType"
               value={value('unitType')}
               onChange={set('unitType')}
-              placeholder="Apartment / Villa / Office / etc."
+              placeholder="Apartment / villa / office / etc."
             />
           </FormField>
 
-          <FormField id="projectType" label="Project type" hint={hintFor('projectType')}>
+          <FormField id="projectType" label="Project Type" hint={hintFor('projectType')}>
             <Select value={value('projectType')} onValueChange={setSelect('projectType')} disabled>
               <SelectTrigger id="projectType" className="cursor-not-allowed bg-muted/50 opacity-70">
-                <SelectValue placeholder="Select project type" />
+                <SelectValue placeholder="Select Project Type" />
               </SelectTrigger>
 
               <SelectContent>
@@ -198,16 +198,16 @@ export default function ProjectDetailSection({ data, onChange }) {
             </Select>
           </FormField>
 
-          <FormField id="workType" label="Work type" hint={hintFor('workType')}>
+          <FormField id="workType" label="Work Type" hint={hintFor('workType')}>
             <Select value={value('workType')} onValueChange={setSelect('workType')}>
               <SelectTrigger id="workType">
-                <SelectValue placeholder="Select work type" />
+                <SelectValue placeholder="Select Work Type" />
               </SelectTrigger>
 
               <SelectContent>
                 <SelectItem value="Consultancy">Consultancy</SelectItem>
 
-                <SelectItem value="Turnkey execution">Turnkey execution</SelectItem>
+                <SelectItem value="Turnkey execution">Turnkey Execution</SelectItem>
               </SelectContent>
             </Select>
           </FormField>
@@ -216,7 +216,7 @@ export default function ProjectDetailSection({ data, onChange }) {
               AREA
           ==================================================== */}
 
-          <FormField id="carpetArea" label="Carpet area (sq ft)" hint={hintFor('carpetArea')}>
+          <FormField id="carpetArea" label="Carpet Area (sq ft)" hint={hintFor('carpetArea')}>
             <Input
               id="carpetArea"
               type="number"
@@ -227,7 +227,7 @@ export default function ProjectDetailSection({ data, onChange }) {
             />
           </FormField>
 
-          <FormField id="builtUpArea" label="Built-up area (sq ft)" hint={hintFor('builtUpArea')}>
+          <FormField id="builtUpArea" label="Built-Up Area (sq ft)" hint={hintFor('builtUpArea')}>
             <Input
               id="builtUpArea"
               type="number"
@@ -238,7 +238,7 @@ export default function ProjectDetailSection({ data, onChange }) {
             />
           </FormField>
 
-          <FormField id="totalArea" label="Total area (sq ft)" hint={hintFor('totalArea')}>
+          <FormField id="totalArea" label="Total Area (sq ft)" hint={hintFor('totalArea')}>
             <Input
               id="totalArea"
               type="number"
@@ -299,7 +299,7 @@ export default function ProjectDetailSection({ data, onChange }) {
             />
           </FormField>
 
-          <FormField id="dateOfIssue" label="Date of issue" hint={hintFor('dateOfIssue')}>
+          <FormField id="dateOfIssue" label="Date of Issue" hint={hintFor('dateOfIssue')}>
             <Input
               id="dateOfIssue"
               type="date"
@@ -312,7 +312,7 @@ export default function ProjectDetailSection({ data, onChange }) {
               PROJECT BRIEF
           ==================================================== */}
 
-          <FormField id="brief" label="The brief, in one paragraph" className="md:col-span-2">
+          <FormField id="brief" label="The Brief, in One Paragraph" className="md:col-span-2">
             <Textarea
               id="brief"
               rows={5}
@@ -329,7 +329,7 @@ export default function ProjectDetailSection({ data, onChange }) {
 
           <FormField
             id="constraints"
-            label="Constraints and site conditions noted"
+            label="Constraints and Site Conditions Noted"
             hint={hintFor('constraints')}
             className="md:col-span-2"
           >
@@ -352,7 +352,7 @@ export default function ProjectDetailSection({ data, onChange }) {
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
           <p className="leading-5">
-            <span className="font-medium text-foreground">Project name, site address</span> and{' '}
+            <span className="font-medium text-foreground">Project Name, Site Address</span> and{' '}
             <span className="font-medium text-foreground">the brief</span> save back to the project
             record. Client name and project type are locked because they come from linked records.
             Everything else on this step is used to build the proposal document only, until the

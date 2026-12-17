@@ -32,16 +32,16 @@ export function buildProposalSections({ project = {}, budget, schedule, nextStep
     },
     { label: 'Project', value: project.name },
     { label: 'Site', value: project.site_location },
-    { label: 'Project type', value: project.project_type?.name },
+    { label: 'Project Type', value: project.project_type?.name },
     {
-      label: 'Target completion',
+      label: 'Target Completion',
       value: fmtDate(project.expected_completion_date),
     },
-    { label: 'About the project', value: project.description, wide: true },
+    { label: 'About the Project', value: project.description, wide: true },
   ];
   if (kvHas(about))
     sections.push({
-      title: 'The project',
+      title: 'The Project',
       blocks: [<KV key="kv" items={about} />],
     });
 
@@ -71,7 +71,7 @@ export function buildProposalSections({ project = {}, budget, schedule, nextStep
   const needs = (nextSteps?.checklist || []).filter((c) => has(c.label)).map((c) => c.label);
   if (steps.length || needs.length)
     sections.push({
-      title: 'Next steps',
+      title: 'Next Steps',
       rows: steps.length
         ? {
             cols: ['Step', 'What happens'],
@@ -146,10 +146,10 @@ export function buildProposalSections({ project = {}, budget, schedule, nextStep
   const gates = ['Brief', 'Concept', 'BOQ freeze', 'GFC drawings', 'Execution', 'Handover'];
   const projectIndex = arranged.findIndex((section) => section.title === 'Project details');
   arranged.splice(projectIndex >= 0 ? projectIndex + 1 : 0, 0, {
-    title: 'How we work',
+    title: 'How We Work',
     blocks: [
       <div key="principles">
-        <span className="pd-label">Our principles</span>
+        <span className="pd-label">Our Principles</span>
         <ol className="pd-terms">
           {principles.map((label, i) => (
             <li key={label}>
@@ -161,7 +161,7 @@ export function buildProposalSections({ project = {}, budget, schedule, nextStep
       </div>,
       {
         table: {
-          label: 'Process gates — you sign off at every gate',
+          label: 'Process Gates — You Sign Off at Every Gate',
           cols: ['Gate', 'Stage'],
           template: '20mm 1fr',
           keepWhole: true,

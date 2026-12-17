@@ -96,7 +96,7 @@ function VisitorTypeBadge({ type }) {
         ? type
             .replaceAll('_', ' ')
             .toLowerCase()
-            .replace(/\b\w/g, (c) => c.toUpperCase())
+            .replace(/^\w/, (c) => c.toUpperCase())
         : '—'}
     </Badge>
   );
@@ -225,7 +225,7 @@ export default function SiteVisitsPage({ projectId }) {
           <Card>
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-sm text-muted-foreground">Total Visits</p>
+                <p className="text-sm text-muted-foreground">Total visits</p>
                 <p className="mt-1 text-2xl font-semibold">{stats.total}</p>
               </div>
 
@@ -327,11 +327,11 @@ export default function SiteVisitsPage({ projectId }) {
 
                   <Select value={visitorType} onValueChange={setVisitorType}>
                     <SelectTrigger className="w-[150px]">
-                      <SelectValue placeholder="Visitor type" />
+                      <SelectValue placeholder="Visitor Type" />
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value="ALL">All visitors</SelectItem>
+                      <SelectItem value="ALL">All Visitors</SelectItem>
                       <SelectItem value="SUPERVISOR">Supervisor</SelectItem>
                       <SelectItem value="ARCHITECT">Architect</SelectItem>
                       <SelectItem value="VENDOR">Vendor</SelectItem>
@@ -346,7 +346,7 @@ export default function SiteVisitsPage({ projectId }) {
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value="ALL">All status</SelectItem>
+                      <SelectItem value="ALL">All Status</SelectItem>
                       <SelectItem value="SCHEDULED">Scheduled</SelectItem>
                       <SelectItem value="COMPLETED">Completed</SelectItem>
                       <SelectItem value="MISSED">Missed</SelectItem>
@@ -368,7 +368,7 @@ export default function SiteVisitsPage({ projectId }) {
                     <MapPin className="h-6 w-6 text-[#1F453B]" />
                   </div>
 
-                  <h3 className="mt-4 font-medium">No site visits found</h3>
+                  <h3 className="mt-4 font-medium">No Site Visits Found</h3>
 
                   <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                     No visits match the current filters for this project.
@@ -441,7 +441,7 @@ export default function SiteVisitsPage({ projectId }) {
                                     onClick={() => handleCheckIn(visit.id)}
                                   >
                                     <UserCheck className="mr-2 h-4 w-4" />
-                                    Check In
+                                    Check in
                                   </DropdownMenuItem>
                                 )}
 
@@ -492,7 +492,7 @@ export default function SiteVisitsPage({ projectId }) {
                     <Users className="h-6 w-6 text-[#1F453B]" />
                   </div>
 
-                  <h3 className="mt-4 font-medium">No visit assignments</h3>
+                  <h3 className="mt-4 font-medium">No Visit Assignments</h3>
 
                   <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                     Create an assignment for supervisors, architects, vendors, contractors or

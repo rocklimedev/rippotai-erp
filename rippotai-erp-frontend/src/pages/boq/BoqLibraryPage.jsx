@@ -70,7 +70,7 @@ export function BoqLibraryPage() {
     <div className="space-y-6" data-testid="library-page">
       <div className="flex items-end justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5">
+          <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5">
             BOQ · Management
           </div>
 
@@ -98,7 +98,7 @@ export function BoqLibraryPage() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search library items…"
+          placeholder="Search Library items…"
           className="bc-input flex-1"
           data-testid="library-search"
         />
@@ -107,14 +107,14 @@ export function BoqLibraryPage() {
       <div className="bc-card overflow-hidden">
         <table className="w-full text-left">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
               <th className="px-4 py-3">Item</th>
 
               <th className="px-3 py-3">Category</th>
 
               <th className="px-3 py-3">Unit</th>
 
-              <th className="px-3 py-3 text-right">Default rate</th>
+              <th className="px-3 py-3 text-right">Default Rate</th>
 
               <th className="px-3 py-3">Actions</th>
             </tr>
@@ -124,7 +124,7 @@ export function BoqLibraryPage() {
             {items.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-[#6B7B7C]">
-                  No library items{q ? ' for this search' : ''}.
+                  No Library Items{q ? ' for this search' : ''}.
                 </td>
               </tr>
             )}

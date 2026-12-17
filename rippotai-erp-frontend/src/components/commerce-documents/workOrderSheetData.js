@@ -55,7 +55,7 @@ export function workOrderSheetData(wo, company) {
   const project = wo.project || {};
 
   return {
-    title: 'WORK ORDER',
+    title: 'Work Order',
     subtitle: 'SERVICE',
     company,
     meta: [
@@ -121,14 +121,14 @@ export function workOrderSheetData(wo, company) {
     terms: [...WO_STANDARD_TERMS, ...own.filter((t) => !std.has(norm(t)))],
     sign: {
       left: {
-        title: 'FOR RIPPOTAI',
+        title: 'For RIPPOTAI',
         caption: 'Authorised Signatory',
         name: wo.rippotai_signatory_name,
         signatureUrl: wo.rippotai_signature_url,
         date: wo.rippotai_signed_at ? sheetDate(wo.rippotai_signed_at) : '',
       },
       right: {
-        title: 'VENDOR ACKNOWLEDGEMENT',
+        title: 'Vendor Acknowledgement',
         caption: 'Signature & Stamp',
         name: wo.contractor_signatory_name,
         date: wo.contractor_signed_at ? sheetDate(wo.contractor_signed_at) : '',

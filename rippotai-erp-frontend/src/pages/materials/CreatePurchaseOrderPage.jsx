@@ -68,7 +68,7 @@ const normalizeArray = (value, depth = 0) => {
 function PageLoader() {
   return (
     <Page>
-      <LoadingBlock label="Loading purchase order…" />
+      <LoadingBlock label="Loading Purchase order…" />
     </Page>
   );
 }
@@ -79,7 +79,7 @@ function PageError({ message, onBack }) {
       <Card>
         <EmptyState
           icon={AlertCircle}
-          title="Unable to load purchase order"
+          title="Unable to Load Purchase Order"
           text={message || "Something went wrong while loading this purchase order."}
           action={
             <Button variant="primary" onClick={onBack}>

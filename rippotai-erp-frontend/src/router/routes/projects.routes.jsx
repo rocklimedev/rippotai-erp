@@ -1,3 +1,4 @@
+import BoardView from '@/pages/leads/BoardView';
 import { Navigate } from 'react-router-dom';
 import LocationRedirect from '../LocationRedirect';
 import AppLayout from '@/layouts/AppLayout';
@@ -29,12 +30,13 @@ export const projectsRoutes = [
     layout: AppLayout,
     layoutProps: { app: 'projects' },
     blockRoles: ['client'],
-    dynamicSections: { appKey: 'projects', exclude: ['new', 'all'] },
+    dynamicSections: { appKey: 'projects', exclude: ['new', 'all', 'pipeline'] },
     children: [
       { index: true, element: <ProjectsDashboard /> },
 
       // "/projects/all" is the projects list (the index page), not a project id.
       { path: 'all', element: <Navigate to="/projects" replace /> },
+      { path: 'pipeline', element: <BoardView /> },
       { path: 'new', element: <ProjectNew /> },
       { path: 'file-manager', element: <FileManager key="project-files" projectFiles /> },
       { path: 'templates', element: <FileManager key="templates" /> },

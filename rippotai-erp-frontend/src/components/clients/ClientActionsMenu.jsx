@@ -11,11 +11,11 @@ export default function ClientActionsMenu({
   onRestore,
 }) {
   const items = isDeleted
-    ? [{ label: 'Restore client', icon: RotateCcw, onClick: onRestore }]
+    ? [{ label: 'Restore Client', icon: RotateCcw, onClick: onRestore }]
     : [
-        { label: 'Edit client', icon: Pencil, onClick: onEdit },
+        { label: 'Edit Client', icon: Pencil, onClick: onEdit },
         'sep',
-        { label: 'Delete client', icon: Trash2, onClick: onDelete, danger: true },
+        { label: 'Delete Client', icon: Trash2, onClick: onDelete, danger: true },
       ];
 
   return (

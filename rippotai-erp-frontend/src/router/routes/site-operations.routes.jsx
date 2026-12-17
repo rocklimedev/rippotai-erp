@@ -10,6 +10,8 @@ import DailySiteReports from "../../pages/site-ops/DailySiteReportsPage";
 import DailyReportForm from "../../pages/site-ops/daily-reports/DailyReportForm";
 import DailyReportDetail from "../../pages/site-ops/daily-reports/DailyReportDetail";
 import VisitAssignments from "../../pages/site-ops/VisitAssignmentsPage";
+import SiteVisitCreatePage from "../../pages/site-ops/SiteVisitCreatePage";
+import SiteVisitDetailPage from "../../pages/site-ops/SiteVisitDetailPage";
 import ChecklistsListPage from "../../pages/site-ops/ChecklistsListPage";
 import QualityChecksPage from "../../pages/site-ops/QualityChecksPage";
 export const siteOperationsRoutes = [
@@ -62,6 +64,9 @@ export const siteOperationsRoutes = [
         path: "visit-assignments",
         element: <VisitAssignments />,
       },
+      { path: "site-visit/:projectId", element: <VisitAssignments /> },
+      { path: "site-visits/new", element: <SiteVisitCreatePage /> },
+      { path: "site-visits/:id", element: <SiteVisitDetailPage /> },
 
       // =========================================================
       // QC

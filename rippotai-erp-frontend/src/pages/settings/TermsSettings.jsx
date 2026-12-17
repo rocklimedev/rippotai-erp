@@ -65,7 +65,7 @@ const SCOPES = [
   },
   {
     value: 'BOQ',
-    label: 'Bill of quantities',
+    label: 'Bill of Quantities',
     icon: ClipboardList,
     description: 'Shown in the BOQ terms picker.',
   },
@@ -177,7 +177,7 @@ export default function TermsSettings() {
         content_html: textToTermsHtml(editContent),
         change_note: changeNote || undefined,
       }).unwrap();
-      toast.success(`Saved as v${(editingTemplate.current_version || 1) + 1}`);
+      toast.success(`Saved as Rev ${(editingTemplate.current_version || 1) + 1}`);
       setEditingTemplate(null);
     } catch {
       toast.error('Failed to save changes');
@@ -224,7 +224,7 @@ export default function TermsSettings() {
       ? [
           {
             value: 'ALL',
-            label: 'All terms & conditions',
+            label: 'All Terms & Conditions',
             icon: ScrollText,
             description: 'All saved templates, including inactive templates.',
           },
@@ -238,7 +238,7 @@ export default function TermsSettings() {
         className="adm-star"
         aria-pressed={!!template.is_default}
         onClick={() => toggleDefault(template)}
-        title={template.is_default ? 'Default template — click to unset' : 'Set as default'}
+        title={template.is_default ? 'Default Template — Click to Unset' : 'Set as Default'}
       >
         <Star aria-hidden fill={template.is_default ? 'currentColor' : 'none'} />
       </button>
@@ -267,7 +267,7 @@ export default function TermsSettings() {
           )}
         </div>
         <div className="adm-cell-sub" style={{ marginTop: -4 }}>
-          v{template.current_version} · updated {formatDate(template.updated_at)}
+          Rev {template.current_version} · updated {formatDate(template.updated_at)}
         </div>
         <TermsPreview htmlContent={template.content_html} />
       </div>
@@ -277,24 +277,24 @@ export default function TermsSettings() {
           variant="ghost"
           size="sm"
           icon={Eye}
-          title="Preview all terms"
-          aria-label="Preview all terms"
+          title="Preview All Terms"
+          aria-label="Preview All Terms"
           onClick={() => setPreviewTemplateId(template.id)}
         />
         <Button
           variant="ghost"
           size="sm"
           icon={History}
-          title="Version history"
-          aria-label="Version history"
+          title="Revision History"
+          aria-label="Revision History"
           onClick={() => setHistoryTemplateId(template.id)}
         />
         <Button
           variant="ghost"
           size="sm"
           icon={Pencil}
-          title="Edit wording"
-          aria-label="Edit wording"
+          title="Edit Wording"
+          aria-label="Edit Wording"
           onClick={() => openEditContent(template)}
         />
         <Button
@@ -317,7 +317,7 @@ export default function TermsSettings() {
         <Switch
           checked={!!template.is_active}
           onChange={() => toggleActive(template)}
-          label={template.is_active ? 'Deactivate template' : 'Activate template'}
+          label={template.is_active ? 'Deactivate Template' : 'Activate Template'}
         />
       </div>
     </div>
@@ -327,8 +327,8 @@ export default function TermsSettings() {
     <Page>
       <PageHeader
         crumbs={adminCrumbs('Terms & conditions')}
-        title="Terms & conditions"
-        subtitle="Reusable terms for BOQs, estimates, projects and clients. Editing wording saves a new version — documents keep the text they were issued with."
+        title="Terms & Conditions"
+        subtitle="Reusable terms for BOQs, estimates, projects and clients. Editing wording saves a new revision — documents keep the text they were issued with."
         actions={
           <Button
             variant="primary"
@@ -367,7 +367,7 @@ export default function TermsSettings() {
         <Card>
           <EmptyState
             icon={ScrollText}
-            title={isError ? "Couldn't load templates" : 'No terms templates yet'}
+            title={isError ? "Couldn't Load Templates" : 'No Terms Templates Yet'}
             text={
               isError
                 ? "The terms service didn't respond. Try again in a moment."
@@ -376,7 +376,7 @@ export default function TermsSettings() {
             action={
               !isError && (
                 <Button variant="soft" icon={Plus} onClick={() => openCreate('GLOBAL')}>
-                  Create first template
+                  Create First Template
                 </Button>
               )
             }
@@ -560,8 +560,8 @@ function CreateTemplateDialog({
       onClose={handleClose}
       busy={isCreating}
       icon={ScrollText}
-      title="New terms template"
-      subtitle="This becomes v1. Later edits create new versions instead of overwriting it."
+      title="New Terms Template"
+      subtitle="This becomes rev 1. Later edits create new revisions instead of overwriting it."
       width={680}
       testId="terms-create-modal"
       footer={
@@ -569,11 +569,11 @@ function CreateTemplateDialog({
           onCancel={handleClose}
           submitting={isCreating}
           submittingLabel="Creating…"
-          submitLabel="Create template"
+          submitLabel="Create Template"
         />
       }
     >
-      <Field label="Template name" required htmlFor="tt-name" error={errors.name}>
+      <Field label="Template Name" required htmlFor="tt-name" error={errors.name}>
         <TextInput
           id="tt-name"
           autoFocus
@@ -588,7 +588,7 @@ function CreateTemplateDialog({
       </Field>
 
       <Field
-        label="Where it's offered"
+        label="Where it's Offered"
         required
         hint={SCOPES.find((s) => s.value === form.scope)?.description}
       >
@@ -646,10 +646,10 @@ function EditTemplateDialog({
       busy={isSaving}
       icon={Pencil}
       title={`Edit “${template.name}”`}
-      subtitle={`Saving creates v${(template.current_version || 1) + 1}. Documents that used an earlier version are unaffected.`}
+      subtitle={`Saving creates rev ${(template.current_version || 1) + 1}. Documents that used an earlier revision are unaffected.`}
       width={680}
       footer={
-        <ModalActions onCancel={onClose} submitting={isSaving} submitLabel="Save as new version" />
+        <ModalActions onCancel={onClose} submitting={isSaving} submitLabel="Save as New Revision" />
       }
     >
       <Field label="Terms" required>
@@ -667,7 +667,7 @@ function EditTemplateDialog({
         label="What changed?"
         optional
         htmlFor="tt-note"
-        hint="Shown in version history so your team knows why."
+        hint="Shown in revision history so your team knows why."
       >
         <TextInput
           id="tt-note"
@@ -691,8 +691,8 @@ function VersionHistoryDialog({ templateId, onClose }) {
     <AdminModal
       onClose={onClose}
       icon={History}
-      title="Version history"
-      subtitle="Newest first. Each version is locked once created."
+      title="Revision History"
+      subtitle="Newest first. Each revision is locked once created."
       width={680}
       footer={
         <Button variant="secondary" onClick={onClose}>
@@ -709,8 +709,8 @@ function VersionHistoryDialog({ templateId, onClose }) {
       {!isLoading && (versions || []).length === 0 && (
         <EmptyState
           icon={History}
-          title="No versions found"
-          text="Versions appear here after the template is created."
+          title="No Revisions Found"
+          text="Revisions appear here after the template is created."
         />
       )}
       {(versions || []).map((v, idx) => (
@@ -733,7 +733,7 @@ function VersionHistoryDialog({ templateId, onClose }) {
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="adm-cell-title">v{v.version}</span>
+              <span className="adm-cell-title">Rev {v.version}</span>
               {idx === 0 && (
                 <Pill tone="ok" size="sm">
                   Latest
@@ -770,7 +770,7 @@ function PreviewTemplateDialog({ templateId, templates, onClose }) {
       onClose={onClose}
       icon={Eye}
       title={template.name}
-      subtitle={`Full terms · v${template.current_version}`}
+      subtitle={`Full terms · rev ${template.current_version}`}
       width={680}
       footer={
         <Button variant="secondary" onClick={onClose}>

@@ -1,4 +1,5 @@
 // Project page: Overview (status + action required), Drawings, Documents.
+import { getProjectStatus } from './projectStatus';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -55,9 +56,9 @@ import RecentActivity from '@/components/record-context/RecentActivity';
 import { phaseLabel } from '@/components/record-context/codes';
 
 const SHARE_PURPOSES = [
-  { value: 'project_view', label: 'Project view' },
-  { value: 'boq_approval', label: 'BOQ approval' },
-  { value: 'handover_acceptance', label: 'Handover acceptance' },
+  { value: 'project_view', label: 'Project View' },
+  { value: 'boq_approval', label: 'BOQ Approval' },
+  { value: 'handover_acceptance', label: 'Handover Acceptance' },
 ];
 
 const TABS = [
@@ -70,10 +71,11 @@ const TABS = [
    OVERVIEW
 ============================================================ */
 
-function StatusCard({ project, progress }) {
+
+function StatusCard({ project, progress, rollup }) {
   const clientName = project.client?.name || project.client?.contact_person;
   const facts = [
-    ['Status', <StatusPill key="s" status={project.status?.toLowerCase() || 'active'} size="sm" />],
+    ['Status', <StatusPill key="s" status={getProjectStatus(project, rollup)} size="sm" />],
     [
       'Project phase',
       progress.current?.name ||
@@ -104,7 +106,7 @@ function StatusCard({ project, progress }) {
   ];
   return (
     <Card
-      title="Project status"
+      title="Project Status"
       actions={
         <span className="tabular" style={{ fontWeight: 700 }}>
           {progress.percent}%
@@ -207,7 +209,7 @@ function ActionRequired({ projectId }) {
   return (
     <Card
       flush
-      title="Action required"
+      title="Action Required"
       actions={
         items.length ? (
           <Pill tone="warn" size="sm">
@@ -215,13 +217,13 @@ function ActionRequired({ projectId }) {
           </Pill>
         ) : (
           <Pill tone="ok" size="sm">
-            All clear
+            All Clear
           </Pill>
         )
       }
     >
       {!items.length ? (
-        <EmptyState icon={CheckCircle2} title="Nothing pending" />
+        <EmptyState icon={CheckCircle2} title="Nothing Pending" />
       ) : (
         <div data-testid="action-required">
           {items.map((it) => (
@@ -342,7 +344,7 @@ function ShareClientModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Share with client"
+      title="Share with Client"
       description="Generate a controlled, read-only link for this project. Links expire after 30 days."
       width={520}
       footer={
@@ -352,7 +354,7 @@ function ShareClientModal({
               Cancel
             </Button>
             <Button variant="primary" icon={Share2} onClick={create} loading={creating}>
-              Create link
+              Create Link
             </Button>
           </>
         ) : (
@@ -389,7 +391,7 @@ function ShareClientModal({
             </div>
           </Field>
           <div className="inos-form-grid">
-            <Field label="Client name">
+            <Field label="Client Name">
               <TextInput
                 value={form.client_name}
                 onChange={(e) =>
@@ -398,7 +400,7 @@ function ShareClientModal({
                 placeholder="e.g. Sagar Mehta"
               />
             </Field>
-            <Field label="Client email">
+            <Field label="Client Email">
               <TextInput
                 type="email"
                 value={form.client_email}
@@ -410,7 +412,7 @@ function ShareClientModal({
             </Field>
           </div>
           <ClientLinksList projectId={projectId} refreshKey={open} onCopy={onCopy} />
-          <Field label="The client can see">
+          <Field label="The Client Can See">
             <div style={{ display: 'grid', gap: 10 }}>
               {[
                 ['show_rates', 'Rates on the BOQ'],
@@ -433,7 +435,7 @@ function ShareClientModal({
         </>
       ) : (
         <>
-          <Pill tone="ok">Link generated</Pill>
+          <Pill tone="ok">Link Generated</Pill>
           <div
             className="inos-card inos-card--inset"
             style={{ padding: 12, fontSize: 13, color: 'var(--text-2)', overflowWrap: 'anywhere' }}
@@ -544,18 +546,18 @@ export default function ProjectWorkspace() {
   if (error || !projectData) {
     return (
       <Page className="pj-page">
-        <PageHeader title="Project unavailable" />
+        <PageHeader title="Project Unavailable" />
         <Card>
           <EmptyState
             icon={FolderOpen}
-            title="This project could not be loaded"
+            title="This Project Could Not be Loaded"
             action={
               <div style={{ display: 'flex', gap: 8 }}>
                 <Button variant="secondary" icon={RefreshCw} onClick={() => refetchProject()}>
                   Retry
                 </Button>
                 <Button variant="primary" onClick={() => nav('/projects')}>
-                  All projects
+                  All Projects
                 </Button>
               </div>
             }
@@ -590,7 +592,7 @@ export default function ProjectWorkspace() {
             )}
             {access.can('client-portal', 'create') ? (
               <Button variant="secondary" icon={Share2} onClick={openShare}>
-                Share with client
+                Share with Client
               </Button>
             ) : null}
           </>
@@ -601,7 +603,7 @@ export default function ProjectWorkspace() {
 
       {tab === 'overview' && (
         <div className="pj-two-col pj-two-col--even">
-          <StatusCard project={p} progress={progress} />
+          <StatusCard project={p} progress={progress} rollup={ccPhases} />
           <ActionRequired projectId={id} />
         </div>
       )}

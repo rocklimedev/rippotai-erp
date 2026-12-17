@@ -35,7 +35,7 @@ export default function BoqCategories() {
     return (
       <AdminAccessDenied
         crumb={title}
-        title="Library access required"
+        title="Library Access Required"
         text="You need permission to view the BOQ library."
       />
     );
@@ -84,7 +84,7 @@ export default function BoqCategories() {
         )}
       />
       <Toolbar>
-        <SearchInput value={search} onChange={setSearch} placeholder="Search categories" />
+        <SearchInput value={search} onChange={setSearch} placeholder="Search Categories" />
         {(!canEdit || !canDelete) && (
           <p className="text-sm text-muted-foreground">
             {!canEdit && !canDelete
@@ -100,7 +100,7 @@ export default function BoqCategories() {
           <table className="inos-table">
             <thead>
               <tr>
-                <th scope="col">Category name</th>
+                <th scope="col">Category Name</th>
                 <th scope="col" className="actions">Actions</th>
               </tr>
             </thead>
@@ -110,11 +110,11 @@ export default function BoqCategories() {
               ) : isError ? (
                 <TableEmpty
                   cols={2}
-                  title="Could not load BOQ categories"
+                  title="Could Not Load BOQ Categories"
                   action={<Button onClick={refetch}>Try again</Button>}
                 />
               ) : !visibleCategories.length ? (
-                <TableEmpty cols={2} title={categories.length ? 'No matching categories' : 'No BOQ categories yet'} />
+                <TableEmpty cols={2} title={categories.length ? 'No Matching Categories' : 'No BOQ Categories Yet'} />
               ) : visibleCategories.map((category) => (
                 <tr key={category.id}>
                   <td className="adm-cell-title">{category.name}</td>

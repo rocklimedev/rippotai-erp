@@ -97,7 +97,7 @@ const DEFAULT_CREATE_DATA = {
   },
 
   Events: {
-    Event_Title: "Intro call",
+    Event_Title: "Intro Call",
     Start_DateTime: "2026-09-05T10:00:00+05:30",
     End_DateTime: "2026-09-05T11:00:00+05:30",
     Venue: "Zoom",
@@ -563,7 +563,7 @@ export default function ZohoBiginTestConsole() {
                     <Input
                       value={recordId}
                       onChange={(e) => setRecordId(e.target.value)}
-                      placeholder="Zoho record ID"
+                      placeholder="Zoho Record ID"
                     />
                   </div>
                 </div>
@@ -832,7 +832,7 @@ export default function ZohoBiginTestConsole() {
                       size="icon"
                       variant="outline"
                       onClick={copyResponse}
-                      title="Copy response"
+                      title="Copy Response"
                     >
                       <Copy className="h-4 w-4" />
                     </Button>
@@ -869,7 +869,7 @@ export default function ZohoBiginTestConsole() {
                       <Activity className="h-6 w-6 text-muted-foreground" />
                     </div>
 
-                    <h3 className="font-medium">No API response yet</h3>
+                    <h3 className="font-medium">No API Response Yet</h3>
 
                     <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                       Select a module and run any operation from the left panel.

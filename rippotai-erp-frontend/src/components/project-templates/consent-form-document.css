@@ -73,7 +73,7 @@
   font-size: 7.5pt;
   letter-spacing: 1pt;
   color: #3f5c52;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .pd-doc .wd-cf-cover__foot .wd-field__value {
   min-height: 7.6mm;

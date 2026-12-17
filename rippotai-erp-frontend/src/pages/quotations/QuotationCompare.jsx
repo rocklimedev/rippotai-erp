@@ -16,7 +16,7 @@ import {
 
 const ATTRIBUTES = [
   { k: 'quotation_number', l: 'Estimate #' },
-  { k: 'version', l: 'Version' },
+  { k: 'version', l: 'Revision' },
   { k: 'status', l: 'Status', isChip: true },
   { k: 'quotation_date', l: 'Date' },
   { k: 'valid_until', l: 'Valid Until' },
@@ -77,8 +77,8 @@ export default function QuotationCompare() {
     return (
       <Page>
         <EmptyState
-          title="Pick estimates to compare"
-          text="Select two or more estimates in the Estimates list and choose Compare."
+          title="Pick Estimates to Compare"
+          text="Select two or more estimates in the estimates list and choose compare."
           action={
             <Button variant="primary" onClick={() => nav('/procurement/estimates/all')}>
               Open estimates
@@ -92,7 +92,7 @@ export default function QuotationCompare() {
     return (
       <Page>
         <EmptyState
-          title="Couldn't load this comparison"
+          title="Couldn't Load This Comparison"
           text={error?.data?.message || 'One of the selected estimates may no longer exist.'}
           action={<Button onClick={() => refetch()}>Try again</Button>}
         />
@@ -266,7 +266,7 @@ export default function QuotationCompare() {
 
               <tr className="border-t-2 border-[#1F453B] bg-[#EAEEF0]">
                 <td className="p-3 sticky left-0 bg-[#EAEEF0] font-bold text-[#333333]">
-                  FINAL TOTAL
+                  Final Total
                 </td>
                 {quotes.map((q) => (
                   <td
@@ -277,7 +277,7 @@ export default function QuotationCompare() {
                       {fmtINR(q.subtotals?.total || 0)}
                     </div>
                     {q.id === lowestId && (
-                      <div className="text-[11px] text-[#333333] font-semibold">Lowest total</div>
+                      <div className="text-[11px] text-[#333333] font-semibold">Lowest Total</div>
                     )}
                   </td>
                 ))}
@@ -353,7 +353,7 @@ export default function QuotationCompare() {
           <div className="overflow-x-auto">
             <table className="w-full text-[12.5px]">
               <thead>
-                <tr className="border-b border-[#B5C4B6] text-[11px] uppercase text-[#B5C4B6]">
+                <tr className="border-b border-[#B5C4B6] text-[11px] normal-case text-[#B5C4B6]">
                   <th className="text-left py-2">Item</th>
                   <th className="text-left py-2">Unit</th>
                   <th className="text-right py-2">BOQ Rate</th>
@@ -420,7 +420,7 @@ export default function QuotationCompare() {
               autoFocus
               value={saveName}
               onChange={(e) => setSaveName(e.target.value)}
-              placeholder="e.g. Kohli Flooring Comparison"
+              placeholder="e.g. Kohli flooring comparison"
               className="w-full px-3 py-2 border border-[#B5C4B6] rounded-lg text-[13px] bg-[#EAEEF0]"
               data-testid="save-name-input"
             />

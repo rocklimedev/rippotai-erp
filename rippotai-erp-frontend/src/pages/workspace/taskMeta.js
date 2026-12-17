@@ -1,7 +1,7 @@
 export const TASK_STATUSES = [
-  { value: "todo", label: "To do", tone: "mute" },
-  { value: "in_progress", label: "In progress", tone: "info" },
-  { value: "review", label: "In review", tone: "lilac" },
+  { value: "todo", label: "To Do", tone: "mute" },
+  { value: "in_progress", label: "In Progress", tone: "info" },
+  { value: "review", label: "In Review", tone: "lilac" },
   { value: "blocked", label: "Blocked", tone: "bad" },
   { value: "completed", label: "Done", tone: "ok" },
 ];

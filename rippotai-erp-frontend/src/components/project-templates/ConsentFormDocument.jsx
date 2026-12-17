@@ -54,7 +54,7 @@ export default forwardRef(function ConsentFormDocument({ values }, ref) {
         headClass: "wd-cf-head",
         blocks: [
           <div key="decl" className="wd-cf-decl">
-            <div className="wd-cf-decl__k">DECLARATION</div>
+            <div className="wd-cf-decl__k">Declaration</div>
             <p>{content.declaration}</p>
           </div>,
           <div key="end" className="wd-cf-end">
@@ -81,7 +81,7 @@ export default forwardRef(function ConsentFormDocument({ values }, ref) {
       variant="word"
       className="wd-cf"
       docType="Client Consent Form"
-      footerLabel="CLIENT CONSENT FORM"
+      footerLabel="Client Consent Form"
       bodyHeight={251}
       title={values.projectName}
       wordCover={{
@@ -105,10 +105,10 @@ export default forwardRef(function ConsentFormDocument({ values }, ref) {
             <div className="wd-cf-details">PROJECT &amp; CLIENT DETAILS</div>
             <WFields
               items={[
-                { label: "Project name", value: values.projectName },
+                { label: "Project Name", value: values.projectName },
                 { label: "Date", value: date },
-                { label: "Client name(s)", value: values.clientName },
-                { label: "Site address", value: values.siteAddress },
+                { label: "Client name(S)", value: values.clientName },
+                { label: "Site Address", value: values.siteAddress },
               ]}
             />
           </div>

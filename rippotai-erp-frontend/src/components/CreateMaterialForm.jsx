@@ -278,7 +278,7 @@ export default function CreateMaterialForm({ material = null, mode = 'create', o
               id="name"
               value={form.name}
               onChange={(e) => updateField('name', e.target.value)}
-              placeholder="e.g. Italian Marble"
+              placeholder="e.g. Italian marble"
               className={errors.name ? 'border-destructive' : ''}
             />
 
@@ -370,7 +370,7 @@ export default function CreateMaterialForm({ material = null, mode = 'create', o
                 className={`flex h-10 w-full rounded-md border bg-background px-3 text-sm ${errors.unit_id ? 'border-destructive' : 'border-input'}`}
               >
                 <option value="">
-                  {unitsLoading ? 'Loading units…' : 'Select unit'}
+                  {unitsLoading ? 'Loading units…' : 'Select Unit'}
                 </option>
                 {Array.isArray(units) && units.map((unit) => (
                   <option key={unit.id} value={unit.id}>{unit.name}</option>
@@ -387,7 +387,7 @@ export default function CreateMaterialForm({ material = null, mode = 'create', o
             {errors.unit_id && <p className="text-xs text-destructive">{errors.unit_id}</p>}
 
             {!useUnitPicker && <p className="text-xs text-muted-foreground">
-              Enter the Unit Master ID associated with this material.
+              Enter the unit master ID associated with this material.
             </p>}
           </div>
 

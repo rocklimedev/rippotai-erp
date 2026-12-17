@@ -441,7 +441,7 @@ function normalizeEvent(event) {
     ...event,
     id: event?.uid || event?.id || event?.eventUid || event?.event_uid,
     uid: event?.uid || event?.eventUid || event?.event_uid || event?.id,
-    title: event?.title || event?.name || "Untitled Event",
+    title: event?.title || event?.name || "Untitled event",
     type: type.value,
     color: event?.color || type.color,
     starts_at: parsedStart ? parsedStart.toISOString() : null,
@@ -800,7 +800,7 @@ function CreateEventModal({
 
         <form onSubmit={submit} className="p-5 space-y-5">
           <div>
-            <div className="text-[11px] uppercase tracking-wider font-bold text-[#8A9697] mb-3">
+            <div className="text-[11px] normal-case tracking-wider font-bold text-[#8A9697] mb-3">
               Event Details
             </div>
             <div className="space-y-3">
@@ -811,7 +811,7 @@ function CreateEventModal({
                 <input
                   required
                   autoFocus
-                  placeholder="e.g. Client presentation — Villa Project"
+                  placeholder="e.g. Client presentation — villa project"
                   className="bc-input h-10 w-full"
                   value={form.title}
                   onChange={(e) => updateField("title", e.target.value)}
@@ -846,7 +846,7 @@ function CreateEventModal({
                     value={form.project_id}
                     onChange={(e) => updateField("project_id", e.target.value)}
                   >
-                    <option value="">General / No Project</option>
+                    <option value="">General / no project</option>
                     {projects.map((project) => (
                       <option key={project.id} value={project.id}>
                         {project.name}
@@ -859,13 +859,13 @@ function CreateEventModal({
           </div>
 
           <div>
-            <div className="text-[11px] uppercase tracking-wider font-bold text-[#8A9697] mb-3">
+            <div className="text-[11px] normal-case tracking-wider font-bold text-[#8A9697] mb-3">
               Schedule
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[12px] font-semibold text-[#333333] mb-1.5 block">
-                  Starts At
+                  Starts at
                 </label>
                 <input
                   required
@@ -877,7 +877,7 @@ function CreateEventModal({
               </div>
               <div>
                 <label className="text-[12px] font-semibold text-[#333333] mb-1.5 block">
-                  Ends At
+                  Ends at
                 </label>
                 <input
                   type="datetime-local"
@@ -896,13 +896,13 @@ function CreateEventModal({
                 className="w-4 h-4 accent-[#1F453B]"
               />
               <span className="text-[12px] font-medium text-[#4D5A5B]">
-                All day event
+                All Day Event
               </span>
             </label>
           </div>
 
           <div>
-            <div className="text-[11px] uppercase tracking-wider font-bold text-[#8A9697] mb-3">
+            <div className="text-[11px] normal-case tracking-wider font-bold text-[#8A9697] mb-3">
               Additional Information
             </div>
             <div className="space-y-3">
@@ -917,7 +917,7 @@ function CreateEventModal({
                   />
                   <input
                     className="bc-input h-10 w-full pl-9"
-                    placeholder="Office, project site, client office…"
+                    placeholder="Office, Project Site, Client office…"
                     value={form.location}
                     onChange={(e) => updateField("location", e.target.value)}
                   />
@@ -953,7 +953,7 @@ function CreateEventModal({
                 <textarea
                   rows={4}
                   className="bc-input w-full py-2.5 resize-none"
-                  placeholder="Add notes, agenda or additional details…"
+                  placeholder="Add Notes, Agenda or Additional details…"
                   value={form.description}
                   onChange={(e) => updateField("description", e.target.value)}
                 />
@@ -1277,7 +1277,7 @@ export default function CalendarPage() {
                   key={item}
                   type="button"
                   onClick={() => setView(item)}
-                  className={`px-3 h-8 rounded-md text-[11.5px] font-semibold capitalize transition-all ${
+                  className={`px-3 h-8 rounded-md text-[11.5px] font-semibold normal-case transition-all ${
                     view === item
                       ? "bg-white text-[#1F453B] shadow-sm"
                       : "text-[#6B7B7C] hover:text-[#333333]"
@@ -1326,7 +1326,7 @@ export default function CalendarPage() {
                   ? "border-[#1F453B] bg-[#EAF1EE] text-[#1F453B]"
                   : "border-[#DCE3E1] bg-white text-[#4D5A5B] hover:bg-[#F4F6F5]"
               }`}
-              title="Search events"
+              title="Search Events"
             >
               <Search size={15} />
             </button>
@@ -1355,7 +1355,7 @@ export default function CalendarPage() {
                 autoFocus
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search events, projects, locations…"
+                placeholder="Search Events, Projects, locations…"
                 className="bc-input h-10 w-full pl-9 pr-9"
               />
               {search && (
@@ -1374,7 +1374,7 @@ export default function CalendarPage() {
 
       {!ownerKey && (
         <div className="bg-[#FFF8E8] border border-[#EBD9A7] rounded-xl px-4 py-3 text-[12px] text-[#7A621F] mb-4">
-          Connect your Zoho account before using Calendar.
+          Connect your Zoho account before using calendar.
         </div>
       )}
 
@@ -1509,7 +1509,7 @@ function MonthView({ cursor, eventsByDay, onDayClick, onEventClick }) {
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="h-10 flex items-center justify-center text-[10px] uppercase tracking-wider font-bold text-[#7A8586]"
+            className="h-10 flex items-center justify-center text-[10px] normal-case tracking-wider font-bold text-[#7A8586]"
           >
             {day}
           </div>
@@ -1606,7 +1606,7 @@ function WeekView({ cursor, eventsByDay, onDayClick, onEventClick }) {
               className="h-16 border-l border-b border-[#E7EBE9] bg-[#F8F9F7] cursor-pointer hover:bg-[#F1F4F2]"
             >
               <div className="flex flex-col items-center justify-center h-full">
-                <span className="text-[9px] uppercase tracking-wider font-bold text-[#8A9697]">
+                <span className="text-[9px] normal-case tracking-wider font-bold text-[#8A9697]">
                   {WEEKDAYS[date.getDay()]}
                 </span>
                 <span
@@ -1770,7 +1770,7 @@ function YearView({ cursor, eventsByDay, onMonthClick }) {
               {WEEKDAYS.map((day) => (
                 <div
                   key={day}
-                  className="text-[8px] uppercase font-bold text-[#B2BCBC]"
+                  className="text-[8px] normal-case font-bold text-[#B2BCBC]"
                 >
                   {day[0]}
                 </div>

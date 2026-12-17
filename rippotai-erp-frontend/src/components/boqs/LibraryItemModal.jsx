@@ -34,7 +34,7 @@ function AddCategoryModal({ onClose, onAdded }) {
 
   return (
     <Modal
-      title="New category"
+      title="New Category"
       onClose={onClose}
       footer={
         <>
@@ -42,12 +42,12 @@ function AddCategoryModal({ onClose, onAdded }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={handleAdd} disabled={!name.trim()}>
-            Add category
+            Add Category
           </Button>
         </>
       }
     >
-      <Field label="Category name" required>
+      <Field label="Category Name" required>
         <TextInput
           autoFocus
           placeholder="e.g. False ceiling"
@@ -72,7 +72,7 @@ function AddUnitModal({ onClose, onAdded }) {
     const trimmedCode = code.trim().toUpperCase();
 
     if (!trimmedName || !trimmedCode) {
-      toast.error('Name and Code are required');
+      toast.error('Name and code are required');
       return;
     }
 
@@ -94,7 +94,7 @@ function AddUnitModal({ onClose, onAdded }) {
 
   return (
     <Modal
-      title="New unit"
+      title="New Unit"
       subtitle="Available on every library and BOQ item once added."
       onClose={onClose}
       footer={
@@ -103,13 +103,13 @@ function AddUnitModal({ onClose, onAdded }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={handleAdd}>
-            Add unit
+            Add Unit
           </Button>
         </>
       }
     >
       <div className="inos-form-grid">
-        <Field label="Unit name" required>
+        <Field label="Unit Name" required>
           <TextInput
             autoFocus
             placeholder="e.g. Cubic metre"
@@ -119,7 +119,7 @@ function AddUnitModal({ onClose, onAdded }) {
         </Field>
         <Field label="Code" required hint="Saved in capitals.">
           <TextInput
-            style={{ textTransform: 'uppercase' }}
+            style={{ textTransform: 'none' }}
             placeholder="e.g. M3, KG, PCS"
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -130,7 +130,7 @@ function AddUnitModal({ onClose, onAdded }) {
       <Field label="Description" optional>
         <TextArea
           rows={2}
-          placeholder="Anything worth noting"
+          placeholder="Anything Worth Noting"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
@@ -227,7 +227,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
   return (
     <>
       <Modal
-        title={isEdit ? 'Edit library item' : 'New library item'}
+        title={isEdit ? 'Edit Library Item' : 'New Library Item'}
         subtitle="Reusable item with a default rate for BOQs and estimates."
         onClose={onClose}
         footer={
@@ -236,7 +236,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
               Cancel
             </Button>
             <Button variant="primary" onClick={save} disabled={!form.name.trim()}>
-              {isEdit ? 'Save changes' : 'Add to library'}
+              {isEdit ? 'Save Changes' : 'Add to Library'}
             </Button>
           </>
         }
@@ -255,7 +255,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
             onChange={(e) => handleCategorySelect(e.target.value)}
           >
             <option value="" disabled>
-              {localCats.length ? 'Select category' : 'No categories yet'}
+              {localCats.length ? 'Select Category' : 'No Categories Yet'}
             </option>
             {localCats.map((c) => (
               <option key={c.id} value={c.id}>
@@ -279,7 +279,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
               <option value={ADD_NEW}>+ Add new unit</option>
             </SelectInput>
           </Field>
-          <Field label="Default rate">
+          <Field label="Default Rate">
             <Affix pre="₹">
               <TextInput
                 type="number"
@@ -301,7 +301,7 @@ export function LibraryItemModal({ item, cats, onClose, onSaved }) {
           <RichTextEditor
             value={form.notes}
             onChange={(notes) => setForm({ ...form, notes })}
-            label="Library item notes"
+            label="Library Item Notes"
           />
         </Field>
       </Modal>

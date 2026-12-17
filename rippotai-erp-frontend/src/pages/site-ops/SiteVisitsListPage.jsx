@@ -19,7 +19,7 @@ export default function SiteVisitsListPage() {
           </p>
         </div>
         <Link className="rounded border px-4 py-2" to="/site-operations/site-visits/new">
-          Record visit
+          Record Visit
         </Link>
       </div>
       <ProjectPicker projects={projects} value={projectId} onChange={setProjectId} />
@@ -32,7 +32,7 @@ export default function SiteVisitsListPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>
-                {['Project', 'Visitor', 'Scheduled date', 'Stage / Purpose', 'Status'].map((h) => (
+                {['Project', 'Visitor', 'Scheduled date', 'Stage / purpose', 'Status'].map((h) => (
                   <th key={h} className="p-3">
                     {h}
                   </th>
@@ -50,7 +50,7 @@ export default function SiteVisitsListPage() {
                   <td className="p-3">{v.scheduledDate}</td>
                   <td className="p-3">
                     <Link className="underline" to={`/site-operations/site-visits/${v.id}`}>
-                      {v.visitAssignment?.stageName || v.purpose || 'View visit'}
+                      {v.visitAssignment?.stageName || v.purpose || 'View Visit'}
                     </Link>
                   </td>
                   <td className="p-3">{statusLabel(v.status)}</td>

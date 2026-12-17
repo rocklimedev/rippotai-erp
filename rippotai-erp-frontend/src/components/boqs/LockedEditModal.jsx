@@ -26,16 +26,16 @@ export function LockedEditModal({
             <span className="inos-icon-tile inos-icon-tile--sm inos-icon-tile--warn">
               <Lock aria-hidden />
             </span>
-            This BOQ is approved and locked
+            This BOQ is Approved and Locked
           </DialogTitle>
           <DialogDescription>
             <span style={{ fontWeight: 650, color: 'var(--text)' }}>
-              {boqNumber || `V${version}`}
+              {boqNumber || `Rev ${version}`}
             </span>{' '}
             is approved, so its items, categories, terms and charges can't be changed.
             <br />
             <br />
-            Create a new version to make changes — a draft with the same content opens, ready to
+            Create a new revision to make changes — a draft with the same content opens, ready to
             edit.
           </DialogDescription>
         </DialogHeader>
@@ -54,7 +54,7 @@ export function LockedEditModal({
             loading={busy}
             data-testid="locked-edit-create-version"
           >
-            Create new version
+            Create New Revision
           </Button>
         </DialogFooter>
       </DialogContent>

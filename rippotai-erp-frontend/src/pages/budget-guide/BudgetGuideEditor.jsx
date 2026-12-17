@@ -113,7 +113,7 @@ function NoteEditor({ title, notes, onChange }) {
             icon={Trash2}
             onClick={() => onChange(notes.filter((_, i) => i !== index))}
           >
-            Remove note
+            Remove Note
           </Button>
         </div>
       ))}
@@ -167,7 +167,7 @@ export default function BudgetGuideEditor() {
     return (
       <Page>
         <Card>
-          You need budget guide read and {id ? "update" : "create"} permissions.
+          You Need Budget Guide Read and {id ? "update" : "create"} permissions.
         </Card>
       </Page>
     );
@@ -181,7 +181,7 @@ export default function BudgetGuideEditor() {
               <Button onClick={source.refetch}>Retry</Button>
             </p>
           ) : (
-            "Loading budget guide…"
+            "Loading Budget guide…"
           )}
         </Card>
       </Page>
@@ -274,7 +274,7 @@ export default function BudgetGuideEditor() {
                 disabled={dirty}
                 onClick={() => navigate(`/ledger/budget-guides/${id}`)}
               >
-                Preview saved guide
+                Preview Saved Guide
               </Button>
             )}
             <Button
@@ -284,7 +284,7 @@ export default function BudgetGuideEditor() {
               form="budget-guide-form"
               loading={busy}
             >
-              Save guide
+              Save Guide
             </Button>
           </>
         }
@@ -316,7 +316,7 @@ export default function BudgetGuideEditor() {
               }
             }}
           >
-            Reload latest guide
+            Reload Latest Guide
           </Button>
         </p>
       )}
@@ -326,7 +326,7 @@ export default function BudgetGuideEditor() {
           style={{ border: 0, padding: 0, minWidth: 0 }}
         >
           <Card
-            title="Guide details"
+            title="Guide Details"
             actions={
               !id && (
                 <Button
@@ -350,21 +350,21 @@ export default function BudgetGuideEditor() {
                     }
                   }}
                 >
-                  Use construction reference
+                  Use Construction Reference
                 </Button>
               )
             }
           >
             <div className="bg-grid">
               <Field
-                label="Guide title"
+                label="Guide Title"
                 value={draft.title}
                 required
                 maxLength={255}
                 onChange={(title) => edit({ title })}
               />
               <label className="bg-field">
-                Project (optional)
+                Project (Optional)
                 <select
                   className="inos-input"
                   disabled={!canProject}
@@ -375,7 +375,7 @@ export default function BudgetGuideEditor() {
                   {draft.project_id &&
                     !projects.some((p) => p.id === draft.project_id) && (
                       <option value={draft.project_id}>
-                        {draft.project?.name || "Linked project"}
+                        {draft.project?.name || "Linked Project"}
                       </option>
                     )}
                   {projects.map((p) => (
@@ -386,13 +386,13 @@ export default function BudgetGuideEditor() {
                 </select>
               </label>
               <Field
-                label="Project type"
+                label="Project Type"
                 value={draft.project_type}
                 maxLength={255}
                 onChange={(project_type) => edit({ project_type })}
               />
               <Field
-                label="Location / rate region"
+                label="Location / Rate Region"
                 value={draft.location}
                 maxLength={255}
                 onChange={(location) => edit({ location })}
@@ -404,7 +404,7 @@ export default function BudgetGuideEditor() {
                 onChange={(prepared_by) => edit({ prepared_by })}
               />
               <Field
-                label="Currency (3-letter code)"
+                label="Currency (3-Letter Code)"
                 value={draft.currency}
                 required
                 pattern="[A-Z]{3}"
@@ -414,14 +414,14 @@ export default function BudgetGuideEditor() {
                 }
               />
               <Field
-                label="Built-up area unit"
+                label="Built-Up Area Unit"
                 value={draft.area_unit}
                 required
                 maxLength={80}
                 onChange={(area_unit) => edit({ area_unit })}
               />
               <label className="bg-field">
-                Built-up area (optional)
+                Built-Up Area (Optional)
                 <input
                   className="inos-input"
                   type="number"
@@ -438,14 +438,14 @@ export default function BudgetGuideEditor() {
                 />
               </label>
               <Field
-                label="Issue date"
+                label="Issue Date"
                 type="date"
                 required
                 value={draft.issue_date}
                 onChange={(issue_date) => edit({ issue_date })}
               />
               <Field
-                label="Guide validity (months)"
+                label="Guide Validity (Months)"
                 type="number"
                 required
                 min={1}
@@ -455,7 +455,7 @@ export default function BudgetGuideEditor() {
                 onChange={(validity_months) => edit({ validity_months })}
               />
               <Field
-                label="Rate validity (days)"
+                label="Rate Validity (Days)"
                 type="number"
                 required
                 min={1}
@@ -480,7 +480,7 @@ export default function BudgetGuideEditor() {
             {projectQuery.isError && (
               <p role="alert">
                 Projects could not be loaded.{" "}
-                <Button onClick={projectQuery.refetch}>Retry projects</Button>
+                <Button onClick={projectQuery.refetch}>Retry Projects</Button>
               </p>
             )}
             <label className="bg-field">
@@ -493,7 +493,7 @@ export default function BudgetGuideEditor() {
               />
             </label>
           </Card>
-          <div className="bg-tabs" role="tablist" aria-label="Budget plans">
+          <div className="bg-tabs" role="tablist" aria-label="Budget Plans">
             {draft.plans.map((p, i) => (
               <Button
                 key={p.key}
@@ -509,14 +509,14 @@ export default function BudgetGuideEditor() {
           <Card title={`${plan.name} plan`}>
             <div className="bg-grid">
               <Field
-                label="Plan name"
+                label="Plan Name"
                 value={plan.name}
                 required
                 maxLength={100}
                 onChange={(name) => patchPlan({ name })}
               />
               <label className="bg-field">
-                Costing method
+                Costing Method
                 <select
                   className="inos-input"
                   value={plan.costing_mode}
@@ -551,13 +551,13 @@ export default function BudgetGuideEditor() {
                 onChange={(rate_high) => patchPlan({ rate_high })}
               />
               <label className="bg-field">
-                Upper range
+                Upper Range
                 <input
                   type="checkbox"
                   checked={plan.upper_open}
                   onChange={(e) => patchPlan({ upper_open: e.target.checked })}
                 />{" "}
-                May exceed upper rate (+)
+                May Exceed Upper Rate (+)
               </label>
             </div>
             <label className="bg-field">
@@ -572,7 +572,7 @@ export default function BudgetGuideEditor() {
             <div className="bg-plan-summary">
               {plan.costing_mode === "distribution" ? (
                 <>
-                  Cost shares: <strong>{Number(share.toFixed(2))}%</strong>
+                  Cost Shares: <strong>{Number(share.toFixed(2))}%</strong>
                   {Math.abs(share - 100) > 0.005 &&
                     " · Must total 100% before publishing."}
                   <div>
@@ -583,7 +583,7 @@ export default function BudgetGuideEditor() {
                 </>
               ) : (
                 <div>
-                  Itemized budget: {money(itemLow)} – {money(itemHigh)}
+                  Itemized Budget: {money(itemLow)} – {money(itemHigh)}
                 </div>
               )}
               <small>
@@ -592,7 +592,7 @@ export default function BudgetGuideEditor() {
               </small>
             </div>
             <div className="bg-toolbar">
-              <h3>Cost breakdown & items</h3>
+              <h3>Cost Breakdown & Items</h3>
               <Button
                 icon={Plus}
                 disabled={plan.cost_heads.length >= 100}
@@ -605,7 +605,7 @@ export default function BudgetGuideEditor() {
                   })
                 }
               >
-                Add cost head
+                Add Cost Head
               </Button>
             </div>
             {!plan.cost_heads.length && (
@@ -617,7 +617,7 @@ export default function BudgetGuideEditor() {
               <div className="bg-head" key={h}>
                 <div className="bg-grid">
                   <Field
-                    label="Cost head"
+                    label="Cost Head"
                     required
                     value={head.name}
                     maxLength={255}
@@ -635,7 +635,7 @@ export default function BudgetGuideEditor() {
                     }
                   />
                   <Field
-                    label="Head notes"
+                    label="Head Notes"
                     value={head.notes || ""}
                     maxLength={4000}
                     onChange={(notes) => patchHead(h, { notes })}
@@ -653,12 +653,12 @@ export default function BudgetGuideEditor() {
                   <table className="bg-table">
                     <thead>
                       <tr>
-                        <th>Item / specification</th>
+                        <th>Item / Specification</th>
                         <th>Unit</th>
                         <th>Quantity</th>
-                        <th>Lower rate</th>
-                        <th>Upper rate</th>
-                        <th>Amount range</th>
+                        <th>Lower Rate</th>
+                        <th>Upper Rate</th>
+                        <th>Amount Range</th>
                         <th />
                       </tr>
                     </thead>
@@ -667,9 +667,9 @@ export default function BudgetGuideEditor() {
                         <tr key={j}>
                           <td className="bg-wide">
                             <input
-                              aria-label="Item name"
+                              aria-label="Item Name"
                               className="inos-input"
-                              placeholder="Item name"
+                              placeholder="Item Name"
                               required
                               maxLength={255}
                               value={item.name}
@@ -678,7 +678,7 @@ export default function BudgetGuideEditor() {
                               }
                             />
                             <textarea
-                              aria-label="Item specification"
+                              aria-label="Item Specification"
                               className="inos-input"
                               placeholder="Specification"
                               maxLength={4000}
@@ -690,7 +690,7 @@ export default function BudgetGuideEditor() {
                               }
                             />
                             <input
-                              aria-label="Item notes"
+                              aria-label="Item Notes"
                               className="inos-input"
                               placeholder="Notes"
                               maxLength={4000}
@@ -702,7 +702,7 @@ export default function BudgetGuideEditor() {
                           </td>
                           <td>
                             <input
-                              aria-label="Item unit"
+                              aria-label="Item Unit"
                               className="inos-input"
                               required
                               maxLength={80}
@@ -738,7 +738,7 @@ export default function BudgetGuideEditor() {
                           <td>
                             <Button
                               icon={Trash2}
-                              aria-label="Remove item"
+                              aria-label="Remove Item"
                               onClick={() =>
                                 patchHead(h, {
                                   items: head.items.filter((_, i) => i !== j),
@@ -773,7 +773,7 @@ export default function BudgetGuideEditor() {
                       })
                     }
                   >
-                    Add item
+                    Add Item
                   </Button>
                   <Button
                     size="sm"
@@ -789,13 +789,13 @@ export default function BudgetGuideEditor() {
                       });
                     }}
                   >
-                    Remove cost head
+                    Remove Cost Head
                   </Button>
                 </div>
               </div>
             ))}
             <div className="bg-toolbar">
-              <h3>Material rate schedule</h3>
+              <h3>Material Rate Schedule</h3>
               <Button
                 icon={Plus}
                 disabled={plan.materials.length >= 200}
@@ -817,7 +817,7 @@ export default function BudgetGuideEditor() {
                   })
                 }
               >
-                Add material
+                Add Material
               </Button>
             </div>
             <div className="bg-scroll">
@@ -825,10 +825,10 @@ export default function BudgetGuideEditor() {
                 <thead>
                   <tr>
                     <th>Category</th>
-                    <th>Brand / make & specification</th>
+                    <th>Brand / Make & Specification</th>
                     <th>Unit</th>
-                    <th>Lower rate</th>
-                    <th>Upper rate</th>
+                    <th>Lower Rate</th>
+                    <th>Upper Rate</th>
                     <th>Fitted</th>
                     <th />
                   </tr>
@@ -845,7 +845,7 @@ export default function BudgetGuideEditor() {
                       <tr key={m}>
                         <td className="bg-wide">
                           <input
-                            aria-label="Material category"
+                            aria-label="Material Category"
                             className="inos-input"
                             value={material.category}
                             required
@@ -856,7 +856,7 @@ export default function BudgetGuideEditor() {
                           />
                           <textarea
                             className="inos-input"
-                            aria-label="Material notes"
+                            aria-label="Material Notes"
                             placeholder="Notes"
                             maxLength={4000}
                             value={material.notes || ""}
@@ -865,7 +865,7 @@ export default function BudgetGuideEditor() {
                         </td>
                         <td className="bg-wide">
                           <input
-                            aria-label="Brand / make"
+                            aria-label="Brand / Make"
                             className="inos-input"
                             maxLength={1000}
                             value={material.brand_make}
@@ -874,7 +874,7 @@ export default function BudgetGuideEditor() {
                             }
                           />
                           <textarea
-                            aria-label="Material specification"
+                            aria-label="Material Specification"
                             className="inos-input"
                             placeholder="Specification"
                             maxLength={4000}
@@ -886,7 +886,7 @@ export default function BudgetGuideEditor() {
                         </td>
                         <td>
                           <input
-                            aria-label="Material unit"
+                            aria-label="Material Unit"
                             className="inos-input"
                             required
                             maxLength={80}
@@ -913,7 +913,7 @@ export default function BudgetGuideEditor() {
                         ))}
                         <td>
                           <input
-                            aria-label="Supply and installation included"
+                            aria-label="Supply and Installation Included"
                             type="checkbox"
                             checked={material.fitted}
                             onChange={(e) =>
@@ -924,7 +924,7 @@ export default function BudgetGuideEditor() {
                         <td>
                           <Button
                             icon={Trash2}
-                            aria-label="Remove material"
+                            aria-label="Remove Material"
                             onClick={() =>
                               patchPlan({
                                 materials: plan.materials.filter(
@@ -947,18 +947,18 @@ export default function BudgetGuideEditor() {
             </div>
           </Card>
           <NoteEditor
-            title="Pricing notes & exclusions"
+            title="Pricing Notes & Exclusions"
             notes={draft.pricing_notes}
             onChange={(pricing_notes) => edit({ pricing_notes })}
           />
           <NoteEditor
-            title="Next steps"
+            title="Next Steps"
             notes={draft.next_steps}
             onChange={(next_steps) => edit({ next_steps })}
           />
           <div className="bg-toolbar">
             <Button variant="primary" type="submit" icon={Save} loading={busy}>
-              Save guide
+              Save Guide
             </Button>
             <Button
               onClick={async () => {
@@ -967,20 +967,20 @@ export default function BudgetGuideEditor() {
                 navigate("/ledger/budget-guides/all");
               }}
             >
-              Back to guides
+              Back to Guides
             </Button>
           </div>
         </fieldset>
       </form>
       {id && canProject && permissions.includes("budget-guides:create") && (
         <Card
-          title="Copy guide to a project"
+          title="Copy Guide to a Project"
           subtitle="Creates an independent draft linked to the selected project. This guide stays unchanged."
         >
           <div className="bg-toolbar">
             <select
               className="inos-input"
-              aria-label="Destination project"
+              aria-label="Destination Project"
               value={transferProject}
               onChange={(e) => setTransferProject(e.target.value)}
             >
@@ -1009,7 +1009,7 @@ export default function BudgetGuideEditor() {
                 }
               }}
             >
-              Create project copy
+              Create Project Copy
             </Button>
           </div>
         </Card>

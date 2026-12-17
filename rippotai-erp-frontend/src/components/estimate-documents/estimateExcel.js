@@ -127,7 +127,7 @@ export async function buildEstimateWorkbook(model) {
     'A8:F8',
     [
       model.number,
-      model.version ? `Version ${model.version}` : '',
+      model.version ? `Revision ${model.version}` : '',
       model.project.client ? `Client: ${model.project.client}` : '',
     ]
       .filter(Boolean)

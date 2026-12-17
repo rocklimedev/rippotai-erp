@@ -86,11 +86,11 @@ export default function ShortlistsIndex() {
     <Page>
       <PageHeader
         eyebrow="Procurement · Vendors"
-        title="Vendor & material shortlists"
+        title="Vendor & Material Shortlists"
         subtitle="Browse shortlists across all projects. Open a project workspace to create, edit and manage its vendor and material selections."
       />
       <Card
-        title="Open project workspace"
+        title="Open Project Workspace"
         subtitle="Choose any project to manage its shortlists, including projects without an existing shortlist."
       >
         <div className="flex flex-wrap items-end gap-3">
@@ -101,7 +101,7 @@ export default function ShortlistsIndex() {
               disabled={projectsLoading}
             >
               <option value="">
-                {projectsLoading ? "Loading projects…" : "Choose a project"}
+                {projectsLoading ? "Loading projects…" : "Choose a Project"}
               </option>
               {options}
             </SelectInput>
@@ -112,25 +112,25 @@ export default function ShortlistsIndex() {
             disabled={!workspaceProjectId}
             onClick={() => navigate(workspaceUrl(workspaceProjectId))}
           >
-            Open workspace
+            Open Workspace
           </Button>
           {projectsError && (
             <>
               <p role="alert">Could not load all projects.</p>
-              <Button onClick={retryProjects}>Retry projects</Button>
+              <Button onClick={retryProjects}>Retry Projects</Button>
             </>
           )}
         </div>
       </Card>
       <Card
-        title="All shortlists"
+        title="All Shortlists"
         subtitle={`${lists.length} shortlists across ${new Set(lists.map((list) => list.project_id)).size} projects`}
       >
         <div className="flex flex-wrap items-end gap-3 mb-5">
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search project or shortlist"
+            placeholder="Search Project or Shortlist"
           />
           <Field label="Project">
             <SelectInput
@@ -141,7 +141,7 @@ export default function ShortlistsIndex() {
               {options}
             </SelectInput>
           </Field>
-          <Field label="Shortlist type">
+          <Field label="Shortlist Type">
             <SelectInput
               value={type}
               onChange={(event) => setType(event.target.value)}
@@ -159,7 +159,7 @@ export default function ShortlistsIndex() {
                 setType("");
               }}
             >
-              Clear filters
+              Clear Filters
             </Button>
           )}
           <Button loading={isFetching} onClick={refetch}>
@@ -170,7 +170,7 @@ export default function ShortlistsIndex() {
           <p role="status">Loading shortlists…</p>
         ) : isError ? (
           <EmptyState
-            title="Could not load shortlists"
+            title="Could Not Load Shortlists"
             text="Please retry to load the project shortlist list."
             action={<Button onClick={refetch}>Retry</Button>}
           />
@@ -178,7 +178,7 @@ export default function ShortlistsIndex() {
           <EmptyState
             icon={Bookmark}
             title={
-              lists.length ? "No matching shortlists" : "No shortlists yet"
+              lists.length ? "No Matching Shortlists" : "No Shortlists Yet"
             }
             text={
               lists.length
@@ -235,7 +235,7 @@ export default function ShortlistsIndex() {
                         className="inos-btn inos-btn--secondary"
                         aria-label={`Open ${projectName(list.project) || names.get(list.project_id) || "project"} workspace`}
                       >
-                        Open workspace
+                        Open Workspace
                       </Link>
                     </td>
                   </tr>

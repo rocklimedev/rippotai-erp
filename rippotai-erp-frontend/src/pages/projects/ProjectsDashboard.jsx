@@ -1,3 +1,4 @@
+import { getProjectStatus } from './projectStatus';
 import { appConfirm } from '@/lib/app-dialog';
 import ProjectDocumentsBoard from '../../components/projects/ProjectDocumentsBoard';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -116,7 +117,6 @@ const getProjectType = (project) =>
 const getLocation = (project) =>
   project?.site_location || project?.siteLocation || project?.location || '';
 
-const getProjectStatus = (project) => String(project?.status || 'active').toLowerCase();
 
 const getEcd = (project) => project?.expected_completion_date || project?.expectedCompletionDate;
 
@@ -276,9 +276,9 @@ function ProjectMenu({ project, onArchive, onRestore, onDelete }) {
           <ChevronRight className="mr-2 h-4 w-4" /> Open
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => nav(`/projects/${id}/edit`)}>
-          <Edit className="mr-2 h-4 w-4" /> Edit details
+          <Edit className="mr-2 h-4 w-4" /> Edit Details
         </DropdownMenuItem>
-        {getProjectStatus(project) !== 'archived' ? (
+        {project.status !== 'archived' ? (
           <DropdownMenuItem onSelect={() => onArchive(id, name)}>
             <Archive className="mr-2 h-4 w-4" /> Archive
           </DropdownMenuItem>
@@ -316,12 +316,12 @@ function ProjectGrid({ projects, phaseTree }) {
             tone={folderToneFor(id)}
             title={getProjectName(project)}
             subtitle={[location, client].filter(Boolean).join(' · ') || 'No site location'}
-            badge={<StatusPill status={getProjectStatus(project)} size="sm" />}
+            badge={<StatusPill status={project.status} size="sm" />}
             onClick={() => nav(`/projects/${id}`)}
             meta={
               <span className="pj-meta">
                 <FileText aria-hidden />
-                {info.docs.total ? `${info.docs.uploaded}/${info.docs.total} docs` : 'No docs yet'}
+                {info.docs.total ? `${info.docs.uploaded}/${info.docs.total} docs` : 'No Docs Yet'}
               </span>
             }
             footer={
@@ -366,7 +366,7 @@ function ProjectTimeline({ projects, phaseTree, actions }) {
   return (
     <Card
       flush
-      title="Phase timeline"
+      title="Phase Timeline"
       subtitle="Where every project sits across the 11 delivery phases"
       actions={<PhaseLegend />}
     >
@@ -387,7 +387,7 @@ function ProjectTimeline({ projects, phaseTree, actions }) {
               </button>
               <div className="pj-trow__sub pj-truncate">
                 {[location, getClientName(project)].filter(Boolean).join(' · ') ||
-                  'No site location'}
+                  'No Site Location'}
               </div>
             </div>
 
@@ -414,13 +414,13 @@ function ProjectTimeline({ projects, phaseTree, actions }) {
                 <PhaseStepper phases={info.phases} label={`${getProjectName(project)} phases`} />
               ) : (
                 <span className="pj-muted" style={{ fontSize: 12 }}>
-                  Phases not configured
+                  Phases Not Configured
                 </span>
               )}
             </div>
 
             <div className="pj-trow__stat">
-              <StatusPill status={getProjectStatus(project)} size="sm" />
+              <StatusPill status={project.status} size="sm" />
               <span className="pj-muted">ECD {formatDate(getEcd(project))}</span>
             </div>
 
@@ -446,7 +446,7 @@ function ProjectTable({ projects, phaseTree, actions }) {
             <tr>
               <th>Project</th>
               <th>Client</th>
-              <th>Current phase</th>
+              <th>Current Phase</th>
               <th>Progress</th>
               <th>Status</th>
               <th>ECD</th>
@@ -481,7 +481,7 @@ function ProjectTable({ projects, phaseTree, actions }) {
                     </div>
                   </td>
                   <td>
-                    <StatusPill status={getProjectStatus(project)} />
+                    <StatusPill status={project.status} />
                   </td>
                   <td className="muted" style={{ whiteSpace: 'nowrap' }}>
                     {formatDate(getEcd(project))}
@@ -584,9 +584,15 @@ export default function ProjectsDashboard() {
   );
 
   const projects = useMemo(() => {
-    if (Array.isArray(projectsResponse)) return projectsResponse;
-    return projectsResponse?.data || projectsResponse?.projects || [];
-  }, [projectsResponse]);
+    const rows = Array.isArray(projectsResponse)
+      ? projectsResponse
+      : projectsResponse?.data || projectsResponse?.projects || [];
+    return rows.map((project) => {
+      const row = phaseTree.ccById.get(String(getProjectId(project)));
+      const status = getProjectStatus(project, row);
+      return status === project.status ? project : { ...project, status };
+    });
+  }, [projectsResponse, phaseTree]);
 
   /* -------------------------------------------------- Mutations */
 
@@ -605,7 +611,7 @@ export default function ProjectsDashboard() {
   const filteredProjects = useMemo(() => {
     const search = q.trim().toLowerCase();
     return projects.filter((project) => {
-      const status = getProjectStatus(project);
+      const status = project.status;
       if (statusFilter !== 'all' && status !== statusFilter) return false;
       if (!search) return true;
       const { phaseName, documentName } = getProjectInfo(project, phaseTree);
@@ -667,7 +673,7 @@ export default function ProjectsDashboard() {
 
   /* -------------------------------------------------- Summary */
 
-  const countBy = (s) => projects.filter((project) => getProjectStatus(project) === s).length;
+  const countBy = (s) => projects.filter((project) => project.status === s).length;
   const total = summary?.total ?? projects.length;
   const active = summary?.active ?? countBy('active');
   const completed = summary?.completed ?? countBy('completed');
@@ -677,7 +683,7 @@ export default function ProjectsDashboard() {
   const tiles = [
     {
       key: 'all',
-      label: 'All projects',
+      label: 'All Projects',
       value: total,
       meta: 'In the workspace',
       icon: <Layers />,
@@ -693,7 +699,7 @@ export default function ProjectsDashboard() {
     },
     {
       key: 'on_hold',
-      label: 'On hold',
+      label: 'On Hold',
       value: onHold,
       meta: 'Need attention',
       icon: <PauseCircle />,
@@ -732,7 +738,7 @@ export default function ProjectsDashboard() {
               icon={RefreshCw}
               onClick={() => refetch()}
               disabled={loading}
-              aria-label="Refresh projects"
+              aria-label="Refresh Projects"
               title="Refresh"
             />
             <Button
@@ -741,7 +747,7 @@ export default function ProjectsDashboard() {
               onClick={() => nav('/projects/new')}
               data-testid="btn-new-project"
             >
-              New project
+              New Project
             </Button>
           </>
         }
@@ -779,7 +785,7 @@ export default function ProjectsDashboard() {
             <SearchInput
               value={q}
               onChange={setQ}
-              placeholder="Search project, client, location, phase…"
+              placeholder="Search Project, Client, Location, phase…"
             />
             <Segmented
               value={statusFilter}
@@ -787,7 +793,7 @@ export default function ProjectsDashboard() {
               options={[
                 { value: 'all', label: 'All' },
                 { value: 'active', label: 'Active' },
-                { value: 'on_hold', label: 'On hold' },
+                { value: 'on_hold', label: 'On Hold' },
                 { value: 'completed', label: 'Completed' },
                 { value: 'archived', label: 'Archived' },
               ]}
@@ -822,7 +828,7 @@ export default function ProjectsDashboard() {
             <Card>
               <EmptyState
                 icon={FolderOpen}
-                title={projects.length ? 'No projects match' : 'No projects yet'}
+                title={projects.length ? 'No Projects Match' : 'No Projects Yet'}
                 text={
                   q
                     ? 'Try a different search term.'
@@ -833,15 +839,15 @@ export default function ProjectsDashboard() {
                 action={
                   q ? (
                     <Button variant="secondary" onClick={() => setQ('')}>
-                      Clear search
+                      Clear Search
                     </Button>
                   ) : statusFilter !== 'all' ? (
                     <Button variant="secondary" onClick={() => setStatusFilter('all')}>
-                      Show all projects
+                      Show All Projects
                     </Button>
                   ) : (
                     <Button variant="primary" icon={Plus} onClick={() => nav('/projects/new')}>
-                      New project
+                      New Project
                     </Button>
                   )
                 }

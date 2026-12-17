@@ -24,7 +24,7 @@ test("saved notifications display status and lead-stage labels without changing 
 
 test("CRM, drawing and task notifications open their actual routes", () => {
   for (const [entity_type, expected] of Object.entries({
-    lead: "/crm/pipeline?deal=123",
+    lead: "/projects/pipeline?deal=123",
     site_recce: "/crm/recce/123",
     brief: "/crm/brief/123",
     drawing: "/design-studio/123",

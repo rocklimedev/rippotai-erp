@@ -39,7 +39,7 @@ export default function TopHeader({ app }) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          aria-label="Open navigation"
+          aria-label="Open Navigation"
           className="inos-topbar__icon-btn inos-topbar__menu-btn"
         >
           <Menu size={20} />
@@ -86,9 +86,9 @@ export default function TopHeader({ app }) {
         <button
           type="button"
           onClick={toggleChat}
-          aria-label="Toggle Cliq chat"
+          aria-label="Toggle Cliq Chat"
           aria-pressed={open}
-          title={cliqConnected ? 'Cliq' : 'Cliq (not connected)'}
+          title={cliqConnected ? 'Cliq' : 'Cliq (Not Connected)'}
           className="inos-topbar__icon-btn"
           style={open ? { color: 'var(--brand)', background: 'var(--brand-50)' } : undefined}
         >
@@ -152,7 +152,7 @@ export default function TopHeader({ app }) {
                     return (
                       <div key={g.label} className="mb-3">
                         <div
-                          className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider"
+                          className="px-3 py-2 text-[11px] font-semibold normal-case tracking-wider"
                           style={{
                             color: '#7A8983',
                             fontFamily: 'Poppins',

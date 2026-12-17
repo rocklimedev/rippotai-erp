@@ -125,7 +125,7 @@ export default function RecordEditDelete({ kind, record, backTo, withNewVersion 
           onClick={() => setOpen('version')}
           data-testid="record-new-version"
         >
-          Upload new {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}
+          Upload New {uploadVersionTerm(cfgForRecord(kind, record)).toLowerCase()}
         </Button>
       )}
       {canDelete && (

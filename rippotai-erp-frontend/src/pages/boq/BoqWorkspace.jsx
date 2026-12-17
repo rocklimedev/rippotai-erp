@@ -151,7 +151,7 @@ export default function BoqWorkspace() {
   const canApprove = hasNativeApproval && !!approval?.canReview;
   const onLockedEdit = useCallback(() => {
     if (canCreate) setLockedOpen(true);
-    else toast.info('This BOQ version is locked.');
+    else toast.info('This BOQ revision is locked.');
   }, [canCreate]);
 
   const withSaveChip = async (promise) => {
@@ -233,11 +233,11 @@ export default function BoqWorkspace() {
   const createNewVersionFromLock = async () => {
     try {
       const data = await createNewVersion({ id }).unwrap();
-      toast.success(`Created ${data.boq_number || 'new version'}`);
+      toast.success(`Created ${data.boq_number || 'new revision'}`);
       setLockedOpen(false);
       nav(`/ledger/boq/${data.id}`);
     } catch {
-      toast.error('Failed to create new version');
+      toast.error('Failed to create new revision');
     }
   };
 
@@ -460,7 +460,7 @@ export default function BoqWorkspace() {
       return;
     }
     const tid = `boq-approve-${Date.now()}`;
-    toast.loading('BOQ approved and locked — attaching the PDF to Documents…', { id: tid });
+    toast.loading('BOQ approved and locked — attaching the PDF to documents…', { id: tid });
     setAttaching(true);
     try {
       const doc = approved && approved.id ? { ...boq, ...approved } : boq;
@@ -475,7 +475,7 @@ export default function BoqWorkspace() {
       await createDocument({
         data: {
           projectId,
-          title: `BOQ ${doc.boq_number || ''} v${doc.version || 1} — approved`
+          title: `BOQ ${doc.boq_number || ''} Rev ${doc.version || 1} — approved`
             .replace(/\s+/g, ' ')
             .trim(),
           category: 'Approvals',
@@ -488,11 +488,11 @@ export default function BoqWorkspace() {
         },
         file: new File([blob], fileName, { type: 'application/pdf' }),
       }).unwrap();
-      toast.success('BOQ approved — PDF attached to Documents › Approvals', { id: tid });
+      toast.success('BOQ approved — PDF attached to documents › approvals', { id: tid });
     } catch (e) {
       console.error('Attach approved BOQ PDF failed', e);
       toast.error(
-        "BOQ approved, but the PDF couldn't be attached. Download it from Export instead.",
+        "BOQ approved, but the PDF couldn't be attached. Download it from export instead.",
         { id: tid },
       );
     } finally {
@@ -630,7 +630,7 @@ export default function BoqWorkspace() {
             <SaveChip state={saveState} />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <ShareDocument type="boq" id={id} projectId={boq.project_id ?? boq.project?.id} label="Team link or file" />
+            <ShareDocument type="boq" id={id} projectId={boq.project_id ?? boq.project?.id} label="Team Link or File" />
             {disabled && (
               <span className="text-[11px] text-[#333333] flex items-center gap-1">
                 <Lock size={12} /> Locked
@@ -642,14 +642,14 @@ export default function BoqWorkspace() {
                 className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C] flex items-center gap-1.5"
                 data-testid="duplicate-version-btn"
               >
-                <Copy size={13} /> Duplicate Version
+                <Copy size={13} /> Duplicate Revision
               </button>
             )}
             <button
               onClick={() => nav(`/ledger/boq/${id}/versions`)}
               className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C] flex items-center gap-1.5"
             >
-              <GitBranch size={13} /> Versions
+              <GitBranch size={13} /> Revisions
             </button>
             <button
               onClick={() => setPreExportVariant('client')}
@@ -671,13 +671,13 @@ export default function BoqWorkspace() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleExportExcel}>Export Excel</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setPreExportVariant('internal')}>
-                  Download internal copy (PDF)
+                  Download Internal Copy (PDF)
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setPreExportVariant('quantity_only')}>
-                  Download quantity-only copy (PDF)
+                  Download Quantity-Only Copy (PDF)
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setPreExportVariant('vendor_enquiry')}>
-                  Download vendor enquiry (PDF)
+                  Download Vendor Enquiry (PDF)
                 </DropdownMenuItem>
                 {canDelete && !disabled && (
                   <>
@@ -710,7 +710,7 @@ export default function BoqWorkspace() {
               className="h-9 px-3 rounded-lg border border-[#B5C4B6] text-[#1F453B] text-[12.5px] font-semibold flex items-center gap-1.5"
               data-testid="submit-approval-btn"
             >
-              <Send size={13} /> Submit for team review
+              <Send size={13} /> Submit for Team Review
             </button>
           )}
           {canApprove && (
@@ -719,7 +719,7 @@ export default function BoqWorkspace() {
               className="h-9 px-3 rounded-lg border border-[#B5C4B6] text-[#1F453B] text-[12.5px] font-semibold flex items-center gap-1.5"
               data-testid="approve-btn"
             >
-              <CheckCircle2 size={13} /> Approve internally
+              <CheckCircle2 size={13} /> Approve Internally
             </button>
           )}
         </BoqApprovalWorkflow>
@@ -771,7 +771,7 @@ export default function BoqWorkspace() {
                 <div className="w-14 h-14 rounded-2xl bg-[#EAEEF0] flex items-center justify-center mx-auto mb-4">
                   <Sparkles size={22} className="text-[#333333]" />
                 </div>
-                <h2 className="text-[18px] font-bold text-[#333333]">Start building your BOQ</h2>
+                <h2 className="text-[18px] font-bold text-[#333333]">Start Building Your BOQ</h2>
                 <p className="text-[13px] text-[#6B7B7C] mt-1 mb-5">
                   Choose a predefined category to automatically add its standard items, units and
                   rates.
@@ -798,7 +798,7 @@ export default function BoqWorkspace() {
               <section className="bc-card overflow-hidden" data-testid="boq-main-table">
                 <div className="overflow-x-auto">
                   <table className="w-full text-[13px]">
-                    <thead className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6] sticky top-0">
+                    <thead className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6] sticky top-0">
                       <tr>
                         <th className="p-2 w-11"></th>
                         <th className="p-2 text-center w-11 whitespace-nowrap">S. No.</th>
@@ -956,14 +956,14 @@ export default function BoqWorkspace() {
           <Dialog open={dupOpen} onOpenChange={setDupOpen}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Duplicate as new version</DialogTitle>
+                <DialogTitle>Duplicate as New Revision</DialogTitle>
                 <DialogDescription>
-                  Creates an editable copy. Current version stays intact.
+                  Creates an editable copy. Current revision stays intact.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
                 <div>
-                  <label className="text-[11.5px] uppercase tracking-widest text-[#B5C4B6]">
+                  <label className="text-[11.5px] normal-case tracking-widest text-[#B5C4B6]">
                     Reason
                   </label>
                   <select
@@ -978,14 +978,14 @@ export default function BoqWorkspace() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11.5px] uppercase tracking-widest text-[#B5C4B6]">
+                  <label className="text-[11.5px] normal-case tracking-widest text-[#B5C4B6]">
                     Change Note
                   </label>
                   <textarea
                     className="bc-input mt-1 min-h-[80px]"
                     value={dupNote}
                     onChange={(e) => setDupNote(e.target.value)}
-                    placeholder="What's changing in this version?"
+                    placeholder="What's changing in this revision?"
                     data-testid="dup-note"
                   />
                 </div>
@@ -1011,10 +1011,10 @@ export default function BoqWorkspace() {
           <Dialog open={canApprove && approvalOpen} onOpenChange={setApprovalOpen}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Approve BOQ internally</DialogTitle>
+                <DialogTitle>Approve BOQ Internally</DialogTitle>
                 <DialogDescription>
-                  Approving locks this version and attaches the client PDF to the project's
-                  Documents (Approvals).
+                  Approving locks this revision and attaches the client PDF to the project's
+                  documents (approvals).
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

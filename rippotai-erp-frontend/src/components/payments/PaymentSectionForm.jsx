@@ -122,7 +122,7 @@ export function PaymentSectionForm({
                 value={projectId || ''}
                 onChange={(e) => onProjectChange?.(e.target.value)}
                 disabled={disableProject}
-                placeholder="Select project"
+                placeholder="Select Project"
               >
                 {projects?.map((project) => (
                   <option key={project.id} value={project.id}>

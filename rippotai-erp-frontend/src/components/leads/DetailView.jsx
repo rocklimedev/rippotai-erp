@@ -29,7 +29,7 @@ export default function DetailView({ leadId, onBack, onEditLead }) {
       <div className="p-7 text-[13px]" style={{ color: '#a54536' }}>
         Couldn't load this lead.
         <span onClick={onBack} className="ml-2 underline cursor-pointer">
-          Back to board
+          Back to Board
         </span>
       </div>
     );
@@ -86,7 +86,7 @@ export default function DetailView({ leadId, onBack, onEditLead }) {
         <span
           onClick={onBack}
           className="flex items-center justify-center w-8 h-8 rounded-[9px] border border-[var(--stroke)] bg-paper cursor-pointer shrink-0 hover:bg-[var(--mist-soft)]"
-          title="Back to board"
+          title="Back to Board"
         >
           <svg
             width="15"
@@ -120,7 +120,7 @@ export default function DetailView({ leadId, onBack, onEditLead }) {
                 className="bc-badge tracking-wide"
                 style={{ background: '#c98f2b', color: '#fff' }}
               >
-                STUCK
+                Stuck
               </span>
             )}
           </div>
@@ -186,7 +186,7 @@ export default function DetailView({ leadId, onBack, onEditLead }) {
               <input
                 value={propAmount}
                 onChange={(e) => setPropAmount(e.target.value)}
-                placeholder="Quoted amount"
+                placeholder="Quoted Amount"
                 className="bc-input"
               />
               <input

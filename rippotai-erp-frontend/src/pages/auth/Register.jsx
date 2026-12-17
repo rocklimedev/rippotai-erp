@@ -54,18 +54,18 @@ export default function Register() {
           </div>
           <div>
             <div className="text-[15px] font-bold tracking-tight">INOS</div>
-            <div className="text-[10px] uppercase tracking-widest text-[#B5C4B6]">
+            <div className="text-[10px] normal-case tracking-widest text-[#B5C4B6]">
               ERP · Beta
             </div>
           </div>
         </div>
 
         <div className="bc-card p-8">
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-2">
-            Create account
+          <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-2">
+            Create Account
           </div>
           <h2 className="text-2xl font-bold text-[#333333] tracking-tight">
-            Join your workspace
+            Join Your Workspace
           </h2>
           <p className="text-[13px] text-[#6B7B7C] mt-1.5 mb-6">
             Set up your INOS account in under a minute.
@@ -78,7 +78,7 @@ export default function Register() {
           >
             <div>
               <label className="block text-[12px] font-medium text-[#6B7B7C] mb-1.5">
-                Full name
+                Full Name
               </label>
               <input
                 data-testid="register-name"
@@ -141,7 +141,7 @@ export default function Register() {
                 "Creating…"
               ) : (
                 <>
-                  Create account <ArrowRight size={16} />
+                  Create Account <ArrowRight size={16} />
                 </>
               )}
             </button>

@@ -24,23 +24,23 @@ export const TEMPLATES = [
     fields: [
       {
         key: "projectName",
-        label: "Project name",
+        label: "Project Name",
         required: true,
         maxLength: 150,
       },
       {
         key: "clientName",
-        label: "Client name(s)",
+        label: "Client name(S)",
         required: true,
         maxLength: 150,
       },
       {
         key: "siteAddress",
-        label: "Site address",
+        label: "Site Address",
         required: true,
         maxLength: 350,
       },
-      { key: "date", label: "Form date", required: true, inputType: "date" },
+      { key: "date", label: "Form Date", required: true, inputType: "date" },
     ],
     getValues: consentFormData,
     Document: ConsentFormDocument,

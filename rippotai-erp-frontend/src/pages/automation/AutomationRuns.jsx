@@ -21,7 +21,7 @@ export default function AutomationRuns() {
 
   return (
     <Page>
-      <PageHeader crumbs={autoCrumbs({ label: "Run log" })} title="Run log" subtitle="Each row is one rule acting on one record — what it checked and what it did." />
+      <PageHeader crumbs={autoCrumbs({ label: "Run Log" })} title="Run Log" subtitle="Each row is one rule acting on one record — what it checked and what it did." />
 
       <Stats>
         <StatTile label="Runs" value={all.length} icon={<Activity size={16} />} active={status === "ALL"} onClick={() => setStatus("ALL")} />
@@ -30,7 +30,7 @@ export default function AutomationRuns() {
       </Stats>
 
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search rule, record or project" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Rule, Record or Project" />
         <ToolbarSpacer />
         <Segmented
           value={status}
@@ -45,11 +45,11 @@ export default function AutomationRuns() {
 
       <Card flush title={`${runs.length} ${runs.length === 1 ? "run" : "runs"}`}>
         {isError ? (
-          <EmptyState icon={Activity} title="Couldn't load the run log" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={Activity} title="Couldn't Load the Run Log" action={<Button onClick={refetch}>Retry</Button>} />
         ) : isLoading ? (
           <div style={{ padding: 24, color: "var(--text-3)" }}>Loading…</div>
         ) : !runs.length ? (
-          <EmptyState icon={Activity} title="No runs" text={q || status !== "ALL" ? "Nothing matches these filters." : "Runs appear here once an active rule matches something."} />
+          <EmptyState icon={Activity} title="No Runs" text={q || status !== "ALL" ? "Nothing matches these filters." : "Runs appear here once an active rule matches something."} />
         ) : (
           <div className="inos-table-wrap">
             <table className="inos-table">

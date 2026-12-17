@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Drawing docket: pick a project + trade (e.g. Electrical) and get ONE PDF with
 // the latest version of every drawing in that trade.
 import { useMemo, useState } from 'react';
@@ -136,7 +137,7 @@ export default function DocketModal({
             ))}
           </SelectInput>
         </Field>
-        <Field label="Trade / category" required>
+        <Field label="Trade / Category" required>
           <SelectInput
             value={trade?.id || NONE}
             onChange={(e) => setTradeId(e.target.value)}
@@ -157,7 +158,7 @@ export default function DocketModal({
             <tr>
               <th>#</th>
               <th>Drawing</th>
-              <th>Latest revision</th>
+              <th>Latest Revision</th>
             </tr>
           </thead>
           <tbody>
@@ -166,7 +167,7 @@ export default function DocketModal({
                 <td>{i + 1}</td>
                 <td>{d.title || d.typeName}</td>
                 <td>
-                  <strong>{d.version}</strong>
+                  <strong>{formatRevision(d.version)}</strong>
                 </td>
               </tr>
             ))}

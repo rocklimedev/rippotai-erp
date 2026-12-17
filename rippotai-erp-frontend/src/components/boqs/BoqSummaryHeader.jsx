@@ -22,7 +22,7 @@ export function BoqSummaryHeader({ boq, disabled }) {
         {/* LEFT SECTION */}
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+            <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
               Bill of Quantities
             </div>
 
@@ -32,7 +32,7 @@ export function BoqSummaryHeader({ boq, disabled }) {
               className="text-[11px] font-bold text-[#333333] bg-[#EAEEF0] px-2 py-0.5 rounded"
               data-testid="boq-number"
             >
-              {boq.boq_number || `BOQ-V${boq.version}`}
+              {boq.boq_number || `BOQ-Rev ${boq.version}`}
             </span>
 
             {disabled && (
@@ -49,24 +49,24 @@ export function BoqSummaryHeader({ boq, disabled }) {
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-2 mt-5 text-[13px]">
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Client</div>
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">Client</div>
               <div className="text-[#333333] mt-0.5">{clientName}</div>
             </div>
 
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Location</div>
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">Location</div>
               <div className="text-[#333333] mt-0.5">{location}</div>
             </div>
 
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
-                Prepared By
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
+                Prepared by
               </div>
               <div className="text-[#333333] mt-0.5">{boq?.project?.creator?.name || '—'}</div>
             </div>
 
             <div>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">Date</div>
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">Date</div>
               <div className="text-[#333333] mt-0.5">
                 {formatDate(boq.date || boq.created_at) || '—'}
               </div>
@@ -79,7 +79,7 @@ export function BoqSummaryHeader({ boq, disabled }) {
 
         {/* RIGHT SECTION */}
         <div className="md:pl-2">
-          <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+          <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
             Estimate Total
           </div>
 

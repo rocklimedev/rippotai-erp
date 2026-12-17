@@ -45,12 +45,12 @@ import { errorText, parseRupees } from '@/components/leads/pipeline/utils';
 import '@/components/leads/pipeline/pipeline.css';
 
 const SORTS = [
-  { value: 'newest', label: 'Newest first' },
-  { value: 'updated', label: 'Recently updated' },
-  { value: 'value-desc', label: 'Value: high to low' },
-  { value: 'value-asc', label: 'Value: low to high' },
-  { value: 'close', label: 'Closing soonest' },
-  { value: 'days', label: 'Oldest in pipeline' },
+  { value: 'newest', label: 'Newest First' },
+  { value: 'updated', label: 'Recently Updated' },
+  { value: 'value-desc', label: 'Value: High to Low' },
+  { value: 'value-asc', label: 'Value: Low to High' },
+  { value: 'close', label: 'Closing Soonest' },
+  { value: 'days', label: 'Oldest in Pipeline' },
   { value: 'name-asc', label: 'Name A–Z' },
 ];
 
@@ -131,7 +131,7 @@ function FiltersPopover({ values, onApply, meta }) {
               <SelectInput
                 value={draft.source || ''}
                 onChange={(e) => set('source', e.target.value)}
-                placeholder="Any source"
+                placeholder="Any Source"
                 aria-label="Source"
               >
                 {(meta?.sources || []).map((s) => (
@@ -145,7 +145,7 @@ function FiltersPopover({ values, onApply, meta }) {
               <SelectInput
                 value={draft.stage || ''}
                 onChange={(e) => set('stage', e.target.value)}
-                placeholder="All stages"
+                placeholder="All Stages"
                 aria-label="Stage"
               >
                 <option value="capture,qual,disc,prop,nego">All open stages</option>
@@ -162,15 +162,15 @@ function FiltersPopover({ values, onApply, meta }) {
                 value={draft.minValue || ''}
                 onChange={(e) => set('minValue', e.target.value)}
                 placeholder="e.g. 50 L"
-                aria-label="Minimum value"
+                aria-label="Minimum Value"
               />
             </Field>
             <Field label="Value to">
               <TextInput
                 value={draft.maxValue || ''}
                 onChange={(e) => set('maxValue', e.target.value)}
-                placeholder="e.g. 2 Cr"
-                aria-label="Maximum value"
+                placeholder="e.g. 2 cr"
+                aria-label="Maximum Value"
               />
             </Field>
             <Field label="Created from">
@@ -211,7 +211,7 @@ function FiltersPopover({ values, onApply, meta }) {
                 setOpen(false);
               }}
             >
-              Clear all
+              Clear All
             </Button>
             <Button
               variant="primary"
@@ -221,14 +221,14 @@ function FiltersPopover({ values, onApply, meta }) {
                 const min = parseRupees(draft.minValue);
                 const max = parseRupees(draft.maxValue);
                 if (Number.isNaN(min) || Number.isNaN(max)) {
-                  toast.error('Values: use numbers like 50 L or 1.5 Cr.');
+                  toast.error('Values: use numbers like 50 L or 1.5 cr.');
                   return;
                 }
                 onApply({ ...draft, minValue: min ?? '', maxValue: max ?? '' });
                 setOpen(false);
               }}
             >
-              Apply filters
+              Apply Filters
             </Button>
           </div>
         </Popover.Content>
@@ -371,8 +371,8 @@ export default function BoardView() {
   return (
     <Page className="crm-page">
       <PageHeader
-        crumbs={[{ label: 'CRM', to: '/crm' }, { label: 'Pipeline' }]}
-        title="Deals pipeline"
+        crumbs={[{ label: 'Projects', to: '/projects' }, { label: 'Pipeline' }]}
+        title="Deals Pipeline"
         subtitle="Every enquiry from first call to handoff — drag deals between stages, open one to add notes, tasks and documents."
         actions={
           <>
@@ -419,7 +419,7 @@ export default function BoardView() {
         <SearchInput
           value={q}
           onChange={(v) => update({ q: v })}
-          placeholder="Search deals, clients, phone…"
+          placeholder="Search Deals, Clients, phone…"
         />
         <FiltersPopover values={filters} onApply={(f) => update(f)} meta={meta} />
         <SelectInput
@@ -440,7 +440,7 @@ export default function BoardView() {
             icon={showClosed ? EyeOff : Eye}
             onClick={() => update({ closed: showClosed ? '0' : '' })}
           >
-            {showClosed ? 'Hide nurture & lost' : 'Show nurture & lost'}
+            {showClosed ? 'Hide Nurture & Lost' : 'Show Nurture & Lost'}
           </Button>
         )}
         <div className="crm-toolbar__spacer" />
@@ -505,7 +505,7 @@ export default function BoardView() {
       ) : error ? (
         <Card>
           <EmptyState
-            title="Couldn't load the pipeline"
+            title="Couldn't Load the Pipeline"
             text="Check your connection and try again."
             action={
               <Button onClick={() => (view === 'board' ? board.refetch() : list.refetch())}>
@@ -518,8 +518,8 @@ export default function BoardView() {
         allDeals.length === 0 && !q && !chips.length && !service && !temp ? (
           <Card>
             <EmptyState
-              title="No deals yet"
-              text="Add your first enquiry — it lands in Lead Capture."
+              title="No Deals Yet"
+              text="Add your first enquiry — it lands in lead capture."
               action={
                 <Button variant="primary" icon={Plus} onClick={() => quickAdd('capture')}>
                   New deal

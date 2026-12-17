@@ -333,7 +333,7 @@ export function PlannerChecklistTab({
     return (
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          Add at least one floor in the "Floors & Setup" tab to track floor-wise
+          Add at least one floor in the "floors & setup" tab to track floor-wise
           progress.
         </CardContent>
       </Card>
@@ -362,7 +362,7 @@ export function PlannerChecklistTab({
           <div className="w-full max-w-[220px] sm:w-auto">
             <div className="mb-1.5 flex items-center justify-between gap-6">
               <span className="text-xs text-muted-foreground">
-                Overall progress
+                Overall Progress
               </span>
               <span className="text-xs font-medium text-foreground">
                 {overallPercent}%
@@ -393,12 +393,12 @@ export function PlannerChecklistTab({
             <CardHeader className="flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
                 {phase?.phase_code && (
-                  <CardDescription className="text-xs font-medium uppercase tracking-wide">
+                  <CardDescription className="text-xs font-medium normal-case tracking-wide">
                     {phase.phase_code}
                   </CardDescription>
                 )}
                 <CardTitle className="mt-0.5 text-base">
-                  {phase?.title || "Unassigned phase"}
+                  {phase?.title || "Unassigned Phase"}
                 </CardTitle>
               </div>
 
@@ -413,7 +413,7 @@ export function PlannerChecklistTab({
                   <TableHeader>
                     <TableRow>
                       <TableHead className="sticky left-0 z-10 min-w-[280px] bg-background">
-                        Work / details
+                        Work / Details
                       </TableHead>
 
                       {floors.map((floor) => (
@@ -435,7 +435,7 @@ export function PlannerChecklistTab({
                       <TableRow key={item.id}>
                         <TableCell className="sticky left-0 z-10 bg-background align-top">
                           <p className="font-medium text-foreground">
-                            {item.work_name || item.details || "Untitled item"}
+                            {item.work_name || item.details || "Untitled Item"}
                           </p>
                           {item.work_name && item.details && (
                             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -466,8 +466,8 @@ export function PlannerChecklistTab({
                                   onClick={() => handleToggleCell(item, floor)}
                                   title={
                                     isDone
-                                      ? "Mark as not done"
-                                      : "Mark as complete"
+                                      ? "Mark as Not Done"
+                                      : "Mark as Complete"
                                   }
                                   className={cn(
                                     "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors disabled:opacity-50",
@@ -483,7 +483,7 @@ export function PlannerChecklistTab({
                                   type="button"
                                   disabled={saving}
                                   onClick={() => handleAttachFloor(item, floor)}
-                                  title="Attach floor"
+                                  title="Attach Floor"
                                   className="rounded-md border border-dashed border-input px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary disabled:opacity-50"
                                 >
                                   +
@@ -523,16 +523,16 @@ export function PlannerChecklistTab({
       {/* ADD CUSTOM ITEM */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Add planner item</CardTitle>
+          <CardTitle className="text-base">Add Planner Item</CardTitle>
           <CardDescription>
-            Add a custom item to the {moduleLabel} planner.
+            Add a Custom Item to the {moduleLabel} planner.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-[220px_1fr_1fr_auto]">
             <Select value={selectedPhaseId} onValueChange={setSelectedPhaseId}>
               <SelectTrigger>
-                <SelectValue placeholder="Select phase" />
+                <SelectValue placeholder="Select Phase" />
               </SelectTrigger>
               <SelectContent>
                 {phases.map((phase) => (
@@ -545,13 +545,13 @@ export function PlannerChecklistTab({
             </Select>
 
             <Input
-              placeholder="Work item"
+              placeholder="Work Item"
               value={newWorkName}
               onChange={(event) => setNewWorkName(event.target.value)}
             />
 
             <Input
-              placeholder="Details (optional)"
+              placeholder="Details (Optional)"
               value={newDetails}
               onChange={(event) => setNewDetails(event.target.value)}
             />

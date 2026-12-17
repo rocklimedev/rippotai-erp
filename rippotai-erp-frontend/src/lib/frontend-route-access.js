@@ -66,6 +66,7 @@ export function canOpenFrontendRoute(user, path) {
     .filter((pattern) => !routePatterns.has(pattern))
     .map((pattern) => ({ path: pattern }));
   const canonical = registeredPattern?.toLowerCase();
+  if (canonical === '/projects/pipeline' && matchRoutes(legacy, '/crm/pipeline')) return false;
   if (canonical === '/approvals' && restrictions.includes('/settings/my-approvals')) return false;
   if (
     (canonical === '/projects/templates' || canonical === '/projects/file-manager') &&

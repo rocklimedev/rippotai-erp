@@ -10,7 +10,7 @@ export default function SiteInventoryDocList() {
       viewTo={(r) => `/inventory/site-inventory/all?project_id=${r.id}`}
       editTo={(r) => `/inventory/site-inventory/transactions/new?project_id=${r.id}`}
       createTo="/inventory/site-inventory/transactions/new"
-      createLabel="New entry"
+      createLabel="New Entry"
     />
   );
 }

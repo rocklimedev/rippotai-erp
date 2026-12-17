@@ -59,7 +59,7 @@ function FloorWorkbook({ overview, view, refresh }) {
   const floorFilter = selected || filter === UNASSIGNED_FLOOR
     ? filter : ALL_FLOORS;
   const options = [
-    { value: ALL_FLOORS, label: 'All areas' },
+    { value: ALL_FLOORS, label: 'All Areas' },
     ...groups.areas.map(({ id, name }) => ({ value: id, label: name })),
     { value: UNASSIGNED_FLOOR, label: 'Unassigned' },
   ];
@@ -112,27 +112,27 @@ function FloorWorkbook({ overview, view, refresh }) {
   return (
     <>
       <Card title="Areas" actions={can('project-planners', 'create') && (
-        <Button icon={Layers} onClick={() => openAdd('AREA')}>Add area</Button>
+        <Button icon={Layers} onClick={() => openAdd('AREA')}>Add Area</Button>
       )}>
         <Tabs value={floorFilter} onChange={setFilter} options={options} />
       </Card>
       <Card title="Floors" actions={can('project-planners', 'create') && (
         <>
-          <Button variant="secondary" onClick={() => openAdd('FLOOR')}>Add floor</Button>
-          <Button variant="secondary" onClick={() => openAdd('ROOM')} disabled={!groups.floors.length}>Add space</Button>
+          <Button variant="secondary" onClick={() => openAdd('FLOOR')}>Add Floor</Button>
+          <Button variant="secondary" onClick={() => openAdd('ROOM')} disabled={!groups.floors.length}>Add Space</Button>
         </>
       )}>
         <PlannerFloorSelect
           floors={floors}
           value={floorFilter}
           onChange={(id) => setFilter(id || ALL_FLOORS)}
-          label="Filter by floor or space"
-          emptyLabel="Select a floor or space"
+          label="Filter by Floor or Space"
+          emptyLabel="Select a Floor or Space"
           floorsOnly
         />
         {unplacedSpace && groups.floors.length > 0 && can('project-planners', 'update') && (
           <Field label={`Move ${unplacedSpace.name} to a floor`} htmlFor="planner-move-space">
-            <SelectInput id="planner-move-space" value="" placeholder="Choose a floor" disabled={moving}
+            <SelectInput id="planner-move-space" value="" placeholder="Choose a Floor" disabled={moving}
               onChange={(event) => moveSpace(event.target.value)}>
               {groups.floors.map((floor) => <option key={floor.id} value={floor.id}>{floor.name}</option>)}
             </SelectInput>
@@ -275,7 +275,7 @@ export function ProjectPlannerWorkspace() {
 
       await refetch();
 
-      toast.success('Project planner updated — Design, Build and Procurement');
+      toast.success('Project planner updated — design, build and procurement');
     } catch (err) {
       toast.error(err?.data?.message || err?.message || 'Could not initialize planner');
     } finally {
@@ -343,7 +343,7 @@ export function ProjectPlannerWorkspace() {
           { label: 'Planners', to: '/projects/planner/list' },
           { label: projectName || 'Planner' },
         ]}
-        title={projectName ? `${projectName} planner` : 'Project planner'}
+        title={projectName ? `${projectName} planner` : 'Project Planner'}
         info={params.plannerId ? recordInfo : undefined}
         actions={
           <>
@@ -411,7 +411,7 @@ export function ProjectPlannerWorkspace() {
         <Card>
           <EmptyState
             icon={AlertCircle}
-            title="Could not load the planner"
+            title="Could Not Load the Planner"
             text="Something went wrong while loading the planner data."
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={refetch}>
@@ -424,7 +424,7 @@ export function ProjectPlannerWorkspace() {
         <Card>
           <EmptyState
             icon={MapPin}
-            title="Select a project"
+            title="Select a Project"
             text="Pick a project above to open its planner."
           />
         </Card>

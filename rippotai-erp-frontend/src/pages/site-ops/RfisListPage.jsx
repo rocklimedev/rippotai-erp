@@ -52,7 +52,7 @@ export default function RfisListPage() {
     <div className="bg-page min-h-full p-6">
       <PageHeader
         title="RFIs"
-        description="Request for Information — raise, route and close site queries."
+        description="Request for information — raise, route and close site queries."
         actions={
           <>
             {queryProjectId && (

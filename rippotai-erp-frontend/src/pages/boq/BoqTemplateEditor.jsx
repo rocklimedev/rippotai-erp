@@ -422,7 +422,7 @@ export default function BoqTemplateEditor() {
               {categories.length} categories · {allItems.length} line items
             </span>
             <span className="text-[12px] font-semibold text-[#333333]">
-              Total value: {formatINR(template.total_value || 0)}
+              Total Value: {formatINR(template.total_value || 0)}
             </span>
           </div>
         </section>
@@ -432,7 +432,7 @@ export default function BoqTemplateEditor() {
             <div className="w-14 h-14 rounded-2xl bg-[#EAEEF0] flex items-center justify-center mx-auto mb-4">
               <Sparkles size={22} className="text-[#333333]" />
             </div>
-            <h2 className="text-[18px] font-bold text-[#333333]">Start building this template</h2>
+            <h2 className="text-[18px] font-bold text-[#333333]">Start Building This Template</h2>
             <p className="text-[13px] text-[#6B7B7C] mt-1 mb-5">
               Choose a predefined category to automatically add its standard items, units and rates.
             </p>
@@ -456,7 +456,7 @@ export default function BoqTemplateEditor() {
           <section className="bc-card overflow-hidden" data-testid="template-main-table">
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
-                <thead className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6] sticky top-0">
+                <thead className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6] sticky top-0">
                   <tr>
                     <th className="p-2 w-11"></th>
                     <th className="p-2 text-center w-11 whitespace-nowrap">S. No.</th>

@@ -90,9 +90,12 @@ export const DOCUMENT_SEQUENCE = [
     '/site-operations/visit-assignments',
   ),
   page('snag-list', 'Snag List', '/site-operations/snag-lists'),
-  create('site-inventory-register', 'Site Inventory', '/inventory/site-inventory/transactions/new', [
-    '/inventory/site-inventory',
-  ]),
+  create(
+    'site-inventory-register',
+    'Site Inventory',
+    '/inventory/site-inventory/transactions/new',
+    ['/inventory/site-inventory'],
+  ),
   create('daily-progress-report', 'Daily Site Report', '/site-operations/daily-reports/new', [
     '/site-operations/daily-reports',
   ]),
@@ -125,27 +128,81 @@ DOCUMENT_SEQUENCE.forEach((item) => {
 const records = {
   'client-brief': ['client-brief', 'client-brief', '/crm/brief/:id', '/crm/brief/:id/edit'],
   'site-recce': ['site-recce', 'site-recce', '/crm/recce/:id', '/crm/recce/:id/edit'],
-  'scope-of-work': ['scope-of-work', 'scope-of-work', '/crm/scope-of-work/:id', '/crm/forms/scope-of-work/:id/edit'],
+  'scope-of-work': [
+    'scope-of-work',
+    'scope-of-work',
+    '/crm/scope-of-work/:id',
+    '/crm/forms/scope-of-work/:id/edit',
+  ],
   contract: ['document', 'contract', '/design/documents/:id'],
-  'payment-schedule': ['payment-schedule', 'payment-schedule', '/ledger/payment-schedule/:id', '/ledger/forms/payment-schedule/:id/edit'],
-  'plan-of-action': ['plan-of-action', 'plan-of-action', '/crm/plan-of-action/:id', '/crm/forms/plan-of-action/:id/edit'],
+  'payment-schedule': [
+    'payment-schedule',
+    'payment-schedule',
+    '/ledger/payment-schedule/:id',
+    '/ledger/forms/payment-schedule/:id/edit',
+  ],
+  'plan-of-action': [
+    'plan-of-action',
+    'plan-of-action',
+    '/crm/plan-of-action/:id',
+    '/crm/forms/plan-of-action/:id/edit',
+  ],
   'planner-consultancy': ['project-planner', 'planner-consultancy', '/projects/planner/:id'],
   'planner-pmc': ['project-planner', 'planner-pmc', '/projects/planner/:id'],
   'planner-procurement': ['project-planner', 'planner-procurement', '/projects/planner/:id'],
   design: ['document', 'design', '/design/documents/:id'],
   'tender-drawings': ['drawing', 'tender-drawings', '/design/drawings/:id'],
   agreement: ['document', 'agreement', '/build/documents/:id'],
-  'material-procurement-sheet': ['procurement-sheet', 'procurement-sheet', '/procurement/material-procurement/:id', '/procurement/material-procurement/:id/edit'],
-  'boq-vendor-comparison': ['vendor-comparison', 'vendor-comparison', '/procurement/vendors/rate-comparison/:id', '/procurement/vendors/rate-comparison/:id/edit'],
+  'material-procurement-sheet': [
+    'procurement-sheet',
+    'procurement-sheet',
+    '/procurement/material-procurement/:id',
+    '/procurement/material-procurement/:id/edit',
+  ],
+  'boq-vendor-comparison': [
+    'vendor-comparison',
+    'vendor-comparison',
+    '/procurement/vendors/rate-comparison/:id',
+    '/procurement/vendors/rate-comparison/:id/edit',
+  ],
   boq: ['boq', 'boq', '/ledger/boq/:id'],
-  'purchase-order': ['purchase-order', 'purchase-order', '/procurement/purchase-orders/:id', '/procurement/purchase-orders/:id/edit'],
-  'work-order': ['work-order', 'work-order', '/procurement/work-order/:id', '/procurement/work-order/:id/edit'],
-  'delivery-challan': ['delivery-challan', 'delivery-challan', '/procurement/delivery-challans/:id', '/procurement/delivery-challans/:id/edit'],
+  'purchase-order': [
+    'purchase-order',
+    'purchase-order',
+    '/procurement/purchase-orders/:id',
+    '/procurement/purchase-orders/:id/edit',
+  ],
+  'work-order': [
+    'work-order',
+    'work-order',
+    '/procurement/work-order/:id',
+    '/procurement/work-order/:id/edit',
+  ],
+  'delivery-challan': [
+    'delivery-challan',
+    'delivery-challan',
+    '/procurement/delivery-challans/:id',
+    '/procurement/delivery-challans/:id/edit',
+  ],
   'working-drawings': ['drawing', 'working-drawings', '/design/drawings/:id'],
   'quality-check-list': ['checklist', 'checklist'],
-  'snag-list': ['snag-list', 'snag-list', '/site-operations/snag-lists/:id', '/site-operations/snag-lists/:id/workspace'],
-  'site-inventory-register': ['site-inventory', 'site-inventory', '/inventory/site-inventory/transactions/:id'],
-  'daily-progress-report': ['daily-site-report', 'daily-site-report', '/site-operations/daily-reports/:id', '/site-operations/daily-reports/:id/edit'],
+  'snag-list': [
+    'snag-list',
+    'snag-list',
+    '/site-operations/snag-lists/:id',
+    '/site-operations/snag-lists/:id/workspace',
+  ],
+  'site-inventory-register': [
+    'site-inventory',
+    'site-inventory',
+    '/inventory/site-inventory/transactions/:id',
+  ],
+  'daily-progress-report': [
+    'daily-site-report',
+    'daily-site-report',
+    '/site-operations/daily-reports/:id',
+    '/site-operations/daily-reports/:id/edit',
+  ],
 };
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -160,17 +217,24 @@ function pathId(pattern, pathname) {
 
 export function sequenceRecord(document, pathname, params) {
   const [type, , view, workspace] = records[document?.id] || [];
-  const id = type === 'checklist' && pathname === document.createRoute
-    ? params.get('checklistId')
-    : pathId(view, pathname) || pathId(workspace, pathname) ||
-      (type === 'boq' ? pathId('/ledger/boq/:id/preview', pathname) : null);
+  const id =
+    type === 'checklist' && pathname === document.createRoute
+      ? params.get('checklistId')
+      : pathId(view, pathname) ||
+        pathId(workspace, pathname) ||
+        (type === 'boq' ? pathId('/ledger/boq/:id/preview', pathname) : null);
   return id ? { type, id } : null;
 }
 
 export function sequenceProject(pathname, params) {
-  return pathId('/design/pre-design/:id', pathname) ||
+  return (
+    pathId('/design/pre-design/:id', pathname) ||
     pathId('/design/material-palette/:id/workspace', pathname) ||
-    params.get('projectId') || params.get('project_id') || params.get('projectid') || params.get('project');
+    params.get('projectId') ||
+    params.get('project_id') ||
+    params.get('projectid') ||
+    params.get('project')
+  );
 }
 
 export function sequenceHubKey(document) {
@@ -183,7 +247,8 @@ export function nextSequenceDestinations(document, projectId, latest) {
   if (document.id === 'site-inventory-register') params.set('project_id', projectId);
   const project = encodeURIComponent(projectId);
   if (document.id === 'pre-design') return [`/design/pre-design/${project}?${params}`];
-  if (document.id === 'material-palette') return [`/design/material-palette/${project}/workspace?${params}`];
+  if (document.id === 'material-palette')
+    return [`/design/material-palette/${project}/workspace?${params}`];
   if (document.id === 'architect-site-visit-schedule') {
     params.set('project', projectId);
     return [`${document.route}?${params}`];
@@ -195,10 +260,18 @@ export function nextSequenceDestinations(document, projectId, latest) {
   if (latest) {
     const [, , view, workspace] = records[document.id];
     const status = String(latest.status || '').toLowerCase();
-    const locked = ['approved', 'archived', 'cancelled', 'issued', 'locked', 'submitted', 'void'].includes(status);
-    return [!locked && workspace, view].filter(Boolean).map(
-      (route) => `${route.replace(':id', encodeURIComponent(latest.id))}?${params}`,
-    );
+    const locked = [
+      'approved',
+      'archived',
+      'cancelled',
+      'issued',
+      'locked',
+      'submitted',
+      'void',
+    ].includes(status);
+    return [!locked && workspace, view]
+      .filter(Boolean)
+      .map((route) => `${route.replace(':id', encodeURIComponent(latest.id))}?${params}`);
   }
   if (['contract', 'design', 'agreement'].includes(document.id)) {
     params.set('upload', '1');
@@ -236,14 +309,21 @@ export function currentSequenceDocument(pathname, search) {
       (explicit.id.endsWith('-drawings') && pathname === '/design-studio/upload'))
   )
     return explicit;
-  const planner = pathname.startsWith('/projects/planner/') &&
+  const planner =
+    pathname.startsWith('/projects/planner/') &&
     DOCUMENT_SEQUENCE.find((item) => item.view === normalizeView(params.get('view')));
   const back = params.get('back')?.split('?')[0];
-  return planner ||
-    DOCUMENT_SEQUENCE.find((item) => item.route === pathname || item.createRoute === pathname ||
-      (item.action === 'page' && pathname.startsWith(`${item.route}/`))) ||
+  return (
+    planner ||
+    DOCUMENT_SEQUENCE.find(
+      (item) =>
+        item.route === pathname ||
+        item.createRoute === pathname ||
+        (item.action === 'page' && pathname.startsWith(`${item.route}/`)),
+    ) ||
     DOCUMENT_SEQUENCE.find((item) => {
       const record = sequenceRecord(item, pathname, params);
       return record && (!['document', 'drawing'].includes(record.type) || back === item.route);
-    });
+    })
+  );
 }

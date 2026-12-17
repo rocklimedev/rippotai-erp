@@ -19,8 +19,8 @@ export function coverRows({ project, address, client, architect, lead }) {
       { label: "CLIENT:", value: client },
     ],
     [
-      { label: "PRINCIPAL ARCHITECT:", value: architect, gold: true },
-      { label: "PROJECT LEAD:", value: lead },
+      { label: "Principal Architect:", value: architect, gold: true },
+      { label: "Project Lead:", value: lead },
     ],
   ];
 }

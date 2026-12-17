@@ -74,7 +74,7 @@ export default function DocumentSequenceNavigation({ children }) {
       {children}
       {current && (
         <nav
-          aria-label="Document sequence"
+          aria-label="Document Sequence"
           className="print:hidden mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-white p-4"
         >
           <span className="text-sm text-[#4D4D4D]">
@@ -88,11 +88,11 @@ export default function DocumentSequenceNavigation({ children }) {
               disabled={!projectId || isFetching || (record && context.isLoading)}
               onClick={openNext}
             >
-              {isFetching ? 'Finding next document…' : `Next Document: ${next.name}`}
+              {isFetching ? 'Finding Next document…' : `Next Document: ${next.name}`}
               <ArrowRight size={16} />
             </button>
           ) : (
-            <span className="text-sm text-[#4D4D4D]">End of document sequence</span>
+            <span className="text-sm text-[#4D4D4D]">End of Document Sequence</span>
           )}
           {next && !projectId && !context.isFetching && <span className="text-sm">Select a project to continue.</span>}
           {error?.pathname === pathname && error.search === search && <p role="alert" className="w-full text-sm">{error.message}</p>}
@@ -107,7 +107,7 @@ export function DocumentReference() {
   const document = currentSequenceDocument(pathname, search);
   return (
     <section className="rounded-lg border bg-white p-6">
-      <h1 className="text-xl font-semibold">{document?.name || 'Document reference'}</h1>
+      <h1 className="text-xl font-semibold">{document?.name || 'Document Reference'}</h1>
       <p className="mt-2 text-sm text-[#4D4D4D]">
         Reference only — this document's UI is being built.
       </p>

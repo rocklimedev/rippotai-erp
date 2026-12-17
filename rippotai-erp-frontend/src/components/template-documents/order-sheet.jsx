@@ -65,7 +65,7 @@ export function buildOrderSheet(g, d) {
         {d.subtitle}
       </div>
       <div className="ts-abs" style={abs(pad, g.tagline.top, g.tagline.size, { color: 'var(--ts-sage)' })}>
-        ARCHITECTURE · INTERIORS · TURNKEY
+        Architecture · Interiors · Turnkey
       </div>
       {info.map((line, i) => (
         <div key={`i${i}`} className="ts-abs ts-calibri" style={abs(pad, g.info.tops[i], g.info.size)}>
@@ -205,13 +205,13 @@ export function buildOrderSheet(g, d) {
         ))}
       </div>
       <div style={{ width: `${widths[3] + widths[4]}pt` }}>
-        {totRow('SUB TOTAL', amt(t.subtotal))}
+        {totRow('Sub total', amt(t.subtotal))}
         {totRow('DISCOUNT', t.discount ? amt(t.discount) : '')}
         {totRow(t.gstLabel || 'GST%', t.gst ? amt(t.gst) : '')}
         {totRow('CARTAGE', t.cartage ? amt(t.cartage) : '')}
         <div className="ts-row ts-b ts-bold ts-green" style={{ height: u(18.5), marginLeft: '-0.71pt' }}>
           <div className="ts-cell ts-right" style={{ width: `${widths[3]}pt`, ...rowCell, color: 'var(--ts-green)', justifyContent: 'flex-end', paddingBottom: `${2.4 * k}pt` }}>
-            TOTAL
+            Total
           </div>
           <div className="ts-cell ts-right" style={{ width: `${widths[4]}pt`, ...rowCell, color: 'var(--ts-green)', fontSize: fs(10.2), justifyContent: 'flex-end', paddingBottom: `${2.2 * k}pt` }}>
             {t.total ? amt(t.total) : '—'}
@@ -246,7 +246,7 @@ export function buildOrderSheet(g, d) {
         node: (
           <div style={{ paddingTop: '20.4pt' }}>
             <div className="ts-row ts-b ts-t ts-arial ts-bold" style={{ height: '15.8pt', justifyContent: 'center', alignItems: 'center', fontSize: '11.1pt' }}>
-              PAYMENT TERMS
+              Payment Terms
             </div>
           </div>
         ),
@@ -281,7 +281,7 @@ export function buildOrderSheet(g, d) {
   const termSize = 8.3 * k;
   const termsTitle = (
     <div className="ts-bold ts-green" style={{ fontSize: fs(9.3), lineHeight: 1, padding: `${d.payment ? 4.8 : 27.3 * k}pt ${pad}pt ${4.4 * k}pt` }}>
-      TERMS & CONDITION
+      Terms & Condition
     </div>
   );
   const termRows = (d.terms || []).map((term, i) => (

@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Modal } from '@/components/projects/_projects-ui';
 import { customValuesOf, itemSheet, sheetsOf } from '@/components/procurement-sheet/sheets';
 import ProcurementColumns from '@/components/procurement-sheet/ProcurementColumns';
+import ProcurementImage from '@/components/procurement-sheet/ProcurementImage';
+import { addProcurementImage } from '@/components/procurement-sheet/excel-image';
 import {
   customColumnIndex,
   procurementColumnOrder,
@@ -15,7 +17,6 @@ import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import DeleteMaterialProcurement from '@/components/materials/DeleteMaterialProcurement';
 import {
   ArrowLeft,
-  Calculator,
   Download,
   Edit,
   FileSpreadsheet,
@@ -52,7 +53,7 @@ import { Label } from '@/components/ui/label';
 
 import { PageHeader } from '@/components/site-ops/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 const numberValue = (value) => Number(value || 0);
 
@@ -78,6 +79,7 @@ const resolveItem = (item) => {
     location: item.location || '—',
     material: item.material || master.category || master.name || '—',
     brand: item.brand || master.brand || '—',
+    imageUrl: item.imageUrl,
     name: item.name || master.name || '—',
     code: item.code || master.material_code || '—',
     customValues: customValuesOf(item),
@@ -98,11 +100,13 @@ export default function MaterialProcurementSheetView() {
 
   const {
     data: response,
+    refetch,
     isLoading,
     isFetching,
     error,
   } = useGetMaterialProcurementQuery(id, {
     skip: !id,
+    refetchOnMountOrArgChange: true,
   });
 
   const [submitMaterialProcurement, { isLoading: submitting }] =
@@ -110,12 +114,13 @@ export default function MaterialProcurementSheetView() {
   const [updateMaterialProcurement, { isLoading: savingSheets }] =
     useUpdateMaterialProcurementMutation();
   const [activeSheet, setActiveSheet] = useState(null);
+  const [exporting, setExporting] = useState(false);
   const { data: projectsData } = useGetProjectsQuery({});
   const [sheetDialog, setSheetDialog] = useState(null);
 
   const procurement = response?.data ?? response;
 
-  if (isLoading || isFetching) {
+  if (isLoading || (isFetching && !procurement)) {
     return (
       <div className="space-y-6">
         <PageHeader
@@ -188,6 +193,7 @@ export default function MaterialProcurementSheetView() {
       serialNo: index + 1,
       materialId: item.materialId || item.materialMaster?.id,
       brand: item.brand || undefined,
+      imageUrl: item.imageUrl || undefined,
       customValues: customValuesOf(item),
       sheetName,
       area: item.area || undefined,
@@ -297,12 +303,22 @@ export default function MaterialProcurementSheetView() {
 
   /** Download Excel: same columns as the shared template, in the Rippotai brand format. */
   const handleDownloadExcel = async () => {
+    setExporting(true);
     try {
+      // Hidden sheets may still hold signed links issued when the page first opened.
+      const renew = allItems.some(({ imageUrl }) => {
+        const expires = imageUrl?.match(/[?&]expires=(\d+)/)?.[1];
+        return expires && Number(expires) * 1000 < Date.now() + 60000;
+      });
+      const fresh = renew ? await refetch().unwrap() : null;
+      const exportRecord = fresh?.data ?? fresh ?? procurement;
+      const exportSheets = sheetsOf(exportRecord);
       const headers = [
         'S. No.',
         'Area',
         'Location',
         'Material',
+        'Image',
         'Brand',
         'Name',
         'Code',
@@ -319,21 +335,21 @@ export default function MaterialProcurementSheetView() {
       workbook.creator = 'Rippotai Architecture';
       const imageId = await addMonogram(workbook);
       const standardFormats = {
-        8: AREA_FORMAT,
-        9: AREA_FORMAT,
-        10: AREA_FORMAT,
-        11: AREA_FORMAT,
-        12: QTY_FORMAT,
-        13: INR_FORMAT,
-        14: INR_FORMAT,
+        wallArea: AREA_FORMAT,
+        floorArea: AREA_FORMAT,
+        ceilingArea: AREA_FORMAT,
+        totalArea: AREA_FORMAT,
+        quantity: QTY_FORMAT,
+        price: INR_FORMAT,
+        amount: INR_FORMAT,
       };
       // Include sheets that have rows or custom column definitions.
-      const groups = sheets
+      const groups = exportSheets
         .map((sheetDef) => ({
           name: sheetDef.name,
           customFields: sheetDef.customFields ?? [],
           columnOrder: procurementColumnOrder(sheetDef, true),
-          rows: allItems.filter((item) => sheetOf(item) === sheetDef.name).map(resolveItem),
+          rows: (exportRecord.items || []).filter((item) => itemSheet(item, exportSheets) === sheetDef.name).map(resolveItem),
         }))
         .filter((group) => group.rows.length || group.customFields.length);
       if (!groups.length)
@@ -344,7 +360,8 @@ export default function MaterialProcurementSheetView() {
           columnOrder: RECORD_COLUMNS,
         });
       const usedNames = new Set();
-      groups.forEach((group) => {
+      let missingImages = 0;
+      for (const group of groups) {
         const fromStandard = (values, customValue) =>
           group.columnOrder.map((column) =>
             column.startsWith('custom-')
@@ -355,8 +372,8 @@ export default function MaterialProcurementSheetView() {
         const groupHeaders = fromStandard(headers, (index) => group.customFields[index]);
         const last = groupHeaders.length;
         const formats = Object.fromEntries(
-          Object.entries(standardFormats).map(([index, format]) => [
-            columnNumber(RECORD_COLUMNS[Number(index) - 1]),
+          Object.entries(standardFormats).map(([column, format]) => [
+            columnNumber(column),
             format,
           ]),
         );
@@ -370,10 +387,10 @@ export default function MaterialProcurementSheetView() {
         const sheet = workbook.addWorksheet(tab);
         setWidths(
           sheet,
-          fromStandard([8, 14, 14, 18, 14, 24, 12, 13, 13, 15, 15, 12, 14, 16], () => 22),
+          fromStandard([8, 14, 14, 18, 15, 14, 24, 12, 13, 13, 15, 15, 12, 14, 16], () => 22),
         );
         writeBrandHeader(sheet, {
-          title: `Material Procurement List – ${group.name}`,
+          title: `Material procurement list – ${group.name}`,
           // projectName falls back to the raw project id when the project is not loaded — never print an id.
           project:
             projectName === '—' || /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(projectName)
@@ -385,7 +402,7 @@ export default function MaterialProcurementSheetView() {
         });
         sheet.getRow(HEADER).values = groupHeaders;
         styleHeaderRow(sheet.getRow(HEADER), 1, last, { right: Object.keys(formats).map(Number) });
-        group.rows.forEach((item, index) => {
+        for (const [index, item] of group.rows.entries()) {
           const row = sheet.getRow(HEADER + 1 + index);
           row.values = fromStandard(
             [
@@ -393,6 +410,7 @@ export default function MaterialProcurementSheetView() {
               item.area,
               item.location,
               item.material,
+              null,
               item.brand,
               item.name,
               item.code,
@@ -411,7 +429,16 @@ export default function MaterialProcurementSheetView() {
             vertical: 'top',
             horizontal: 'center',
           };
-        });
+          if (item.imageUrl) {
+            const col = columnNumber('imageUrl');
+            try {
+              await addProcurementImage(workbook, sheet, row, col, item.imageUrl);
+            } catch {
+              missingImages++;
+              row.getCell(col).value = 'Unavailable';
+            }
+          }
+        }
         const lastItem = HEADER + group.rows.length;
         const totals = sheet.getRow(lastItem + 1);
         totals.getCell(columnNumber('ceilingArea')).value = 'Totals';
@@ -434,16 +461,19 @@ export default function MaterialProcurementSheetView() {
           lastRow: lastItem + 1,
           filterTo: lastItem,
         });
-      });
+      }
 
       await saveWorkbook(
         workbook,
         `${procurement.procurementNo || 'MP'}-Material-Procurement.xlsx`,
       );
-      toast.success('Excel downloaded successfully.');
+      if (missingImages) toast.warning(`Excel downloaded with ${missingImages} unavailable image(s).`);
+      else toast.success('Excel downloaded successfully.');
     } catch (err) {
       console.error(err);
       toast.error('Failed to generate Excel file.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -471,9 +501,9 @@ export default function MaterialProcurementSheetView() {
             onDeleted={() => navigate('/procurement/material-procurement/list')}
           />
           {/* Download Excel – always available */}
-          <Button variant="outline" onClick={handleDownloadExcel}>
+          <Button variant="outline" onClick={handleDownloadExcel} disabled={exporting}>
             <Download className="mr-2 h-4 w-4" />
-            Download Excel
+            {exporting ? 'Preparing Excel…' : 'Download Excel'}
           </Button>
 
           <Button variant="outline" asChild>
@@ -496,7 +526,7 @@ export default function MaterialProcurementSheetView() {
 
       {procurement.remarks && (
         <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Remarks</p>
+          <p className="text-xs normal-case tracking-wide text-muted-foreground">Remarks</p>
           <p className="mt-2 whitespace-pre-wrap text-sm">{procurement.remarks}</p>
         </div>
       )}
@@ -505,7 +535,7 @@ export default function MaterialProcurementSheetView() {
       <Card className="mps-sheet overflow-hidden">
         <CardContent className="p-0">
           <div className="px-4 pt-3">
-            <div className="mps-tabs" role="tablist" aria-label="Procurement categories">
+            <div className="mps-tabs" role="tablist" aria-label="Procurement Categories">
               {sheets.map((sheet) => (
                 <button
                   key={sheet.name}
@@ -536,7 +566,7 @@ export default function MaterialProcurementSheetView() {
                       to={`/procurement/material-procurement/${procurement.id}/edit?sheet=${encodeURIComponent(activeName || '')}`}
                     >
                       <Edit className="mr-2 h-4 w-4" />
-                      Edit sheet
+                      Edit Sheet
                     </Link>
                   </Button>
                   <Button
@@ -546,7 +576,7 @@ export default function MaterialProcurementSheetView() {
                     onClick={() => setSheetDialog({ mode: 'new', name: '' })}
                   >
                     <Layers className="mr-2 h-4 w-4" />
-                    Add category
+                    Add Category
                   </Button>
                   <Button
                     variant="outline"
@@ -567,7 +597,7 @@ export default function MaterialProcurementSheetView() {
                     onClick={() => setSheetDialog({ mode: 'delete', from: activeName })}
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Delete sheet
+                    Delete Sheet
                   </Button>
                 </div>
               )}
@@ -579,8 +609,8 @@ export default function MaterialProcurementSheetView() {
               <thead>
                 {/* Title row (like Excel merged title) */}
                 <tr className="mps-table__title">
-                  <th colSpan={14 + customFields.length} className="mps-c">
-                    Material procurement list – {activeName}
+                  <th colSpan={columnOrder.length} className="mps-c">
+                    Material Procurement List – {activeName}
                   </th>
                 </tr>
 
@@ -599,6 +629,7 @@ export default function MaterialProcurementSheetView() {
                     <th className="mps-c">Area</th>
                     <th className="mps-c">Location</th>
                     <th className="mps-c">Material</th>
+                    <th className="mps-c">Image</th>
                     <th className="mps-c">Brand</th>
                     <th className="mps-c">Name</th>
                     <th className="mps-c">Code</th>
@@ -616,8 +647,8 @@ export default function MaterialProcurementSheetView() {
               <tbody>
                 {resolvedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={14 + customFields.length} className="mps-c mps-empty">
-                      No materials in {activeName} yet.
+                    <td colSpan={columnOrder.length} className="mps-c mps-empty">
+                      No Materials in {activeName} yet.
                     </td>
                   </tr>
                 ) : (
@@ -637,6 +668,7 @@ export default function MaterialProcurementSheetView() {
                         <td className="mps-c">{item.area}</td>
                         <td className="mps-c">{item.location}</td>
                         <td className="mps-c is-strong">{item.material}</td>
+                        <td className="mps-c"><ProcurementImage src={item.imageUrl} label={item.name} /></td>
                         <td className="mps-c">{item.brand}</td>
                         <td className="mps-c">{item.name}</td>
                         <td className="mps-c mps-code">{item.code}</td>
@@ -681,14 +713,14 @@ export default function MaterialProcurementSheetView() {
       <Card>
         <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-medium">Procurement Summary</p>
+            <p className="font-medium">Procurement summary</p>
             <p className="text-sm text-muted-foreground">
               {allItems.length} items in {sheets.length} {sheets.length === 1 ? 'sheet' : 'sheets'}{' '}
               · {formatNumber(totalQuantity, 3)} total quantity
             </p>
           </div>
           <div className="text-left sm:text-right">
-            <p className="text-sm text-muted-foreground">Total Procurement Value</p>
+            <p className="text-sm text-muted-foreground">Total procurement value</p>
             <p className="text-2xl font-semibold">₹ {formatCurrency(totalAmount)}</p>
           </div>
         </CardContent>
@@ -700,7 +732,7 @@ export default function MaterialProcurementSheetView() {
           onClose={() => !savingSheets && setSheetDialog(null)}
           title={
             sheetDialog.mode === 'new'
-              ? 'Add procurement category'
+              ? 'Add Procurement Category'
               : sheetDialog.mode === 'rename'
                 ? 'Rename sheet'
                 : 'Delete sheet?'
@@ -740,7 +772,7 @@ export default function MaterialProcurementSheetView() {
             </p>
           ) : (
             <div className="space-y-2">
-              <Label htmlFor="view-sheet-name">Category name</Label>
+              <Label htmlFor="view-sheet-name">Category Name</Label>
               <Input
                 id="view-sheet-name"
                 autoFocus

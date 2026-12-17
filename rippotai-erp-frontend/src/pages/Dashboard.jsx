@@ -20,21 +20,21 @@ const BADGE_MAP = {
 
 // One line under each tile so new team members know where things live.
 const APP_BLURB = {
-  projects: 'Workspaces & planner',
-  design: 'CRM, setup & design studio',
-  build: 'Procurement, ledger & site',
-  tasks: 'Your to-dos',
-  calendar: 'Visits & meetings',
-  commandCenter: 'Live portfolio view',
-  adminConsole: 'Users, roles, setup',
-  automation: 'Rules & escalations',
+  projects: 'Workspaces & Planner',
+  design: 'CRM, Setup & Design Studio',
+  build: 'Procurement, Ledger & Site',
+  tasks: 'Your To-Dos',
+  calendar: 'Visits & Meetings',
+  commandCenter: 'Live Portfolio View',
+  adminConsole: 'Users, Roles, Setup',
+  automation: 'Rules & Escalations',
 };
 
 function greeting(d = new Date()) {
   const h = d.getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return 'Good Morning';
+  if (h < 17) return 'Good Afternoon';
+  return 'Good Evening';
 }
 
 function ContinueWorking() {
@@ -42,8 +42,8 @@ function ContinueWorking() {
   const recentDocs = docs.slice(0, 3);
   if (!project && !recentDocs.length) return null;
   return (
-    <section className="inos-continue" data-testid="continue-working" aria-label="Continue working">
-      <h2>Continue working</h2>
+    <section className="inos-continue" data-testid="continue-working" aria-label="Continue Working">
+      <h2>Continue Working</h2>
       <div className="inos-continue__chips">
         {project && (
           <Link
@@ -95,10 +95,10 @@ function PendingApprovals() {
   return (
     <section className="inos-continue" aria-labelledby="home-pending-approvals">
       <div className="inos-home-approvals__header">
-        <h2 id="home-pending-approvals">Pending approvals <span>{count}</span></h2>
+        <h2 id="home-pending-approvals">Pending Approvals <span>{count}</span></h2>
         <Link to="/approvals" className="inos-chip" data-testid="continue-approvals">
           <CheckCircle2 size={15} aria-hidden />
-          Open approvals queue
+          Open Approvals Queue
         </Link>
       </div>
       {items.length > 0 && (
@@ -138,7 +138,7 @@ function RecentSubmissions() {
         <h2 id="home-submissions">My Submissions {currentData && <span>{currentData.length}</span>}</h2>
         <Link to="/submissions" className="inos-chip" data-testid="continue-submissions">
           <ClipboardList size={15} aria-hidden />
-          Open submissions queue
+          Open Submissions Queue
         </Link>
       </div>
       {!!currentData?.length && (

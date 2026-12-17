@@ -69,7 +69,7 @@ export default function FinaliseVendorsCard({
       const q = await create({ comparison_id: sheetId, vendor_id: vendor.id }).unwrap();
       toast.success(
         q.refilled
-          ? `Quotation ${q.quotation_number} updated to v${q.version}`
+          ? `Quotation ${q.quotation_number} updated to Rev ${q.version}`
           : `Quotation ${q.quotation_number} created`,
       );
       navigate(`/procurement/quotations/${q.id}`);
@@ -81,14 +81,14 @@ export default function FinaliseVendorsCard({
   };
 
   return (
-    <Card title="Finalise vendor" data-testid="finalise-vendors">
+    <Card title="Finalise Vendor" data-testid="finalise-vendors">
       <div className="inos-table-wrap">
         <table className="inos-table">
           <thead>
             <tr>
               <th>Trade</th>
               <th>Lowest</th>
-              <th style={{ minWidth: 220 }}>Finalised vendor</th>
+              <th style={{ minWidth: 220 }}>Finalised Vendor</th>
               <th style={{ textAlign: 'right' }}>Amount</th>
             </tr>
           </thead>
@@ -161,7 +161,7 @@ export default function FinaliseVendorsCard({
                 {v.quotation && (
                   <>
                     <Pill tone="brand" dot={false}>
-                      {v.quotation.quotation_number} · v{v.quotation.version}
+                      {v.quotation.quotation_number} · Rev {v.quotation.version}
                     </Pill>
                     <StatusPill status={v.quotation.status} size="sm" />
                     <Button

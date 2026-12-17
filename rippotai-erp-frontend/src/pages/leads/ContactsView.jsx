@@ -154,7 +154,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
               type="button"
               onClick={() => setQ("")}
               className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--mist-soft)]"
-              aria-label="Clear search"
+              aria-label="Clear Search"
             >
               ×
             </button>
@@ -267,11 +267,11 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
 
                       <div className="min-w-0">
                         <div className="truncate text-[12.5px] font-semibold text-[var(--ink-green)]">
-                          {contact.name || "Unnamed contact"}
+                          {contact.name || "Unnamed Contact"}
                         </div>
 
                         <div className="mt-0.5 truncate text-[10.5px] text-[var(--muted)]">
-                          {contact.whatsapp ? "WhatsApp available" : "Contact"}
+                          {contact.whatsapp ? "WhatsApp Available" : "Contact"}
                         </div>
                       </div>
                     </div>
@@ -417,7 +417,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
                             ? "bg-[var(--mist)] opacity-100"
                             : "opacity-0 group-hover:opacity-100",
                         ].join(" ")}
-                        aria-label="Contact actions"
+                        aria-label="Contact Actions"
                       >
                         <svg
                           width="14"
@@ -437,7 +437,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
                           className="absolute right-0 top-9 z-40 w-[175px] rounded-xl border border-[var(--stroke)] bg-paper p-1.5 shadow-[0_12px_28px_rgba(15,31,26,0.15)]"
                         >
                           <ActionItem
-                            label="Open contact"
+                            label="Open Contact"
                             onClick={() => {
                               setMenuId(null);
                               onOpenLead(contact);
@@ -445,7 +445,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
                           />
 
                           <ActionItem
-                            label="Edit contact"
+                            label="Edit Contact"
                             onClick={() => {
                               setMenuId(null);
                               onEditLead(contact);
@@ -464,7 +464,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
                           <div className="my-1 border-t border-[var(--stroke)]" />
 
                           <ActionItem
-                            label="Delete contact"
+                            label="Delete Contact"
                             tone="danger"
                             onClick={() => {
                               setMenuId(null);
@@ -534,7 +534,7 @@ export default function ContactsView({ onOpenLead, onEditLead }) {
                 disabled={isDeleting}
                 className="rounded-xl bg-[#a54536] px-3.5 py-2 text-[11.5px] font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
-                {isDeleting ? "Deleting..." : "Delete contact"}
+                {isDeleting ? "Deleting..." : "Delete Contact"}
               </button>
             </div>
           </div>
@@ -630,7 +630,7 @@ function EmptyState({ hasSearch }) {
       </div>
 
       <div className="mt-4 text-[13px] font-semibold text-[var(--ink-green)]">
-        {hasSearch ? "No contacts found" : "No contacts yet"}
+        {hasSearch ? "No Contacts Found" : "No Contacts Yet"}
       </div>
 
       <p className="mt-1 max-w-[320px] text-[11.5px] leading-5 text-[var(--muted)]">

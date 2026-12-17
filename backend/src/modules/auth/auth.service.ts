@@ -1,3 +1,9 @@
+import { QueryTypes } from 'sequelize';
+import type {
+  ShortcutVisitDto,
+  ShortcutsDto,
+  ShortcutProjectDto,
+} from './dto/shortcuts.dto';
 import {
   Injectable,
   UnauthorizedException,
@@ -24,6 +30,18 @@ import { LoginProtectionService } from '@/common/security/login-protection.servi
 // must still perform bcrypt work before returning the same credentials error.
 const DUMMY_PASSWORD_HASH =
   '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
+
+type ShortcutHistory = Partial<
+  Record<
+    'page' | 'previous' | 'drawing' | 'document',
+    { to: string; label: string }
+  >
+>;
+function parseHistory(
+  value?: ShortcutHistory | string | null,
+): ShortcutHistory {
+  return typeof value === 'string' ? JSON.parse(value) : (value ?? {});
+}
 
 @Injectable()
 export class AuthService {
@@ -434,5 +452,70 @@ export class AuthService {
     return {
       message: 'Password reset successfully.',
     };
+  }
+
+  async shortcuts(userId: string) {
+    const [row] = await this.userModel.sequelize!.query<{
+      history: ShortcutHistory | string | null;
+      ids: string[] | string | null;
+      project: ShortcutProjectDto | string | null;
+    }>(
+      'SELECT sidebar_shortcuts AS ids, shortcut_project AS project, shortcut_history AS history FROM users WHERE id = $1',
+      {
+        bind: [userId],
+        type: QueryTypes.SELECT,
+      },
+    );
+    // MariaDB returns JSON as text, MySQL may decode it already.
+    return {
+      ids:
+        typeof row?.ids === 'string' ? JSON.parse(row.ids) : (row?.ids ?? []),
+      history: parseHistory(row?.history),
+      project:
+        typeof row?.project === 'string'
+          ? JSON.parse(row.project)
+          : (row?.project ?? null),
+    };
+  }
+
+  async saveShortcuts(userId: string, { ids }: ShortcutsDto) {
+    await this.userModel.sequelize!.query(
+      'UPDATE users SET sidebar_shortcuts = $1 WHERE id = $2',
+      { bind: [JSON.stringify(ids), userId] },
+    );
+    return { ids };
+  }
+
+  async saveShortcutProject(userId: string, { id, label }: ShortcutProjectDto) {
+    await this.userModel.sequelize!.query(
+      'UPDATE users SET shortcut_project = $1 WHERE id = $2',
+      { bind: [JSON.stringify({ id, label }), userId] },
+    );
+    return { id, label };
+  }
+
+  async saveShortcutVisit(
+    userId: string,
+    { kind, to, label }: ShortcutVisitDto,
+  ) {
+    const db = this.userModel.sequelize!;
+    return db.transaction(async (transaction) => {
+      const [row] = await db.query<{
+        history: ShortcutHistory | string | null;
+      }>(
+        'SELECT shortcut_history AS history FROM users WHERE id = $1 FOR UPDATE',
+        { transaction, bind: [userId], type: QueryTypes.SELECT },
+      );
+      const history = parseHistory(row?.history);
+      if (history.page && history.page.to !== to)
+        history.previous = history.page;
+      history.page = { to, label };
+      history[kind] = history.page;
+      await db.query('UPDATE users SET shortcut_history = $1 WHERE id = $2', {
+        transaction,
+        bind: [JSON.stringify(history), userId],
+      });
+      return history;
+    });
   }
 }

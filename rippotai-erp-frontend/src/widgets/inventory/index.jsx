@@ -121,7 +121,7 @@ const getSiteName = (item) =>
   item.siteName ||
   item.site?.name ||
   item.site ||
-  "Unknown Site";
+  "Unknown site";
 
 /* ============================================================
    TOTAL INVENTORY
@@ -238,7 +238,7 @@ export const InventoryByCategory = () => {
         ))}
 
         {categories.length === 0 && (
-          <div className="text-[12px] text-[#B5C4B6]">No inventory</div>
+          <div className="text-[12px] text-[#B5C4B6]">No Inventory</div>
         )}
       </div>
     </WidgetShell>
@@ -298,8 +298,8 @@ export const InventoryPerformance = () => {
     >
       <div className="grid grid-cols-3 gap-3 mt-1 h-full">
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
-            Stock lines
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
+            Stock Lines
           </div>
 
           <div className="text-[34px] font-bold text-[#333333]">
@@ -308,7 +308,7 @@ export const InventoryPerformance = () => {
         </div>
 
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Low Stock
           </div>
 
@@ -316,7 +316,7 @@ export const InventoryPerformance = () => {
         </div>
 
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Sites
           </div>
 
@@ -374,7 +374,7 @@ export const InventorySiteWise = () => {
           <thead
             className="
               text-[10px]
-              uppercase
+              normal-case
               tracking-[0.14em]
               text-[#6B7B7C]
               border-b
@@ -384,7 +384,7 @@ export const InventorySiteWise = () => {
             <tr>
               <th className="text-left py-1.5">Site</th>
               <th className="text-center">Items</th>
-              <th className="text-center">Last movement</th>
+              <th className="text-center">Last Movement</th>
               <th className="text-center">Status</th>
             </tr>
           </thead>
@@ -445,7 +445,7 @@ export const InventorySiteWise = () => {
                     py-4
                   "
                 >
-                  No site inventory
+                  No Site Inventory
                 </td>
               </tr>
             )}
@@ -958,7 +958,7 @@ export const InventoryCategoryWise = () => {
               text-left
             "
           >
-            {expanded ? "Show less" : `Show ${items.length - 7} more`}
+            {expanded ? "Show Less" : `Show ${items.length - 7} more`}
           </button>
         )}
 
@@ -971,7 +971,7 @@ export const InventoryCategoryWise = () => {
               text-center
             "
           >
-            No inventory yet
+            No Inventory Yet
           </div>
         )}
       </div>
@@ -999,7 +999,7 @@ export const InventoryTransactionsSummary = () => {
     <WidgetShell title="Stock Movement" subtitle="entries · last 300 movements">
       <div className="grid grid-cols-3 gap-3 mt-1">
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Received
           </div>
 
@@ -1009,7 +1009,7 @@ export const InventoryTransactionsSummary = () => {
         </div>
 
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Issued
           </div>
 
@@ -1019,7 +1019,7 @@ export const InventoryTransactionsSummary = () => {
         </div>
 
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Net
           </div>
 

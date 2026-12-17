@@ -1,7 +1,7 @@
 // src/hooks/stages.js
 //
 // Single source of truth for the INOS CRM pipeline stages (the Bigin-style
-// board at /crm/pipeline). Ids match the backend `LeadStage` enum
+// board at /projects/pipeline). Ids match the backend `LeadStage` enum
 // (capture → qual → disc → prop → nego → contract → handoff, plus the
 // parked/closed columns nurture and lost).
 //
@@ -81,7 +81,7 @@ export const labelStyle = {
   fontSize: "10.5px",
   fontWeight: 700,
   letterSpacing: "0.06em",
-  textTransform: "uppercase",
+  textTransform: "none",
   color: "var(--muted)",
 };
 

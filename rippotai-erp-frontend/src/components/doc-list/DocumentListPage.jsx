@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FileText, Plus } from 'lucide-react';
+import { Archive, FileText, Plus, SlidersHorizontal } from 'lucide-react';
 import {
   Button,
   Card,
@@ -76,6 +76,8 @@ export default function DocumentListPage({
     '';
   const [q, setQ] = useState('');
   const [project, setProject] = useState(fixedProjectId || urlProject);
+  const filterPanelId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [archived, setArchived] = useState(false);
   const [history, setHistory] = useState(null);
   const [sort, setSort] = useState('new');
@@ -146,7 +148,8 @@ export default function DocumentListPage({
     : [];
   const activeArea =
     areaFilter && (area === '__unassigned__' || areaNames.includes(area)) ? area : '';
-  const hasAdvancedFilters = advancedDrawingFilters && Object.values(advancedFilters).some(Boolean);
+  const filterCount = advancedDrawingFilters ? Object.values(advancedFilters).filter(Boolean).length : 0;
+  const hasAdvancedFilters = filterCount > 0;
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -161,7 +164,7 @@ export default function DocumentListPage({
       .filter(
         (r) =>
           !term ||
-          [r.code, r.name, r.projectName, r.status, r.search, `v${r.version}`]
+          [r.code, r.name, r.projectName, r.status, r.search, `Rev ${r.version}`]
             .filter(Boolean)
             .join(' ')
             .toLowerCase()
@@ -228,10 +231,10 @@ export default function DocumentListPage({
               disabled={loading && !projects.length}
             >
               <option value="">
-                {loading && !projects.length ? 'Loading projects…' : 'All projects'}
+                {loading && !projects.length ? 'Loading projects…' : 'All Projects'}
               </option>
               {project && !projects.some(([id]) => id === project) && (
-                <option value={project}>{projectNames.get(project) || 'Selected project'}</option>
+                <option value={project}>{projectNames.get(project) || 'Selected Project'}</option>
               )}
               {projects.map(([id, name]) => (
                 <option key={id} value={id}>
@@ -271,19 +274,46 @@ export default function DocumentListPage({
             <option value="old">Oldest first</option>
             <option value="az">A – Z</option>
           </select>
-          <label className="dl-archived">
-            <input
-              type="checkbox"
-              checked={archived}
-              onChange={(e) => setArchived(e.target.checked)}
-            />
-            Show archived only
-          </label>
+          {advancedDrawingFilters ? (
+            <div className="dl-filter-actions">
+              <button
+                type="button"
+                title="Advanced Filters"
+                aria-label="Advanced Filters"
+                aria-expanded={filtersOpen}
+                aria-controls={filterPanelId}
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal size={17} aria-hidden />
+                {hasAdvancedFilters && <span>{filterCount}</span>}
+              </button>
+              <button
+                type="button"
+                title="Show Archived Only"
+                aria-label="Show Archived Only"
+                aria-pressed={archived}
+                onClick={() => setArchived((value) => !value)}
+              >
+                <Archive size={17} aria-hidden />
+              </button>
+            </div>
+          ) : (
+            <label className="dl-archived">
+              <input
+                type="checkbox"
+                checked={archived}
+                onChange={(e) => setArchived(e.target.checked)}
+              />
+              Show Archived Only
+            </label>
+          )}
           <ToolbarSpacer />
           {embedded && createAction}
         </Toolbar>
         {advancedDrawingFilters && (
           <DrawingAdvancedFilters
+            panelId={filterPanelId}
+            expanded={filtersOpen}
             rows={mapped
               .filter((row) => !project || row.projectId === project)
               .map((row) => row.drawingFilters)}
@@ -307,7 +337,7 @@ export default function DocumentListPage({
           icon={Icon}
           title={
             hasAdvancedFilters
-              ? 'No records match these filters'
+              ? 'No Records Match These Filters'
               : archived
                 ? 'Nothing archived'
                 : `No ${title} yet`
@@ -320,8 +350,8 @@ export default function DocumentListPage({
           <table className="inos-table dl-table inos-table--stacked" role="table" data-testid="doc-list-table">
             <thead>
               <tr>
-                <th className="dl-col-sno">S.No</th>
-                <th>Project name</th>
+                <th className="dl-col-sno">S.no</th>
+                <th>Project Name</th>
                 {nameColumn && <th>{nameColumn}</th>}
                 <th className="dl-col-date">Date</th>
                 <th className="dl-col-status">
@@ -351,7 +381,7 @@ export default function DocumentListPage({
                         onClick={() => go(viewTo, onView, r)}
                         title={`Open ${r.name || title}`}
                       >
-                        {r.projectName || 'No project'}
+                        {r.projectName || 'No Project'}
                       </button>
                     </div>
                   </td>

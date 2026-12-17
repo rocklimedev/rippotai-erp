@@ -27,7 +27,7 @@ export default function SignUp() {
       return toast.error("Password must be at least 6 characters.");
     if (form.password !== form.confirm)
       return toast.error("Passwords do not match.");
-    if (!agree) return toast.error("Please accept the Terms of Service.");
+    if (!agree) return toast.error("Please accept the terms of service.");
     setBusy(true);
     try {
       const user = await signup({
@@ -63,7 +63,7 @@ export default function SignUp() {
             className="text-[22px] font-bold text-center"
             style={{ color: TEXT, fontFamily: "Poppins" }}
           >
-            Create your account
+            Create Your Account
           </h1>
           <p className="text-center text-[13px] mt-1" style={{ color: MUTED }}>
             Start your 14-day free trial. No credit card required.
@@ -74,7 +74,7 @@ export default function SignUp() {
               style={{ background: "#EAF0EC", color: GREEN }}
               data-testid="signup-plan-chip"
             >
-              Selected plan: {plan}
+              Selected Plan: {plan}
             </div>
           )}
           <form onSubmit={submit} className="mt-5 grid gap-3">
@@ -162,7 +162,7 @@ export default function SignUp() {
                 data-testid="signup-tos"
               />
               <span>
-                I agree to the{" "}
+                I Agree to the{" "}
                 <a href="#" className="underline">
                   Terms of Service
                 </a>{" "}

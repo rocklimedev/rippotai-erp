@@ -195,7 +195,7 @@ export const QuotProjectWise = () => {
     >
       <div className="overflow-y-auto h-full">
         <table className="w-full text-[15px]">
-          <thead className="text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
+          <thead className="text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
             <tr>
               <th className="text-left py-1.5">Project</th>
               <th className="text-center">Quots</th>
@@ -230,7 +230,7 @@ export const QuotProjectWise = () => {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={5} className="text-center text-[#B5C4B6] py-4">
-                  No quotations yet
+                  No Quotations Yet
                 </td>
               </tr>
             )}
@@ -250,7 +250,7 @@ export const QuotProjectWiseExpiring = () => {
       <div className="flex flex-col divide-y divide-[#D8E0DA] h-full overflow-y-auto">
         {!isLoading && items.length === 0 && (
           <div className="text-[11.5px] text-[#B5C4B6] py-4 text-center">
-            No quotations expiring
+            No Quotations Expiring
           </div>
         )}
         {items.slice(0, 5).map((q) => (

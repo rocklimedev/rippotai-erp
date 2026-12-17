@@ -46,11 +46,11 @@ import {
 // ============================================================
 
 const DATE_FIELDS = [
-  { key: 'estimate_finalised_at', label: 'Estimate finalised' },
-  { key: 'planned_start_date', label: 'Start date' },
-  { key: 'planned_end_date', label: 'End date' },
+  { key: 'estimate_finalised_at', label: 'Estimate Finalised' },
+  { key: 'planned_start_date', label: 'Start Date' },
+  { key: 'planned_end_date', label: 'End Date' },
   { key: 'purchase_date', label: 'Purchase' },
-  { key: 'received_at_site_date', label: 'Received at site' },
+  { key: 'received_at_site_date', label: 'Received at Site' },
 ];
 
 // ============================================================
@@ -67,9 +67,9 @@ const ITEM_TYPES = [
 // ============================================================
 
 const STATUS_OPTIONS = [
-  { value: 'NOT_STARTED', label: 'Not started' },
-  { value: 'IN_PROGRESS', label: 'In progress' },
-  { value: 'ON_HOLD', label: 'On hold' },
+  { value: 'NOT_STARTED', label: 'Not Started' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'ON_HOLD', label: 'On Hold' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'NOT_APPLICABLE', label: 'N/A' },
 ];
@@ -240,7 +240,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
         <CardContent className="py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h3 className="text-base font-semibold text-foreground">Vendor & procurement</h3>
+              <h3 className="text-base font-semibold text-foreground">Vendor & Procurement</h3>
               <p className="mt-1 text-sm text-muted-foreground">
                 Track material procurement, labour finalisation, purchasing and site receipt.
               </p>
@@ -251,7 +251,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All items</SelectItem>
+                <SelectItem value="ALL">All Items</SelectItem>
                 <SelectItem value="MATERIAL">Material</SelectItem>
                 <SelectItem value="LABOUR">Labour</SelectItem>
               </SelectContent>
@@ -369,7 +369,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
                                 className="font-normal"
                               >
                                 {STATUS_OPTIONS.find((option) => option.value === row.status)
-                                  ?.label || 'Not started'}
+                                  ?.label || 'Not Started'}
                               </Badge>
                             </SelectValue>
                           </SelectTrigger>
@@ -401,7 +401,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          title="Remove item"
+                          title="Remove Item"
                           className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           onClick={() => setPendingDelete(row)}
                         >
@@ -420,7 +420,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
       {/* ADD PROCUREMENT ITEM */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Add procurement item</CardTitle>
+          <CardTitle className="text-base">Add Procurement Item</CardTitle>
           <CardDescription>
             Add a material category or labour contractor requirement.
           </CardDescription>
@@ -451,7 +451,7 @@ export function PlannerProcurementTab({ projectId, plannerId }) {
             />
 
             <Input
-              placeholder="Vendor name (optional)"
+              placeholder="Vendor Name (Optional)"
               value={newVendorName}
               onChange={(event) => setNewVendorName(event.target.value)}
             />

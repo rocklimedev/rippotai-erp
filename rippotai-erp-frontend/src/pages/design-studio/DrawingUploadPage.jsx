@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Design Studio → Upload drawings.
 // Full-width batch uploader: drop zone + queue (left), details for the selected file(s) (right),
 // recent drawings of the chosen project underneath the queue so the page never sits empty.
@@ -540,7 +541,7 @@ export default function DrawingUploadPage({
     <div className="ds-scope ds-scope--batch">
       <LayoutGrid size={16} aria-hidden />
       <span>
-        <strong>Batch edit · {editable.length} files.</strong> Changes apply to every selected file.
+        <strong>Batch Edit · {editable.length} files.</strong> Changes apply to every selected file.
       </span>
     </div>
   );
@@ -570,7 +571,7 @@ export default function DrawingUploadPage({
       disabled={busy || creatingCategory}
       onClick={openDocket}
     >
-      Create docket
+      Create Docket
     </Button>
   );
   return (
@@ -583,7 +584,7 @@ export default function DrawingUploadPage({
             { label: 'Upload' },
           ]}
           title={
-            presetDrawing ? `New revision · ${presetDrawing.drawingNumber}` : 'Upload drawings'
+            presetDrawing ? `New revision · ${presetDrawing.drawingNumber}` : 'Upload Drawings'
           }
           subtitle="Drop in PDFs, CAD files or images, tag them once, and they land in the project's drawing register with revision history."
           actions={
@@ -593,7 +594,7 @@ export default function DrawingUploadPage({
                 Connectors
               </Button>
               <Button variant="secondary" icon={FolderOpen} onClick={() => nav(registerHref)}>
-                Drawing register
+                Drawing Register
               </Button>
             </>
           }
@@ -679,7 +680,7 @@ export default function DrawingUploadPage({
                 icon={CloudUpload}
                 onClick={(e) => (e.stopPropagation(), inputRef.current?.click())}
               >
-                Choose files
+                Choose Files
               </Button>
             </div>
             <input
@@ -705,7 +706,7 @@ export default function DrawingUploadPage({
                 <>
                   {doneCount > 0 && (
                     <Button variant="ghost" size="sm" icon={CheckCircle2} onClick={clearDone}>
-                      Clear uploaded
+                      Clear Uploaded
                     </Button>
                   )}
                   {!busy && (
@@ -719,7 +720,7 @@ export default function DrawingUploadPage({
                         setSelected([]);
                       }}
                     >
-                      Clear all
+                      Clear All
                     </Button>
                   )}
                 </>
@@ -729,13 +730,13 @@ export default function DrawingUploadPage({
                 <div className="ds-queue__bar">
                   <input
                     type="checkbox"
-                    aria-label="Select all pending files"
+                    aria-label="Select All Pending Files"
                     checked={allSelected}
                     onChange={() => setSelected(allSelected ? [] : pending.map((i) => i.key))}
                     style={{ width: 16, height: 16, accentColor: 'var(--brand)' }}
                   />
                   <span className="grow">
-                    {selected.length ? `${editable.length} selected` : 'Select all'}
+                    {selected.length ? `${editable.length} selected` : 'Select All'}
                   </span>
                   <span>{formatBytes(items.reduce((s, i) => s + i.file.size, 0))} total</span>
                 </div>
@@ -771,17 +772,17 @@ export default function DrawingUploadPage({
                           <span
                             className={`ds-qrow__title ${iss.title && triedSubmit ? 'is-missing' : ''}`}
                           >
-                            {it.title || 'Unnamed — add a name'}
+                            {it.title || 'Unnamed — Add a Name'}
                             {it.roomName && ` · ${it.roomName}`}
                           </span>
                           <span className="ds-qrow__meta">
-                            <span className="ds-qrow__num">{num || 'No number yet'}</span>
+                            <span className="ds-qrow__num">{num || 'No Number Yet'}</span>
                             <span className="ds-rev">
-                              Rev {it.revision || (existing ? nextRevisionLabel(existing) : 'A')}
+                              {formatRevision(it.revision || (existing ? nextRevisionLabel(existing) : 'A'))}
                             </span>
                             <span>{phaseLabel(it.phaseCode)}</span>
                             <span>{formatBytes(it.file.size)}</span>
-                            {existing && <span>New revision</span>}
+                            {existing && <span>New Revision</span>}
                           </span>
                           {triedSubmit && (iss.number || iss.title) && it.state !== 'done' && (
                             <span className="ds-qrow__err" style={{ textAlign: 'left' }}>
@@ -800,9 +801,9 @@ export default function DrawingUploadPage({
                                 e.stopPropagation();
                                 nav(`/design-studio/${it.drawingId}`);
                               }}
-                              title="Open drawing"
+                              title="Open Drawing"
                             >
-                              <CheckCircle2 size={13} aria-hidden /> Uploaded · open
+                              <CheckCircle2 size={13} aria-hidden /> Uploaded · Open
                             </button>
                           ) : it.state === 'error' ? (
                             <>
@@ -821,8 +822,8 @@ export default function DrawingUploadPage({
                           variant="ghost"
                           size="sm"
                           icon={X}
-                          aria-label="Remove file"
-                          title="Remove from queue"
+                          aria-label="Remove File"
+                          title="Remove from Queue"
                           disabled={it.state === 'uploading'}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -839,7 +840,7 @@ export default function DrawingUploadPage({
 
           {/* Recent drawings for the project */}
           <Card
-            title={project ? `Recent in ${project.name}` : 'Recently uploaded'}
+            title={project ? `Recent in ${project.name}` : 'Recently Uploaded'}
             subtitle={
               project
                 ? `${projectDrawings.length} drawing${projectDrawings.length === 1 ? '' : 's'} in this project's register`
@@ -853,7 +854,7 @@ export default function DrawingUploadPage({
                   icon={FolderOpen}
                   onClick={() => nav(registerHref)}
                 >
-                  Open register
+                  Open Register
                 </Button>
               )
             }
@@ -872,7 +873,7 @@ export default function DrawingUploadPage({
             ) : !recent.length ? (
               <EmptyState
                 icon={LayoutGrid}
-                title={project ? 'No drawings in this project yet' : 'No drawings uploaded yet'}
+                title={project ? 'No Drawings in This Project Yet' : 'No Drawings Uploaded Yet'}
                 text="Your first uploads will appear here with their latest revision and status."
               />
             ) : (
@@ -905,7 +906,7 @@ export default function DrawingUploadPage({
                             .join(' · ')}
                         </span>
                         <div className="ds-dcard__foot">
-                          <span className="ds-rev">Rev {rev?.revision || '—'}</span>
+                          <span className="ds-rev">{formatRevision(rev?.revision || '—')}</span>
                           <Pill tone={statusTone(d.status)} size="sm">
                             {d.status || 'Draft'}
                           </Pill>
@@ -923,7 +924,7 @@ export default function DrawingUploadPage({
         <aside className="ds-upload__right">
           <Card
             className="ds-details"
-            title="Drawing details"
+            title="Drawing Details"
             subtitle="Applied to the selected file(s)"
           >
             {scopeBanner}
@@ -981,13 +982,13 @@ export default function DrawingUploadPage({
                 disabled={busy || includesRevision}
               />
               {target ? (
-                <Field label="Checklist drawing type" required>
+                <Field label="Checklist Drawing Type" required>
                   <TextInput value={target.name} disabled />
                 </Field>
               ) : (
                 <UploadTypePicker
-                  label="Drawing category"
-                  placeholder={valueOf('documentTypeId') === MIXED ? 'Mixed' : 'No checklist item'}
+                  label="Drawing Category"
+                  placeholder={valueOf('documentTypeId') === MIXED ? 'Mixed' : 'No Checklist Item'}
                   types={drawingTypes}
                   value={bindText('documentTypeId').value}
                   onSelect={(id) => setField('documentTypeId', id)}
@@ -1044,7 +1045,7 @@ export default function DrawingUploadPage({
                       );
                     }}
                   >
-                    Re-number selected
+                    Re-Number Selected
                   </Button>
                 )}
               </div>
@@ -1060,7 +1061,7 @@ export default function DrawingUploadPage({
                   maxLength={255}
                   placeholder={
                     valueOf('title') === MIXED
-                      ? 'Mixed names — type to set for selected files'
+                      ? 'Mixed Names — Type to Set for Selected Files'
                       : 'e.g. Ground floor plan'
                   }
                 />
@@ -1068,13 +1069,13 @@ export default function DrawingUploadPage({
               {single ? (
                 <>
                   <Field
-                    label="Drawing number"
+                    label="Drawing Number"
                     required
                     htmlFor="ds-number"
                     error={triedSubmit ? issues[single.key]?.number : null}
                     hint={
                       singleExisting
-                        ? `Matches “${singleExisting.title}” — this file uploads as revision ${single.revision || nextRevisionLabel(singleExisting)}.`
+                        ? `Matches “${singleExisting.title}” — this file uploads as ${formatRevision(single.revision || nextRevisionLabel(singleExisting))}.`
                         : single.autoNumber
                           ? 'Auto-numbered from project. Type to override.'
                           : 'Custom number.'
@@ -1086,7 +1087,7 @@ export default function DrawingUploadPage({
                         className="ds-mono"
                         value={numbers[single.key] || ''}
                         disabled={Boolean(presetDrawingId)}
-                        placeholder={projectId ? '' : 'Pick a project first'}
+                        placeholder={projectId ? '' : 'Pick a Project First'}
                         onChange={(e) =>
                           patch(single.key, {
                             drawingNumber: e.target.value.toUpperCase(),
@@ -1098,7 +1099,7 @@ export default function DrawingUploadPage({
                         <Button
                           variant="secondary"
                           icon={Wand2}
-                          title="Use the next number in the series"
+                          title="Use the Next Number in the Series"
                           onClick={() => patch(single.key, { autoNumber: true })}
                         >
                           Auto
@@ -1113,7 +1114,7 @@ export default function DrawingUploadPage({
                     'Names come from each file name and numbers continue the series in queue order. Click a single file to edit its name or number.'
                   ) : projectId ? (
                     <>
-                      Next number in this series:{' '}
+                      Next Number in This Series:{' '}
                       <strong className="ds-mono" style={{ color: 'var(--text)' }}>
                         {nextNumberPreview}
                       </strong>
@@ -1129,7 +1130,7 @@ export default function DrawingUploadPage({
                   htmlFor="ds-rev"
                   hint={
                     singleExisting
-                      ? `Next is ${nextRevisionLabel(singleExisting)}`
+                      ? `Next is ${formatRevision(nextRevisionLabel(singleExisting))}`
                       : 'Blank = A for new drawings'
                   }
                 >
@@ -1139,7 +1140,7 @@ export default function DrawingUploadPage({
                     placeholder={valueOf('revision') === MIXED ? 'Mixed' : 'Auto'}
                   />
                 </Field>
-                <Field label="Issue date" htmlFor="ds-date">
+                <Field label="Issue Date" htmlFor="ds-date">
                   <TextInput id="ds-date" type="date" {...bindText('issueDate')} />
                 </Field>
               </div>
@@ -1173,7 +1174,7 @@ export default function DrawingUploadPage({
                   rows={3}
                   {...bindText('remarks')}
                   placeholder={
-                    valueOf('remarks') === MIXED ? 'Mixed values' : "What changed, who it's for…"
+                    valueOf('remarks') === MIXED ? 'Mixed Values' : "What Changed, Who it's for…"
                   }
                 />
               </Field>
@@ -1201,11 +1202,11 @@ export default function DrawingUploadPage({
           extra={
             doneCount > 0 && !busy ? (
               <Button variant="secondary" icon={FolderOpen} onClick={() => nav(registerHref)}>
-                View in register
+                View in Register
               </Button>
             ) : null
           }
-          submitLabel={ready.length > 1 ? `Upload ${ready.length} drawings` : 'Upload drawing'}
+          submitLabel={ready.length > 1 ? `Upload ${ready.length} drawings` : 'Upload Drawing'}
           submitting={busy}
           submitDisabled={!ready.length || busy || creatingCategory}
           onSubmit={uploadAll}

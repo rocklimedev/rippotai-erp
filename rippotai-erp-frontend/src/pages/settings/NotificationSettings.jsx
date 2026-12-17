@@ -9,7 +9,7 @@ export default function NotificationSettings() {
   const [preferences, update] = useNotificationPreferences(user?.id);
   return (
     <div className="max-w-4xl space-y-6">
-      <h2 className="text-2xl font-semibold">In-app notifications</h2>
+      <h2 className="text-2xl font-semibold">In-App Notifications</h2>
       <p className="text-sm text-muted-foreground">
         Choose which updates appear in your notification bell. Preferences are saved for your
         account in this browser. Hidden updates remain in your inbox and reappear when enabled.

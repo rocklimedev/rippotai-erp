@@ -165,7 +165,7 @@ const MOCK_DATA = {
   tasks: [
     {
       id: "TASK-001",
-      title: "Finalize kitchen elevations",
+      title: "Finalize Kitchen Elevations",
       project: "Verma Residence",
       assignee: "Ananya",
       dueDate: "2026-09-01",
@@ -174,7 +174,7 @@ const MOCK_DATA = {
     },
     {
       id: "TASK-002",
-      title: "Prepare furniture layout",
+      title: "Prepare Furniture Layout",
       project: "North Square Office",
       assignee: "Dhruv",
       dueDate: "2026-09-02",
@@ -183,7 +183,7 @@ const MOCK_DATA = {
     },
     {
       id: "TASK-003",
-      title: "Material board revision",
+      title: "Material Board Revision",
       project: "Oakwood Villa",
       assignee: "Riya",
       dueDate: "2026-09-04",
@@ -192,7 +192,7 @@ const MOCK_DATA = {
     },
     {
       id: "TASK-004",
-      title: "3D living room render",
+      title: "3D Living Room Render",
       project: "Green Park Apartment",
       assignee: "Karan",
       dueDate: "2026-09-05",
@@ -201,7 +201,7 @@ const MOCK_DATA = {
     },
     {
       id: "TASK-005",
-      title: "Concept presentation",
+      title: "Concept Presentation",
       project: "Studio 47",
       assignee: "Ananya",
       dueDate: "2026-09-06",
@@ -623,7 +623,7 @@ export default function DesignStudioDashboard() {
               onClick={() => nav("/crm/design/projects")}
               className="text-[12px] font-semibold text-[#1F453B] inline-flex items-center gap-1"
             >
-              View all
+              View All
               <ArrowUpRight size={13} />
             </button>
           </div>
@@ -714,7 +714,7 @@ export default function DesignStudioDashboard() {
                 onClick={() => setProjectStage("ALL")}
                 className="text-[11px] font-semibold text-[#1F453B]"
               >
-                Clear filter
+                Clear Filter
               </button>
             )}
           </div>
@@ -852,7 +852,7 @@ export default function DesignStudioDashboard() {
           <div className="mt-5 pt-4 border-t border-[rgba(31,69,59,0.08)]">
             <div className="flex items-center justify-between">
               <span className="text-[12px] text-[#6B7B7C]">
-                Average utilization
+                Average Utilization
               </span>
 
               <span className="text-[13px] font-bold text-[#1F453B]">
@@ -925,7 +925,7 @@ export default function DesignStudioDashboard() {
             onClick={() => nav("/crm/design/approvals")}
             className="w-full mt-4 h-9 rounded-lg border border-[rgba(31,69,59,0.12)] text-[11px] font-semibold text-[#1F453B] hover:bg-[#F4F6F7]"
           >
-            View all approvals
+            View All Approvals
           </button>
         </Card>
 
@@ -954,7 +954,7 @@ export default function DesignStudioDashboard() {
                     {new Date(item.date).getDate()}
                   </div>
 
-                  <div className="text-[9px] uppercase font-bold text-[#8A9697]">
+                  <div className="text-[9px] normal-case font-bold text-[#8A9697]">
                     {new Date(item.date).toLocaleDateString("en-IN", {
                       month: "short",
                     })}
@@ -990,7 +990,7 @@ export default function DesignStudioDashboard() {
             onClick={() => nav("/crm/calendar")}
             className="w-full mt-2 h-9 rounded-lg border border-[rgba(31,69,59,0.12)] text-[11px] font-semibold text-[#1F453B] hover:bg-[#F4F6F7]"
           >
-            Open calendar
+            Open Calendar
           </button>
         </Card>
       </div>
@@ -1016,7 +1016,7 @@ export default function DesignStudioDashboard() {
               onClick={() => nav("/crm/design/tasks")}
               className="text-[12px] font-semibold text-[#1F453B] inline-flex items-center gap-1"
             >
-              Manage tasks
+              Manage Tasks
               <ArrowUpRight size={13} />
             </button>
           </div>
@@ -1025,27 +1025,27 @@ export default function DesignStudioDashboard() {
             <table className="w-full text-[12px]">
               <thead className="bg-[#F4F6F7]">
                 <tr>
-                  <th className="text-left px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-left px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Task
                   </th>
 
-                  <th className="text-left px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-left px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Project
                   </th>
 
-                  <th className="text-left px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-left px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Assignee
                   </th>
 
-                  <th className="text-left px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-left px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Due
                   </th>
 
-                  <th className="text-left px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-left px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Priority
                   </th>
 
-                  <th className="text-right px-3 py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#6B7B7C]">
+                  <th className="text-right px-3 py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#6B7B7C]">
                     Status
                   </th>
                 </tr>

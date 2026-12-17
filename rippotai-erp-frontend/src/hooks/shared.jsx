@@ -18,7 +18,7 @@ export const Shell = ({ title, subtitle, action, children }) => (
   <div className="space-y-5">
     <div className="flex items-start justify-between flex-wrap gap-3">
       <div>
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
           Documents
         </div>
         <h1 className="text-[34px] font-bold text-[#333333]" style={{ fontFamily: 'Poppins' }}>

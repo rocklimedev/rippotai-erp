@@ -104,7 +104,7 @@ export const VendorsByCategory = () => {
           </div>
         ))}
         {items.length === 0 && (
-          <div className="text-[12px] text-[#B5C4B6]">No vendors</div>
+          <div className="text-[12px] text-[#B5C4B6]">No Vendors</div>
         )}
       </div>
     </WidgetShell>
@@ -142,7 +142,7 @@ export const VendorsPerformance = () => {
     <WidgetShell title="Performance Summary" subtitle="across all vendors">
       <div className="grid grid-cols-3 gap-3 mt-1 h-full">
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Avg Rating
           </div>
           <div className="text-[34px] font-bold text-[#333333]">
@@ -150,7 +150,7 @@ export const VendorsPerformance = () => {
           </div>
         </div>
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Preferred
           </div>
           <div className="text-[34px] font-bold text-[#333333]">
@@ -158,7 +158,7 @@ export const VendorsPerformance = () => {
           </div>
         </div>
         <div>
-          <div className="text-[10.5px] text-[#6B7B7C] uppercase font-semibold">
+          <div className="text-[10.5px] text-[#6B7B7C] normal-case font-semibold">
             Active
           </div>
           <div className="text-[34px] font-bold text-[#333333]">
@@ -239,12 +239,12 @@ export const VendorsCategoryWise = () => {
             onClick={() => setExpanded((e) => !e)}
             className="text-[10.5px] text-[#6B7B7C] font-semibold hover:text-[#333333] mt-1 text-left"
           >
-            {expanded ? "Show less" : `Show ${items.length - 7} more`}
+            {expanded ? "Show Less" : `Show ${items.length - 7} more`}
           </button>
         )}
         {items.length === 0 && (
           <div className="text-[12px] text-[#B5C4B6] py-6 text-center">
-            No vendors yet
+            No Vendors Yet
           </div>
         )}
       </div>
@@ -260,7 +260,7 @@ export const VendorsProjectWise = () => {
     <WidgetShell title="Project-Wise Assigned Vendors">
       <div className="overflow-y-auto h-full">
         <table className="w-full text-[15px]">
-          <thead className="text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
+          <thead className="text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
             <tr>
               <th className="text-left py-1.5">Project</th>
               <th className="text-center">Vendors</th>
@@ -316,7 +316,7 @@ export const VendorsProjectWise = () => {
             {items.length === 0 && (
               <tr>
                 <td colSpan={4} className="text-center text-[#B5C4B6] py-4">
-                  No assignments
+                  No Assignments
                 </td>
               </tr>
             )}

@@ -56,7 +56,7 @@ export default function BoqReview({ boq, variant = 'client' }) {
       <Card>
         <EmptyState
           icon={FileSearch}
-          title="No items in this BOQ yet"
+          title="No Items in This BOQ Yet"
           text="Add categories and items in the workspace, then review them here."
         />
       </Card>
@@ -67,7 +67,7 @@ export default function BoqReview({ boq, variant = 'client' }) {
     <div className="bq-review" data-testid="boq-review">
       <section className="inos-card bq-hero">
         <div>
-          <div className="bq-hero__label">{showPrice ? 'Final total' : 'Scope'}</div>
+          <div className="bq-hero__label">{showPrice ? 'Final Total' : 'Scope'}</div>
           <div className="bq-hero__total">
             {showPrice ? model.finalTotal : `${itemCount} items`}
           </div>
@@ -79,11 +79,11 @@ export default function BoqReview({ boq, variant = 'client' }) {
             <dd>{sections.length}</dd>
           </div>
           <div>
-            <dt>Line items</dt>
+            <dt>Line Items</dt>
             <dd>{itemCount}</dd>
           </div>
           <div>
-            <dt>{showPrice ? 'Project total' : 'Location'}</dt>
+            <dt>{showPrice ? 'Project Total' : 'Location'}</dt>
             <dd>
               {showPrice
                 ? (model.summary.find(([l]) => l === 'Project Total')?.[1] ?? '—')
@@ -94,8 +94,8 @@ export default function BoqReview({ boq, variant = 'client' }) {
       </section>
 
       {showPrice && sections.length > 1 && sectionTotal > 0 && (
-        <section className="inos-card bq-mix" aria-label="Cost by section">
-          <div className="bq-mix__bar" role="img" aria-label="Share of cost by section">
+        <section className="inos-card bq-mix" aria-label="Cost by Section">
+          <div className="bq-mix__bar" role="img" aria-label="Share of Cost by Section">
             {sectionValues.map((s, i) => (
               <span
                 key={i}
@@ -127,11 +127,11 @@ export default function BoqReview({ boq, variant = 'client' }) {
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Find an item, location or spec…"
+          placeholder="Find an Item, Location or spec…"
         />
         <div className="inos-toolbar__spacer" />
         <Button variant="ghost" size="sm" onClick={() => setAll(!allOpen)}>
-          {allOpen ? 'Collapse all' : 'Expand all'}
+          {allOpen ? 'Collapse All' : 'Expand All'}
         </Button>
       </Toolbar>
 
@@ -139,7 +139,7 @@ export default function BoqReview({ boq, variant = 'client' }) {
         <Card>
           <EmptyState
             icon={FileSearch}
-            title="Nothing matches"
+            title="Nothing Matches"
             text={`No items match “${query.trim()}”.`}
           />
         </Card>
@@ -221,7 +221,7 @@ export default function BoqReview({ boq, variant = 'client' }) {
       })}
 
       {showPrice && model.summary.length > 0 && (
-        <section className="inos-card bq-summary" aria-label="Cost summary">
+        <section className="inos-card bq-summary" aria-label="Cost Summary">
           {model.summary.map(([label, value]) => (
             <div key={label} className="bq-summary__line">
               <span>{label}</span>
@@ -229,7 +229,7 @@ export default function BoqReview({ boq, variant = 'client' }) {
             </div>
           ))}
           <div className="bq-summary__final">
-            <span>Final total</span>
+            <span>Final Total</span>
             <span>{model.finalTotal}</span>
           </div>
         </section>

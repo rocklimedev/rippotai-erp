@@ -38,7 +38,7 @@ export default function ConsentFormPage() {
         <ProjectTemplatesPanel key={projectId} project={project} />
       ) : (
         <Card>
-          <EmptyState icon={FileText} title="Select a project" />
+          <EmptyState icon={FileText} title="Select a Project" />
         </Card>
       )}
     </Page>

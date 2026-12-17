@@ -108,7 +108,7 @@ function ItemRow({
           className="cf-icon-btn"
           style={{ width: 24, height: 24, cursor: 'grab' }}
           data-testid={`row-drag-${item.id}`}
-          aria-label="Drag to reorder"
+          aria-label="Drag to Reorder"
         >
           <GripVertical aria-hidden />
         </button>
@@ -190,8 +190,8 @@ function ItemRow({
             disabled={disabled}
             onClick={() => onDup(item.id)}
             className="cf-icon-btn"
-            title="Duplicate row"
-            aria-label="Duplicate row"
+            title="Duplicate Row"
+            aria-label="Duplicate Row"
             data-testid={`row-dup-${item.id}`}
           >
             <Copy aria-hidden />
@@ -201,8 +201,8 @@ function ItemRow({
             disabled={disabled}
             onClick={() => onDel(item.id)}
             className="cf-icon-btn cf-icon-btn--danger"
-            title="Delete row"
-            aria-label="Delete row"
+            title="Delete Row"
+            aria-label="Delete Row"
             data-testid={`row-del-${item.id}`}
           >
             <Trash2 aria-hidden />
@@ -552,7 +552,7 @@ export default function EstimateForm() {
       <Page width="form">
         <InosCard>
           <EmptyState
-            title="Couldn't load this estimate"
+            title="Couldn't Load This Estimate"
             text="It may have been deleted, or the server is unreachable."
             action={
               <Button variant="primary" onClick={() => nav('/procurement/estimates/all')}>
@@ -584,7 +584,7 @@ export default function EstimateForm() {
             { label: isEdit ? 'Edit' : 'New' },
           ]}
           title={
-            isEdit ? `Edit estimate${estimateNumber ? ` ${estimateNumber}` : ''}` : 'New estimate'
+            isEdit ? `Edit estimate${estimateNumber ? ` ${estimateNumber}` : ''}` : 'New Estimate'
           }
           subtitle={
             <>
@@ -601,7 +601,7 @@ export default function EstimateForm() {
         />
 
         {readOnly && (
-          <Callout tone="info" title="Approved — read only">
+          <Callout tone="info" title="Approved — Read Only">
             Only an admin can edit an approved estimate.
           </Callout>
         )}
@@ -616,7 +616,7 @@ export default function EstimateForm() {
           {/* 1 — Vendor & project */}
           <DocSection
             step={1}
-            title="Vendor & project"
+            title="Vendor & Project"
             description="Who is quoting, and which project it is for."
           >
             <Grid cols={2}>
@@ -660,7 +660,7 @@ export default function EstimateForm() {
                         disabled={readOnly}
                         value={vendorSearch}
                         onChange={(e) => setVendorSearch(e.target.value)}
-                        placeholder="Search vendors by name…"
+                        placeholder="Search Vendors by name…"
                         className="inos-input"
                         data-testid="vendor-search"
                       />
@@ -725,7 +725,7 @@ export default function EstimateForm() {
                       onClick={() => setShowNewVendor(true)}
                       data-testid="new-vendor-btn"
                     >
-                      New vendor
+                      New Vendor
                     </Button>
                   </div>
                 )}
@@ -747,7 +747,7 @@ export default function EstimateForm() {
                   data-testid="project-select"
                 >
                   <option value="">
-                    {projectsLoading ? 'Loading projects…' : 'Select project'}
+                    {projectsLoading ? 'Loading projects…' : 'Select Project'}
                   </option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -760,7 +760,7 @@ export default function EstimateForm() {
                   <option value="__new__">+ Add new project</option>
                 </Select>
               </Field>
-              <Field label="Site location" hint="Taken from the project.">
+              <Field label="Site Location" hint="Taken from the project.">
                 <Input
                   disabled
                   value={project?.location || ''}
@@ -768,15 +768,15 @@ export default function EstimateForm() {
                   data-testid="site-location"
                 />
               </Field>
-              <Field label="Estimate number" hint="Generated from the project and date.">
+              <Field label="Estimate Number" hint="Generated from the project and date.">
                 <Input
                   disabled
                   value={estimateNumber}
-                  placeholder="Pick a project first"
+                  placeholder="Pick a Project First"
                   data-testid="estimate-number"
                 />
               </Field>
-              <Field label="Estimate date" required>
+              <Field label="Estimate Date" required>
                 <Input
                   type="date"
                   value={estimateDate}
@@ -792,7 +792,7 @@ export default function EstimateForm() {
           <DocSection
             step={2}
             flush
-            title="Line items"
+            title="Line Items"
             description="Drag the handle to reorder. Amount = rate × quantity."
             actions={
               <Button
@@ -816,7 +816,7 @@ export default function EstimateForm() {
                   className="cf-add-row"
                   data-testid="add-row-btn"
                 >
-                  Add item
+                  Add Item
                 </Button>
                 <span className="inos-hint tabular">
                   {filledLines} of {items.length} {items.length === 1 ? 'line' : 'lines'} · Subtotal{' '}
@@ -847,7 +847,7 @@ export default function EstimateForm() {
                         Amount
                       </th>
                       <th style={{ minWidth: 140 }}>Remarks</th>
-                      <th className="actions" aria-label="Row actions" />
+                      <th className="actions" aria-label="Row Actions" />
                     </tr>
                   </thead>
                   <tbody>
@@ -881,7 +881,7 @@ export default function EstimateForm() {
                     <span>{inr(subtotal)}</span>
                   </div>
                   <div className="cf-totals__row">
-                    <span>Additional charges</span>
+                    <span>Additional Charges</span>
                     <span style={{ display: 'flex', gap: 6 }}>
                       <Button
                         variant="secondary"
@@ -890,7 +890,7 @@ export default function EstimateForm() {
                         onClick={() => setAddlIsPct((v) => !v)}
                         style={toggleStyle}
                         data-testid="addl-toggle"
-                        title="Switch between ₹ and %"
+                        title="Switch Between ₹ and %"
                       >
                         {addlIsPct ? '%' : '₹'}
                       </Button>
@@ -901,7 +901,7 @@ export default function EstimateForm() {
                         value={addlAmt}
                         onChange={(e) => setAddlAmt(parseFloat(e.target.value) || 0)}
                         className="inos-input"
-                        aria-label="Additional charges"
+                        aria-label="Additional Charges"
                         data-testid="addl-input"
                       />
                     </span>
@@ -916,7 +916,7 @@ export default function EstimateForm() {
                         onClick={() => setDiscIsPct((v) => !v)}
                         style={toggleStyle}
                         data-testid="disc-toggle"
-                        title="Switch between ₹ and %"
+                        title="Switch Between ₹ and %"
                       >
                         {discIsPct ? '%' : '₹'}
                       </Button>
@@ -941,21 +941,21 @@ export default function EstimateForm() {
                       value={taxPct}
                       onChange={(e) => setTaxPct(parseFloat(e.target.value) || 0)}
                       className="inos-input"
-                      aria-label="Tax percent"
+                      aria-label="Tax Percent"
                       data-testid="tax-input"
                     />
                   </div>
                   <div className="cf-totals__row">
-                    <span>Tax amount</span>
+                    <span>Tax Amount</span>
                     <span>{inr(taxAmount)}</span>
                   </div>
                   <div className="cf-totals__grand">
-                    <span>Grand total</span>
+                    <span>Grand Total</span>
                     <strong data-testid="grand-total">{inr(grandTotal)}</strong>
                   </div>
                 </div>
                 {missing.length > 0 && (
-                  <Callout tone="warn" title="Before saving">
+                  <Callout tone="warn" title="Before Saving">
                     Add {missing.join(', ')}.
                   </Callout>
                 )}
@@ -964,17 +964,17 @@ export default function EstimateForm() {
           >
             <DocSection
               step={3}
-              title="Terms & approval"
+              title="Terms & Approval"
               description="Printed on the estimate. Review details appear once it's reviewed."
             >
               <Grid cols={1}>
-                <Field label="Terms & conditions">
+                <Field label="Terms & Conditions">
                   <TextArea
                     disabled={readOnly}
                     value={terms}
                     onChange={(e) => setTerms(e.target.value)}
                     rows={6}
-                    placeholder="One term per line"
+                    placeholder="One Term per Line"
                     data-testid="terms"
                   />
                 </Field>
@@ -1020,7 +1020,7 @@ export default function EstimateForm() {
                 onClick={() => submit(QUOTATION_STATUS.DRAFT)}
                 data-testid="save-draft-btn"
               >
-                Save draft
+                Save Draft
               </Button>
               <Button
                 variant="primary"

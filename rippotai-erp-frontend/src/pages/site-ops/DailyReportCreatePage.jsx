@@ -107,14 +107,14 @@ export default function DailyReportCreatePage() {
             >
               <SelectTrigger className="bc-input">
                 <SelectValue
-                  placeholder={projectsLoading ? 'Loading projects...' : 'Select project'}
+                  placeholder={projectsLoading ? 'Loading projects...' : 'Select Project'}
                 />
               </SelectTrigger>
 
               <SelectContent>
                 {projects.length === 0 ? (
                   <SelectItem value="no-projects" disabled>
-                    No projects available
+                    No Projects Available
                   </SelectItem>
                 ) : (
                   projects.map((project) => (
@@ -129,7 +129,7 @@ export default function DailyReportCreatePage() {
 
           {/* Report date */}
           <div className="space-y-2">
-            <Label>Report date *</Label>
+            <Label>Report Date *</Label>
 
             <Input
               type="date"
@@ -167,7 +167,7 @@ export default function DailyReportCreatePage() {
 
         {/* Weather notes */}
         <div className="space-y-2">
-          <Label>Weather notes</Label>
+          <Label>Weather Notes</Label>
 
           <Input
             className="bc-input"
@@ -178,7 +178,7 @@ export default function DailyReportCreatePage() {
 
         {/* Work completed */}
         <div className="space-y-2">
-          <Label>Work completed *</Label>
+          <Label>Work Completed *</Label>
 
           <Textarea
             className="bc-input min-h-[100px]"
@@ -202,7 +202,7 @@ export default function DailyReportCreatePage() {
         {/* Actions */}
         <div className="flex gap-3">
           <Button type="submit" className="bc-btn-primary" disabled={isLoading || projectsLoading}>
-            {isLoading ? 'Saving…' : 'Create report'}
+            {isLoading ? 'Saving…' : 'Create Report'}
           </Button>
 
           <Button

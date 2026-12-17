@@ -19,7 +19,7 @@ import { STAGES, formatINR } from "../../hooks/stages";
 import { parseRupees } from "../../components/leads/pipeline/utils";
 
 // Full-page lead capture. Creates the deal in INOS's own pipeline
-// (/crm/pipeline); if Zoho Bigin is connected the backend mirrors it there.
+// (/projects/pipeline); if Zoho Bigin is connected the backend mirrors it there.
 
 const EMPTY_FORM = {
   name: "",
@@ -123,7 +123,7 @@ export default function NewLeadPage({ onCaptured }) {
           : {}),
       }).unwrap();
       onCaptured?.(res);
-      navigate(`/crm/pipeline?deal=${res.id}`);
+      navigate(`/projects/pipeline?deal=${res.id}`);
     } catch (error) {
       const m = error?.data?.message;
       setBanner(
@@ -137,11 +137,11 @@ export default function NewLeadPage({ onCaptured }) {
     <Page width="form">
       <PageHeader
         crumbs={[
-          { label: "CRM", to: "/crm" },
-          { label: "Pipeline", to: "/crm/pipeline" },
-          { label: "New lead" },
+          { label: "Projects", to: "/projects" },
+          { label: "Pipeline", to: "/projects/pipeline" },
+          { label: "New Lead" },
         ]}
-        title="New lead"
+        title="New Lead"
         subtitle="Capture the essentials now — the deal lands in your pipeline and can be enriched later."
       />
 
@@ -161,7 +161,7 @@ export default function NewLeadPage({ onCaptured }) {
           description="Who are you speaking with?"
         >
           <Field
-            label="Full name"
+            label="Full Name"
             required
             htmlFor="lead-name"
             error={fieldError("name")}
@@ -189,7 +189,7 @@ export default function NewLeadPage({ onCaptured }) {
               name="phone"
               value={form.phone}
               onChange={onForm}
-              placeholder="10-digit phone number"
+              placeholder="10-Digit Phone Number"
               maxLength={10}
               inputMode="tel"
               autoComplete="tel"
@@ -208,7 +208,7 @@ export default function NewLeadPage({ onCaptured }) {
               value={samePhone ? form.phone : form.whatsapp}
               onChange={onForm}
               disabled={samePhone}
-              placeholder="10-digit phone number"
+              placeholder="10-Digit Phone Number"
               maxLength={10}
               inputMode="tel"
             />
@@ -218,7 +218,7 @@ export default function NewLeadPage({ onCaptured }) {
                 checked={samePhone}
                 onChange={(e) => setSamePhone(e.target.checked)}
               />
-              Same as phone
+              Same as Phone
             </label>
           </Field>
 
@@ -240,7 +240,7 @@ export default function NewLeadPage({ onCaptured }) {
           title="Project"
           description="Enough context to understand the opportunity."
         >
-          <Field label="Project type" full>
+          <Field label="Project Type" full>
             <ChoiceGroup
               name="Project type"
               value={form.type}
@@ -285,7 +285,7 @@ export default function NewLeadPage({ onCaptured }) {
           title="Qualification"
           description="How valuable and how urgent is this lead?"
         >
-          <Field label="Budget range" htmlFor="lead-budget">
+          <Field label="Budget Range" htmlFor="lead-budget">
             <SelectInput
               id="lead-budget"
               name="budget"
@@ -299,7 +299,7 @@ export default function NewLeadPage({ onCaptured }) {
           </Field>
 
           <Field
-            label="Lead source"
+            label="Lead Source"
             htmlFor="lead-source"
             hint={
               form.source.startsWith("Referral")
@@ -319,7 +319,7 @@ export default function NewLeadPage({ onCaptured }) {
             </SelectInput>
           </Field>
 
-          <Field label="Expected timeline" full>
+          <Field label="Expected Timeline" full>
             <ChoiceGroup
               name="Expected timeline"
               value={form.timeline}
@@ -335,7 +335,7 @@ export default function NewLeadPage({ onCaptured }) {
           description="Where the deal lands on the board and who owns it."
         >
           <Field
-            label="Deal / project name"
+            label="Deal / Project Name"
             optional
             htmlFor="lead-deal"
             hint="Defaults to the contact's name."
@@ -350,7 +350,7 @@ export default function NewLeadPage({ onCaptured }) {
           </Field>
 
           <Field
-            label="Estimated value"
+            label="Estimated Value"
             optional
             htmlFor="lead-amount"
             error={fieldError("amount")}
@@ -365,7 +365,7 @@ export default function NewLeadPage({ onCaptured }) {
               name="amount"
               value={form.amount}
               onChange={onForm}
-              placeholder="e.g. 60 L or 1.5 Cr"
+              placeholder="e.g. 60 L or 1.5 cr"
               invalid={Boolean(fieldError("amount"))}
             />
           </Field>
@@ -401,7 +401,7 @@ export default function NewLeadPage({ onCaptured }) {
             </SelectInput>
           </Field>
 
-          <Field label="Expected close" optional htmlFor="lead-close">
+          <Field label="Expected Close" optional htmlFor="lead-close">
             <TextInput
               id="lead-close"
               name="expectedClose"
@@ -419,7 +419,7 @@ export default function NewLeadPage({ onCaptured }) {
               : "Saved to the INOS pipeline"
           }
           onCancel={() => navigate(-1)}
-          submitLabel={isLoading ? "Capturing lead…" : "Capture lead"}
+          submitLabel={isLoading ? "Capturing lead…" : "Capture Lead"}
           submitting={isLoading}
         />
       </form>

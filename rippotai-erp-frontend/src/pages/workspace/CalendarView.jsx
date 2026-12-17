@@ -42,20 +42,20 @@ import {
 import { ProjectPicker, useUsersList, ymd, fmtDate, fmtTime, Loading, Meta } from './shared';
 
 export const EVENT_TYPES = [
-  { value: 'client_meeting', label: 'Client meeting', tone: 'brand' },
-  { value: 'internal_meeting', label: 'Internal meeting', tone: 'info' },
-  { value: 'site_visit', label: 'Site visit', tone: 'ok' },
+  { value: 'client_meeting', label: 'Client Meeting', tone: 'brand' },
+  { value: 'internal_meeting', label: 'Internal Meeting', tone: 'info' },
+  { value: 'site_visit', label: 'Site Visit', tone: 'ok' },
   { value: 'presentation', label: 'Presentation', tone: 'lilac' },
-  { value: 'vendor_call', label: 'Vendor call', tone: 'peach' },
+  { value: 'vendor_call', label: 'Vendor Call', tone: 'peach' },
   { value: 'handover', label: 'Handover', tone: 'warn' },
   { value: 'personal', label: 'Personal', tone: 'mute' },
 ];
 const SOURCES = {
   event: { label: 'Events', tone: 'brand' },
-  task: { label: 'Task due', tone: 'info' },
+  task: { label: 'Task Due', tone: 'info' },
   milestone: { label: 'Milestones', tone: 'lilac' },
-  payment: { label: 'Payments due', tone: 'warn' },
-  site_visit: { label: 'Site visits', tone: 'ok' },
+  payment: { label: 'Payments Due', tone: 'warn' },
+  site_visit: { label: 'Site Visits', tone: 'ok' },
 };
 const toneOf = (it) =>
   it.source === 'event'
@@ -188,7 +188,7 @@ function EventModal({ initial, onClose }) {
 
   return (
     <Modal
-      title={editing ? 'Edit event' : 'New event'}
+      title={editing ? 'Edit Event' : 'New Event'}
       onClose={onClose}
       size="lg"
       testId="event-modal"
@@ -198,7 +198,7 @@ function EventModal({ initial, onClose }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={save} loading={c || u} data-testid="event-save">
-            {editing ? 'Save event' : 'Add event'}
+            {editing ? 'Save Event' : 'Add Event'}
           </Button>
         </>
       }
@@ -259,7 +259,7 @@ function EventModal({ initial, onClose }) {
             checked={f.all_day}
             onChange={(e) => set('all_day')(e.target.checked)}
           />{' '}
-          All day
+          All Day
         </label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <Field label="Project" optional>
@@ -269,11 +269,11 @@ function EventModal({ initial, onClose }) {
             <TextInput
               value={f.location}
               onChange={set('location')}
-              placeholder="Site, studio or meeting link"
+              placeholder="Site, Studio or Meeting Link"
             />
           </Field>
         </div>
-        <Field label="People" optional hint="They'll see it on My calendar.">
+        <Field label="People" optional hint="They'll see it on my calendar.">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {users.map((usr) => {
               const on = f.attendees.includes(usr.email);
@@ -298,7 +298,7 @@ function EventModal({ initial, onClose }) {
             rows={3}
             value={f.description}
             onChange={set('description')}
-            placeholder="Agenda, things to bring…"
+            placeholder="Agenda, Things to bring…"
           />
         </Field>
       </form>
@@ -540,7 +540,7 @@ function CalendarWorkspace({ scope }) {
           { label: 'Calendar', to: '/calendar' },
           { label: mine ? 'My calendar' : 'Team calendar' },
         ]}
-        title={mine ? 'My calendar' : 'Team calendar'}
+        title={mine ? 'My Calendar' : 'Team Calendar'}
         subtitle={
           mine
             ? 'Your meetings and the tasks due on you.'
@@ -555,7 +555,7 @@ function CalendarWorkspace({ scope }) {
               onClick={() => setCreating({ date: new Date() })}
               data-testid="new-event"
             >
-              New event
+              New Event
             </Button>
           </>
         }
@@ -564,8 +564,8 @@ function CalendarWorkspace({ scope }) {
         value={scope}
         onChange={(v) => navigate(v === 'mine' ? '/calendar/mine' : '/calendar/team')}
         options={[
-          { value: 'team', label: 'Team calendar' },
-          { value: 'mine', label: 'My calendar' },
+          { value: 'team', label: 'Team Calendar' },
+          { value: 'mine', label: 'My Calendar' },
         ]}
       />
       <Toolbar>
@@ -640,7 +640,7 @@ function CalendarWorkspace({ scope }) {
         <Card>
           <EmptyState
             icon={CalendarDays}
-            title="Couldn't load the calendar"
+            title="Couldn't Load the Calendar"
             action={<Button onClick={refetch}>Retry</Button>}
           />
         </Card>
@@ -649,7 +649,7 @@ function CalendarWorkspace({ scope }) {
           {!items.length ? (
             <EmptyState
               icon={CalendarDays}
-              title="Nothing in the next 30 days"
+              title="Nothing in the Next 30 Days"
               text="Add a meeting or site visit to plan the month."
               action={
                 <Button

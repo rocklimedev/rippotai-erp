@@ -21,7 +21,7 @@ export const REKI_SECTIONS = [
       },
       {
         key: "accompanied_by",
-        label: "Accompanied By",
+        label: "Accompanied by",
         type: "accompanied-by",
       },
     ],
@@ -35,12 +35,12 @@ export const REKI_SECTIONS = [
     fields: [
       {
         key: "unit_floor_no",
-        label: "Unit / Floor No.",
+        label: "Unit / floor no.",
         type: "text",
       },
       {
         key: "carpet_area_sqft",
-        label: "Carpet Area (sq.ft.)",
+        label: "Carpet area (sq.ft.)",
         type: "number",
       },
       {
@@ -188,7 +188,7 @@ export const REKI_SECTIONS = [
   // 07. ROOM-WISE MEASUREMENTS
   // ============================================================
   {
-    title: "Room-wise Measurements",
+    title: "Room-Wise Measurements",
     type: "rooms",
     description:
       "Add all rooms and record their dimensions and existing conditions.",
@@ -230,7 +230,7 @@ export const REKI_SECTIONS = [
       },
       {
         key: "area",
-        label: "Area (square units)",
+        label: "Area (Square Units)",
         type: "number",
       },
       {
@@ -334,7 +334,7 @@ export const SITE_RECCE_FORM_SECTIONS = REKI_SECTIONS.filter(
   if (section.type === "rooms")
     return {
       ...section,
-      title: "Room-wise Measurements, Photos & Layouts",
+      title: "Room-Wise Measurements, Photos & Layouts",
       description:
         "Create each room with its measurements, site photos and layout references.",
     };

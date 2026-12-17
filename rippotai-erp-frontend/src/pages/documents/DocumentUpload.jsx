@@ -417,7 +417,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
           { label: "Documents", to: "/projects/documents/all" },
           { label: "Upload" },
         ]}
-        title={requestedName ? `Upload ${requestedName}` : "Upload document"}
+        title={requestedName ? `Upload ${requestedName}` : "Upload Document"}
         subtitle="Attach a file to a project checklist — PDF, Excel, images or any other file up to 500 MB."
       />}
 
@@ -430,7 +430,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
         )}
         <FormSection
           step={1}
-          title="Where it belongs"
+          title="Where It Belongs"
           description="Pick the project and the checklist item this file satisfies."
         >
           <Field label="Project" required full>
@@ -441,7 +441,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
               onChange={(event) => updateField("projectId", event.target.value)}
             >
               <option value="">
-                {projectsLoading ? "Loading projects…" : "Select project"}
+                {projectsLoading ? "Loading projects…" : "Select Project"}
               </option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -457,7 +457,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
           </Field>
 
           <Field
-            label="Document type"
+            label="Document Type"
             required
             full
             hint={
@@ -477,7 +477,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
                 value={selectedDocumentType?.name || documentTypeSearch}
                 placeholder={
                   loadingDocumentTypes
-                    ? "Loading document types…"
+                    ? "Loading Document types…"
                     : "e.g. Site measurement drawing"
                 }
                 role="combobox"
@@ -534,7 +534,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
                   ))}
                   {filteredTypes.length === 0 && (
                     <div className="pj-combo__opt pj-combo__opt-sub">
-                      No document types found
+                      No Document Types Found
                     </div>
                   )}
                 </div>
@@ -545,7 +545,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
 
         <FormSection
           step={2}
-          title="The file"
+          title="The File"
           description="Name it clearly so the team can find it later."
         >
           <Field label="Title" required full>
@@ -577,12 +577,12 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
                   className="pj-cell-title pj-truncate"
                   style={{ display: "block" }}
                 >
-                  {file ? file.name : "Choose a file to upload"}
+                  {file ? file.name : "Choose a File to Upload"}
                 </span>
                 <span className="pj-cell-sub" style={{ display: "block" }}>
                   {file
                     ? `${(file.size / (1024 * 1024)).toFixed(2)} MB — click to change`
-                    : "PDF, Excel, images or other files"}
+                    : "PDF, Excel, Images or Other Files"}
                 </span>
               </span>
               <span className="inos-btn inos-btn--secondary inos-btn--sm">
@@ -598,14 +598,14 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
             </label>
           </Field>
 
-          <Field label="Who can see it" full>
+          <Field label="Who Can See It" full>
             <ChoiceGroup
               name="Visibility"
               value={form.visibility}
               onChange={(value) => updateField("visibility", value)}
               options={[
-                { value: "internal", label: "Internal only", icon: Lock },
-                { value: "external", label: "Visible to client", icon: Eye },
+                { value: "internal", label: "Internal Only", icon: Lock },
+                { value: "external", label: "Visible to Client", icon: Eye },
               ]}
             />
           </Field>
@@ -648,7 +648,7 @@ export function DocumentUpload({ embedded = false, target, onCancel, onUploaded 
                 !file
               }
             >
-              {uploading ? "Uploading…" : "Upload document"}
+              {uploading ? "Uploading…" : "Upload Document"}
             </Button>
           </div>
         </div>

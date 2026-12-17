@@ -84,35 +84,35 @@ const KIND_ICON = {
 const DOCS = [
   {
     key: 'brief',
-    label: 'Client brief',
+    label: 'Client Brief',
     icon: FileText,
     view: (id) => `/crm/brief/${id}`,
     create: '/crm/forms/project-brief',
   },
   {
     key: 'recce',
-    label: 'Site recce',
+    label: 'Site Recce',
     icon: Camera,
     view: (id) => `/crm/recce/${id}`,
     create: '/crm/forms/site-reki',
   },
   {
     key: 'planOfAction',
-    label: 'Plan of action',
+    label: 'Plan of Action',
     icon: ClipboardList,
     view: (id) => `/crm/plan-of-action/${id}`,
     create: '/crm/forms/plan-of-action',
   },
   {
     key: 'scopeOfWork',
-    label: 'Scope of work',
+    label: 'Scope of Work',
     icon: ListChecks,
     view: (id) => `/crm/scope-of-work/${id}`,
     create: '/crm/forms/scope-of-work',
   },
   {
     key: 'proposal',
-    label: 'Business proposal',
+    label: 'Business Proposal',
     icon: Presentation,
     view: () => null,
     create: '/crm/forms/business-proposal',
@@ -125,7 +125,7 @@ function Stepper({ stage, onPick }) {
     <div
       className="crm-stepper"
       role="list"
-      aria-label="Pipeline stage"
+      aria-label="Pipeline Stage"
       data-testid="stage-stepper"
     >
       {PIPELINE_STEPS.map((s, i) => (
@@ -261,7 +261,7 @@ export default function DealDrawer({
   const remove = async () => {
     const confirmed = await appConfirm(
       `“${deal.title}” will be deleted with its notes, tasks and history. This can't be undone.`,
-      { title: 'Delete deal?', confirmLabel: 'Delete deal', tone: 'danger' },
+      { title: 'Delete deal?', confirmLabel: 'Delete Deal', tone: 'danger' },
     );
     if (!confirmed) return;
     try {
@@ -286,7 +286,7 @@ export default function DealDrawer({
       {isLoading || !deal ? (
         <div className="crm-drawer__body">
           {isError ? (
-            <EmptyState title="Couldn't load this deal" text="It may have been deleted." />
+            <EmptyState title="Couldn't Load This Deal" text="It may have been deleted." />
           ) : (
             <p className="inos-hint">Loading deal…</p>
           )}
@@ -322,7 +322,7 @@ export default function DealDrawer({
                   />
                 </div>
                 <div className="crm-drawer__sub">
-                  <span>{deal.clientName || deal.company || 'No client linked'}</span>
+                  <span>{deal.clientName || deal.company || 'No Client Linked'}</span>
                   {deal.contact && deal.contact !== deal.title && <span>· {deal.contact}</span>}
                   <span>· created {shortDate(deal.createdAt)}</span>
                 </div>
@@ -367,8 +367,8 @@ export default function DealDrawer({
                       variant="ghost"
                       size="sm"
                       icon={MoreHorizontal}
-                      aria-label="More actions"
-                      title="More actions"
+                      aria-label="More Actions"
+                      title="More Actions"
                       data-testid="drawer-more"
                     />
                   </DropdownMenuTrigger>
@@ -397,12 +397,12 @@ export default function DealDrawer({
                     value={deal.amount ?? ''}
                     display={formatINR(deal.amount)}
                     type="money"
-                    placeholder="Add value"
+                    placeholder="Add Value"
                     parse={(v) => {
                       if (v === '' || v == null) return null;
                       const n = parseRupees(v);
                       if (Number.isNaN(n)) {
-                        toast.error('Use a number, e.g. 45 L or 1.2 Cr.');
+                        toast.error('Use a number, e.g. 45 L or 1.2 cr.');
                         return undefined;
                       }
                       return n;
@@ -413,7 +413,7 @@ export default function DealDrawer({
                 </b>
               </div>
               <div className="crm-keyfact">
-                <span>Expected close</span>
+                <span>Expected Close</span>
                 <b
                   style={{
                     fontSize: 15,
@@ -427,7 +427,7 @@ export default function DealDrawer({
                     value={deal.expectedClose || ''}
                     display={shortDate(deal.expectedClose)}
                     type="date"
-                    placeholder="Set date"
+                    placeholder="Set Date"
                     onSave={(v) => save({ expectedClose: v || null })}
                   />
                 </b>
@@ -454,7 +454,7 @@ export default function DealDrawer({
                 </b>
               </div>
               <div className="crm-keyfact">
-                <span>In stage</span>
+                <span>In Stage</span>
                 <b style={{ fontSize: 15 }}>{deal.daysInStage} days</b>
               </div>
             </div>
@@ -462,7 +462,7 @@ export default function DealDrawer({
             <Stepper stage={deal.stage} onPick={(stage) => onMove(deal, stage)} />
             {deal.stage === 'lost' && (
               <div className="crm-closed-banner crm-closed-banner--lost">
-                <XCircle size={16} /> Closed lost{deal.lostReason ? ` — ${deal.lostReason}` : ''}
+                <XCircle size={16} /> Closed Lost{deal.lostReason ? ` — ${deal.lostReason}` : ''}
                 <Button size="sm" variant="secondary" onClick={() => onMove(deal, 'qual')}>
                   Reopen
                 </Button>
@@ -508,7 +508,7 @@ export default function DealDrawer({
                         data-testid="note-input"
                       />
                       <div className="crm-composer__foot">
-                        <span className="crm-hint-inline">Ctrl + Enter to save</span>
+                        <span className="crm-hint-inline">Ctrl + Enter to Save</span>
                         <Button
                           variant="primary"
                           size="sm"
@@ -517,7 +517,7 @@ export default function DealDrawer({
                           disabled={!note.trim()}
                           data-testid="note-save"
                         >
-                          Add note
+                          Add Note
                         </Button>
                       </div>
                     </div>
@@ -587,7 +587,7 @@ export default function DealDrawer({
                           variant="ghost"
                           size="sm"
                           icon={Trash2}
-                          aria-label="Delete task"
+                          aria-label="Delete Task"
                           onClick={() => deleteTask({ id: dealId, taskId: t.id })}
                         />
                       </div>
@@ -610,7 +610,7 @@ export default function DealDrawer({
                         value={taskDue}
                         min={todayISO()}
                         onChange={(e) => setTaskDue(e.target.value)}
-                        aria-label="Due date"
+                        aria-label="Due Date"
                       />
                       <Button
                         type="submit"
@@ -642,13 +642,13 @@ export default function DealDrawer({
                             onClick={createProjectFromDeal}
                             loading={creatingProject}
                           >
-                            Create project from deal
+                            Create Project from Deal
                           </Button>
                           <SelectInput
                             className="crm-select-sm"
                             value={linkProject}
                             onChange={(e) => setLinkProject(e.target.value)}
-                            placeholder="Link existing project…"
+                            placeholder="Link Existing project…"
                             style={{ maxWidth: 260 }}
                           >
                             {(Array.isArray(projects) ? projects : projects?.data || []).map(
@@ -699,7 +699,7 @@ export default function DealDrawer({
                                 <div className="crm-doc__sub">
                                   {info.count
                                     ? `${info.count} on file · latest ${shortDate(info.latest?.createdAt)}${info.latest?.status ? ` · ${info.latest.status}` : ''}`
-                                    : 'Not started'}
+                                    : 'Not Started'}
                                 </div>
                               </div>
                               <div className="crm-doc__actions">
@@ -740,7 +740,7 @@ export default function DealDrawer({
                         display={deal.clientName}
                         type="select"
                         options={clientOptions}
-                        placeholder="Link client"
+                        placeholder="Link Client"
                         onSave={(v) => save({ clientId: v || null })}
                       />
                     </Fact>
@@ -753,21 +753,21 @@ export default function DealDrawer({
                     <Fact label={<Phone size={13} />}>
                       <EditableField
                         value={deal.phone || ''}
-                        placeholder="Add phone"
+                        placeholder="Add Phone"
                         onSave={(v) => save({ phone: v })}
                       />
                     </Fact>
                     <Fact label={<Mail size={13} />}>
                       <EditableField
                         value={deal.email || ''}
-                        placeholder="Add email"
+                        placeholder="Add Email"
                         onSave={(v) => save({ email: v })}
                       />
                     </Fact>
                     <Fact label={<MapPin size={13} />}>
                       <EditableField
                         value={deal.location || ''}
-                        placeholder="Add location"
+                        placeholder="Add Location"
                         onSave={(v) => save({ location: v })}
                       />
                     </Fact>
@@ -791,11 +791,11 @@ export default function DealDrawer({
                           onClick={() => navigate(`/projects/${deal.projectId}`)}
                           data-testid="deal-project-link"
                         >
-                          {deal.projectName || deal.project?.name || 'Open project'}
+                          {deal.projectName || deal.project?.name || 'Open Project'}
                           {deal.projectStatus === 'lead' ? ' · lead' : ''}
                         </button>
                       ) : (
-                        <span className="muted">Not linked yet</span>
+                        <span className="muted">Not Linked Yet</span>
                       )}
                     </Fact>
                   </div>
@@ -831,7 +831,7 @@ export default function DealDrawer({
                     </div>
                   )}
                 </Card>
-                <Card title="Deal details" headerPlain>
+                <Card title="Deal Details" headerPlain>
                   <div className="crm-facts">
                     <Fact label="Stage">
                       <EditableField
@@ -850,7 +850,7 @@ export default function DealDrawer({
                         onSave={(v) => save({ source: v })}
                       />
                     </Fact>
-                    {deal.referralName && <Fact label="Referral name">{deal.referralName}</Fact>}
+                    {deal.referralName && <Fact label="Referral Name">{deal.referralName}</Fact>}
                     <Fact label="Type">
                       <EditableField
                         value={deal.type || ''}

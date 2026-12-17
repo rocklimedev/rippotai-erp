@@ -41,7 +41,7 @@ export function TempMarker({ tag, onChange, compact }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" className="crm-tempmark crm-tempmark--compact" aria-label={`Change lead temperature${tag ? `, currently ${tag}` : ''}`}>
-              {tag ? <TempBadge tag={tag} /> : 'Set temperature'}
+              {tag ? <TempBadge tag={tag} /> : 'Set Temperature'}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -50,7 +50,7 @@ export function TempMarker({ tag, onChange, compact }) {
                 {label}{tag === value ? ' (current)' : ''}
               </DropdownMenuItem>
             ))}
-            {tag && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => onChange(null)}>Clear temperature</DropdownMenuItem></>}
+            {tag && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => onChange(null)}>Clear Temperature</DropdownMenuItem></>}
           </DropdownMenuContent>
         </DropdownMenu>
       </span>
@@ -60,7 +60,7 @@ export function TempMarker({ tag, onChange, compact }) {
     <span
       className="crm-tempmark"
       role="radiogroup"
-      aria-label="Lead temperature"
+      aria-label="Lead Temperature"
       onPointerDown={stop}
       onMouseDown={stop}
       onKeyDown={stop}
@@ -88,7 +88,7 @@ export function TempMarker({ tag, onChange, compact }) {
           type="button"
           className="crm-tempmark__clear"
           aria-label={`Clear ${tag} temperature`}
-          title="Clear temperature"
+          title="Clear Temperature"
           data-testid="temp-clear"
           onClick={() => onChange(null)}
         >

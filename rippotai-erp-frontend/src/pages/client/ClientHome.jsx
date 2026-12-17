@@ -63,7 +63,7 @@ export default function ClientHome() {
 
         {data.projects.length > 0 && (
           <div className="mt-6">
-            <div className="text-[12px] font-bold uppercase tracking-wider text-[#B5C4B6] mb-2">
+            <div className="text-[12px] font-bold normal-case tracking-wider text-[#B5C4B6] mb-2">
               Your Projects
             </div>
             <div className="grid md:grid-cols-2 gap-3">
@@ -97,7 +97,7 @@ export default function ClientHome() {
 
         {data.magic_links.length > 0 && (
           <div className="mt-8">
-            <div className="text-[12px] font-bold uppercase tracking-wider text-[#B5C4B6] mb-2">
+            <div className="text-[12px] font-bold normal-case tracking-wider text-[#B5C4B6] mb-2">
               Pending Actions & Views
             </div>
             <div className="grid md:grid-cols-2 gap-3">
@@ -109,7 +109,7 @@ export default function ClientHome() {
                   data-testid={`client-link-${l.id}`}
                 >
                   <div>
-                    <div className="text-[13px] font-bold text-[#333333] capitalize">
+                    <div className="text-[13px] font-bold text-[#333333] normal-case">
                       {l.purpose.replace(/_/g, " ")}
                     </div>
                     <div className="text-[11.5px] text-[#6B7B7C]">

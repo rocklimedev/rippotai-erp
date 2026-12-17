@@ -58,7 +58,7 @@ export default function MockupDetailPage() {
   if (error || !mockup) {
     return (
       <div className="bg-page min-h-full p-6">
-        <PageHeader title="Mockup not found" backTo="/site-ops/mockups" />
+        <PageHeader title="Mockup Not Found" backTo="/site-ops/mockups" />
       </div>
     );
   }
@@ -78,7 +78,7 @@ export default function MockupDetailPage() {
           <StatusBadge status={mockup.status} />
           <dl className="grid gap-3 text-sm">
             <div>
-              <dt className="text-[var(--muted)]">Finish type</dt>
+              <dt className="text-[var(--muted)]">Finish Type</dt>
               <dd className="font-medium text-[var(--ink-green)]">{mockup.finishType || '—'}</dd>
             </div>
             <div>
@@ -99,7 +99,7 @@ export default function MockupDetailPage() {
             )}
             {mockup.reviewNotes && (
               <div>
-                <dt className="text-[var(--muted)]">Review notes</dt>
+                <dt className="text-[var(--muted)]">Review Notes</dt>
                 <dd className="text-[var(--ink-green)] whitespace-pre-wrap mt-1">
                   {mockup.reviewNotes}
                   {mockup.reviewedBy && (
@@ -148,7 +148,7 @@ export default function MockupDetailPage() {
               />
             </div>
             <Button className="bc-btn-primary" onClick={handleReview} disabled={reviewing}>
-              {reviewing ? 'Submitting…' : 'Submit review'}
+              {reviewing ? 'Submitting…' : 'Submit Review'}
             </Button>
           </div>
         )}

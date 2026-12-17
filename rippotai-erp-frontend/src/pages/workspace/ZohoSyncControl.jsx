@@ -18,9 +18,9 @@ import ReminderSyncPanel from './ReminderSyncPanel';
 
 const STATES = {
   synced: { label: 'Synced to Zoho', tone: 'ok' },
-  pending: { label: 'Zoho sync pending', tone: 'warn' },
-  failed: { label: 'Zoho sync failed', tone: 'bad' },
-  uncertain: { label: 'Zoho sync needs review', tone: 'warn' },
+  pending: { label: 'Zoho Sync Pending', tone: 'warn' },
+  failed: { label: 'Zoho Sync Failed', tone: 'bad' },
+  uncertain: { label: 'Zoho Sync Needs Review', tone: 'warn' },
 };
 
 export function ZohoSyncBadge({ kind, entityId }) {
@@ -107,7 +107,7 @@ export default function ZohoSyncControl({ kind, entityId }) {
             }
           }}
         >
-          Sync this item
+          Sync This Item
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>

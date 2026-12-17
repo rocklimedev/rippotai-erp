@@ -34,7 +34,7 @@ export function BoqTemplatesList() {
     <div className="space-y-6" data-testid="boq-templates-page">
       <div className="flex items-end justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5">
+          <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5">
             BOQ · Management
           </div>
           <h1 className="text-[34px] font-bold text-[#333333]">BOQ Templates</h1>
@@ -55,12 +55,12 @@ export function BoqTemplatesList() {
       <div className="bc-card overflow-hidden" data-testid="templates-table">
         <table className="w-full text-left">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
               <th className="px-4 py-3 font-semibold">Name</th>
               <th className="px-3 py-3 font-semibold">Tier</th>
               <th className="px-3 py-3 font-semibold text-right">Categories</th>
               <th className="px-3 py-3 font-semibold text-right">Items</th>
-              <th className="px-3 py-3 font-semibold text-right">Total value</th>
+              <th className="px-3 py-3 font-semibold text-right">Total Value</th>
               <th className="px-3 py-3 font-semibold">Updated</th>
               <th className="px-3 py-3 font-semibold w-32">Actions</th>
             </tr>

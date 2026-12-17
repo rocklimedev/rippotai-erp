@@ -39,7 +39,7 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
         className="w-full sm:max-w-[520px] bg-white overflow-y-auto"
       >
         <SheetHeader>
-          <SheetTitle className="text-[11px] uppercase tracking-widest text-[#B5C4B6] font-normal">
+          <SheetTitle className="text-[11px] normal-case tracking-widest text-[#B5C4B6] font-normal">
             Item Detail
           </SheetTitle>
           <div className="text-[16px] font-bold text-[#333333]">
@@ -48,7 +48,7 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
         </SheetHeader>
         <div className="mt-4 space-y-4 text-[13px]">
           <div>
-            <label className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
+            <label className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">
               Calc Formula
             </label>
             <select
@@ -60,11 +60,11 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
               }
             >
               <option value="Manual">Manual</option>
-              <option value="LxW">Length × Width</option>
-              <option value="LxWxH">Length × Width × Height</option>
-              <option value="LxWxD">Length × Width × Depth</option>
-              <option value="CountxStd">Count × Standard Qty</option>
-              <option value="Running">Running Length</option>
+              <option value="LxW">Length × width</option>
+              <option value="LxWxH">Length × width × height</option>
+              <option value="LxWxD">Length × width × depth</option>
+              <option value="CountxStd">Count × standard qty</option>
+              <option value="Running">Running length</option>
               <option value="Lump">Lump</option>
             </select>
           </div>
@@ -81,7 +81,7 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
               "wastage_pct",
             ].map((k) => (
               <div key={k}>
-                <label className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+                <label className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                   {k.replace("_", " ")}
                 </label>
                 <input
@@ -100,16 +100,16 @@ export function ItemDetailDrawer({ open, onClose, item, disabled, onPatch }) {
             ))}
           </div>
           <div className="p-3 rounded-lg bg-[#EAEEF0] border border-[#B5C4B6] text-[12px] text-[#6B7B7C]">
-            <span className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] mr-2">
+            <span className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] mr-2">
               Preview
             </span>
             {previewQty()}
           </div>
           <div>
-            <label className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
+            <label className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">
               Internal Notes
             </label>
-            <RichTextEditor key={item.id} value={notes} onChange={setNotes} disabled={disabled} label="Item notes" />
+            <RichTextEditor key={item.id} value={notes} onChange={setNotes} disabled={disabled} label="Item Notes" />
           </div>
           {!disabled && (
             <button

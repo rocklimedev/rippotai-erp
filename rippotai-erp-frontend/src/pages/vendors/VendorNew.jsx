@@ -219,11 +219,11 @@ export default function VendorNew() {
             { label: "Vendors", to: "/procurement/vendors/directory" },
             { label: isEdit ? "Edit" : "New" },
           ]}
-          title={isEdit ? `Edit ${form.company_name || form.name || "vendor"}` : "New vendor"}
+          title={isEdit ? `Edit ${form.company_name || form.name || "vendor"}` : "New Vendor"}
           subtitle="Name and contact number are all you need — the rest can be filled in any time."
           actions={
             <Button variant="ghost" icon={ArrowLeft} onClick={() => nav(backTarget)}>
-              {isEdit ? "Back to vendor" : "Back to vendors"}
+              {isEdit ? "Back to Vendor" : "Back to Vendors"}
             </Button>
           }
         />
@@ -235,7 +235,7 @@ export default function VendorNew() {
             submit();
           }}
         >
-          <DocSection step={1} title="Who they are" description="The person you deal with and their company.">
+          <DocSection step={1} title="Who They are" description="The person you deal with and their company.">
             <Grid cols={2}>
               <Field label="Name" required error={errors.name} htmlFor="w-name">
                 <TextInput
@@ -247,12 +247,12 @@ export default function VendorNew() {
                   data-testid="w-name"
                 />
               </Field>
-              <Field label="Company name" optional htmlFor="w-company">
+              <Field label="Company Name" optional htmlFor="w-company">
                 <TextInput
                   id="w-company"
                   value={form.company_name}
                   onChange={(e) => set("company_name", e.target.value)}
-                  placeholder="e.g. Shree Tiles & Co."
+                  placeholder="e.g. Shree tiles & co."
                   data-testid="w-company"
                 />
               </Field>
@@ -261,21 +261,21 @@ export default function VendorNew() {
                   id="w-position"
                   value={form.position}
                   onChange={(e) => set("position", e.target.value)}
-                  placeholder="e.g. Proprietor, Sales manager"
+                  placeholder="e.g. Proprietor, sales manager"
                   data-testid="w-position"
                 />
               </Field>
             </Grid>
           </DocSection>
 
-          <DocSection step={2} title="What they supply" description="Used to filter vendors when raising orders.">
+          <DocSection step={2} title="What They Supply" description="Used to filter vendors when raising orders.">
             <Grid cols={2}>
-              <Field label="Vendor category" htmlFor="w-cat">
+              <Field label="Vendor Category" htmlFor="w-cat">
                 <SelectInput
                   id="w-cat"
                   value={form.vendor_category_id}
                   onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Select category"
+                  placeholder="Select Category"
                   data-testid="w-vendor-category"
                 >
                   {categories.map((c) => (
@@ -286,7 +286,7 @@ export default function VendorNew() {
                 </SelectInput>
               </Field>
               <Field
-                label="Business type"
+                label="Business Type"
                 htmlFor="w-bt"
                 hint={form.vendor_category_id ? "Missing one? Add it with the + button." : "Pick a category first."}
               >
@@ -297,7 +297,7 @@ export default function VendorNew() {
                       value={form.business_type_id}
                       onChange={(e) => set("business_type_id", e.target.value)}
                       disabled={!form.vendor_category_id}
-                      placeholder={form.vendor_category_id ? "Select business type" : "Select a category first"}
+                      placeholder={form.vendor_category_id ? "Select Business Type" : "Select a Category First"}
                       data-testid="w-business-type"
                     >
                       {businessTypes.map((b) => (
@@ -312,8 +312,8 @@ export default function VendorNew() {
                     icon={Plus}
                     onClick={openBusinessTypeModal}
                     disabled={!form.vendor_category_id}
-                    aria-label="Add business type"
-                    title="Add business type"
+                    aria-label="Add Business Type"
+                    title="Add Business Type"
                     data-testid="w-business-type-add"
                   />
                 </div>
@@ -323,7 +323,7 @@ export default function VendorNew() {
 
           <DocSection step={3} title="Contact" description="How your team reaches them.">
             <Grid cols={2}>
-              <Field label="Contact number" required error={errors.contact_number} htmlFor="w-phone">
+              <Field label="Contact Number" required error={errors.contact_number} htmlFor="w-phone">
                 <TextInput
                   id="w-phone"
                   type="tel"
@@ -334,13 +334,13 @@ export default function VendorNew() {
                   data-testid="w-contact-number"
                 />
               </Field>
-              <Field label="Alternate contact" optional htmlFor="w-alt">
+              <Field label="Alternate Contact" optional htmlFor="w-alt">
                 <TextInput
                   id="w-alt"
                   type="tel"
                   value={form.alternate_contact}
                   onChange={(e) => set("alternate_contact", e.target.value)}
-                  placeholder="Another number or email"
+                  placeholder="Another Number or Email"
                   data-testid="w-alt-contact"
                 />
               </Field>
@@ -350,7 +350,7 @@ export default function VendorNew() {
                   rows={2}
                   value={form.address}
                   onChange={(e) => set("address", e.target.value)}
-                  placeholder="Shop / warehouse address"
+                  placeholder="Shop / Warehouse Address"
                   data-testid="w-address"
                 />
               </Field>
@@ -375,7 +375,7 @@ export default function VendorNew() {
                 Cancel
               </Button>
               <Button variant="primary" type="submit" iconRight={CheckCircle2} disabled={activating} data-testid="form-submit">
-                Save vendor
+                Save Vendor
               </Button>
             </div>
           </div>
@@ -383,7 +383,7 @@ export default function VendorNew() {
 
         {isBusinessTypeModalOpen && (
           <Modal
-            title="New business type"
+            title="New Business Type"
             subtitle={categoryName ? `Under ${categoryName}` : undefined}
             onClose={closeBusinessTypeModal}
             testId="business-type-modal"

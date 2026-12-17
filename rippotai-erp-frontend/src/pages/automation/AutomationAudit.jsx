@@ -27,17 +27,17 @@ export default function AutomationAudit() {
 
   return (
     <Page>
-      <PageHeader crumbs={autoCrumbs({ label: "Audit trail" })} title="Audit trail" subtitle="Every change to rules and escalations, and every manual run." />
+      <PageHeader crumbs={autoCrumbs({ label: "Audit Trail" })} title="Audit Trail" subtitle="Every change to rules and escalations, and every manual run." />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search person, rule or change" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Person, Rule or Change" />
       </Toolbar>
       <Card flush title={`${shown.length} ${shown.length === 1 ? "entry" : "entries"}`}>
         {isError ? (
-          <EmptyState icon={History} title="Couldn't load the audit trail" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={History} title="Couldn't Load the Audit Trail" action={<Button onClick={refetch}>Retry</Button>} />
         ) : isLoading ? (
           <div style={{ padding: 24, color: "var(--text-3)" }}>Loading…</div>
         ) : !shown.length ? (
-          <EmptyState icon={History} title="Nothing recorded yet" />
+          <EmptyState icon={History} title="Nothing Recorded Yet" />
         ) : (
           <div className="inos-table-wrap">
             <table className="inos-table">
@@ -45,7 +45,7 @@ export default function AutomationAudit() {
                 <tr>
                   <th>Who</th>
                   <th>What</th>
-                  <th>Rule / item</th>
+                  <th>Rule / Item</th>
                   <th>Details</th>
                   <th>When</th>
                 </tr>

@@ -134,7 +134,7 @@ export default function BoqNew() {
           { label: 'BOQs', to: '/ledger/boq/all' },
           { label: 'New' },
         ]}
-        title="New bill of quantities"
+        title="New Bill of Quantities"
         subtitle={
           <>
             Pick the project, optionally start from a template, then continue in the BOQ editor.
@@ -167,7 +167,7 @@ export default function BoqNew() {
                     required
                   >
                     <option value="">
-                      {projectsLoading ? 'Loading projects…' : 'Select project'}
+                      {projectsLoading ? 'Loading projects…' : 'Select Project'}
                     </option>
                     {projects.map((project) => (
                       <option key={project.id} value={project.id}>
@@ -182,7 +182,7 @@ export default function BoqNew() {
                   icon={Plus}
                   onClick={() => setShowNewProjectModal(true)}
                 >
-                  New project
+                  New Project
                 </Button>
               </div>
             </Field>
@@ -196,7 +196,7 @@ export default function BoqNew() {
         >
           <Grid cols={2}>
             <Field
-              label="BOQ title"
+              label="BOQ Title"
               optional
               htmlFor="boq-title"
               hint="Leave blank to name it after the project."
@@ -246,7 +246,7 @@ export default function BoqNew() {
               'Creating…'
             ) : (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                Create & open editor <ArrowRight size={16} aria-hidden />
+                Create & Open Editor <ArrowRight size={16} aria-hidden />
               </span>
             )
           }

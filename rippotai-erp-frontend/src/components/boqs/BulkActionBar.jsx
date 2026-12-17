@@ -46,7 +46,7 @@ export function BulkActionBar({
         className="h-8 px-3 rounded-lg text-[12px] font-semibold text-[#6B7B7C] hover:text-[#333333] hover:bg-[#EAEEF0]"
         data-testid="bulk-deselect-all"
       >
-        Deselect all
+        Deselect All
       </button>
       <button
         onClick={onDeselectAll}

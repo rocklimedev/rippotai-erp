@@ -28,6 +28,41 @@
 .dl-action-reserved {
   visibility: hidden;
 }
+.dl-filter-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+.dl-filter-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text-2);
+  background: var(--surface);
+  cursor: pointer;
+}
+.dl-filter-actions button:hover {
+  background: var(--surface-2);
+}
+.dl-filter-actions button[aria-expanded="true"],
+.dl-filter-actions button[aria-pressed="true"],
+.dl-filter-actions button:has(span) {
+  background: var(--brand-50);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.dl-filter-actions span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.drawing-advanced-filters[id] .drawing-advanced-filters__fields {
+  margin-top: 0;
+}
 .dl-archived {
   display: inline-flex;
   align-items: center;
@@ -324,7 +359,7 @@
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-3);
   margin-bottom: 8px;
 }
@@ -649,7 +684,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-3);
 }
 .rv-fields dd {
@@ -697,7 +732,7 @@
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-3);
   background: var(--surface-2);
   padding: 7px 10px;

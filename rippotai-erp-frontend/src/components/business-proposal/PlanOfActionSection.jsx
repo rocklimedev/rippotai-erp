@@ -182,7 +182,7 @@ export default function PlanOfActionSection({ data, onChange }) {
             <h3 className="text-base font-semibold">Plan of Action</h3>
 
             <p className="text-sm text-muted-foreground">
-              No Plan of Action has been created for this project.
+              No plan of action has been created for this project.
             </p>
           </div>
         </CardHeader>
@@ -292,7 +292,7 @@ export default function PlanOfActionSection({ data, onChange }) {
             {data.totalPhases ?? phases.length} execution phase
             {Number(data.totalPhases ?? phases.length) === 1 ? '' : 's'}
             {' · '}
-            {data.overallProgramme || 'Duration not specified'}
+            {data.overallProgramme || 'Duration Not Specified'}
           </p>
         </div>
       </CardHeader>
@@ -302,7 +302,7 @@ export default function PlanOfActionSection({ data, onChange }) {
             EXECUTION DESCRIPTION
         ====================================================== */}
 
-        <FormField label="Execution description">
+        <FormField label="Execution Description">
           <Textarea
             rows={4}
             value={data.note ?? ''}
@@ -321,7 +321,7 @@ export default function PlanOfActionSection({ data, onChange }) {
         ====================================================== */}
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <FormField label="Overall programme">
+          <FormField label="Overall Programme">
             <Input
               value={data.overallProgramme ?? ''}
               onChange={(event) =>
@@ -329,11 +329,11 @@ export default function PlanOfActionSection({ data, onChange }) {
                   overallProgramme: event.target.value,
                 })
               }
-              placeholder="Backend duration label"
+              placeholder="Backend Duration Label"
             />
           </FormField>
 
-          <FormField label="Minimum duration">
+          <FormField label="Minimum Duration">
             <Input
               type="number"
               value={data.totalDurationMinDays ?? ''}
@@ -347,7 +347,7 @@ export default function PlanOfActionSection({ data, onChange }) {
             />
           </FormField>
 
-          <FormField label="Maximum duration">
+          <FormField label="Maximum Duration">
             <Input
               type="number"
               value={data.totalDurationMaxDays ?? ''}
@@ -369,12 +369,12 @@ export default function PlanOfActionSection({ data, onChange }) {
         <div className="mt-6">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold normal-case tracking-wider text-muted-foreground">
                 Execution phases
               </p>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                Phases below are loaded directly from the project Plan of Action.
+                Phases below are loaded directly from the project plan of action.
               </p>
             </div>
 
@@ -390,7 +390,7 @@ export default function PlanOfActionSection({ data, onChange }) {
               <p className="mt-2 text-sm font-medium">No phases found</p>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                The backend Plan of Action does not currently contain any phases.
+                The backend plan of action does not currently contain any phases.
               </p>
             </div>
           ) : (
@@ -419,7 +419,7 @@ export default function PlanOfActionSection({ data, onChange }) {
                     <Input
                       value={phase.name ?? ''}
                       onChange={(event) => updatePhase(index, 'name', event.target.value)}
-                      placeholder="Phase name"
+                      placeholder="Phase Name"
                       aria-label={`Phase ${index + 1} name`}
                     />
 
@@ -439,7 +439,7 @@ export default function PlanOfActionSection({ data, onChange }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => removePhase(index)}
-                      title="Remove phase"
+                      title="Remove Phase"
                       aria-label={`Remove phase ${index + 1}`}
                       className="shrink-0 text-muted-foreground hover:bg-muted hover:text-destructive"
                     >
@@ -455,7 +455,7 @@ export default function PlanOfActionSection({ data, onChange }) {
                     rows={3}
                     value={phase.detail ?? ''}
                     onChange={(event) => updatePhase(index, 'detail', event.target.value)}
-                    placeholder="Phase description"
+                    placeholder="Phase Description"
                     className="mb-2 resize-y"
                   />
 
@@ -466,7 +466,7 @@ export default function PlanOfActionSection({ data, onChange }) {
                   <Input
                     value={phase.parallel ?? ''}
                     onChange={(event) => updatePhase(index, 'parallel', event.target.value)}
-                    placeholder="Parallel work note"
+                    placeholder="Parallel Work Note"
                   />
 
                   {/* ==================================================
@@ -514,7 +514,7 @@ export default function PlanOfActionSection({ data, onChange }) {
             className="mt-3 px-2 text-sm font-semibold"
           >
             <Plus className="mr-1.5 h-4 w-4" />
-            Add phase
+            Add Phase
           </Button>
         </div>
 
@@ -524,8 +524,8 @@ export default function PlanOfActionSection({ data, onChange }) {
 
         {data.termsContentSnapshot && (
           <div className="mt-6 border-t pt-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Terms & Conditions
+            <p className="mb-2 text-xs font-semibold normal-case tracking-wider text-muted-foreground">
+              Terms & conditions
             </p>
 
             <TermsFullDisplay htmlContent={data.termsContentSnapshot} />
@@ -542,7 +542,7 @@ export default function PlanOfActionSection({ data, onChange }) {
           </span>
 
           <span className="rounded-full border px-2.5 py-1 font-medium">
-            Version: {data.version ?? 1}
+            Revision: {data.version ?? 1}
           </span>
 
           {data.publishedAt && (

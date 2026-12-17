@@ -20,7 +20,7 @@ export function drawingAlerts(folders) {
     }
   }
   return [
-    { label: 'Not started', items: missing },
-    { label: 'Pending approval', items: pending },
+    { label: 'Not Started', items: missing },
+    { label: 'Pending Approval', items: pending },
   ].filter(({ items }) => items.length);
 }

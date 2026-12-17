@@ -102,23 +102,23 @@ export default function ProjectAccessTab({ project, refresh }) {
       {error && <p className="inos-error mx-4 my-3" role="alert">{error}</p>}
       {roleAssignments.length > 0 && (
         <section className="border-b border-[var(--line)] p-4" aria-labelledby="project-role-assignments">
-          <h3 id="project-role-assignments" className="inos-section-title">Assigned project roles</h3>
+          <h3 id="project-role-assignments" className="inos-section-title">Assigned Project Roles</h3>
           <ul className="mt-2 grid gap-2">
             {roleAssignments.map((member) => (
               <li key={member.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <strong>{member.user?.name || member.user?.email || 'Staff member'}</strong>
+                  <strong>{member.user?.name || member.user?.email || 'Staff Member'}</strong>
                   {' · '}{member.role_label}{member.is_primary && roleKey(member.role_label) === 'projectlead' ? ' · Primary' : ''}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {roleKey(member.role_label) === 'projectlead' && !member.is_primary && (
                     <Button size="sm" disabled={savingRole || !!savingUser} onClick={() => saveRole(updateMember, { teamMemberId: member.id, is_primary: true })}>
-                      Make primary
+                      Make Primary
                     </Button>
                   )}
                   {canRemove && (
                     <Button size="sm" variant="ghost" disabled={savingRole || !!savingUser} onClick={() => saveRole(removeMember, { teamMemberId: member.id })}>
-                      Remove role
+                      Remove Role
                     </Button>
                   )}
                 </div>
@@ -134,15 +134,15 @@ export default function ProjectAccessTab({ project, refresh }) {
       ) : loading ? (
         <p className="pj-muted m-4" role="status">Loading project access…</p>
       ) : !staff.length ? (
-        <EmptyState icon={Users} title="No eligible staff members" />
+        <EmptyState icon={Users} title="No Eligible Staff Members" />
       ) : (
         <div className="inos-table-wrap inos-table-wrap--stacked">
-          <table className="inos-table inos-table--stacked" role="table" aria-label="Project access">
+          <table className="inos-table inos-table--stacked" role="table" aria-label="Project Access">
             <thead>
               <tr>
-                <th scope="col">Staff member</th>
-                <th scope="col">Project role</th>
-                <th scope="col">Access status</th>
+                <th scope="col">Staff Member</th>
+                <th scope="col">Project Role</th>
+                <th scope="col">Access Status</th>
                 <th scope="col" className="actions">Action</th>
               </tr>
             </thead>
@@ -188,7 +188,7 @@ export default function ProjectAccessTab({ project, refresh }) {
                     </td>
                     <td className="actions inos-table__actions">
                       {isProjectLead ? (
-                        <span className="pj-muted text-xs">Required by project role</span>
+                        <span className="pj-muted text-xs">Required by Project Role</span>
                       ) : (
                         <Button
                           className="min-h-11 sm:min-h-8"

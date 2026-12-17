@@ -106,7 +106,7 @@ export default function AdminOverview() {
 
   const groups = [
     {
-      title: 'People & access',
+      title: 'People & Access',
       desc: 'Who can sign in, and what they can see.',
       cards: [
         {
@@ -121,7 +121,7 @@ export default function AdminOverview() {
           to: '/console/roles-permissions',
           icon: ShieldCheck,
           tone: 'lilac',
-          title: 'Roles & permissions',
+          title: 'Roles & Permissions',
           desc: 'Decide which apps and actions each role gets.',
           count: n(roles),
           unit: n(roles) === 1 ? 'role' : 'roles',
@@ -138,14 +138,14 @@ export default function AdminOverview() {
       ],
     },
     {
-      title: 'Project setup',
+      title: 'Project Setup',
       desc: 'The building blocks every new project starts from.',
       cards: [
         {
           to: '/console/project-phases',
           icon: Layers3,
           tone: 'ok',
-          title: 'Project phases',
+          title: 'Project Phases',
           desc: 'Stages a project moves through, brief to handover.',
           count: n(phases),
           unit: n(phases) === 1 ? 'phase' : 'phases',
@@ -154,21 +154,21 @@ export default function AdminOverview() {
           to: '/console/document-types',
           icon: FileText,
           tone: 'peach',
-          title: 'Document types',
+          title: 'Document Types',
           desc: 'Documents and drawings each phase should produce.',
           count: docCount,
           unit: 'types',
           status:
             docCount === 0 ? (
               <Pill tone="warn" size="sm">
-                Needs setup
+                Needs Setup
               </Pill>
             ) : null,
         },
         {
           to: '/console/project-structure',
           icon: Network,
-          title: 'Project structure',
+          title: 'Project Structure',
           desc: 'See phases and their documents as one tree.',
         },
         {
@@ -180,28 +180,28 @@ export default function AdminOverview() {
       ],
     },
     {
-      title: 'Documents & compliance',
+      title: 'Documents & Compliance',
       desc: 'What goes on paper, and the record of who changed what.',
       cards: [
         {
           to: '/console/company-profile',
           icon: Building2,
           tone: 'brand',
-          title: 'Company profile',
+          title: 'Company Profile',
           desc: 'Letterhead, GSTIN, PAN and bank details on PDFs.',
         },
         {
           to: '/console/terms-and-conditions',
           icon: ScrollText,
           tone: 'info',
-          title: 'Terms & conditions',
+          title: 'Terms & Conditions',
           desc: 'Reusable terms for BOQs, estimates and clients.',
           count: termsCount,
           unit: termsCount === 1 ? 'template' : 'templates',
           status:
             termsCount === 0 ? (
               <Pill tone="warn" size="sm">
-                Needs setup
+                Needs Setup
               </Pill>
             ) : null,
         },
@@ -250,14 +250,14 @@ export default function AdminOverview() {
           onClick={() => nav('/console/clients')}
         />
         <StatTile
-          label="Project phases"
+          label="Project Phases"
           value={count(phases)}
           icon={<Layers3 />}
           tone="ok"
           onClick={() => nav('/console/project-phases')}
         />
         <StatTile
-          label="Document types"
+          label="Document Types"
           value={count(docTypes)}
           meta={docCount === 0 ? 'None defined yet' : null}
           icon={<FileText />}
@@ -286,7 +286,7 @@ export default function AdminOverview() {
         </div>
 
         <Card
-          title="Recent activity"
+          title="Recent Activity"
           subtitle={recent.length ? 'Latest changes across the workspace' : undefined}
           actions={
             <Button
@@ -316,7 +316,7 @@ export default function AdminOverview() {
           ) : recent.length === 0 ? (
             <EmptyState
               icon={Activity}
-              title={logs.isError ? 'Activity unavailable' : 'No activity yet'}
+              title={logs.isError ? 'Activity Unavailable' : 'No Activity Yet'}
               text={
                 logs.isError
                   ? "The activity log didn't respond."

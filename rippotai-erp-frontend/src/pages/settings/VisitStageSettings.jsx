@@ -34,19 +34,19 @@ export default function VisitStageSettings() {
       subtitle="Manage the architect stages and checks available when allocating site visits. Changes apply across projects; existing visit records are preserved."
       actions={<VisitStageActions showRowActions={false} disabled={isError || isLoading} />} />
     <Toolbar>
-      <SearchInput value={search} onChange={setSearch} placeholder="Search stages, checks or visit types" />
+      <SearchInput value={search} onChange={setSearch} placeholder="Search Stages, Checks or Visit Types" />
       <Segmented value={status} onChange={setStatus} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Deleted' }, { value: 'all', label: 'All' }]} />
     </Toolbar>
     {isError ? <Card><p role="alert">Unable to load site visit stages.</p><Button onClick={refetch}>Retry</Button></Card> : <Card flush>
       <div className="inos-table-wrap"><table className="inos-table">
-        <thead><tr><th>No.</th><th>Stage</th><th>Main checks / Purpose</th><th>Visit type</th><th>Remarks</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>{isLoading ? <SkeletonRows cols={7} /> : !rows.length ? <TableEmpty cols={7} icon={Layers3} title="No site visit stages found" text="Add a stage or change your search and status filter." /> : rows.map((stage) => <tr key={stage.id}>
+        <thead><tr><th>No.</th><th>Stage</th><th>Main Checks / Purpose</th><th>Visit Type</th><th>Remarks</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>{isLoading ? <SkeletonRows cols={7} /> : !rows.length ? <TableEmpty cols={7} icon={Layers3} title="No Site Visit Stages Found" text="Add a stage or change your search and status filter." /> : rows.map((stage) => <tr key={stage.id}>
           <td className="tabular">{stage.visit_no}</td>
           <td style={{ minWidth: 180, fontWeight: 600 }}>{stage.stage}</td>
           <td style={{ minWidth: 240, whiteSpace: 'normal' }}>{stage.checks_purpose}</td>
           <td>{stage.visit_type}</td><td style={{ whiteSpace: 'normal' }}>{stage.remarks || '—'}</td>
           <td><Pill tone={stage.is_active ? 'ok' : 'bad'}>{stage.is_active ? 'Active' : 'Deleted'}</Pill></td>
-          <td>{stage.is_active ? <VisitStageActions selected={stage} showAdd={false} disabled={isFetching || restoring} /> : canUpdate && <Button size="sm" disabled={restoring || isFetching} onClick={() => restore(stage)}>Restore stage</Button>}</td>
+          <td>{stage.is_active ? <VisitStageActions selected={stage} showAdd={false} disabled={isFetching || restoring} /> : canUpdate && <Button size="sm" disabled={restoring || isFetching} onClick={() => restore(stage)}>Restore Stage</Button>}</td>
         </tr>)}</tbody>
       </table></div>
       <div className="adm-table-foot">{rows.length} stage{rows.length === 1 ? '' : 's'} shown</div>

@@ -51,7 +51,7 @@ const CSS = `
 .ck-info b{white-space:nowrap;font-weight:700;}
 .ck-info span{flex:1;min-width:0;border-bottom:1px solid #000;min-height:15px;padding-bottom:1px;overflow-wrap:anywhere;}
 .ck-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-.ck-table th{font-size:10px;font-weight:700;text-transform:uppercase;text-align:left;padding:6px;border:1px solid #000;background:#e6e6e6;color:#000;}
+.ck-table th{font-size:10px;font-weight:700;text-transform:none;text-align:left;padding:6px;border:1px solid #000;background:#e6e6e6;color:#000;}
 .ck-table td{font-size:11px;line-height:14px;padding:7px 6px;border:1px solid #000;vertical-align:top;color:#000;overflow-wrap:anywhere;}
 .ck-table .c{text-align:center;}
 .ck-table tr.ck-phase td{background:#f0f0f0;font-weight:700;font-size:11px;padding:6px;}
@@ -295,7 +295,7 @@ export function PrintChecklistButton({
         className={className}
         disabled={busy || !checklist}
         onClick={() => setBusy(true)}
-        title="A4 checklist with empty tick boxes for site inspection"
+        title="A4 Checklist with Empty Tick Boxes for Site Inspection"
       >
         {busy ? 'Preparing…' : label}
       </Button>
@@ -361,7 +361,7 @@ export function PrintBlankChecklist({ templates = [] }) {
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <SelectInput
         className="w-auto max-w-full"
-        aria-label="Checklist template to print"
+        aria-label="Checklist Template to Print"
         value={workHead}
         onChange={(e) => setWorkHead(e.target.value)}
       >
@@ -372,7 +372,7 @@ export function PrintBlankChecklist({ templates = [] }) {
           </option>
         ))}
       </SelectInput>
-      <PrintTemplateButton workHead={workHead} label="Print blank" />
+      <PrintTemplateButton workHead={workHead} label="Print Blank" />
     </div>
   );
 }

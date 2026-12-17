@@ -34,7 +34,7 @@ export function ProjectBriefView() {
   const updateStatus = async (status) => {
     if (
       status === 'SIGNED_OFF' &&
-      !(await appConfirm('Sign off this client brief? Changes will require a new draft version.'))
+      !(await appConfirm('Sign off this client brief? Changes will require a new draft revision.'))
     )
       return;
     try {
@@ -49,7 +49,7 @@ export function ProjectBriefView() {
       const next = await newVersion(id).unwrap();
       nav(`/crm/brief/${next.id}/edit`);
     } catch (e) {
-      toast.error(e?.data?.message || 'Could not create version');
+      toast.error(e?.data?.message || 'Could not create revision');
     }
   };
   const { data: brief, isFetching, isError } = useGetProjectBriefQuery(id, { skip: !id });
@@ -76,14 +76,14 @@ export function ProjectBriefView() {
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
-    { label: 'Client briefs', to: '/crm/brief/all' },
+    { label: 'Client Briefs', to: '/crm/brief/all' },
     { label: 'Brief' },
   ];
 
   if (isFetching && !brief) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Client brief" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Client Brief" subtitle="Loading…" />
       </Page>
     );
   }
@@ -91,11 +91,11 @@ export function ProjectBriefView() {
   if (isError || !brief) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Client brief" />
+        <PageHeader crumbs={crumbs} title="Client Brief" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Brief not found"
+            title="Brief Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>
@@ -121,15 +121,15 @@ export function ProjectBriefView() {
                 disabled={changingStatus}
                 onClick={() => updateStatus(status)}
               >
-                {status === 'SIGNED_OFF' ? 'Sign off' : BRIEF_STATUS_LABELS[status]}
+                {status === 'SIGNED_OFF' ? 'Sign Off' : BRIEF_STATUS_LABELS[status]}
               </Button>
             ))}
             {brief.status !== 'DRAFT' && (
               <Button variant="secondary" disabled={creatingVersion} onClick={createVersion}>
-                New draft version
+                New Draft Revision
               </Button>
             )}
-            <DestructiveActionMenu label="Delete client brief" onSelect={removeBrief} disabled={deleting || !['DRAFT', 'READY_FOR_DESIGN'].includes(brief.status)} />
+            <DestructiveActionMenu label="Delete Client Brief" onSelect={removeBrief} disabled={deleting || !['DRAFT', 'READY_FOR_DESIGN'].includes(brief.status)} />
             <Button
               variant="secondary"
               disabled={brief.status !== 'DRAFT'}

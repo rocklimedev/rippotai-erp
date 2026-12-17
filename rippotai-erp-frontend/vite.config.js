@@ -14,7 +14,7 @@ export default defineConfig({
     react(),
 
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
 
       injectRegister: "script",
 
@@ -69,6 +69,7 @@ export default defineConfig({
       },
 
       workbox: {
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
 
         navigateFallback: "/index.html",

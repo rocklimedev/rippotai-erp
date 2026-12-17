@@ -61,7 +61,7 @@ export function UpgradeModalHost() {
           className="text-[20px] font-bold"
           style={{ color: TEXT, fontFamily: "Poppins" }}
         >
-          Upgrade to unlock this feature
+          Upgrade to Unlock This Feature
         </h2>
         <p className="mt-2 text-[13.5px]" style={{ color: MUTED }}>
           {state.message}
@@ -73,7 +73,7 @@ export function UpgradeModalHost() {
             style={{ color: TEXT }}
             data-testid="upgrade-dismiss"
           >
-            Not now
+            Not Now
           </button>
           <button
             onClick={() => {
@@ -85,7 +85,7 @@ export function UpgradeModalHost() {
             style={{ background: GREEN }}
             data-testid="upgrade-see-plans"
           >
-            See plans
+            See Plans
           </button>
         </div>
       </div>

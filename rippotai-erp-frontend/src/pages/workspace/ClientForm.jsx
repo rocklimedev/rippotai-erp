@@ -55,19 +55,19 @@ export default function ClientForm() {
     <Page width="form">
       <PageHeader
         crumbs={[{ label: "Clients", to: "/clients" }, ...(editing ? [{ label: client?.name || "Client", to: `/clients/${id}` }] : []), { label: editing ? "Edit" : "Add client" }]}
-        title={editing ? "Edit client" : "Add client"}
+        title={editing ? "Edit Client" : "Add Client"}
         subtitle="Only the name is required — add contact details now or later."
       />
       <form className="inos-form" onSubmit={submit} noValidate>
-        <FormSection step={1} title="Who is the client" description="A person or a company.">
-          <Field label="Client name" required error={errors.name} htmlFor="cl-name">
+        <FormSection step={1} title="Who is the Client" description="A person or a company.">
+          <Field label="Client Name" required error={errors.name} htmlFor="cl-name">
             <TextInput id="cl-name" autoFocus value={f.name} onChange={set("name")} onBlur={() => errors.name && validate()} invalid={!!errors.name} placeholder="e.g. Malhotra Residence or Arora Foods Pvt Ltd" data-testid="client-name" />
           </Field>
-          <Field label="Contact person" optional hint="For companies — who you deal with day to day.">
+          <Field label="Contact Person" optional hint="For companies — who you deal with day to day.">
             <TextInput value={f.contact_person} onChange={set("contact_person")} placeholder="e.g. Siddharth Arora" data-testid="client-contact" />
           </Field>
         </FormSection>
-        <FormSection step={2} title="How to reach them">
+        <FormSection step={2} title="How to Reach Them">
           <Field label="Phone" optional error={errors.phone}>
             <TextInput type="tel" value={f.phone} onChange={set("phone")} invalid={!!errors.phone} placeholder="+91 98100 12345" data-testid="client-phone" />
           </Field>
@@ -75,10 +75,10 @@ export default function ClientForm() {
             <TextInput type="email" value={f.email} onChange={set("email")} invalid={!!errors.email} placeholder="name@example.com" data-testid="client-email" />
           </Field>
           <Field label="Address" optional full hint="Billing or residence address; the site address lives on each project.">
-            <TextArea rows={3} value={f.address} onChange={set("address")} placeholder="House / office, street, city, PIN" />
+            <TextArea rows={3} value={f.address} onChange={set("address")} placeholder="House / Office, Street, City, PIN" />
           </Field>
         </FormSection>
-        <FormActions onCancel={() => navigate(editing ? `/clients/${id}` : "/clients")} submitLabel={editing ? "Save changes" : "Add client"} submitting={c || u} />
+        <FormActions onCancel={() => navigate(editing ? `/clients/${id}` : "/clients")} submitLabel={editing ? "Save Changes" : "Add Client"} submitting={c || u} />
       </form>
     </Page>
   );

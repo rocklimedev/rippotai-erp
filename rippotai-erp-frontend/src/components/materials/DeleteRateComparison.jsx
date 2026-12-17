@@ -31,7 +31,7 @@ export default function DeleteRateComparison({ sheet, onDeleted, disabled = fals
   return (
     <>
       <DestructiveActionMenu
-        label="Delete rate comparison"
+        label="Delete Rate Comparison"
         onSelect={() => setOpen(true)}
         disabled={disabled || isLoading}
       />
@@ -45,7 +45,7 @@ export default function DeleteRateComparison({ sheet, onDeleted, disabled = fals
           <AlertDialogHeader>
             <AlertDialogTitle>Delete rate comparison sheet?</AlertDialogTitle>
             <AlertDialogDescription>
-              {sheet.title || 'This sheet'} and its saved vendor rates will be permanently deleted.
+              {sheet.title || 'This Sheet'} and its saved vendor rates will be permanently deleted.
               This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

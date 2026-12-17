@@ -1,3 +1,8 @@
+import {
+  ShortcutVisitDto,
+  ShortcutsDto,
+  ShortcutProjectDto,
+} from './dto/shortcuts.dto';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { summarizeAccess } from '../rbac/access-catalogue';
 import { InjectModel } from '@nestjs/sequelize';
@@ -94,6 +99,50 @@ export class AuthController {
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.emailVerification.verify(dto.token, dto.email);
   }
+  @RequirePermission('shortcuts:read')
+  @Get('me/shortcuts')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(JwtAuthGuard)
+  shortcuts(@Req() req: RequestWithUser) {
+    return this.authService.shortcuts(req.user.id);
+  }
+
+  @RequirePermission('shortcuts:update-own')
+  @Patch('me/shortcuts')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(JwtAuthGuard)
+  saveShortcuts(
+    @Req() req: RequestWithUser,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: ShortcutsDto,
+  ) {
+    return this.authService.saveShortcuts(req.user.id, body);
+  }
+
+  @RequirePermission('shortcuts:update-own')
+  @Patch('me/shortcuts/project')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(JwtAuthGuard)
+  saveShortcutProject(
+    @Req() req: RequestWithUser,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: ShortcutProjectDto,
+  ) {
+    return this.authService.saveShortcutProject(req.user.id, body);
+  }
+
+  @RequirePermission('shortcuts:update-own')
+  @Patch('me/shortcuts/visit')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(JwtAuthGuard)
+  saveShortcutVisit(
+    @Req() req: RequestWithUser,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: ShortcutVisitDto,
+  ) {
+    return this.authService.saveShortcutVisit(req.user.id, body);
+  }
+
   @RequirePermission('account:read')
   @Get('me')
   @Header('Cache-Control', 'no-store')

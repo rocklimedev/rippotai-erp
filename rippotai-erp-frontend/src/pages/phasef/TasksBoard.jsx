@@ -45,19 +45,19 @@ import { useGetProjectsQuery } from "../../api/projects/project.api";
 const BUCKETS = [
   {
     key: "today",
-    label: "TODAY",
+    label: "Today",
   },
   {
     key: "this_week",
-    label: "THIS WEEK",
+    label: "This Week",
   },
   {
     key: "month",
-    label: "MONTH",
+    label: "Month",
   },
   {
     key: "year",
-    label: "YEAR",
+    label: "Year",
   },
 ];
 
@@ -118,7 +118,7 @@ const getTaskTitle = (task) =>
   task?.task_name ??
   task?.taskName ??
   task?.name ??
-  "Untitled Task";
+  "Untitled task";
 
 const getProjectName = (task) =>
   task?.project?.name ??
@@ -408,7 +408,7 @@ function TaskCard({ task, onToggleDone }) {
 
           <div className="mt-1.5">
             <span
-              className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${priorityChip(
+              className={`text-[10px] font-bold normal-case tracking-wider px-1.5 py-0.5 rounded ${priorityChip(
                 priority,
               )}`}
             >
@@ -433,7 +433,7 @@ function Column({ bucket, tasks, onToggleDone }) {
   return (
     <div className="min-h-[400px]" data-testid={`column-${bucket.key}`}>
       <div className="flex items-center justify-between mb-2 px-1">
-        <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6B7B7C]">
+        <div className="text-[11px] font-bold normal-case tracking-[0.16em] text-[#6B7B7C]">
           {bucket.label}
         </div>
 
@@ -468,7 +468,7 @@ function Column({ bucket, tasks, onToggleDone }) {
 
         {tasks.length === 0 && (
           <div className="text-center text-[12px] text-[#B5C4B6] py-8">
-            No tasks · drag here
+            No Tasks · Drag Here
           </div>
         )}
       </div>
@@ -819,7 +819,7 @@ export default function TasksBoard() {
           order_index: newOrderIndex,
         }).unwrap();
 
-        toast.success(`Moved to ${destBucket.replace("_", " ").toUpperCase()}`);
+        toast.success(`Moved to ${destBucket.replaceAll("_", " ").toLowerCase()}`);
 
         await refetchTasks();
       } catch (error) {
@@ -989,7 +989,7 @@ export default function TasksBoard() {
           </h1>
 
           <p className="text-[12px] text-[#6B7B7C] mt-0.5">
-            Zoho Projects Tasks
+            Zoho Projects tasks
           </p>
         </div>
 
@@ -1049,7 +1049,7 @@ export default function TasksBoard() {
               onChange={handlePortalChange}
               disabled={isPortalsLoading || isPortalsFetching}
             >
-              <option value="">— Select Portal —</option>
+              <option value="">— Select portal —</option>
 
               {portals.map((portal) => {
                 const portalId = getPortalId(portal);
@@ -1084,7 +1084,7 @@ export default function TasksBoard() {
                 isZohoProjectsFetching
               }
             >
-              <option value="">— Select Project —</option>
+              <option value="">— Select project —</option>
 
               {zohoProjects.map((project) => {
                 const projectId = getProjectId(project);
@@ -1111,7 +1111,7 @@ export default function TasksBoard() {
       {!effectivePortalId || !effectiveProjectId ? (
         <div className="bc-card py-16 text-center">
           <div className="text-[14px] font-semibold text-[#333333]">
-            Select a Zoho project
+            Select a Zoho Project
           </div>
 
           <div className="text-[12px] text-[#6B7B7C] mt-1">
@@ -1184,7 +1184,7 @@ export default function TasksBoard() {
             {/* ACTIVE CONTEXT */}
 
             <div className="mb-3 rounded-lg bg-[#F4F6F7] px-3 py-2">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-[#6B7B7C]">
+              <div className="text-[10px] normal-case tracking-wider font-bold text-[#6B7B7C]">
                 Creating in
               </div>
 
@@ -1216,7 +1216,7 @@ export default function TasksBoard() {
                       title: event.target.value,
                     }))
                   }
-                  placeholder="Enter task title"
+                  placeholder="Enter Task Title"
                   data-testid="task-create-title"
                   disabled={isCreating}
                 />
@@ -1288,7 +1288,7 @@ export default function TasksBoard() {
 
               <div>
                 <label className="text-[12px] font-semibold text-[#333333] mb-1 block">
-                  Due date
+                  Due Date
                 </label>
 
                 <input

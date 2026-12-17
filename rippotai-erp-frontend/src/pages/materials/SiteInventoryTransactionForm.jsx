@@ -50,32 +50,32 @@ const Input = (p) => <TextInput {...p} />;
 const OPERATIONS = [
   {
     value: 'RECEIPT',
-    label: 'Receive material',
+    label: 'Receive Material',
     icon: PackagePlus,
   },
   {
     value: 'ISSUE',
-    label: 'Issue material',
+    label: 'Issue Material',
     icon: PackageMinus,
   },
   {
     value: 'RETURN',
-    label: 'Return material',
+    label: 'Return Material',
     icon: RotateCcw,
   },
   {
     value: 'TRANSFER',
-    label: 'Transfer material',
+    label: 'Transfer Material',
     icon: ArrowLeftRight,
   },
   {
     value: 'ADJUSTMENT',
-    label: 'Adjust stock',
+    label: 'Adjust Stock',
     icon: SlidersHorizontal,
   },
   {
     value: 'OPENING',
-    label: 'Opening stock',
+    label: 'Opening Stock',
     icon: PackageOpen,
   },
 ];
@@ -241,7 +241,7 @@ export default function SiteInventoryTransactionForm() {
     }
 
     if (type === 'TRANSFER' && form.from_site_id === form.to_site_id) {
-      toast.error('From and To site cannot be the same.');
+      toast.error('From and to site cannot be the same.');
       return false;
     }
 
@@ -477,7 +477,7 @@ export default function SiteInventoryTransactionForm() {
 
         <DocSection
           step={2}
-          title="Material & quantity"
+          title="Material & Quantity"
           description="What moved, how much, and when."
         >
           <Grid cols={2}>
@@ -500,7 +500,7 @@ export default function SiteInventoryTransactionForm() {
               hint="In the material's unit."
             />
             <Field
-              label="Transaction date"
+              label="Transaction Date"
               type="date"
               required
               value={form.transaction_date}
@@ -526,13 +526,13 @@ export default function SiteInventoryTransactionForm() {
           {type === 'RECEIPT' && (
             <Grid cols={2}>
               <SelectField
-                label="Received against"
+                label="Received Against"
                 value={form.reference_type}
                 onChange={(value) => set('reference_type', value)}
                 options={[
-                  { value: '', label: 'Manual receipt' },
-                  { value: 'DELIVERY_CHALLAN', label: 'Delivery challan' },
-                  { value: 'PURCHASE_ORDER', label: 'Purchase order' },
+                  { value: '', label: 'Manual Receipt' },
+                  { value: 'DELIVERY_CHALLAN', label: 'Delivery Challan' },
+                  { value: 'PURCHASE_ORDER', label: 'Purchase Order' },
                 ]}
               />
               <VendorSelect
@@ -546,19 +546,19 @@ export default function SiteInventoryTransactionForm() {
                     label="Reference ID"
                     value={form.reference_id}
                     onChange={(value) => set('reference_id', value)}
-                    placeholder="Challan / PO id"
+                    placeholder="Challan / PO Id"
                   />
                   <Field
-                    label="Reference item ID"
+                    label="Reference Item ID"
                     optional
                     value={form.reference_item_id}
                     onChange={(value) => set('reference_item_id', value)}
-                    placeholder="Line id, if known"
+                    placeholder="Line Id, If Known"
                   />
                 </>
               )}
               <Field
-                label="Storage location"
+                label="Storage Location"
                 value={form.storage_location}
                 onChange={(value) => set('storage_location', value)}
                 placeholder="e.g. Site store"
@@ -572,7 +572,7 @@ export default function SiteInventoryTransactionForm() {
                 label="Issued to"
                 value={form.issued_to}
                 onChange={(value) => set('issued_to', value)}
-                placeholder="Person or team"
+                placeholder="Person or Team"
               />
               <VendorSelect
                 label="Contractor"
@@ -586,13 +586,13 @@ export default function SiteInventoryTransactionForm() {
                 placeholder="e.g. Carpentry"
               />
               <Field
-                label="Work reference"
+                label="Work Reference"
                 value={form.work_reference}
                 onChange={(value) => set('work_reference', value)}
                 placeholder="e.g. Master bedroom wardrobe"
               />
               <Field
-                label="Storage location"
+                label="Storage Location"
                 value={form.storage_location}
                 onChange={(value) => set('storage_location', value)}
                 placeholder="e.g. Site store"
@@ -603,14 +603,14 @@ export default function SiteInventoryTransactionForm() {
           {type === 'RETURN' && (
             <Grid cols={2}>
               <div className="span-full">
-                <InosField label="Return type" required>
+                <InosField label="Return Type" required>
                   <ChoiceGroup
                     name="Return type"
                     value={form.return_type}
                     onChange={(value) => set('return_type', value)}
                     options={[
-                      { value: 'RETURN_FROM_CONTRACTOR', label: 'From contractor' },
-                      { value: 'RETURN_TO_VENDOR', label: 'To vendor' },
+                      { value: 'RETURN_FROM_CONTRACTOR', label: 'From Contractor' },
+                      { value: 'RETURN_TO_VENDOR', label: 'To Vendor' },
                     ]}
                   />
                 </InosField>
@@ -632,7 +632,7 @@ export default function SiteInventoryTransactionForm() {
                 placeholder="e.g. Electrical"
               />
               <Field
-                label="Storage location"
+                label="Storage Location"
                 value={form.storage_location}
                 onChange={(value) => set('storage_location', value)}
                 placeholder="e.g. Site store"
@@ -643,34 +643,34 @@ export default function SiteInventoryTransactionForm() {
           {type === 'TRANSFER' && (
             <Grid cols={2}>
               <Field
-                label="From site"
+                label="From Site"
                 required
                 value={form.from_site_id}
                 onChange={(value) => set('from_site_id', value)}
-                placeholder="Source site"
+                placeholder="Source Site"
               />
               <Field
-                label="To site"
+                label="To Site"
                 required
                 value={form.to_site_id}
                 onChange={(value) => set('to_site_id', value)}
-                placeholder="Destination site"
+                placeholder="Destination Site"
                 hint="Must differ from the source."
               />
               <Field
-                label="From storage"
+                label="From Storage"
                 value={form.from_storage_location}
                 onChange={(value) => set('from_storage_location', value)}
                 placeholder="e.g. Store A"
               />
               <Field
-                label="To storage"
+                label="To Storage"
                 value={form.to_storage_location}
                 onChange={(value) => set('to_storage_location', value)}
                 placeholder="e.g. Store B"
               />
               <Field
-                label="Work reference"
+                label="Work Reference"
                 value={form.work_reference}
                 onChange={(value) => set('work_reference', value)}
               />
@@ -685,8 +685,8 @@ export default function SiteInventoryTransactionForm() {
                   value={form.adjust_direction || 'IN'}
                   onChange={(value) => set('adjust_direction', value)}
                   options={[
-                    { value: 'IN', label: 'Increase stock' },
-                    { value: 'OUT', label: 'Decrease stock' },
+                    { value: 'IN', label: 'Increase Stock' },
+                    { value: 'OUT', label: 'Decrease Stock' },
                   ]}
                 />
               </InosField>
@@ -709,7 +709,7 @@ export default function SiteInventoryTransactionForm() {
 
         <DocSection
           step={4}
-          title="Condition & notes"
+          title="Condition & Notes"
           description="Optional — note anything unusual."
         >
           <Grid cols={2}>
@@ -720,7 +720,7 @@ export default function SiteInventoryTransactionForm() {
                   value={form.condition_status}
                   onChange={(value) => set('condition_status', value)}
                   options={[
-                    { value: 'NOT_APPLICABLE', label: 'Not applicable' },
+                    { value: 'NOT_APPLICABLE', label: 'Not Applicable' },
                     { value: 'GOOD', label: 'Good' },
                     { value: 'DAMAGED', label: 'Damaged' },
                     { value: 'SHORT', label: 'Short' },
@@ -731,14 +731,14 @@ export default function SiteInventoryTransactionForm() {
             </div>
             {!hasTypeStorage && (
               <Field
-                label="Storage location"
+                label="Storage Location"
                 value={form.storage_location}
                 onChange={(value) => set('storage_location', value)}
                 placeholder="e.g. Site store"
               />
             )}
             <TextField
-              label="Condition notes"
+              label="Condition Notes"
               value={form.condition_notes}
               onChange={(value) => set('condition_notes', value)}
               placeholder="e.g. 3 bags torn at the corner"
@@ -747,7 +747,7 @@ export default function SiteInventoryTransactionForm() {
               label="Remarks"
               value={form.remarks}
               onChange={(value) => set('remarks', value)}
-              placeholder="Anything else to record"
+              placeholder="Anything Else to Record"
             />
           </Grid>
         </DocSection>
@@ -755,7 +755,7 @@ export default function SiteInventoryTransactionForm() {
         <FormActions
           note="Saved entries post straight to the inventory ledger."
           onCancel={() => nav(-1)}
-          submitLabel="Record transaction"
+          submitLabel="Record Transaction"
           submitting={isSaving}
         />
       </form>
@@ -779,7 +779,7 @@ function ProjectPicker({ onPick, onBack }) {
           { label: 'Transactions', to: '/inventory/site-inventory/transactions' },
           { label: 'New' },
         ]}
-        title="Record inventory transaction"
+        title="Record Inventory Transaction"
         subtitle="Stock is tracked per project — pick the project first."
       />
       <form
@@ -795,7 +795,7 @@ function ProjectPicker({ onPick, onBack }) {
               id="inv-project"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={isLoading ? 'Loading projects…' : 'Select project'}
+              placeholder={isLoading ? 'Loading projects…' : 'Select Project'}
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>

@@ -17,17 +17,17 @@ const APP_OPTIONS = [
 ];
 
 const RANGE = [
-  { value: "7", label: "7 days" },
-  { value: "30", label: "30 days" },
-  { value: "90", label: "90 days" },
-  { value: "all", label: "All time" },
+  { value: "7", label: "7 Days" },
+  { value: "30", label: "30 Days" },
+  { value: "90", label: "90 Days" },
+  { value: "all", label: "All Time" },
 ];
 
 const VERBS = [
-  { value: "", label: "Any action" },
+  { value: "", label: "Any Action" },
   { value: "created", label: "Created" },
   { value: "updated", label: "Updated" },
-  { value: "status_changed", label: "Status changed" },
+  { value: "status_changed", label: "Status Changed" },
   { value: "completed", label: "Completed" },
   { value: "deleted", label: "Deleted" },
   { value: "approved", label: "Approved" },
@@ -126,7 +126,7 @@ export default function ActivityPage({ appKey }) {
       />
 
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search person, record or action" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Person, Record or Action" />
         {!fixedApp && (
           <SelectInput value={app} onChange={(e) => setApp(e.target.value)} style={{ width: 180 }} aria-label="App">
             {APP_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -136,7 +136,7 @@ export default function ActivityPage({ appKey }) {
           {VERBS.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
         </SelectInput>
         {(data?.entity_types?.length > 1 || entityType) && (
-          <SelectInput value={entityType} onChange={(e) => setEntityType(e.target.value)} style={{ width: 170 }} aria-label="Record type">
+          <SelectInput value={entityType} onChange={(e) => setEntityType(e.target.value)} style={{ width: 170 }} aria-label="Record Type">
             <option value="">All records</option>
             {(data?.entity_types || []).map((t) => <option key={t.entity_type} value={t.entity_type}>{prettyStatus(t.entity_type)} ({t.n})</option>)}
           </SelectInput>
@@ -146,18 +146,18 @@ export default function ActivityPage({ appKey }) {
       </Toolbar>
 
       <Card
-        title={isLoading ? "Loading activity" : `${total} ${total === 1 ? "event" : "events"}`}
+        title={isLoading ? "Loading Activity" : `${total} ${total === 1 ? "event" : "events"}`}
         subtitle={range === "all" ? "All time" : `Last ${range} days`}
-        actions={filtersOn ? <Button size="sm" variant="ghost" onClick={() => { setQ(""); setVerb(""); setEntityType(""); setRange("30"); if (!fixedApp) setApp("all"); }}>Clear filters</Button> : null}
+        actions={filtersOn ? <Button size="sm" variant="ghost" onClick={() => { setQ(""); setVerb(""); setEntityType(""); setRange("30"); if (!fixedApp) setApp("all"); }}>Clear Filters</Button> : null}
       >
         {isLoading ? (
           <Loading />
         ) : isError ? (
-          <EmptyState icon={History} title="Couldn't load activity" text="The activity service didn't respond. Try again in a moment." action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={History} title="Couldn't Load Activity" text="The activity service didn't respond. Try again in a moment." action={<Button onClick={refetch}>Retry</Button>} />
         ) : !rows.length ? (
           <EmptyState
             icon={History}
-            title={filtersOn ? "Nothing matches these filters" : "No activity yet"}
+            title={filtersOn ? "Nothing Matches These Filters" : "No Activity Yet"}
             text={filtersOn ? "Try a wider date range or clear the filters." : "As your team creates and updates records, every action is logged here."}
           />
         ) : (
@@ -191,7 +191,7 @@ export default function ActivityPage({ appKey }) {
             ))}
             {rows.length < total && (
               <div style={{ textAlign: "center" }}>
-                <Button onClick={() => setLimit((l) => l + 50)} loading={isFetching}>Load more ({total - rows.length} older)</Button>
+                <Button onClick={() => setLimit((l) => l + 50)} loading={isFetching}>Load More ({total - rows.length} older)</Button>
               </div>
             )}
           </div>

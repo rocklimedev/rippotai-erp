@@ -82,7 +82,7 @@ export default function MaterialMasterList() {
       materialVendor?.vendor?.name ||
       materialVendor?.vendorName ||
       materialVendor?.vendor_name ||
-      "Unknown Vendor"
+      "Unknown vendor"
     );
   };
 
@@ -376,7 +376,7 @@ export default function MaterialMasterList() {
                                   </div>
                                 ) : (
                                   <div className="text-xs text-muted-foreground">
-                                    No vendor
+                                    No Vendor
                                   </div>
                                 )}
                               </div>
@@ -431,7 +431,7 @@ export default function MaterialMasterList() {
                                   size="icon"
                                   onClick={() => toggleExpanded(r.id)}
                                   title={
-                                    isExpanded ? "Hide vendors" : "Show vendors"
+                                    isExpanded ? "Hide Vendors" : "Show Vendors"
                                   }
                                 >
                                   {isExpanded ? (
@@ -448,7 +448,7 @@ export default function MaterialMasterList() {
                                 onClick={() =>
                                   nav(`/procurement/rate-sheets/${r.id}`)
                                 }
-                                title="View material"
+                                title="View Material"
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
@@ -459,7 +459,7 @@ export default function MaterialMasterList() {
                                 onClick={() =>
                                   nav(`/procurement/rate-sheets/${r.id}/edit`)
                                 }
-                                title="Edit material"
+                                title="Edit Material"
                               >
                                 <Edit3 className="h-4 w-4" />
                               </Button>
@@ -545,7 +545,7 @@ export default function MaterialMasterList() {
                                                         variant="default"
                                                         className="mt-1 text-[10px]"
                                                       >
-                                                        PREFERRED
+                                                        Preferred
                                                       </Badge>
                                                     )}
                                                   </div>

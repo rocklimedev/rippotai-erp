@@ -392,7 +392,7 @@ export default function SiteOperationsDashboard({
       activity.push({
         type: "report",
         icon: FileText,
-        title: "Daily site report",
+        title: "Daily Site Report",
         description: report.workCompleted,
         date: report.reportDate,
         status: report.isShared ? "SHARED" : "DRAFT",
@@ -670,7 +670,7 @@ export default function SiteOperationsDashboard({
                 ) : reports.length === 0 ? (
                   <EmptyState
                     icon={FileText}
-                    title="No site reports"
+                    title="No Site Reports"
                     description="Daily site reports will appear here once created."
                   />
                 ) : (
@@ -703,7 +703,7 @@ export default function SiteOperationsDashboard({
                           </div>
 
                           <p className="mt-0.5 truncate text-xs text-slate-500">
-                            {report.workCompleted || "No work summary"}
+                            {report.workCompleted || "No Work Summary"}
                           </p>
                         </div>
 
@@ -736,7 +736,7 @@ export default function SiteOperationsDashboard({
                 ) : visits.length === 0 ? (
                   <EmptyState
                     icon={MapPin}
-                    title="No site visits"
+                    title="No Site Visits"
                     description="Scheduled and logged visits will appear here."
                   />
                 ) : (
@@ -832,7 +832,7 @@ export default function SiteOperationsDashboard({
                               </span>
 
                               {rfi.priority && (
-                                <span className="text-[10px] font-medium uppercase text-amber-600">
+                                <span className="text-[10px] font-medium normal-case text-amber-600">
                                   {rfi.priority}
                                 </span>
                               )}
@@ -844,7 +844,7 @@ export default function SiteOperationsDashboard({
 
                             <p className="mt-0.5 truncate text-[11px] text-slate-500">
                               {rfi.routedToTeam?.name ||
-                                "Awaiting team response"}
+                                "Awaiting Team Response"}
                             </p>
                           </div>
                         </button>
@@ -853,7 +853,7 @@ export default function SiteOperationsDashboard({
                     {metrics.openRfis === 0 && (
                       <EmptyState
                         icon={CheckCircle2}
-                        title="No open RFIs"
+                        title="No Open RFIs"
                         description="Everything is currently responded to."
                       />
                     )}
@@ -888,7 +888,7 @@ export default function SiteOperationsDashboard({
                     .slice(0, 4).length === 0 ? (
                   <EmptyState
                     icon={CheckCircle2}
-                    title="No pending mockups"
+                    title="No Pending Mockups"
                     description="There are no mockups awaiting review."
                   />
                 ) : (
@@ -917,7 +917,7 @@ export default function SiteOperationsDashboard({
                             </p>
 
                             <p className="mt-0.5 text-[11px] text-slate-500">
-                              {mockup.finishType || "Finish mockup"}
+                              {mockup.finishType || "Finish Mockup"}
                             </p>
                           </div>
 
@@ -948,7 +948,7 @@ export default function SiteOperationsDashboard({
             {recentActivity.length === 0 ? (
               <EmptyState
                 icon={Activity}
-                title="No recent activity"
+                title="No Recent Activity"
                 description="Site reports, RFIs and mockups will appear here."
               />
             ) : (

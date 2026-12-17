@@ -30,15 +30,15 @@ export default function AutomationRunDetails() {
   if (isLoading)
     return (
       <Page width="narrow">
-        <PageHeader crumbs={autoCrumbs({ label: "Run log", to: "/automation/runs" }, { label: "Run" })} title="Run" subtitle="Loading…" />
+        <PageHeader crumbs={autoCrumbs({ label: "Run Log", to: "/automation/runs" }, { label: "Run" })} title="Run" subtitle="Loading…" />
       </Page>
     );
   if (isError || !run)
     return (
       <Page width="narrow">
-        <PageHeader crumbs={autoCrumbs({ label: "Run log", to: "/automation/runs" }, { label: "Run" })} title="Run" />
+        <PageHeader crumbs={autoCrumbs({ label: "Run Log", to: "/automation/runs" }, { label: "Run" })} title="Run" />
         <Card>
-          <EmptyState icon={Activity} title="Run not found" action={<Button onClick={() => nav("/automation/runs")}>Back to run log</Button>} />
+          <EmptyState icon={Activity} title="Run Not Found" action={<Button onClick={() => nav("/automation/runs")}>Back to run log</Button>} />
         </Card>
       </Page>
     );
@@ -50,8 +50,8 @@ export default function AutomationRunDetails() {
   return (
     <Page width="narrow">
       <PageHeader
-        crumbs={autoCrumbs({ label: "Run log", to: "/automation/runs" }, { label: run.number })}
-        title={run.rule || "Deleted rule"}
+        crumbs={autoCrumbs({ label: "Run Log", to: "/automation/runs" }, { label: run.number })}
+        title={run.rule || "Deleted Rule"}
         subtitle={
           <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
             {run.number} · {run.entity} <RunStatus status={run.status} />
@@ -60,7 +60,7 @@ export default function AutomationRunDetails() {
         actions={
           run.ruleId && (
             <Button variant="secondary" onClick={() => nav(`/automation/rules/${run.ruleId}/edit`)}>
-              Open rule
+              Open Rule
             </Button>
           )
         }
@@ -106,7 +106,7 @@ export default function AutomationRunDetails() {
       </Card>
 
       {payload.length > 0 && (
-        <Card title="Record data" subtitle="The values the conditions and messages used.">
+        <Card title="Record Data" subtitle="The values the conditions and messages used.">
           {payload.map(([k, v]) => (
             <Row key={k} label={pretty(k)}>
               {typeof v === "object" ? JSON.stringify(v) : String(v)}

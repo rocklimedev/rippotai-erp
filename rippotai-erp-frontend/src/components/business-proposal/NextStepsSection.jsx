@@ -22,19 +22,19 @@ import { saveNextSteps } from '../../lib/mockApi';
 const DEFAULT_STEPS = [
   {
     id: 'review-proposal',
-    title: 'Review this proposal',
+    title: 'Review This Proposal',
     detail: 'Take a week. Mark anything unclear. We will walk it through with you.',
     done: false,
   },
   {
     id: 'confirm-scope',
-    title: 'Confirm the scope',
+    title: 'Confirm the Scope',
     detail: 'Tick the engagement and optional items. We revise the BOQ against your ticks.',
     done: false,
   },
   {
     id: 'freeze-cost',
-    title: 'Freeze cost at Gate 02',
+    title: 'Freeze Cost at Gate 02',
     detail: 'BOQ priced line by line and signed. The estimate becomes a firm number.',
     done: false,
   },
@@ -46,7 +46,7 @@ const DEFAULT_STEPS = [
   },
   {
     id: 'release-m1',
-    title: 'Release M1 and mobilise',
+    title: 'Release M1 and Mobilise',
     detail: '15% booking and mobilisation. Site team on the ground within five days.',
     done: false,
   },
@@ -60,27 +60,27 @@ const DEFAULT_CHECKLIST = [
   },
   {
     id: 'booking-payment',
-    label: 'Booking and mobilisation payment',
+    label: 'Booking and Mobilisation Payment',
     done: false,
   },
   {
     id: 'society-permission',
-    label: 'Society permission for work and material lift',
+    label: 'Society Permission for Work and Material Lift',
     done: false,
   },
   {
     id: 'site-access',
-    label: 'Access, keys and a point of contact at site',
+    label: 'Access, Keys and a Point of Contact at Site',
     done: false,
   },
   {
     id: 'water-power',
-    label: 'Water and power connection at the unit',
+    label: 'Water and Power Connection at the Unit',
     done: false,
   },
   {
     id: 'client-material',
-    label: 'Any client-supplied material schedule',
+    label: 'Any Client-Supplied Material Schedule',
     done: false,
   },
 ];
@@ -282,7 +282,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
           </div>
 
           <div>
-            <CardTitle className="text-base sm:text-lg">Next steps</CardTitle>
+            <CardTitle className="text-base sm:text-lg">Next Steps</CardTitle>
 
             <CardDescription className="mt-1 max-w-2xl text-xs sm:text-sm">
               Five things stand between this proposal and a live site. Most clients clear them
@@ -300,7 +300,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
         >
           <Save className="h-4 w-4" />
 
-          {saving ? 'Saving...' : 'Save progress'}
+          {saving ? 'Saving...' : 'Save Progress'}
         </Button>
       </CardHeader>
 
@@ -332,7 +332,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+            <span className="text-xs font-semibold normal-case tracking-widest text-[var(--muted)]">
               Progress
             </span>
 
@@ -365,7 +365,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
 
         <section>
           <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+            <p className="text-xs font-semibold normal-case tracking-widest text-[var(--muted)]">
               Next steps
             </p>
 
@@ -425,7 +425,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
                         <div className="min-w-0 flex-1 space-y-3">
                           <div className="space-y-1.5">
                             <Label htmlFor={titleId} className="sr-only">
-                              Step title
+                              Step Title
                             </Label>
 
                             <Input
@@ -443,7 +443,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
 
                           <div className="space-y-1.5">
                             <Label htmlFor={detailId} className="sr-only">
-                              Step details
+                              Step Details
                             </Label>
 
                             <Textarea
@@ -472,7 +472,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
 
         <section className="border-t border-[var(--stroke)] pt-6">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+            <p className="text-xs font-semibold normal-case tracking-widest text-[var(--muted)]">
               What we need from you to start
             </p>
 
@@ -522,7 +522,7 @@ export default function NextStepsSection({ data, onChange, projectId }) {
         ====================================================== */}
 
         <div className="rounded-xl border border-[var(--stroke)] bg-[var(--mist-soft)] p-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+          <p className="text-xs font-semibold normal-case tracking-widest text-[var(--muted)]">
             Release M1 and mobilise
           </p>
 

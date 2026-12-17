@@ -30,13 +30,13 @@ export function SiteRekiView() {
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
-    { label: 'Site recces', to: '/crm/recce/all' },
+    { label: 'Site Recces', to: '/crm/recce/all' },
     { label: 'Recce' },
   ];
 
   const removeRecce = async () => {
     if (!(await appConfirm('This permanently removes the site recce.', {
-      title: 'Delete site recce?', confirmLabel: 'Delete site recce', tone: 'danger',
+      title: 'Delete site recce?', confirmLabel: 'Delete Site Recce', tone: 'danger',
     }))) return;
     try {
       await deleteSiteRecce(id).unwrap();
@@ -50,17 +50,17 @@ export function SiteRekiView() {
   if (isFetching && !recce)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Site recce report" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Site Recce Report" subtitle="Loading…" />
       </Page>
     );
   if (isError || !recce)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Site recce report" />
+        <PageHeader crumbs={crumbs} title="Site Recce Report" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Site recce not found"
+            title="Site Recce Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>
@@ -80,7 +80,7 @@ export function SiteRekiView() {
           <>
             {canChange && (
               <>
-                <DestructiveActionMenu label="Delete site recce" onSelect={removeRecce} disabled={deleting} />
+                <DestructiveActionMenu label="Delete Site Recce" onSelect={removeRecce} disabled={deleting} />
                 <Button variant="secondary" icon={Edit3} onClick={() => nav(`/crm/recce/${id}/edit`)}>
                   Edit
                 </Button>

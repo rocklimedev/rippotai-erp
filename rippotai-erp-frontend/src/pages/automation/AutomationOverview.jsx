@@ -33,33 +33,33 @@ export default function AutomationOverview() {
         actions={
           <>
             <Button variant="secondary" icon={PlayCircle} loading={running} onClick={onRunAll}>
-              Run all now
+              Run All Now
             </Button>
             <Button variant="primary" icon={Plus} onClick={() => nav("/automation/rules/new")}>
-              New rule
+              New Rule
             </Button>
           </>
         }
       />
 
       <Stats>
-        <StatTile label="Active rules" value={isLoading ? "…" : s.activeRules} meta={s.draftRules ? `${s.draftRules} in draft` : null} icon={<GitBranch size={16} />} tone="brand" onClick={() => nav("/automation/rules")} />
-        <StatTile label="Runs today" value={isLoading ? "…" : s.runsToday} meta={`${s.runs30d ?? 0} in 30 days`} icon={<Activity size={16} />} tone="info" onClick={() => nav("/automation/runs")} />
-        <StatTile label="Failed (30 days)" value={isLoading ? "…" : s.failed30d} icon={<AlertTriangle size={16} />} tone="bad" onClick={() => nav("/automation/runs?status=FAILED")} />
-        <StatTile label="Open escalations" value={isLoading ? "…" : s.openEscalations} meta={s.criticalEscalations ? `${s.criticalEscalations} critical` : null} icon={<Zap size={16} />} tone="peach" onClick={() => nav("/automation/escalations")} />
-        <StatTile label="Success rate" value={s.successRate == null ? "—" : `${s.successRate}%`} meta="Last 30 days" icon={<CheckCircle2 size={16} />} tone="ok" />
+        <StatTile label="Active Rules" value={isLoading ? "…" : s.activeRules} meta={s.draftRules ? `${s.draftRules} in draft` : null} icon={<GitBranch size={16} />} tone="brand" onClick={() => nav("/automation/rules")} />
+        <StatTile label="Runs Today" value={isLoading ? "…" : s.runsToday} meta={`${s.runs30d ?? 0} in 30 days`} icon={<Activity size={16} />} tone="info" onClick={() => nav("/automation/runs")} />
+        <StatTile label="Failed (30 Days)" value={isLoading ? "…" : s.failed30d} icon={<AlertTriangle size={16} />} tone="bad" onClick={() => nav("/automation/runs?status=FAILED")} />
+        <StatTile label="Open Escalations" value={isLoading ? "…" : s.openEscalations} meta={s.criticalEscalations ? `${s.criticalEscalations} critical` : null} icon={<Zap size={16} />} tone="peach" onClick={() => nav("/automation/escalations")} />
+        <StatTile label="Success Rate" value={s.successRate == null ? "—" : `${s.successRate}%`} meta="Last 30 days" icon={<CheckCircle2 size={16} />} tone="ok" />
       </Stats>
 
       {isError ? (
         <Card>
-          <EmptyState icon={Zap} title="Couldn't load automation" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={Zap} title="Couldn't Load Automation" action={<Button onClick={refetch}>Retry</Button>} />
         </Card>
       ) : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
-            <Card title="Coverage by area" subtitle="Rules per area and how often they have run.">
+            <Card title="Coverage by Area" subtitle="Rules per area and how often they have run.">
               {!data?.phases?.length ? (
-                <EmptyState icon={GitBranch} title="No rules yet" />
+                <EmptyState icon={GitBranch} title="No Rules Yet" />
               ) : (
                 <div style={{ display: "grid", gap: 14 }}>
                   {data.phases.map((p) => (
@@ -77,9 +77,9 @@ export default function AutomationOverview() {
               )}
             </Card>
 
-            <Card title="Most active rules" flush>
+            <Card title="Most Active Rules" flush>
               {!data?.topRules?.length ? (
-                <EmptyState icon={GitBranch} title="No rules yet" />
+                <EmptyState icon={GitBranch} title="No Rules Yet" />
               ) : (
                 <table className="inos-table">
                   <tbody>
@@ -105,7 +105,7 @@ export default function AutomationOverview() {
           </div>
 
           <Card
-            title="Latest runs"
+            title="Latest Runs"
             flush
             actions={
               <Button variant="ghost" size="sm" onClick={() => nav("/automation/runs")}>
@@ -114,7 +114,7 @@ export default function AutomationOverview() {
             }
           >
             {!data?.recentRuns?.length ? (
-              <EmptyState icon={Activity} title="No runs yet" text="Press “Run all now” to evaluate the active rules." />
+              <EmptyState icon={Activity} title="No Runs Yet" text="Press “run all now” to evaluate the active rules." />
             ) : (
               <div className="inos-table-wrap">
                 <table className="inos-table">

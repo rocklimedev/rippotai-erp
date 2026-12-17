@@ -66,7 +66,7 @@ export function RichTextEditor({
         >
           <strong>B</strong>
         </button>
-        <span>Bold · Enter for a new line</span>
+        <span>Bold · enter for a new line</span>
       </div>
       <div
         ref={ref}

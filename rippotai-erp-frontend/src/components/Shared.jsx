@@ -6,7 +6,7 @@ export const Shell = ({ label, title, subtitle, action, children }) => (
   <div className="space-y-5 min-w-0">
     <div className="flex items-start justify-between flex-wrap gap-3">
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
           {label}
         </div>
         <h1

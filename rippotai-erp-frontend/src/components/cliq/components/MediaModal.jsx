@@ -130,7 +130,7 @@ export function MediaModal({
 
           <button
             type="button"
-            aria-label="Close viewer"
+            aria-label="Close Viewer"
             onClick={onClose}
             style={{
               display: 'flex',
@@ -194,7 +194,7 @@ export function MediaModal({
             >
               Preview not available for this file type.
               <br />
-              Use Download to save it.
+              Use download to save it.
             </div>
           )}
         </div>

@@ -53,7 +53,7 @@ export function AddUnitModal({ open, onClose, onCreated }) {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add unit</DialogTitle>
+          <DialogTitle>Add Unit</DialogTitle>
           <DialogDescription>
             A new unit of measurement, available on every line item once added.
           </DialogDescription>
@@ -88,7 +88,7 @@ export function AddUnitModal({ open, onClose, onCreated }) {
           <Field label="Description" optional>
             <TextArea
               rows={2}
-              placeholder="Optional notes about this unit"
+              placeholder="Optional Notes About This Unit"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               data-testid="add-unit-description"
@@ -107,7 +107,7 @@ export function AddUnitModal({ open, onClose, onCreated }) {
             disabled={isLoading}
             data-testid="add-unit-submit"
           >
-            {isLoading ? 'Adding…' : 'Add unit'}
+            {isLoading ? 'Adding…' : 'Add Unit'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -153,7 +153,7 @@ const normalizeProject = (record = {}, index = 0) => {
     `project-${index}`;
 
   const name =
-    record.name ?? record.project_name ?? record.projectName ?? record.title ?? 'Untitled Project';
+    record.name ?? record.project_name ?? record.projectName ?? record.title ?? 'Untitled project';
 
   return {
     ...record,
@@ -175,7 +175,7 @@ const normalizeTasklist = (record = {}, index = 0) => {
     record.tasklist_name ??
     record.tasklistName ??
     record.title ??
-    'Untitled Tasklist';
+    'Untitled tasklist';
 
   return {
     ...record,
@@ -193,7 +193,7 @@ const normalizeTask = (record = {}, index = 0) => {
   const id = record.id ?? record.task_id ?? record.taskId ?? `task-${index}`;
 
   const title =
-    record.title ?? record.task_name ?? record.taskName ?? record.name ?? 'Untitled Task';
+    record.title ?? record.task_name ?? record.taskName ?? record.name ?? 'Untitled task';
 
   // V3: record.status may be { id, name, color, is_closed_type }.
   // V2: record.status / status_name / statusName were flat strings.

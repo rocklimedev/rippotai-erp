@@ -94,9 +94,9 @@ export default function DrawingModel({ bytes, title }) {
   return (
     <div className="ds-review">
       {status === 'loading' && <p role="status">Loading 3D model…</p>}
-      {status === 'error' && <EmptyState title="3D preview unavailable" text="Open the downloaded file in a 3D viewer. In-app review supports self-contained GLB models." />}
+      {status === 'error' && <EmptyState title="3D Preview Unavailable" text="Open the downloaded file in a 3D viewer. In-app review supports self-contained GLB models." />}
       {status === 'ready' && <p className="ds-review-hint">Drag to orbit. Scroll or pinch to zoom.</p>}
-      <div ref={viewport} className="ds-model-viewport" role="region" aria-label={title || '3D model'} hidden={status === 'error'} />
+      <div ref={viewport} className="ds-model-viewport" role="region" aria-label={title || '3D Model'} hidden={status === 'error'} />
     </div>
   );
 }

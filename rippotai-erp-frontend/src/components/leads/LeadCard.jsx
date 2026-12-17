@@ -203,13 +203,13 @@ export default function LeadCard({
                     color: '#a3701a',
                   }}
                 >
-                  STUCK
+                  Stuck
                 </span>
               )}
             </div>
 
             <div className="mt-0.5 text-[11px] text-[var(--muted)] truncate">
-              {subtitle || 'No account linked'}
+              {subtitle || 'No Account Linked'}
             </div>
           </div>
 
@@ -233,7 +233,7 @@ export default function LeadCard({
                 'transition-colors',
                 isUpdating ? 'opacity-50 cursor-wait' : '',
               ].join(' ')}
-              aria-label="Lead actions"
+              aria-label="Lead Actions"
             >
               <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
                 <circle cx="8" cy="3" r="1.25" />
@@ -250,7 +250,7 @@ export default function LeadCard({
                 {/* EDIT */}
 
                 <MenuItem
-                  label="Edit lead"
+                  label="Edit Lead"
                   onClick={() => {
                     setMenuOpen(false);
                     onEdit(lead);
@@ -260,7 +260,7 @@ export default function LeadCard({
                 {/* REMARK */}
 
                 <MenuItem
-                  label="Add remark"
+                  label="Add Remark"
                   onClick={() => {
                     setMenuOpen(false);
                     onRemark(lead);
@@ -269,7 +269,7 @@ export default function LeadCard({
 
                 {/* PROPOSED */}
 
-                <MenuItem label="Mark as proposed" onClick={handleProposed} />
+                <MenuItem label="Mark as Proposed" onClick={handleProposed} />
               </div>
             )}
           </div>

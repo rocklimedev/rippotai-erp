@@ -144,7 +144,7 @@ export function notificationDestination(notification) {
     project: `/projects/${id}`,
     task: `/tasks/${id}`,
     client: `/clients/${id}`,
-    lead: `/crm/pipeline?deal=${id}`,
+    lead: `/projects/pipeline?deal=${id}`,
     brief: `/crm/brief/${id}`,
     site_recce: `/crm/recce/${id}`,
     drawing: `/design-studio/${id}`,

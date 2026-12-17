@@ -52,7 +52,7 @@ export default function BusinessProposalView() {
           <>
             <Link className="inos-btn inos-btn--secondary" to={`/crm/business-proposal/${id}/workspace`}>
               <Pencil aria-hidden />
-              <span>Edit in workspace</span>
+              <span>Edit in Workspace</span>
             </Link>
             <Button variant="primary" icon={Download} loading={downloading} onClick={download}>
               Download PDF

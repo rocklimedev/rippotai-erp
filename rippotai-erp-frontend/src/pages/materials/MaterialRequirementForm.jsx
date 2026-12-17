@@ -378,10 +378,10 @@ export function MaterialRequirementForm() {
       <PageHeader
         crumbs={[
           { label: "Procurement", to: "/procurement" },
-          { label: "Material requirements", to: "/procurement/requirements" },
+          { label: "Material Requirements", to: "/procurement/requirements" },
           { label: "New" },
         ]}
-        title="New material requirement"
+        title="New Material Requirement"
         subtitle="List what the design needs — procurement estimates and prices it later."
         actions={
           <Button variant="ghost" icon={ArrowLeft} onClick={() => navigate("/procurement/requirements")}>
@@ -397,14 +397,14 @@ export function MaterialRequirementForm() {
           handleSubmit();
         }}
       >
-        <DocSection step={1} title="Project & designer" description="Who is asking, and for which project.">
+        <DocSection step={1} title="Project & Designer" description="Who is asking, and for which project.">
           <Grid cols={2}>
             <Field label="Project" required htmlFor="mr-project">
               <SelectInput
                 id="mr-project"
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
-                placeholder="Select project"
+                placeholder="Select Project"
               >
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
@@ -424,7 +424,7 @@ export function MaterialRequirementForm() {
                     designerId: e.target.value,
                   }))
                 }
-                placeholder="Select designer"
+                placeholder="Select Designer"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -439,7 +439,7 @@ export function MaterialRequirementForm() {
         <DocSection
           step={2}
           flush
-          title="Materials needed"
+          title="Materials Needed"
           description={
             materialsLoading
               ? "Loading the material master…"
@@ -454,7 +454,7 @@ export function MaterialRequirementForm() {
           }
           footer={
             <>
-              <AddRow onClick={addRequirement}>Add item</AddRow>
+              <AddRow onClick={addRequirement}>Add Item</AddRow>
               <span className="inos-hint tabular">
                 {filledCount} of {requirements.length} {requirements.length === 1 ? "line" : "lines"} filled
               </span>
@@ -467,11 +467,11 @@ export function MaterialRequirementForm() {
                 <th>#</th>
                 <th style={{ minWidth: 230 }}>Material</th>
                 <th style={{ width: 140 }}>Category</th>
-                <th style={{ minWidth: 260 }}>Selection / specification *</th>
+                <th style={{ minWidth: 260 }}>Selection / Specification *</th>
                 <th style={{ width: 130 }}>Style</th>
                 <th style={{ width: 150 }}>Required by</th>
                 <th style={{ width: 80 }}>Unit</th>
-                <th className="actions" aria-label="Row actions" />
+                <th className="actions" aria-label="Row Actions" />
               </tr>
             </thead>
             <tbody>
@@ -486,7 +486,7 @@ export function MaterialRequirementForm() {
                           value={item.materialId || ""}
                           onChange={(e) => handleMaterialChange(index, e.target.value)}
                           disabled={materialsLoading}
-                          placeholder={materialsLoading ? "Loading materials…" : "Select material"}
+                          placeholder={materialsLoading ? "Loading materials…" : "Select Material"}
                           aria-label={`Material line ${index + 1}`}
                         >
                           {materials.map((material) => (
@@ -554,10 +554,10 @@ export function MaterialRequirementForm() {
                         <div style={{ display: "flex", gap: 2, justifyContent: "flex-end" }}>
                           <IconAction
                             icon={item.expanded ? ChevronUp : ChevronDown}
-                            label={item.expanded ? "Hide functional needs" : "Add functional needs"}
+                            label={item.expanded ? "Hide Functional Needs" : "Add Functional Needs"}
                             onClick={() => toggleExpanded(index)}
                           />
-                          <IconAction icon={Copy} label="Duplicate line" onClick={() => duplicateRequirement(index)} />
+                          <IconAction icon={Copy} label="Duplicate Line" onClick={() => duplicateRequirement(index)} />
                           <RemoveRow onClick={() => removeRequirement(index)} />
                         </div>
                       </td>
@@ -566,7 +566,7 @@ export function MaterialRequirementForm() {
                       <tr className="cf-subrow">
                         <td />
                         <td colSpan={7}>
-                          <Field label="Functional needs" optional hint="Installation constraints, compatibility, performance.">
+                          <Field label="Functional Needs" optional hint="Installation constraints, compatibility, performance.">
                             <TextArea
                               rows={2}
                               value={item.functionalNeeds}
@@ -585,7 +585,7 @@ export function MaterialRequirementForm() {
         </DocSection>
 
         {missing.length > 0 && filledCount > 0 && (
-          <Callout tone="warn" title="Before saving">
+          <Callout tone="warn" title="Before Saving">
             Add {missing.join(", ")}.
           </Callout>
         )}
@@ -594,7 +594,7 @@ export function MaterialRequirementForm() {
           note="Draft autosaves on this device."
           onCancel={() => navigate("/procurement/requirements")}
           submitLabel={
-            filledCount > 1 ? `Save ${filledCount} requirements` : "Save requirement"
+            filledCount > 1 ? `Save ${filledCount} requirements` : "Save Requirement"
           }
           submitting={isLoading}
         />

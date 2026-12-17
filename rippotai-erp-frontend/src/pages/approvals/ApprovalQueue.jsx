@@ -45,7 +45,7 @@ function Assignment({ type, rule, roles, users, entityId }) {
             setUser('');
           }}
         >
-          <option value="">{entityId ? 'Use document type assignment' : 'Unassigned'}</option>
+          <option value="">{entityId ? 'Use Document Type Assignment' : 'Unassigned'}</option>
           {role && !roles.some(({ id }) => id === role) && (
             <option value={role} disabled>
               Assigned role is ineligible
@@ -125,12 +125,12 @@ export default function ApprovalQueue() {
       <PageHeader title="Approval Queue" trail={false} />
       {!allowed ? (
         <EmptyState
-          title="Approval Queue is restricted"
+          title="Approval Queue is Restricted"
           text="Managing approvers requires role assignment access."
         />
       ) : error ? (
         <EmptyState
-          title="Could not load Approval Queue"
+          title="Could Not Load Approval Queue"
           text={error?.data?.message || 'Try refreshing the queue.'}
         />
       ) : isLoading || !data ? (
@@ -150,7 +150,7 @@ export default function ApprovalQueue() {
               aria-pressed={tab === 'assignments'}
               onClick={() => setTab('assignments')}
             >
-              Approver assignments
+              Approver Assignments
             </Button>
             {tab === 'pending' && (
               <Button variant="ghost" onClick={() => refetch()}>
@@ -164,9 +164,9 @@ export default function ApprovalQueue() {
                 <table className="inos-table">
                   <thead>
                     <tr>
-                      <th>Document type</th>
-                      <th>Approver role</th>
-                      <th>Specific user (optional)</th>
+                      <th>Document Type</th>
+                      <th>Approver Role</th>
+                      <th>Specific User (Optional)</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -196,15 +196,15 @@ export default function ApprovalQueue() {
                   return (
                     <div style={{ padding: 16 }}>
                       <Button variant="ghost" onClick={() => setSelected(null)}>
-                        Close assignment
+                        Close Assignment
                       </Button>
                       <div className="inos-table-wrap">
                         <table className="inos-table">
                           <thead>
                             <tr>
                               <th>Document</th>
-                              <th>Approver role</th>
-                              <th>Specific user (optional)</th>
+                              <th>Approver Role</th>
+                              <th>Specific User (Optional)</th>
                               <th>Action</th>
                             </tr>
                           </thead>
@@ -226,7 +226,7 @@ export default function ApprovalQueue() {
               <div style={{ padding: 16 }}>
                 <select
                   className="inos-select"
-                  aria-label="Filter by document type"
+                  aria-label="Filter by Document Type"
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
                 >
@@ -246,7 +246,7 @@ export default function ApprovalQueue() {
                         <th>Document</th>
                         <th>Project</th>
                         <th>Submitted by</th>
-                        <th>Waiting since</th>
+                        <th>Waiting Since</th>
                         <th>Status</th>
                         <th>Approver</th>
                         <th>Review</th>
@@ -306,7 +306,7 @@ export default function ApprovalQueue() {
                   </table>
                 </div>
               ) : (
-                <EmptyState title="No documents waiting for approval" />
+                <EmptyState title="No Documents Waiting for Approval" />
               )}
             </Card>
           )}

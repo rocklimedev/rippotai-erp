@@ -89,16 +89,16 @@ export default function TaskForm() {
     <Page width="form">
       <PageHeader
         crumbs={[{ label: "Tasks", to: "/tasks" }, ...(editing ? [{ label: task?.title || "Task", to: `/tasks/${id}` }] : []), { label: editing ? "Edit" : "New task" }]}
-        title={editing ? "Edit task" : "New task"}
+        title={editing ? "Edit Task" : "New Task"}
         subtitle="Short title, one owner and a due date is all a task needs."
       />
       <form className="inos-form" onSubmit={submit} noValidate>
-        <FormSection step={1} title="What needs doing" description="Write it as an action, e.g. “Share revised kitchen layout with client”.">
+        <FormSection step={1} title="What Needs Doing" description="Write it as an action, e.g. “share revised kitchen layout with client”.">
           <Field label="Title" required error={errors.title} full htmlFor="task-title">
             <TextInput id="task-title" autoFocus value={f.title} onChange={set("title")} onBlur={() => errors.title && validate()} invalid={!!errors.title} placeholder="e.g. Confirm tile samples with vendor" data-testid="task-title" />
           </Field>
           <Field label="Details" optional full hint="Context, links or acceptance notes.">
-            <TextArea rows={4} value={f.description} onChange={set("description")} placeholder="Anything the assignee should know" data-testid="task-description" />
+            <TextArea rows={4} value={f.description} onChange={set("description")} placeholder="Anything the Assignee Should Know" data-testid="task-description" />
           </Field>
           <Field label="Project" optional hint="Link it to a project so it shows on the project calendar.">
             <ProjectPicker value={f.project_id} onChange={set("project_id")} data-testid="task-project" />
@@ -108,14 +108,14 @@ export default function TaskForm() {
           </Field>
         </FormSection>
 
-        <FormSection step={2} title="Priority and status" columns={1}>
+        <FormSection step={2} title="Priority and Status" columns={1}>
           <Field label="Crucial Work" hint="Keep this item in the crucial works register and include it in Word and PDF exports.">
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={f.is_crucial} onChange={(e) => setF((s) => ({ ...s, is_crucial: e.target.checked }))} data-testid="task-crucial" />
               Mark as Crucial Work
             </label>
           </Field>
-          {f.is_crucial && <Field label="Why it’s crucial" full hint="Explain the risk or what must not be missed.">
+          {f.is_crucial && <Field label="Why it’s Crucial" full hint="Explain the risk or what must not be missed.">
             <TextArea rows={3} maxLength={4000} value={f.crucial_reason} onChange={set("crucial_reason")} placeholder="e.g. Waterproofing must be verified before tiling" data-testid="task-crucial-reason" />
           </Field>}
           <Field label="Priority">
@@ -133,7 +133,7 @@ export default function TaskForm() {
           <Field label="Due" error={errors.due_date}>
             <TextInput type="date" value={f.due_date} onChange={set("due_date")} invalid={!!errors.due_date} data-testid="task-due" />
           </Field>
-          <Field label="Estimate (hours)" optional error={errors.workload_estimate_hours}>
+          <Field label="Estimate (Hours)" optional error={errors.workload_estimate_hours}>
             <TextInput type="number" min="0" step="1" value={f.workload_estimate_hours} onChange={set("workload_estimate_hours")} placeholder="e.g. 4" invalid={!!errors.workload_estimate_hours} />
           </Field>
         </FormSection>
@@ -141,7 +141,7 @@ export default function TaskForm() {
         <FormActions
           note={editing ? "Changes are logged in Activity." : "The assignee is notified when you save."}
           onCancel={() => navigate(editing ? `/tasks/${id}` : "/tasks")}
-          submitLabel={editing ? "Save changes" : "Create task"}
+          submitLabel={editing ? "Save Changes" : "Create Task"}
           submitting={creating || updating}
         />
       </form>

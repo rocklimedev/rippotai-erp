@@ -85,7 +85,7 @@ const getVendorName = (vendor) =>
 
 const getUnitName = (unit) => unit?.code || unit?.name || "-";
 
-const getTemplateName = (template) => template?.name || "Untitled Template";
+const getTemplateName = (template) => template?.name || "Untitled template";
 
 const currency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -856,7 +856,7 @@ export default function WorkOrderForm() {
           <FileText size={32} className="mx-auto mb-4 text-red-500" />
 
           <h2 className="text-lg font-semibold text-slate-900">
-            Unable to load work order
+            Unable to Load Work Order
           </h2>
 
           <p className="mt-2 text-sm text-slate-500">
@@ -941,8 +941,8 @@ export default function WorkOrderForm() {
                     ? "Updating..."
                     : "Creating..."
                   : isEditMode
-                    ? "Update Work Order"
-                    : "Create Work Order"}
+                    ? "Update work order"
+                    : "Create work order"}
               </button>
             </div>
           </div>
@@ -974,7 +974,7 @@ export default function WorkOrderForm() {
                   required
                 >
                   <option value="">
-                    {projectsLoading ? "Loading projects..." : "Select project"}
+                    {projectsLoading ? "Loading projects..." : "Select Project"}
                   </option>
 
                   {projects.map((project) => (
@@ -996,7 +996,7 @@ export default function WorkOrderForm() {
                   required
                 >
                   <option value="">
-                    {vendorsLoading ? "Loading vendors..." : "Select vendor"}
+                    {vendorsLoading ? "Loading vendors..." : "Select Vendor"}
                   </option>
 
                   {vendors.map((vendor) => (
@@ -1037,7 +1037,7 @@ export default function WorkOrderForm() {
                     updateField("agency", event.target.value)
                   }
                   className="input"
-                  placeholder="Agency / contractor"
+                  placeholder="Agency / Contractor"
                 />
               </Field>
 
@@ -1164,31 +1164,31 @@ export default function WorkOrderForm() {
               <table className="min-w-[1050px] w-full">
                 <thead>
                   <tr className="border-b border-slate-200">
-                    <th className="w-8 px-2 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-8 px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
                       #
                     </th>
 
-                    <th className="w-[140px] px-2 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-[140px] px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
                       Type
                     </th>
 
-                    <th className="px-2 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                    <th className="px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
                       Description
                     </th>
 
-                    <th className="w-[150px] px-2 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-[150px] px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
                       Unit
                     </th>
 
-                    <th className="w-[110px] px-2 py-3 text-right text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-[110px] px-2 py-3 text-right text-xs font-semibold normal-case text-slate-500">
                       Qty
                     </th>
 
-                    <th className="w-[140px] px-2 py-3 text-right text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-[140px] px-2 py-3 text-right text-xs font-semibold normal-case text-slate-500">
                       Rate
                     </th>
 
-                    <th className="w-[150px] px-2 py-3 text-right text-xs font-semibold uppercase text-slate-500">
+                    <th className="w-[150px] px-2 py-3 text-right text-xs font-semibold normal-case text-slate-500">
                       Amount
                     </th>
 
@@ -1224,7 +1224,7 @@ export default function WorkOrderForm() {
                             updateItem(index, "description", event.target.value)
                           }
                           className="table-input"
-                          placeholder="Work description"
+                          placeholder="Work Description"
                         />
                       </td>
 
@@ -1238,7 +1238,7 @@ export default function WorkOrderForm() {
                           className="table-input"
                         >
                           <option value="">
-                            {unitsLoading ? "Loading..." : "Select unit"}
+                            {unitsLoading ? "Loading..." : "Select Unit"}
                           </option>
 
                           {activeUnits.map((unit) => (
@@ -1446,7 +1446,7 @@ export default function WorkOrderForm() {
                       )
                     }
                     className="input"
-                    placeholder="Stage name"
+                    placeholder="Stage Name"
                   />
 
                   <input
@@ -1507,7 +1507,7 @@ export default function WorkOrderForm() {
                   >
                     {paymentRemaining > 0
                       ? `${currency(paymentRemaining)} remains unallocated`
-                      : "Fully allocated"}
+                      : "Fully Allocated"}
                   </div>
                 </div>
               </div>
@@ -1525,7 +1525,7 @@ export default function WorkOrderForm() {
               </h2>
 
               <p className="mt-1 text-sm text-slate-500">
-                Select a Terms Template and add additional terms if required.
+                Select a terms template and add additional terms if required.
               </p>
             </div>
 
@@ -1543,7 +1543,7 @@ export default function WorkOrderForm() {
                     <option value="">
                       {termsTemplatesLoading
                         ? "Loading templates..."
-                        : "Select terms template"}
+                        : "Select Terms Template"}
                     </option>
 
                     {activeTermsTemplates.map((template) => (
@@ -1570,7 +1570,7 @@ export default function WorkOrderForm() {
                       </div>
 
                       <div className="text-xs text-slate-500">
-                        Version {selectedTemplate.current_version || 1}
+                        Revision {selectedTemplate.current_version || 1}
                       </div>
                     </div>
 
@@ -1677,8 +1677,8 @@ export default function WorkOrderForm() {
                   ? "Updating..."
                   : "Creating..."
                 : isEditMode
-                  ? "Update Work Order"
-                  : "Create Work Order"}
+                  ? "Update work order"
+                  : "Create work order"}
             </button>
           </div>
         </form>

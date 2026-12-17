@@ -37,7 +37,7 @@ function ClientShell({ children, project, purpose }) {
             </div>
           </div>
           {purpose && (
-            <span className="text-[11px] font-semibold text-[#333333] bg-[#EAEEF0] px-2 py-1 rounded-full uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[#333333] bg-[#EAEEF0] px-2 py-1 rounded-full normal-case tracking-wider">
               {purpose.replace(/_/g, " ")}
             </span>
           )}
@@ -46,7 +46,7 @@ function ClientShell({ children, project, purpose }) {
       <div className="max-w-[1100px] mx-auto p-6">{children}</div>
       <footer className="mt-16 py-6 border-t border-[#B5C4B6]">
         <div className="max-w-[1100px] mx-auto px-6 text-[11px] text-[#B5C4B6]">
-          Powered by INOS ERP · This is a secure client portal. All actions
+          Powered by INOS ERP · this is a secure client portal. All actions
           taken here are logged.
         </div>
       </footer>
@@ -134,7 +134,7 @@ function SignaturePad({ onChange }) {
         data-testid="signature-pad"
       />
       <button onClick={clear} className="text-[11.5px] text-[#6B7B7C] mt-1">
-        Clear signature
+        Clear Signature
       </button>
     </div>
   );
@@ -185,11 +185,11 @@ function ClientLanding() {
   if (purpose === 'document_share') {
     return (
       <ClientShell purpose={purpose}>
-        <h1 className="text-2xl font-bold">Shared document</h1>
+        <h1 className="text-2xl font-bold">Shared Document</h1>
         <p className="my-4 break-words">{data.document.name}</p>
         <a className="inline-flex rounded-lg bg-[#1F453B] px-4 py-2 text-white" referrerPolicy="no-referrer"
           href={publicApi.getUri({ url: `/public/client/${encodeURIComponent(token)}/document/download` })}>
-          Download file
+          Download File
         </a>
       </ClientShell>
     );
@@ -219,7 +219,7 @@ function ClientLanding() {
 
       {/* Phase timeline */}
       <div className="mt-8 bg-white/70 backdrop-blur-sm rounded-xl p-5 border border-[#B5C4B6]">
-        <div className="text-[13px] font-bold uppercase tracking-wider text-[#B5C4B6] mb-3">
+        <div className="text-[13px] font-bold normal-case tracking-wider text-[#B5C4B6] mb-3">
           Project Phases
         </div>
         <div className="flex gap-2">
@@ -241,14 +241,14 @@ function ClientLanding() {
           ))}
         </div>
         <div className="mt-4 text-[13px] text-[#6B7B7C]">
-          Overall progress: <b className="text-[#333333]">{p.progress || 0}%</b>
+          Overall Progress: <b className="text-[#333333]">{p.progress || 0}%</b>
         </div>
       </div>
 
       {/* Upcoming milestones */}
       {data.upcoming_milestones?.length > 0 && (
         <div className="mt-6 bg-white/70 rounded-xl p-5 border border-[#B5C4B6]">
-          <div className="text-[13px] font-bold uppercase tracking-wider text-[#B5C4B6] mb-3">
+          <div className="text-[13px] font-bold normal-case tracking-wider text-[#B5C4B6] mb-3">
             Upcoming Milestones
           </div>
           {data.upcoming_milestones.map((m, i) => (
@@ -270,7 +270,7 @@ function ClientLanding() {
       {/* Documents */}
       {data.documents?.length > 0 && (
         <div className="mt-6 bg-white/70 rounded-xl p-5 border border-[#B5C4B6]">
-          <div className="text-[13px] font-bold uppercase tracking-wider text-[#B5C4B6] mb-3">
+          <div className="text-[13px] font-bold normal-case tracking-wider text-[#B5C4B6] mb-3">
             Shared Documents
           </div>
           {data.documents.map((d) => (
@@ -397,11 +397,11 @@ function ClientBoq() {
         Bill of Quantities
       </h1>
       <p className="text-[13px] text-[#6B7B7C] mt-1">
-        {[data.boq_number, data.title, `Version ${data.version}`].filter(Boolean).join(" · ")}
+        {[data.boq_number, data.title, `Revision ${data.version}`].filter(Boolean).join(" · ")}
       </p>
 
       {receipt ? (
-        <section aria-label="Client decision" className="mt-6 rounded-xl border border-[#B5C4B6] bg-white p-5">
+        <section aria-label="Client Decision" className="mt-6 rounded-xl border border-[#B5C4B6] bg-white p-5">
           <BoqDecision decision={receipt} />
           <p className="mt-2 text-sm text-[#6B7B7C]">
             {receipt.snapshot_available
@@ -411,7 +411,7 @@ function ClientBoq() {
         </section>
       ) : data.can_respond && !reviewChanged ? (
         <p className="mt-4 text-sm text-[#6B7B7C]">
-          Review the items below, then <a href="#boq-decision" className="font-semibold text-[#1F453B] underline">approve this version or request changes</a>.
+          Review the items below, then <a href="#boq-decision" className="font-semibold text-[#1F453B] underline">approve this revision or request changes</a>.
         </p>
       ) : null}
 
@@ -459,7 +459,7 @@ function ClientBoq() {
                 colSpan={showRates ? 5 : 4}
                 className="p-3 text-right font-bold text-[#333333]"
               >
-                BOQ LINE ITEM TOTAL
+                BOQ Line Item Total
               </td>
               <td className="p-3 text-right text-[16px] font-bold text-[#333333]">
                 {fmtINR(data.total_amount ?? total)}
@@ -474,12 +474,12 @@ function ClientBoq() {
 
       {reviewChanged ? (
         <p role="alert" className="mt-6 text-sm">
-          This BOQ changed. <button className="font-semibold underline" onClick={() => window.location.reload()}>Reopen the review</button> to continue.
+          This BOQ changed. <button className="font-semibold underline" onClick={() => window.location.reload()}>Reopen the Review</button> to continue.
         </p>
       ) : data.can_respond && !receipt && (
         <section id="boq-decision" className="mt-8 scroll-mt-24 bg-white rounded-xl p-6 border border-[#B5C4B6]">
           <h2 className="text-[15px] font-bold text-[#333333] mb-3">
-            Your decision on version {data.version}
+            Your Decision on Revision {data.version}
           </h2>
           <div className="grid md:grid-cols-2 gap-3">
             <div>
@@ -505,7 +505,7 @@ function ClientBoq() {
             </div>
             <div className="md:col-span-2">
               <label className="text-[12px] font-semibold text-[#6B7B7C]">
-                Comments (optional)
+                Comments (Optional)
               </label>
               <textarea
                 value={comments}
@@ -517,7 +517,7 @@ function ClientBoq() {
             </div>
             <div className="md:col-span-2">
               <label className="text-[12px] font-semibold text-[#6B7B7C] block mb-1.5">
-                Draw your signature (optional)
+                Draw Your Signature (Optional)
               </label>
               <SignaturePad onChange={setSig} />
             </div>
@@ -528,7 +528,7 @@ function ClientBoq() {
                 onChange={(e) => setAgree(e.target.checked)}
                 data-testid="approve-checkbox"
               />{" "}
-              I approve this Bill of Quantities as presented.
+              I approve this bill of quantities as presented.
             </label>
           </div>
           <div className="flex gap-2 mt-4">
@@ -538,7 +538,7 @@ function ClientBoq() {
               className="px-5 py-2.5 bg-[#1F453B] text-white rounded-lg font-semibold text-[13px]"
               data-testid="btn-approve-boq"
             >
-              Approve &amp; Sign
+              Approve & Signsign
             </button>
             <button
               onClick={() => submit(false)}
@@ -651,7 +651,7 @@ function ClientHandover() {
       </p>
 
       <div className="mt-6 bg-white rounded-xl p-5 border border-[#B5C4B6]">
-        <div className="text-[13px] font-bold uppercase text-[#B5C4B6] mb-3">
+        <div className="text-[13px] font-bold normal-case text-[#B5C4B6] mb-3">
           Handover Checklist
         </div>
         <div className="grid md:grid-cols-2 gap-2">
@@ -728,7 +728,7 @@ function ClientHandover() {
                   </div>
                   <div className="md:col-span-2">
                     <label className="text-[12px] font-semibold text-[#6B7B7C]">
-                      Comments (optional)
+                      Comments (Optional)
                     </label>
                     <textarea
                       value={comments}

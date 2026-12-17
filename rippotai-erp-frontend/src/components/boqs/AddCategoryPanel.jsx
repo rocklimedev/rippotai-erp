@@ -50,10 +50,10 @@ export function AddCategoryPanel({
     <Sheet open={open} onOpenChange={onClose}>
       <SheetContent side="right" className="w-full sm:max-w-[520px] bg-white">
         <SheetHeader>
-          <SheetTitle className="text-[11px] uppercase tracking-widest text-[#B5C4B6] font-normal">
+          <SheetTitle className="text-[11px] normal-case tracking-widest text-[#B5C4B6] font-normal">
             Library Categories
           </SheetTitle>
-          <div className="text-[16px] font-bold text-[#333333]">Add category</div>
+          <div className="text-[16px] font-bold text-[#333333]">Add Category</div>
         </SheetHeader>
 
         <div className="mt-4 relative">
@@ -79,7 +79,7 @@ export function AddCategoryPanel({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[15px] text-[#333333]">{category.name}</div>
-                  <div className="text-[11.5px] text-[#B5C4B6]">Library category</div>
+                  <div className="text-[11.5px] text-[#B5C4B6]">Library Category</div>
                 </div>
                 {included ? (
                   <span className="text-[11px] font-semibold text-[#333333] flex items-center gap-1">

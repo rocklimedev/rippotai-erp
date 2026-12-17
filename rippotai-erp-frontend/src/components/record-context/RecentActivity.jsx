@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Project Overview "Recent activity": latest ~8 events of the project
 // (documents created / updated / reviewed, uploads, project changes), each
 // with a direct link to the record.
@@ -13,7 +14,7 @@ const REVIEW_PAST = {
   reject: 'rejected',
   archive: 'archived',
 };
-const vLabel = (v) => (v == null || v === '' ? '' : /^\d+$/.test(String(v)) ? ` v${v}` : ` ${v}`);
+const vLabel = (v) => (v == null || v === '' ? '' : ` ${formatRevision(v)}`);
 
 function describe(e) {
   const meta = docMeta(e.type);
@@ -50,7 +51,7 @@ export default function RecentActivity({ projectId, limit = 8 }) {
   );
   const events = Array.isArray(data) ? data : [];
   return (
-    <Card title="Recent activity" className="rc-card" data-testid="recent-activity">
+    <Card title="Recent Activity" className="rc-card" data-testid="recent-activity">
       {isLoading ? (
         <p className="rc-empty">Loading…</p>
       ) : isError ? (

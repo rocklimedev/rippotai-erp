@@ -102,7 +102,7 @@ export default function ClientModal({ client, onClose }) {
       onClose={onClose}
       busy={saving}
       icon={isEdit ? Building2 : UserPlus}
-      title={isEdit ? 'Edit client' : 'Add client'}
+      title={isEdit ? 'Edit Client' : 'Add Client'}
       subtitle={
         isEdit
           ? 'Changes apply everywhere this client appears.'
@@ -114,14 +114,14 @@ export default function ClientModal({ client, onClose }) {
         <ModalActions
           onCancel={onClose}
           submitting={saving}
-          submitLabel={isEdit ? 'Save changes' : 'Add client'}
+          submitLabel={isEdit ? 'Save Changes' : 'Add Client'}
           icon={isEdit ? Save : undefined}
         />
       }
     >
       <div className="inos-form-grid">
         <Field
-          label="Client name"
+          label="Client Name"
           required
           full
           error={errors.name}
@@ -145,7 +145,7 @@ export default function ClientModal({ client, onClose }) {
             name="company_name"
             value={form.company_name}
             onChange={handleChange}
-            placeholder="e.g. Aurum Capital Pvt. Ltd."
+            placeholder="e.g. Aurum capital Pvt. Ltd."
           />
         </Field>
 

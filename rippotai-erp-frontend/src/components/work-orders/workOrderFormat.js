@@ -2,7 +2,7 @@ export const formatStatus = (status) =>
   String(status || '-')
     .replaceAll('_', ' ')
     .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replace(/^\w/, (letter) => letter.toUpperCase());
 
 export const formatDate = (value) => {
   if (!value) return '-';

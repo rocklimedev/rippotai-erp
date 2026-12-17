@@ -31,19 +31,19 @@ export function buildScheduleSections(schedule) {
   const sections = [];
 
   const stats = [
-    { value: inr(contract)?.short, label: 'Contract value (before GST)' },
+    { value: inr(contract)?.short, label: 'Contract Value (Before GST)' },
     {
       value: gst > 0 ? inr(gst)?.short : '',
       label: `GST${has(schedule.gstRate) ? ` @ ${pct(schedule.gstRate)}` : ''}`,
     },
-    { value: inr(payable)?.short, label: 'Total payable' },
+    { value: inr(payable)?.short, label: 'Total Payable' },
   ];
   const overview = [];
   if (stats.some((s) => has(s.value))) overview.push(<Stats key="s" items={stats} />);
   if (milestones.length > 1)
     overview.push(
       <div key="split">
-        <span className="pd-label">How the payments are spread</span>
+        <span className="pd-label">How the Payments are Spread</span>
         <div className="pd-split">
           {milestones.map((m, i) => (
             <span key={m.id || i} style={{ flex: `${Number(m.percentage) || 0.5} 1 0` }}>
@@ -60,7 +60,7 @@ export function buildScheduleSections(schedule) {
   if (milestones.length) {
     const blocks = [];
     if (Math.round(totalPct) !== 100)
-      blocks.push(<Note key="chk">Milestone shares add up to {pct(totalPct)}, not 100%.</Note>);
+      blocks.push(<Note key="chk">Milestone Shares Add Up to {pct(totalPct)}, not 100%.</Note>);
     blocks.push({
       keep: (
         <Totals
@@ -74,7 +74,7 @@ export function buildScheduleSections(schedule) {
               label: `GST${has(schedule.gstRate) ? ` @ ${pct(schedule.gstRate)}` : ''}`,
               value: gst,
             },
-            { label: 'Total payable', value: payable, grand: true },
+            { label: 'Total Payable', value: payable, grand: true },
           ].filter(Boolean)}
         />
       ),

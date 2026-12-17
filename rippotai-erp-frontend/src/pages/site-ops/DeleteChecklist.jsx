@@ -49,7 +49,7 @@ export default function DeleteChecklist({ checklist, onDeleted }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete checklist?</AlertDialogTitle>
             <AlertDialogDescription>
-              {checklist.checklist_name || 'This checklist'} and its checkpoints will be removed
+              {checklist.checklist_name || 'This Checklist'} and its checkpoints will be removed
               from saved checklists.
             </AlertDialogDescription>
           </AlertDialogHeader>

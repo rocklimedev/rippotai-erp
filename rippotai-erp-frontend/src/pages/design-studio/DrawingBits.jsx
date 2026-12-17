@@ -88,7 +88,7 @@ export function ProjectPicker({
             {selected.site_location && <span>{selected.site_location}</span>}
           </span>
         ) : (
-          <span className="ds-picker__ph">Select a project</span>
+          <span className="ds-picker__ph">Select a Project</span>
         )}
         <ChevronDown size={16} aria-hidden />
       </button>
@@ -119,7 +119,7 @@ export function ProjectPicker({
             />
           </label>
           <div className="ds-picker__list">
-            {list.length === 0 && <div className="ds-picker__none">No project matches “{q}”</div>}
+            {list.length === 0 && <div className="ds-picker__none">No Project Matches “{q}”</div>}
             {list.map((p, i) => (
               <button
                 type="button"

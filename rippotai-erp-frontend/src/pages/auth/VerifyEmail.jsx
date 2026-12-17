@@ -37,7 +37,7 @@ export default function VerifyEmail() {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-6">
       <main className="w-full max-w-md rounded-2xl border p-7 space-y-5">
-        <h1 className="text-2xl font-semibold">Verify your email</h1>
+        <h1 className="text-2xl font-semibold">Verify Your Email</h1>
         <p>Accounts are provisioned by your administrator. Verify your email before signing in.</p>
         {!verified && token && (
           <form onSubmit={submit} className="space-y-4">
@@ -46,7 +46,7 @@ export default function VerifyEmail() {
               className="rounded-lg bg-[#1F453B] text-white p-3 disabled:opacity-60"
               type="submit"
             >
-              {verifying ? 'Please wait…' : 'Verify email'}
+              {verifying ? 'Please wait…' : 'Verify Email'}
             </button>
           </form>
         )}
@@ -69,11 +69,11 @@ export default function VerifyEmail() {
         {message && <p role="status">{message}</p>}
         {token && !verified && (
           <a className="block underline" href="/verify-email">
-            Request a verification code
+            Request a Verification Code
           </a>
         )}
         <Link to="/login" className="block underline">
-          Back to sign in
+          Back to Sign in
         </Link>
       </main>
     </div>

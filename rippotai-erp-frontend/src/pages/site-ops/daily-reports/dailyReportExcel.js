@@ -192,7 +192,7 @@ export async function buildDailyReportWorkbook(template, report) {
     ["Shared with client", report.isShared ? "Yes" : report.shareWithClient ? "On submit" : "No"],
   ];
   r = appendSection(ws, r, {
-    title: "8.  SITE CONDITIONS & SAFETY",
+    title: "8.  Site conditions & safety",
     headers: ["Item", "Details"],
     spans: [
       [3, 4],
@@ -202,7 +202,7 @@ export async function buildDailyReportWorkbook(template, report) {
   });
   if ((report.equipment || []).length)
     r = appendSection(ws, r, {
-      title: "9.  EQUIPMENT ON SITE",
+      title: "9.  Equipment on site",
       headers: ["Equipment", "Count", "Hours", "Remarks"],
       spans: [
         [3, 3],

@@ -117,36 +117,36 @@ const projects = [
 
 const activity = [
   {
-    title: "Project brief approved",
+    title: "Project Brief Approved",
     description: "Verma Residence brief was approved by the client",
     time: "12 min ago",
     icon: CheckCircle2,
     type: "success",
   },
   {
-    title: "New lead created",
+    title: "New Lead Created",
     description: "Aria Developers added to the sales pipeline",
     time: "28 min ago",
     icon: UserPlus,
     type: "lead",
   },
   {
-    title: "Site recce completed",
-    description: "Palm Grove Villa site visit has been submitted",
+    title: "Site Recce Completed",
+    description: "Palm grove villa site visit has been submitted",
     time: "1 hr ago",
     icon: Building2,
     type: "site",
   },
   {
-    title: "Estimate updated",
+    title: "Estimate Updated",
     description: "Studio 27 BOQ revised by Priya Sharma",
     time: "2 hrs ago",
     icon: ReceiptIndianRupee,
     type: "estimate",
   },
   {
-    title: "Documents uploaded",
-    description: "12 project documents added to Aria Commercial Tower",
+    title: "Documents Uploaded",
+    description: "12 project documents added to aria commercial tower",
     time: "3 hrs ago",
     icon: FileText,
     type: "document",
@@ -378,7 +378,7 @@ export default function AdminDashboard() {
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-7">
           <div>
-            <div className="text-[10.5px] uppercase tracking-[0.18em] font-semibold text-[#8B9693] mb-1">
+            <div className="text-[10.5px] normal-case tracking-[0.18em] font-semibold text-[#8B9693] mb-1">
               Rippotai ERP
             </div>
 
@@ -438,16 +438,16 @@ export default function AdminDashboard() {
               <table className="w-full min-w-[720px]">
                 <thead>
                   <tr className="border-b border-[#EEF1EF]">
-                    <th className="text-left pb-2 text-[9.5px] uppercase tracking-wider font-semibold text-[#9AA4A2]">
+                    <th className="text-left pb-2 text-[9.5px] normal-case tracking-wider font-semibold text-[#9AA4A2]">
                       Project
                     </th>
-                    <th className="text-left pb-2 text-[9.5px] uppercase tracking-wider font-semibold text-[#9AA4A2]">
+                    <th className="text-left pb-2 text-[9.5px] normal-case tracking-wider font-semibold text-[#9AA4A2]">
                       Stage
                     </th>
-                    <th className="text-left pb-2 text-[9.5px] uppercase tracking-wider font-semibold text-[#9AA4A2]">
+                    <th className="text-left pb-2 text-[9.5px] normal-case tracking-wider font-semibold text-[#9AA4A2]">
                       Progress
                     </th>
-                    <th className="text-left pb-2 text-[9.5px] uppercase tracking-wider font-semibold text-[#9AA4A2]">
+                    <th className="text-left pb-2 text-[9.5px] normal-case tracking-wider font-semibold text-[#9AA4A2]">
                       Status
                     </th>
                     <th />
@@ -519,7 +519,7 @@ export default function AdminDashboard() {
               action={
                 <div className="inline-flex items-center gap-1 text-[#8A3825]">
                   <CircleAlert size={12} />
-                  <span className="text-[10px] font-semibold">11 pending</span>
+                  <span className="text-[10px] font-semibold">11 Pending</span>
                 </div>
               }
             />

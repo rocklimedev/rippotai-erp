@@ -144,7 +144,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
               color: INK,
             }}
           >
-            {[m.number, m.version ? `Version ${m.version}` : ''].filter(Boolean).join(' · ')}
+            {[m.number, m.version ? `Revision ${m.version}` : ''].filter(Boolean).join(' · ')}
           </div>
         )}
       </div>
@@ -217,10 +217,10 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
     const parties = (
       <div className="ts-row ts-arial">
         <div className="ts-r" style={{ width: `${X(0, 1)}pt` }}>
-          {vRow('Vendor Name', m.vendor.name)}
-          {vRow('Vendor Type', m.vendor.type)}
+          {vRow('Vendor name', m.vendor.name)}
+          {vRow('Vendor type', m.vendor.type)}
           {vRow(
-            'Phone Number',
+            'Phone number',
             String(m.vendor.phone || '')
               .replace(/^\+91\s*/, '')
               .replace(/\s/g, ''),
@@ -229,11 +229,11 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
         </div>
         <div style={{ width: `${X(2, 5)}pt`, display: 'flex', flexDirection: 'column' }}>
           {pRow(
-            'Project Name',
+            'Project name',
             m.project.name,
             m.project.client ? `Client: ${m.project.client}` : '',
           )}
-          {pRow('Project Address', m.project.address)}
+          {pRow('Project address', m.project.address)}
         </div>
       </div>
     );
@@ -338,7 +338,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
             cells={[
               {
                 span: [0, 5],
-                text: 'Payment Terms :',
+                text: 'Payment terms :',
                 bold: true,
                 size: 9.4,
                 pad: '0 1.5pt 0.8pt',
@@ -378,7 +378,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
           cells={[
             {
               span: [0, 5],
-              text: 'Terms & Conditions:',
+              text: 'Terms & conditions:',
               bold: true,
               size: 8.8,
               pad: '0 1.5pt 0.6pt',
@@ -436,7 +436,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
           cells={[
             {
               span: [0, 1],
-              text: 'APPROVED BY',
+              text: 'Approved by',
               bold: true,
               size: 8.8,
               align: 'center',
@@ -445,7 +445,7 @@ const EstimateSheetDocument = forwardRef(function EstimateSheetDocument({ model 
             },
             {
               span: [2, 5],
-              text: "CONTRACTOR'S SIGNATURE",
+              text: "Contractor's signature",
               bold: true,
               size: 8.8,
               align: 'center',

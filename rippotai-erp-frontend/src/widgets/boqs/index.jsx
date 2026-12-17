@@ -102,7 +102,7 @@ export const BoqRecentlyEdited = () => {
   const rows = (list || []).slice(0, 5).map((b) => ({
     id: b.id,
     title: b.title || b.project_name,
-    subtitle: `${b.version ? `V${b.version}` : "V1"} · ${b.status?.replace("_", " ")}`,
+    subtitle: `${b.version ? `Rev ${b.version}` : "Rev 1"} · ${b.status?.replace("_", " ")}`,
     right: relativeTime(b.updated_at),
   }));
 
@@ -123,7 +123,7 @@ export const BoqRecentlyApproved = () => {
     .map((b) => ({
       id: b.id,
       title: b.title || b.project_name,
-      subtitle: b.version ? `V${b.version}` : "V1",
+      subtitle: b.version ? `Rev ${b.version}` : "Rev 1",
       right: formatINRShort(Number(b.total_value || 0)),
     }));
 
@@ -198,7 +198,7 @@ export const BoqProjectWise = () => {
     >
       <div className="overflow-y-auto h-full">
         <table className="w-full text-[15px]">
-          <thead className="text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
+          <thead className="text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
             <tr>
               <th className="text-left py-1.5">Project</th>
               <th className="text-center">BOQs</th>
@@ -222,7 +222,7 @@ export const BoqProjectWise = () => {
                   {formatINRShort(r.total_value)}
                 </td>
                 <td className="text-center text-[#6B7B7C]">
-                  V{r.latest_version}
+                  Rev {r.latest_version}
                 </td>
                 <td className="text-center">
                   <StatusPill s={r.status} />
@@ -232,7 +232,7 @@ export const BoqProjectWise = () => {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={5} className="text-center text-[#B5C4B6] py-4">
-                  No BOQs yet
+                  No BOQs Yet
                 </td>
               </tr>
             )}
@@ -297,7 +297,7 @@ export const BoqVersionActivity = () => {
   const series = p?.monthly_series || [];
 
   return (
-    <WidgetShell title="Version Activity" subtitle="BOQs per month">
+    <WidgetShell title="Revision Activity" subtitle="BOQs per month">
       <div className="flex items-end justify-between gap-2 h-full pt-2 pb-1">
         {series.map((s, i) => {
           const count = s.count || 0;

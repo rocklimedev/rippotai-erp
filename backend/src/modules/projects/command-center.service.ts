@@ -127,6 +127,7 @@ interface ProjectRow {
   name: string;
   location: string;
   currentPhaseSeq: number;
+  hasLaterWork: boolean;
   /** Code + name of the current phase (the gate engine's projects.current_phase). */
   currentPhaseCode: string;
   currentPhaseName: string;
@@ -626,6 +627,28 @@ export class CommandCenterService {
     );
     const current = phaseRollups.find((p) => p.phaseNumber === currentSeq);
 
+    // A missing early document can keep currentSeq at Brief even after
+    // later work starts. Activate without clearing gates or completing forms.
+    const hasLaterWork = phases.some((phase, index) => {
+      const { phaseNumber, tasksDone } = rawRollups[index];
+      if (phaseNumber < 2 || phaseNumber > 9) return false;
+      return (
+        phaseNumber === currentSeq ||
+        tasksDone > 0 ||
+        docTypes.some(
+          (dt) =>
+            evidenceByType.get(dt.id)?.satisfied &&
+            belongsToDocumentPhase(dt, phase),
+        )
+      );
+    });
+    if (project.status === 'lead' && !project.archived_at && hasLaterWork) {
+      await this.projectModel.sequelize?.query(
+        "UPDATE projects SET status = 'active' WHERE id = :id AND status = 'lead' AND archived_at IS NULL AND deleted_at IS NULL",
+        { replacements: { id: project.id } },
+      );
+    }
+
     // keep projects.progress_pct (read by the projects widgets / client pages)
     // in step with this rollup without bumping updated_at (used for idle days).
     if (Number(project.progress_pct ?? -1) !== pct) {
@@ -643,6 +666,7 @@ export class CommandCenterService {
       name: project.name,
       location: project.site_location,
       currentPhaseSeq: currentSeq,
+      hasLaterWork,
       currentPhaseCode: current?.code ?? '',
       currentPhaseName: current?.name ?? '',
       phases: phaseRollups,

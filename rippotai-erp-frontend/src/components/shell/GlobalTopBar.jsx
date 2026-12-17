@@ -28,8 +28,8 @@ export function AppSwitcher({ app }) {
         <button
           type="button"
           className="inos-topbar__apps"
-          title="All apps"
-          aria-label="All apps"
+          title="All Apps"
+          aria-label="All Apps"
           data-testid="app-switcher-btn"
         >
           <LayoutGrid size={15} aria-hidden />
@@ -78,7 +78,7 @@ function ChatButton() {
       onClick={toggleChat}
       aria-label="Chat"
       aria-pressed={open}
-      title={cliqConnected ? 'Chat' : 'Chat (not connected)'}
+      title={cliqConnected ? 'Chat' : 'Chat (Not Connected)'}
       className="inos-topbar__tool"
     >
       <CliqIcon size={19} />
@@ -99,8 +99,8 @@ export function ApprovalsButton() {
     <Link
       to="/approvals"
       className="inos-topbar__tool inos-topbar__approvals"
-      title="My approvals"
-      aria-label={count == null ? 'My approvals' : `My approvals, ${count} pending`}
+      title="My Approvals"
+      aria-label={count == null ? 'My Approvals' : `My approvals, ${count} pending`}
       data-testid="topbar-approvals"
     >
       <CheckCircle2 size={19} aria-hidden />
@@ -118,8 +118,8 @@ export default function GlobalTopBar({ app = 'dashboard', onOpenMenu, menuHidden
           type="button"
           className="inos-topbar__menu"
           onClick={onOpenMenu}
-          aria-label={menuHidden ? 'Show menu' : 'Open menu'}
-          title={menuHidden ? 'Show menu' : undefined}
+          aria-label={menuHidden ? 'Show Menu' : 'Open Menu'}
+          title={menuHidden ? 'Show Menu' : undefined}
         >
           <Menu size={20} />
         </button>
@@ -127,8 +127,8 @@ export default function GlobalTopBar({ app = 'dashboard', onOpenMenu, menuHidden
       <Link
         to="/dashboard"
         className="inos-topbar__brand"
-        title="Rippotai home"
-        aria-label="Rippotai home"
+        title="Rippotai Home"
+        aria-label="Rippotai Home"
         data-testid="rippotai-logo"
       >
         <img className="inos-topbar__monogram" src={monogram} alt="" width={30} height={30} />

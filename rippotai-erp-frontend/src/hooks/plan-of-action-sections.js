@@ -11,12 +11,12 @@ export const POA_SECTIONS = [
       },
       {
         key: "total_duration_min_days",
-        label: "Min Duration (days)",
+        label: "Min Duration (Days)",
         type: "number",
       },
       {
         key: "total_duration_max_days",
-        label: "Max Duration (days)",
+        label: "Max Duration (Days)",
         type: "number",
       },
     ],

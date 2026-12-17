@@ -59,14 +59,14 @@ export default function VisitStageActions({ selected, onSelect = () => {}, disab
   };
   return <>
     <div className="mt-2 flex flex-wrap gap-2">
-      {showAdd && canCreate && <Button type="button" size="sm" variant="outline" disabled={disabled || isFetching} onClick={() => start('add')}>Add stage</Button>}
-      {showRowActions && canUpdate && <Button type="button" size="sm" variant="outline" disabled={disabled || !selected} onClick={() => start('edit')}>Edit stage</Button>}
-      {showRowActions && canDelete && <Button type="button" size="sm" variant="destructive" disabled={disabled || !selected} onClick={() => start('delete')}>Delete stage</Button>}
+      {showAdd && canCreate && <Button type="button" size="sm" variant="outline" disabled={disabled || isFetching} onClick={() => start('add')}>Add Stage</Button>}
+      {showRowActions && canUpdate && <Button type="button" size="sm" variant="outline" disabled={disabled || !selected} onClick={() => start('edit')}>Edit Stage</Button>}
+      {showRowActions && canDelete && <Button type="button" size="sm" variant="destructive" disabled={disabled || !selected} onClick={() => start('delete')}>Delete Stage</Button>}
     </div>
     <Dialog open={!!mode} onOpenChange={(open) => { if (!open && !busy) setMode(null); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto" onClick={(event) => event.stopPropagation()}>
         <DialogHeader>
-          <DialogTitle>{mode === 'add' ? 'Add visit stage' : mode === 'edit' ? 'Edit visit stage' : 'Delete visit stage'}</DialogTitle>
+          <DialogTitle>{mode === 'add' ? 'Add Visit Stage' : mode === 'edit' ? 'Edit visit stage' : 'Delete visit stage'}</DialogTitle>
           <DialogDescription>{mode === 'delete'
             ? 'This stage will be removed from future allocations. Existing visit records are preserved.'
             : 'Stages are shared across projects. Changes apply to future allocations.'}</DialogDescription>
@@ -75,17 +75,17 @@ export default function VisitStageActions({ selected, onSelect = () => {}, disab
           <p>Delete “{target?.stage}”?</p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={busy} onClick={() => setMode(null)}>Cancel</Button>
-            <Button type="button" variant="destructive" disabled={busy} onClick={deleteStage}>{busy ? 'Deleting…' : 'Delete stage'}</Button>
+            <Button type="button" variant="destructive" disabled={busy} onClick={deleteStage}>{busy ? 'Deleting…' : 'Delete Stage'}</Button>
           </div>
         </div> : <form className="space-y-4" onSubmit={save}>
-          <div><Label htmlFor="visit-stage-number">Visit number</Label><Input id="visit-stage-number" type="number" min="1" step="1" required value={form.visit_no || ''} onChange={(event) => change('visit_no', event.target.value)} /></div>
+          <div><Label htmlFor="visit-stage-number">Visit Number</Label><Input id="visit-stage-number" type="number" min="1" step="1" required value={form.visit_no || ''} onChange={(event) => change('visit_no', event.target.value)} /></div>
           <div><Label htmlFor="visit-stage-name">Stage</Label><Input id="visit-stage-name" required maxLength={255} value={form.stage || ''} onChange={(event) => change('stage', event.target.value)} /></div>
-          <div><Label htmlFor="visit-stage-checks">Main checks / Purpose</Label><textarea id="visit-stage-checks" className="w-full rounded border p-2" rows={3} required value={form.checks_purpose || ''} onChange={(event) => change('checks_purpose', event.target.value)} /></div>
-          <div><Label htmlFor="visit-stage-type">Visit type</Label><select id="visit-stage-type" className="w-full rounded border p-2" value={form.visit_type || 'Mandatory'} onChange={(event) => change('visit_type', event.target.value)}>{visitTypes.map((type) => <option key={type}>{type}</option>)}</select></div>
+          <div><Label htmlFor="visit-stage-checks">Main Checks / Purpose</Label><textarea id="visit-stage-checks" className="w-full rounded border p-2" rows={3} required value={form.checks_purpose || ''} onChange={(event) => change('checks_purpose', event.target.value)} /></div>
+          <div><Label htmlFor="visit-stage-type">Visit Type</Label><select id="visit-stage-type" className="w-full rounded border p-2" value={form.visit_type || 'Mandatory'} onChange={(event) => change('visit_type', event.target.value)}>{visitTypes.map((type) => <option key={type}>{type}</option>)}</select></div>
           <div><Label htmlFor="visit-stage-remarks">Remarks</Label><textarea id="visit-stage-remarks" className="w-full rounded border p-2" value={form.remarks || ''} onChange={(event) => change('remarks', event.target.value)} /></div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={busy} onClick={() => setMode(null)}>Cancel</Button>
-            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save stage'}</Button>
+            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save Stage'}</Button>
           </div>
         </form>}
       </DialogContent>

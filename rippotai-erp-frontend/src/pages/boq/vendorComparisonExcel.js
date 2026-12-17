@@ -68,7 +68,7 @@ function tradeSheet(ws, source, trade) {
   ws.mergeCells("N4:R4");
   ws.getCell("N4").style = clone(source.getCell("T3").style);
   ws.getCell("N4").value = {
-    text: "← Back to Comparison",
+    text: "← Back to comparison",
     hyperlink: "#'Comparison'!A1",
   };
   ws.dataValidations.model = {};

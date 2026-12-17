@@ -1,3 +1,5 @@
+import { shortcutPath, visitKind } from './shortcut-history';
+import { useSaveShortcutVisitMutation, useSaveShortcutProjectMutation } from '@/api/shortcuts.api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { APP_META } from '@/config/appNav';
@@ -24,7 +26,7 @@ const readCollapsed = () => {
 function titleFromPath(pathname) {
   const last = pathname.split('/').filter(Boolean).pop() || '';
   if (!last || /^[0-9a-f-]{8,}$/i.test(last) || /^\d+$/.test(last)) return null;
-  return last.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return last.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 }
 
 /* Pages not built on <PageHeader> render their own big <h1> near the top.
@@ -82,7 +84,23 @@ function ShellPage({ app, children }) {
     document.title = `${pageName} · INOS`;
   }, [pageName]);
 
+  const [saveVisit] = useSaveShortcutVisitMutation();
+  const visitPath = shortcutPath(location.pathname, location.search);
+  useEffect(() => {
+    if (!user?.id || !visitPath || PLACEHOLDER.test(pageName)) return;
+    const timer = setTimeout(() => {
+      saveVisit({
+        userId: user.id,
+        to: visitPath,
+        kind: visitKind(visitPath),
+        label: pageName.slice(0, 512),
+      });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [user?.id, visitPath, pageName, saveVisit]);
+
   // Remember the last opened project and documents for "Continue working".
+  const [saveProject] = useSaveShortcutProjectMutation();
   const info = ctx?.info;
   const activeLabel = ctx?.active?.label;
   useEffect(() => {
@@ -91,17 +109,11 @@ function ShellPage({ app, children }) {
     const t = setTimeout(() => {
       const to = `${location.pathname}${location.search}`;
       const code = codeFromInfo(info);
-      if (kind.kind === 'project')
-        recordVisit(user.id, {
-          kind: 'project',
-          id: kind.id,
-          to: location.pathname,
-          label: explicit,
-        });
+      if (kind.kind === 'project') saveProject({ userId: user.id, id: kind.id, label: explicit });
       else recordVisit(user.id, { kind: 'document', to, label: explicit, code, type: activeLabel });
     }, 700);
     return () => clearTimeout(t);
-  }, [location.pathname, location.search, explicit, info, activeLabel, user?.id]);
+  }, [location.pathname, location.search, explicit, info, activeLabel, user?.id, saveProject]);
 
   return (
     <main className="inos-shell__content">

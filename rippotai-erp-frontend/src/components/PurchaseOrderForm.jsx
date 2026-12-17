@@ -845,7 +845,7 @@ export default function PurchaseOrderForm({
       } catch (masterError) {
         console.error('Material Master synchronization failed:', masterError);
 
-        toast.warning('PO saved, but Material Master synchronization failed.');
+        toast.warning('PO saved, but material master synchronization failed.');
       }
 
       if (masterResult && masterResult.failed?.length) {
@@ -930,13 +930,13 @@ export default function PurchaseOrderForm({
       <PageHeader
         crumbs={[
           { label: 'Procurement', to: '/procurement' },
-          { label: 'Purchase orders', to: '/procurement/purchase-orders' },
+          { label: 'Purchase Orders', to: '/procurement/purchase-orders' },
           { label: isEdit ? 'Edit' : 'New' },
         ]}
         title={
           isEdit
             ? `Edit purchase order${form.po_number ? ` ${form.po_number}` : ''}`
-            : 'New purchase order'
+            : 'New Purchase Order'
         }
         subtitle={
           <>
@@ -961,7 +961,7 @@ export default function PurchaseOrderForm({
         {/* 1 — Vendor & project */}
         <DocSection
           step={1}
-          title="Vendor & project"
+          title="Vendor & Project"
           description="Who you are ordering from and which project it is charged to."
         >
           <Grid cols={4}>
@@ -971,7 +971,7 @@ export default function PurchaseOrderForm({
                 value={form.project_id || ''}
                 onChange={(event) => updateForm('project_id', event.target.value)}
                 disabled={projectsLoading}
-                placeholder={projectsLoading ? 'Loading projects…' : 'Select project'}
+                placeholder={projectsLoading ? 'Loading projects…' : 'Select Project'}
               >
                 {projects.map((project) => {
                   const id = getId(project);
@@ -1000,7 +1000,7 @@ export default function PurchaseOrderForm({
                 value={form.site_id || ''}
                 onChange={(event) => updateForm('site_id', event.target.value)}
                 disabled={!form.project_id}
-                placeholder={form.project_id ? 'Select site' : 'Pick a project first'}
+                placeholder={form.project_id ? 'Select Site' : 'Pick a Project First'}
               >
                 {Array.isArray(selectedProject?.sites) &&
                   selectedProject.sites.map((site) => {
@@ -1022,7 +1022,7 @@ export default function PurchaseOrderForm({
                   value={form.vendor_id || ''}
                   onChange={(event) => updateForm('vendor_id', event.target.value)}
                   disabled={vendorsLoading}
-                  placeholder={vendorsLoading ? 'Loading vendors…' : 'Select vendor'}
+                  placeholder={vendorsLoading ? 'Loading vendors…' : 'Select Vendor'}
                 >
                   {vendors.map((vendor) => {
                     const id = getId(vendor);
@@ -1038,7 +1038,7 @@ export default function PurchaseOrderForm({
             </div>
 
             <Field
-              label="PO number"
+              label="PO Number"
               optional
               hint="Leave blank to auto-generate."
               htmlFor="po-number"
@@ -1051,7 +1051,7 @@ export default function PurchaseOrderForm({
               />
             </Field>
 
-            <Field label="PO date" htmlFor="po-date">
+            <Field label="PO Date" htmlFor="po-date">
               <TextInput
                 id="po-date"
                 type="date"
@@ -1093,7 +1093,7 @@ export default function PurchaseOrderForm({
           </Grid>
 
           <Disclosure
-            title="Vendor contact"
+            title="Vendor Contact"
             icon={Building2}
             summary={
               [form.contact_person, form.phone, form.email].filter(Boolean).join(' · ') ||
@@ -1103,14 +1103,14 @@ export default function PurchaseOrderForm({
             }
           >
             <Grid cols={4}>
-              <Field label="Agency / company">
+              <Field label="Agency / Company">
                 <TextInput
                   value={form.agency_name || ''}
                   onChange={(event) => updateForm('agency_name', event.target.value)}
-                  placeholder="e.g. Shree Tiles & Co."
+                  placeholder="e.g. Shree tiles & co."
                 />
               </Field>
-              <Field label="Contact person">
+              <Field label="Contact Person">
                 <TextInput
                   value={form.contact_person || ''}
                   onChange={(event) => updateForm('contact_person', event.target.value)}
@@ -1137,7 +1137,7 @@ export default function PurchaseOrderForm({
                 <TextInput
                   value={form.address || ''}
                   onChange={(event) => updateForm('address', event.target.value)}
-                  placeholder="Billing / dispatch address"
+                  placeholder="Billing / Dispatch Address"
                 />
               </Field>
             </Grid>
@@ -1148,7 +1148,7 @@ export default function PurchaseOrderForm({
         <DocSection
           step={2}
           flush
-          title="Line items"
+          title="Line Items"
           description="Pick a material to fill its unit, brand and master rate. Adjust quantity and rate per line."
           actions={
             <Button variant="secondary" size="sm" icon={Plus} onClick={addItem}>
@@ -1157,10 +1157,10 @@ export default function PurchaseOrderForm({
           }
           footer={
             <>
-              <AddRow onClick={addItem}>Add item</AddRow>
+              <AddRow onClick={addItem}>Add Item</AddRow>
               <span className="inos-hint tabular">
                 {lineCount} of {calculatedItems.length}{' '}
-                {calculatedItems.length === 1 ? 'line' : 'lines'} with a material · Subtotal{' '}
+                {calculatedItems.length === 1 ? 'line' : 'lines'} with a material · subtotal{' '}
                 <strong style={{ color: 'var(--text)' }}>{inr(subtotal)}</strong>
               </span>
             </>
@@ -1184,7 +1184,7 @@ export default function PurchaseOrderForm({
                 <th className="num" style={{ width: 120 }}>
                   Amount
                 </th>
-                <th className="actions" aria-label="Row actions" />
+                <th className="actions" aria-label="Row Actions" />
               </tr>
             </thead>
             <tbody>
@@ -1221,7 +1221,7 @@ export default function PurchaseOrderForm({
                                   <span className="block truncate" style={{ fontWeight: 600 }}>
                                     {getMaterialName(selectedMaterial) ||
                                       item.description ||
-                                      'Selected material'}
+                                      'Selected Material'}
                                   </span>
                                   {getMaterialCode(selectedMaterial) && (
                                     <span className="block cf-option__meta">
@@ -1241,7 +1241,7 @@ export default function PurchaseOrderForm({
                           <div style={{ display: 'grid', gap: 8 }}>
                             <TextInput
                               autoFocus
-                              placeholder="Search by name, code or brand"
+                              placeholder="Search by Name, Code or Brand"
                               value={materialSearch[index] || ''}
                               onChange={(event) =>
                                 setMaterialSearch((previous) => ({
@@ -1322,7 +1322,7 @@ export default function PurchaseOrderForm({
                               updateItem(index, 'update_master', event.target.checked)
                             }
                           >
-                            Save edits to material master
+                            Save Edits to Material Master
                           </CheckBox>
                           {item.update_master && (
                             <div className="cf-sub" style={{ color: 'var(--brand)' }}>
@@ -1353,7 +1353,7 @@ export default function PurchaseOrderForm({
                       <TextInput
                         value={item.specification || ''}
                         onChange={(event) => updateItem(index, 'specification', event.target.value)}
-                        placeholder="Size, grade, finish"
+                        placeholder="Size, Grade, Finish"
                       />
                     </td>
                     <td>
@@ -1362,7 +1362,7 @@ export default function PurchaseOrderForm({
                         onChange={(event) => updateItem(index, 'unit', event.target.value)}
                         placeholder="Nos"
                       />
-                      {item.unit_id && <div className="cf-sub">Linked to master</div>}
+                      {item.unit_id && <div className="cf-sub">Linked to Master</div>}
                     </td>
                     <td className="num">
                       <TextInput
@@ -1400,7 +1400,7 @@ export default function PurchaseOrderForm({
                       <div style={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
                         <IconAction
                           icon={Copy}
-                          label="Duplicate line"
+                          label="Duplicate Line"
                           onClick={() => duplicateItem(index)}
                         />
                         <RemoveRow onClick={() => removeItem(index)} />
@@ -1430,13 +1430,13 @@ export default function PurchaseOrderForm({
                         min="0"
                         step="0.01"
                         inputMode="decimal"
-                        aria-label="Discount in rupees"
+                        aria-label="Discount in Rupees"
                         value={form.discount ?? ''}
                         onChange={(event) => updateForm('discount', event.target.value)}
                       />
                     ),
                   },
-                  { label: 'Taxable amount', value: inr(taxableAmount) },
+                  { label: 'Taxable Amount', value: inr(taxableAmount) },
                   {
                     label: 'GST',
                     control: (
@@ -1446,7 +1446,7 @@ export default function PurchaseOrderForm({
                           min="0"
                           step="0.01"
                           inputMode="decimal"
-                          aria-label="GST percentage"
+                          aria-label="GST Percentage"
                           value={form.gst_percentage ?? ''}
                           onChange={(event) => updateForm('gst_percentage', event.target.value)}
                         />
@@ -1462,23 +1462,23 @@ export default function PurchaseOrderForm({
                         min="0"
                         step="0.01"
                         inputMode="decimal"
-                        aria-label="Cartage in rupees"
+                        aria-label="Cartage in Rupees"
                         value={form.cartage ?? ''}
                         onChange={(event) => updateForm('cartage', event.target.value)}
                       />
                     ),
                   },
                 ]}
-                totalLabel="Grand total"
+                totalLabel="Grand Total"
                 total={inr(grandTotal)}
               />
               {missing.length > 0 && (
-                <Callout tone="warn" title="Before saving">
+                <Callout tone="warn" title="Before Saving">
                   Add {missing.join(', ')}.
                 </Callout>
               )}
               {hasMasterUpdates && (
-                <Callout tone="brand" title="Material master will be updated">
+                <Callout tone="brand" title="Material Master Will be Updated">
                   Checked lines sync their description, brand, spec, unit and rate to the master.
                   This PO keeps its own rates.
                 </Callout>
@@ -1488,11 +1488,11 @@ export default function PurchaseOrderForm({
         >
           <DocSection
             step={3}
-            title="Terms & delivery"
+            title="Terms & Delivery"
             description="When it should arrive and anything the vendor must follow."
           >
             <Grid cols={2}>
-              <Field label="Expected delivery" optional htmlFor="po-delivery">
+              <Field label="Expected Delivery" optional htmlFor="po-delivery">
                 <TextInput
                   id="po-delivery"
                   type="date"
@@ -1515,7 +1515,7 @@ export default function PurchaseOrderForm({
                   placeholder="e.g. Deliver to site gate 2, call supervisor on arrival"
                 />
               </Field>
-              <Field label="Terms & conditions" optional full>
+              <Field label="Terms & Conditions" optional full>
                 <TextArea
                   rows={5}
                   value={form.terms_and_conditions || ''}
@@ -1547,7 +1547,7 @@ export default function PurchaseOrderForm({
               Save draft
             </Button>
           }
-          submitLabel={isEdit ? 'Update purchase order' : 'Create purchase order'}
+          submitLabel={isEdit ? 'Update Purchase Order' : 'Create Purchase Order'}
           submitting={isSaving}
         />
       </form>

@@ -76,7 +76,7 @@ export default function RecordContext({
   drawingStatus,
   drawingTone,
   historicalDrawing = false,
-  versionTerm = type === 'drawing' ? 'Revision' : 'Version',
+  versionTerm = 'Revision',
 }) {
   const nav = useNavigate();
   const { ctx, reviews } = useRecordContext(type, id);
@@ -127,7 +127,7 @@ export default function RecordContext({
         data-testid="rc-version"
       >
         <History aria-hidden size={14} />
-        {versionTerm} {versionLabel(ctx, reviews)}
+        {versionLabel(ctx, reviews)}
       </button>
       <span className="rc-bar__spacer" />
       {actions}

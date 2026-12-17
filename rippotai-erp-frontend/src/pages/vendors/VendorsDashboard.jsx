@@ -297,7 +297,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="mb-1.5 text-[11px] uppercase tracking-widest text-muted-foreground">
+          <div className="mb-1.5 text-[11px] normal-case tracking-widest text-muted-foreground">
             Vendors
           </div>
 
@@ -336,7 +336,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
             data-testid={`vendor-summary-${key}`}
           >
             <CardContent className="p-4">
-              <div className="text-[10.5px] uppercase tracking-widest text-muted-foreground">
+              <div className="text-[10.5px] normal-case tracking-widest text-muted-foreground">
                 {label}
               </div>
 
@@ -359,7 +359,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
 
             <Input
               className="h-12 pl-10 text-[14px]"
-              placeholder="Search by vendor name, company or contact person"
+              placeholder="Search by Vendor Name, Company or Contact Person"
               value={f.q}
               onChange={(event) =>
                 setF({
@@ -379,7 +379,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
           className="flex flex-wrap items-center gap-2"
           data-testid="saved-searches"
         >
-          <span className="text-[11px] uppercase tracking-widest text-muted-foreground">
+          <span className="text-[11px] normal-case tracking-widest text-muted-foreground">
             Saved:
           </span>
 
@@ -722,7 +722,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
                       variant="link"
                       onClick={() => nav("/procurement/vendors/new")}
                     >
-                      Add a vendor
+                      Add a Vendor
                     </Button>
                   </div>
                 </div>
@@ -793,7 +793,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Vendor?</AlertDialogTitle>
+            <AlertDialogTitle>Delete vendor?</AlertDialogTitle>
 
             <AlertDialogDescription>
               Are you sure you want to permanently delete this vendor? This
@@ -831,7 +831,7 @@ export default function VendorsDashboard({ title = "Vendor Database" }) {
           </DialogHeader>
 
           <Input
-            placeholder="Name (e.g. Premium Painters)"
+            placeholder="Name (e.g. Premium painters)"
             value={newSearchName}
             onChange={(event) => setNewSearchName(event.target.value)}
           />

@@ -1,4 +1,14 @@
 import { requestResponse } from './request-response.js';
+import { API_URL } from './config.js';
+
+// Use the issuing API's signed-file handler even when the media proxy is still
+// on an older scope list. Keep the original CDN reference in forms and records.
+function downloadUrl(src) {
+  const match = /\/(private-procurement-(?:nas-)?[0-9a-f-]{36}\.(?:png|jpe?g|webp))(\?[^#]+)$/.exec(
+    src,
+  );
+  return match ? `${API_URL}/cdn/private/${match[1]}${match[2]}` : src;
+}
 
 // The print document mounts both measuring and visible copies of each image.
 // Share one in-memory download between them and bound requests to the SSH proxy.
@@ -11,7 +21,7 @@ async function download(src, request) {
   else active++;
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
-      const response = await request(src, {
+      const response = await request(downloadUrl(src), {
         anonymous: true,
         credentials: 'omit',
         signal: AbortSignal.timeout(20000),

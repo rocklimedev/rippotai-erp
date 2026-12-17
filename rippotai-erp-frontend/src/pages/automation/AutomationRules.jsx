@@ -64,14 +64,14 @@ export default function AutomationRules() {
       />
 
       <Stats>
-        <StatTile label="All rules" value={rules.length} icon={<GitBranch size={16} />} onClick={() => setStatus("ALL")} active={status === "ALL"} />
+        <StatTile label="All Rules" value={rules.length} icon={<GitBranch size={16} />} onClick={() => setStatus("ALL")} active={status === "ALL"} />
         <StatTile label="Active" value={count("ACTIVE")} tone="ok" icon={<Power size={16} />} onClick={() => setStatus("ACTIVE")} active={status === "ACTIVE"} />
         <StatTile label="Draft" value={count("DRAFT")} tone="warn" icon={<Pencil size={16} />} onClick={() => setStatus("DRAFT")} active={status === "DRAFT"} />
         <StatTile label="Disabled" value={count("DISABLED")} icon={<Power size={16} />} onClick={() => setStatus("DISABLED")} active={status === "DISABLED"} />
       </Stats>
 
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search rules, triggers, areas" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Rules, Triggers, Areas" />
         <ToolbarSpacer />
         <Segmented
           value={status}
@@ -87,15 +87,15 @@ export default function AutomationRules() {
 
       <Card flush title={`${shown.length} ${shown.length === 1 ? "rule" : "rules"}`}>
         {isError ? (
-          <EmptyState icon={GitBranch} title="Couldn't load rules" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={GitBranch} title="Couldn't Load Rules" action={<Button onClick={refetch}>Retry</Button>} />
         ) : isLoading ? (
           <div style={{ padding: 24, color: "var(--text-3)" }}>Loading…</div>
         ) : !shown.length ? (
           <EmptyState
             icon={GitBranch}
-            title={rules.length ? "No rules match" : "No rules yet"}
+            title={rules.length ? "No Rules Match" : "No Rules Yet"}
             text={rules.length ? "Clear the search or pick another status." : "Create a rule to start automating follow-ups."}
-            action={!rules.length && <Button variant="primary" icon={Plus} onClick={() => nav("/automation/rules/new")}>New rule</Button>}
+            action={!rules.length && <Button variant="primary" icon={Plus} onClick={() => nav("/automation/rules/new")}>New Rule</Button>}
           />
         ) : (
           <div className="inos-table-wrap">
@@ -106,7 +106,7 @@ export default function AutomationRules() {
                   <th>Trigger</th>
                   <th>Does</th>
                   <th className="num">Runs</th>
-                  <th>Last run</th>
+                  <th>Last Run</th>
                   <th>Status</th>
                   <th className="actions" aria-label="Actions" />
                 </tr>
@@ -143,13 +143,13 @@ export default function AutomationRules() {
                         busy={busy === r.id}
                         items={[
                           {
-                            label: "Run now",
+                            label: "Run Now",
                             icon: PlayCircle,
                             disabled: r.status !== "ACTIVE",
                             onClick: () => act(r.id, () => run({ id: r.id }).unwrap(), (res) => `${r.name}: ${runSummary(res)}`),
                           },
                           {
-                            label: "Test (no changes)",
+                            label: "Test (No Changes)",
                             icon: TestTube2,
                             onClick: () =>
                               act(r.id, () => run({ id: r.id, dryRun: true }).unwrap(), (res) => `Test: ${res.candidates} records checked, ${res.matched} would match`),

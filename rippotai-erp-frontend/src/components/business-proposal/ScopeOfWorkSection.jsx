@@ -116,8 +116,8 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
               variant="ghost"
               size="icon"
               onClick={() => removeItem(index)}
-              title="Remove scope item"
-              aria-label="Remove scope item"
+              title="Remove Scope Item"
+              aria-label="Remove Scope Item"
               className="shrink-0 text-muted-foreground hover:bg-muted hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />
@@ -132,7 +132,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
             <div>
               <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5" />
-                Project space
+                Project Space
               </label>
 
               <Input
@@ -161,7 +161,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
 
                   onChange(next);
                 }}
-                placeholder="Project space"
+                placeholder="Project Space"
               />
             </div>
 
@@ -243,7 +243,7 @@ function ScopeItemList({ items, onChange, emptyText, type }) {
         className="px-2 text-sm font-semibold"
       >
         <Plus className="mr-1.5 h-4 w-4" />
-        Add scope item
+        Add Scope Item
       </Button>
     </div>
   );
@@ -308,7 +308,7 @@ function DisciplineList({ disciplines, onChange }) {
                       name: event.target.value,
                     })
                   }
-                  placeholder="Discipline name"
+                  placeholder="Discipline Name"
                 />
               </div>
 
@@ -317,8 +317,8 @@ function DisciplineList({ disciplines, onChange }) {
                 variant="ghost"
                 size="icon"
                 onClick={() => removeDiscipline(index)}
-                title="Remove discipline"
-                aria-label="Remove discipline"
+                title="Remove Discipline"
+                aria-label="Remove Discipline"
                 className="mt-6 shrink-0 text-muted-foreground hover:bg-muted hover:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
@@ -394,7 +394,7 @@ function DisciplineList({ disciplines, onChange }) {
                               items: nextItems,
                             });
                           }}
-                          placeholder="Project space"
+                          placeholder="Project Space"
                         />
 
                         <Input
@@ -441,7 +441,7 @@ function DisciplineList({ disciplines, onChange }) {
       >
         <Plus className="mr-1.5 h-4 w-4" />
         <Plus className="mr-1.5 h-4 w-4" />
-        Add discipline
+        Add Discipline
       </Button>
     </div>
   );
@@ -490,7 +490,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-semibold leading-none tracking-tight">Scope of work</h3>
+            <h3 className="text-base font-semibold leading-none tracking-tight">Scope of Work</h3>
 
             <p className="text-sm text-muted-foreground">
               Fetched from the scope record — edit before generating.
@@ -503,7 +503,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
               Scope summary
           ----------------------------------------- */}
 
-          <FormField label="Scope summary">
+          <FormField label="Scope Summary">
             <Textarea
               rows={4}
               value={text(data.scopeSummary)}
@@ -521,7 +521,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
               Specific exclusions
           ----------------------------------------- */}
 
-          <FormField label="Specific exclusions">
+          <FormField label="Specific Exclusions">
             <Textarea
               rows={4}
               value={text(data.specificExclusions)}
@@ -557,7 +557,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
               Project mode
           ----------------------------------------- */}
 
-          <FormField label="Project mode">
+          <FormField label="Project Mode">
             <Input
               value={text(data.projectMode)}
               onChange={(event) =>
@@ -577,7 +577,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
 
       <Card>
         <CardHeader>
-          <h3 className="text-base font-semibold">Scope items</h3>
+          <h3 className="text-base font-semibold">Scope Items</h3>
 
           <p className="text-sm text-muted-foreground">
             Review exactly which work items are included, excluded, or optional.
@@ -656,7 +656,7 @@ export default function ScopeOfWorkSection({ data, onChange }) {
 
       <Card>
         <CardHeader>
-          <h3 className="text-base font-semibold">Scope by discipline</h3>
+          <h3 className="text-base font-semibold">Scope by Discipline</h3>
 
           <p className="text-sm text-muted-foreground">
             These disciplines are grouped automatically from the scope categories returned by the

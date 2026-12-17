@@ -212,7 +212,7 @@ export default function QcSignOffsPage() {
             </div>
 
             <div>
-              <p className="text-sm font-medium text-slate-900">Project QC History</p>
+              <p className="text-sm font-medium text-slate-900">Project QC history</p>
               <p className="text-xs text-slate-500">Enter a project ID to load its QC records.</p>
             </div>
           </div>
@@ -236,7 +236,7 @@ export default function QcSignOffsPage() {
               <ClipboardCheck size={27} />
             </div>
 
-            <h2 className="mt-4 text-base font-semibold text-slate-900">Select a project</h2>
+            <h2 className="mt-4 text-base font-semibold text-slate-900">Select a Project</h2>
 
             <p className="mt-1 text-sm leading-6 text-slate-500">
               Enter a project ID above to view QC sign-offs and current trade handoff status.
@@ -360,7 +360,7 @@ export default function QcSignOffsPage() {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#1F453B]"
                 >
-                  <option value="ALL">All Results</option>
+                  <option value="ALL">All results</option>
                   <option value="PASS">Passed</option>
                   <option value="FAIL">Failed</option>
                   <option value="REWORK">Rework</option>
@@ -399,28 +399,28 @@ export default function QcSignOffsPage() {
                 <table className="w-full min-w-[900px] text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-200">
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Check
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Step / Phase
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Trade
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Result
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Attempt
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Checked By
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
+                        Checked by
                       </th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Date
                       </th>
-                      <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-right text-xs font-semibold normal-case tracking-wide text-slate-500">
                         Action
                       </th>
                     </tr>
@@ -438,7 +438,7 @@ export default function QcSignOffsPage() {
                             </p>
 
                             <p className="mt-1 max-w-[240px] truncate text-xs text-slate-400">
-                              {item.notes || 'No notes'}
+                              {item.notes || 'No Notes'}
                             </p>
                           </div>
                         </td>
@@ -509,8 +509,8 @@ export default function QcSignOffsPage() {
           <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-200 p-5">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                  QC Sign-Off #{selectedQc.id}
+                <p className="text-xs font-medium normal-case tracking-wide text-slate-400">
+                  QC sign-off #{selectedQc.id}
                 </p>
 
                 <h2 className="mt-1 text-lg font-semibold text-slate-900">
@@ -562,14 +562,14 @@ export default function QcSignOffsPage() {
               </div>
 
               <div>
-                <p className="text-xs text-slate-400">Checked By</p>
+                <p className="text-xs text-slate-400">Checked by</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">
                   {selectedQc.checkedBy || '—'}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-slate-400">Checked At</p>
+                <p className="text-xs text-slate-400">Checked at</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">
                   {formatDateTime(selectedQc.checkedAt)}
                 </p>

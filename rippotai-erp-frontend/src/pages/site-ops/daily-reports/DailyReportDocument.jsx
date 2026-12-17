@@ -43,12 +43,12 @@ export function buildDailyReportSections(r) {
 
   return [
     {
-      title: 'Day at a glance',
+      title: 'Day at a Glance',
       blocks: [
         <Stats
           key="s"
           items={[
-            { value: String(total), label: 'Workers on site' },
+            { value: String(total), label: 'Workers on Site' },
             { value: String((r.workItems || []).length), label: 'Activities' },
             {
               value: String(issues.length),
@@ -70,7 +70,7 @@ export function buildDailyReportSections(r) {
               sub: r.weatherNotes || undefined,
             },
             {
-              label: 'Site condition',
+              label: 'Site Condition',
               value: r.siteCondition ? siteConditionLabel(r.siteCondition) : null,
             },
             { label: 'Reported by', value: r.reportedBy },
@@ -95,7 +95,7 @@ export function buildDailyReportSections(r) {
         : undefined,
     },
     {
-      title: 'Work done today',
+      title: 'Work Done Today',
       rows: (r.workItems || []).length
         ? {
             cols: [
@@ -137,7 +137,7 @@ export function buildDailyReportSections(r) {
         : undefined,
     },
     {
-      title: 'Issues & delays',
+      title: 'Issues & Delays',
       rows: issues.length
         ? {
             cols: ['Type', 'Description', 'Impact'],
@@ -177,7 +177,7 @@ export function buildDailyReportSections(r) {
       ],
     },
     {
-      title: 'Site photos',
+      title: 'Site Photos',
       blocks: (r.photos || []).length
         ? [
             <div key="ph" className="pd-photos">
@@ -192,7 +192,7 @@ export function buildDailyReportSections(r) {
         : [],
     },
     {
-      title: 'Plan for tomorrow',
+      title: 'Plan for Tomorrow',
       blocks: [r.nextDayPlan ? { text: { label: '', value: r.nextDayPlan } } : null],
     },
   ];
@@ -214,7 +214,7 @@ const DailyReportDocument = forwardRef(function DailyReportDocument({ report }, 
         { label: 'Site', value: project.site_location },
         { label: 'Client', value: client },
         {
-          label: 'Report date',
+          label: 'Report Date',
           value: fmtDate(report.reportDate),
           sub: fmtWeekday(report.reportDate),
         },

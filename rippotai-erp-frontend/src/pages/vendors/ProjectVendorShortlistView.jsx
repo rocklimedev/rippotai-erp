@@ -163,7 +163,7 @@ function EditableMoneyCell({ value, onSave, disabled = false, currency = 'INR' }
       ].join(' ')}
       onClick={startEdit}
       disabled={disabled}
-      title={disabled ? 'This row cannot be edited' : 'Click to edit'}
+      title={disabled ? 'This Row Cannot be Edited' : 'Click to Edit'}
     >
       {formatMoney(value, currency)}
     </button>
@@ -343,7 +343,7 @@ function VendorSelectCell({
       ].join(' ')}
       onClick={startEdit}
       disabled={disabled}
-      title={disabled ? 'This row cannot be edited' : value || placeholder}
+      title={disabled ? 'This Row Cannot be Edited' : value || placeholder}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="truncate">{value || placeholder}</span>
@@ -617,7 +617,7 @@ export default function ProjectVendorShortlistView({
                   {entry.quotation_value ?? '—'}
                 </span>
                 <select
-                  aria-label="Recovery trade"
+                  aria-label="Recovery Trade"
                   className="bc-input"
                   disabled={isLocked || isUpdating}
                   value={coordinates.trade || ''}
@@ -631,7 +631,7 @@ export default function ProjectVendorShortlistView({
                   ))}
                 </select>
                 <select
-                  aria-label="Recovery work type"
+                  aria-label="Recovery Work Type"
                   className="bc-input"
                   disabled={isLocked || isUpdating}
                   value={coordinates.working_type || ''}
@@ -657,7 +657,7 @@ export default function ProjectVendorShortlistView({
                     )
                   }
                 >
-                  Restore row
+                  Restore Row
                 </button>
               </div>
             );
@@ -721,7 +721,7 @@ export default function ProjectVendorShortlistView({
           <table className="bc-table w-full">
             <thead>
               <tr className="bg-[var(--mist-soft)]">
-                <th className="px-3 py-3 w-14 nowrap">S.No</th>
+                <th className="px-3 py-3 w-14 nowrap">S.no</th>
                 <th className="px-3 py-3 w-28 nowrap">Trade</th>
                 <th className="px-3 py-3 w-28 nowrap">Working Type</th>
                 <th className="px-3 py-3 min-w-[240px]">Name of {typeLabel}</th>
@@ -831,7 +831,7 @@ export default function ProjectVendorShortlistView({
                           ].join(' ')}
                           onClick={() => handleSelect(block.trade, row)}
                           disabled={isLocked}
-                          title={row.is_selected ? 'Selected for this trade' : 'Mark as selected'}
+                          title={row.is_selected ? 'Selected for This Trade' : 'Mark as Selected'}
                           aria-label="Select"
                         >
                           {row.is_selected ? (

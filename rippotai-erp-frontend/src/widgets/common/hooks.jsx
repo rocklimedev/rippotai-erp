@@ -482,7 +482,7 @@ export function DonutMix({ title, subtitle, data, isLoading }) {
             </PieChart>
           </ResponsiveContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <div className="bc-hide-tiny text-[10.5px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+            <div className="bc-hide-tiny text-[10.5px] normal-case tracking-[0.14em] text-[#6B7B7C]">
               Total
             </div>
             <div className="bc-donut__total font-semibold text-[#333333] leading-tight">
@@ -506,7 +506,7 @@ export function DonutMix({ title, subtitle, data, isLoading }) {
                     background: DONUT_SEGMENTS[i % DONUT_SEGMENTS.length],
                   }}
                 />
-                <span className="flex-1 min-w-0 text-[#333333] capitalize truncate">
+                <span className="flex-1 min-w-0 text-[#333333] normal-case truncate">
                   {String(r.name).replace(/_/g, " ")}
                 </span>
                 <span className="text-[#6B7B7C] shrink-0 tabular">
@@ -517,7 +517,7 @@ export function DonutMix({ title, subtitle, data, isLoading }) {
             );
           })}
           {rows.length === 0 && (
-            <div className="text-[11.5px] text-[#B5C4B6]">No data</div>
+            <div className="text-[11.5px] text-[#B5C4B6]">No Data</div>
           )}
         </div>
       </div>

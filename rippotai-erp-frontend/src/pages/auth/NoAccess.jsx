@@ -36,7 +36,7 @@ export default function NoAccess() {
             className="text-[22px] font-bold"
             style={{ color: TEXT, fontFamily: "Poppins" }}
           >
-            {isDeactivated ? "Account deactivated" : "No portal access"}
+            {isDeactivated ? "Account Deactivated" : "No Portal Access"}
           </h1>
           <p
             className="text-[13.5px] mt-2 leading-relaxed"
@@ -54,7 +54,7 @@ export default function NoAccess() {
             className="mt-6 h-11 w-full rounded-lg text-white text-[14px] font-semibold"
             style={{ background: GREEN }}
           >
-            Log out
+            Log Out
           </button>
         </div>
       </div>

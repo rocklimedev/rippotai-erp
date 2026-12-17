@@ -77,7 +77,7 @@ export default function DailyReportsListPage() {
             <Button asChild className="bc-btn-primary">
               <Link to="/site-ops/daily-reports/new">
                 <Plus className="h-4 w-4 mr-1.5" />
-                New report
+                New Report
               </Link>
             </Button>
           </>
@@ -99,7 +99,7 @@ export default function DailyReportsListPage() {
               }}
               disabled={projectsLoading}
             >
-              <option value="">{projectsLoading ? 'Loading projects...' : 'Select project'}</option>
+              <option value="">{projectsLoading ? 'Loading projects...' : 'Select Project'}</option>
 
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -134,7 +134,7 @@ export default function DailyReportsListPage() {
           </div>
 
           <Button className="bc-btn-primary h-10" onClick={load} disabled={!projectId}>
-            Load reports
+            Load Reports
           </Button>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function DailyReportsListPage() {
               <TableRow className="bg-[var(--mist-soft)]">
                 <TableHead>Date</TableHead>
                 <TableHead>Weather</TableHead>
-                <TableHead>Work completed</TableHead>
+                <TableHead>Work Completed</TableHead>
                 <TableHead>Reported by</TableHead>
                 <TableHead>Shared</TableHead>
                 <TableHead className="actions">Actions</TableHead>

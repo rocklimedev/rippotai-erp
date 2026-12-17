@@ -190,7 +190,7 @@ export default function PrintableQuotation({
             letterSpacing: '0.08em',
           }}
         >
-          QUOTATION
+          Quotation
         </div>
 
         <div
@@ -222,7 +222,7 @@ export default function PrintableQuotation({
               padding: '3px 9px',
               fontSize: 9,
               fontWeight: 700,
-              textTransform: 'uppercase',
+              textTransform: 'none',
               letterSpacing: '0.08em',
             }}
           >
@@ -335,7 +335,7 @@ export default function PrintableQuotation({
                   color: '#fff',
                 }}
               >
-                S.No.
+                S.no.
               </th>
 
               <th
@@ -457,7 +457,7 @@ export default function PrintableQuotation({
                     color: '#666',
                   }}
                 >
-                  No items
+                  No Items
                 </td>
               </tr>
             )}

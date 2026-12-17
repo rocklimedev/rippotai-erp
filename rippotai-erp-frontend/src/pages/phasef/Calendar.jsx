@@ -411,7 +411,7 @@ const normalizeEvent = (event) => {
 
     id: event?.uid ?? event?.eventuid ?? event?.id,
 
-    title: event?.title ?? event?.eventtitle ?? "Untitled Event",
+    title: event?.title ?? event?.eventtitle ?? "Untitled event",
 
     starts_at: startDate,
 
@@ -644,14 +644,14 @@ export function CalendarMine() {
         ) : busy ? (
           <div className="flex items-center justify-center py-16 text-[#6B7B7C] text-[13px]">
             <Loader2 size={17} className="animate-spin mr-2" />
-            Loading your calendar…
+            Loading Your calendar…
           </div>
         ) : !calendarUid ? (
           <div className="py-16 text-center">
             <CalendarDays size={28} className="mx-auto text-[#1F453B] mb-3" />
 
             <div className="text-[14px] font-semibold text-[#333333]">
-              No Zoho Calendar found
+              No Zoho Calendar Found
             </div>
 
             <div className="text-[12px] text-[#7A8586] mt-1">
@@ -665,7 +665,7 @@ export function CalendarMine() {
             </div>
 
             <div className="text-[15px] font-semibold text-[#333333]">
-              No upcoming events
+              No Upcoming Events
             </div>
 
             <div className="text-[12.5px] text-[#8A9697] mt-1 mb-5">
@@ -691,7 +691,7 @@ export function CalendarMine() {
                     {/* Date */}
 
                     <div className="w-16 shrink-0 text-center">
-                      <div className="text-[10px] uppercase font-semibold tracking-wider text-[#9AA5A5]">
+                      <div className="text-[10px] normal-case font-semibold tracking-wider text-[#9AA5A5]">
                         {event.starts_at.toLocaleDateString("en-IN", {
                           month: "short",
                         })}
@@ -721,7 +721,7 @@ export function CalendarMine() {
                             <span className="inline-flex items-center gap-1">
                               <Clock3 size={12} />
                               {event.isAllDay
-                                ? "All day"
+                                ? "All Day"
                                 : formatTime(event.starts_at)}
                             </span>
 
@@ -1102,7 +1102,7 @@ export function CalendarTeam() {
               </div>
 
               <div className="text-[11px] text-[#7A8586]">
-                Events this month
+                Events This Month
               </div>
             </div>
 
@@ -1119,7 +1119,7 @@ export function CalendarTeam() {
                 {clientMeetings.length}
               </div>
 
-              <div className="text-[11px] text-[#7A8586]">Client meetings</div>
+              <div className="text-[11px] text-[#7A8586]">Client Meetings</div>
             </div>
 
             <div className="w-10 h-10 rounded-xl bg-[#E7EEEB] flex items-center justify-center">
@@ -1135,7 +1135,7 @@ export function CalendarTeam() {
                 {siteVisits.length}
               </div>
 
-              <div className="text-[11px] text-[#7A8586]">Site visits</div>
+              <div className="text-[11px] text-[#7A8586]">Site Visits</div>
             </div>
 
             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
@@ -1204,7 +1204,7 @@ export function CalendarTeam() {
 
                 <Input
                   required
-                  placeholder="e.g. Client presentation — Villa Project"
+                  placeholder="e.g. Client presentation — villa project"
                   value={form.title}
                   onChange={(event) =>
                     setForm({
@@ -1256,7 +1256,7 @@ export function CalendarTeam() {
 
               <div>
                 <label className="text-[12px] font-semibold text-[#4D5A5B] mb-1.5 block">
-                  Starts At
+                  Starts at
                 </label>
 
                 <Input
@@ -1276,7 +1276,7 @@ export function CalendarTeam() {
 
               <div>
                 <label className="text-[12px] font-semibold text-[#4D5A5B] mb-1.5 block">
-                  Ends At
+                  Ends at
                 </label>
 
                 <Input
@@ -1299,7 +1299,7 @@ export function CalendarTeam() {
                 </label>
 
                 <Input
-                  placeholder="Office, project site, client office…"
+                  placeholder="Office, Project Site, Client office…"
                   value={form.location}
                   onChange={(event) =>
                     setForm({
@@ -1415,7 +1415,7 @@ export function CalendarTeam() {
         ) : calendarsError || eventsError ? (
           <div className="py-20 text-center">
             <div className="text-[14px] font-semibold text-red-600">
-              Unable to load Zoho Calendar
+              Unable to Load Zoho Calendar
             </div>
 
             <div className="text-[12px] text-[#7A8586] mt-1">
@@ -1427,7 +1427,7 @@ export function CalendarTeam() {
             <CalendarDays size={30} className="text-[#1F453B] mb-3" />
 
             <div className="text-[14px] font-semibold text-[#333333]">
-              No Zoho Calendar found
+              No Zoho Calendar Found
             </div>
 
             <div className="text-[12px] text-[#7A8586] mt-1">
@@ -1442,7 +1442,7 @@ export function CalendarTeam() {
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
                 <div
                   key={day}
-                  className="py-3 text-center text-[10px] uppercase tracking-wider font-bold text-[#8A9697] bg-[#FAFBFB]"
+                  className="py-3 text-center text-[10px] normal-case tracking-wider font-bold text-[#8A9697] bg-[#FAFBFB]"
                 >
                   {day}
                 </div>
@@ -1523,7 +1523,7 @@ export function CalendarTeam() {
 
                               <span className="text-[9px] font-semibold truncate">
                                 {event.isAllDay
-                                  ? "All day"
+                                  ? "All Day"
                                   : formatTime(event.starts_at)}
                               </span>
                             </div>

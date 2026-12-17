@@ -42,6 +42,18 @@ export class DrawingReminderController {
     if (!['ADMIN', 'SUPERADMIN'].includes(user.roleName || user.role || ''))
       throw new ForbiddenException();
     assertDocumentTypeAccess(user, typeId, 'read');
+    const activeUsers = {
+      attributes: ['id', 'is_active'],
+      where: { is_active: true },
+      include: [
+        {
+          model: Role,
+          as: 'role',
+          attributes: ['name', 'document_type_access'],
+          required: true,
+        },
+      ],
+    };
     const project = await Project.findByPk(projectId, {
       attributes: ['id', 'name'],
       include: [
@@ -54,15 +66,7 @@ export class DrawingReminderController {
             {
               model: User,
               as: 'user',
-              attributes: ['id'],
-              where: { is_active: true },
-              include: [
-                {
-                  model: Role,
-                  as: 'role',
-                  attributes: ['name', 'document_type_access'],
-                },
-              ],
+              ...activeUsers,
             },
           ],
         },
@@ -104,20 +108,27 @@ export class DrawingReminderController {
       throw new ConflictException('This drawing category is already complete.');
 
     const recipients = new Set<string>();
-    for (const { user: member } of project.team_members) {
+    const addRecipient = (member?: User) => {
       const role = member?.role;
       if (
         !role ||
+        member.is_active === false ||
         member.id === user.id ||
         role.document_type_access?.[typeId] === 'none'
       )
-        continue;
+        return;
       if (
-        /\barchitect\b|\binterior\s*designer\b/i.test(
+        /\barchitects?\b|\binterior\s*designers?\b/i.test(
           role.name.replace(/[_-]+/g, ' '),
         )
       )
         recipients.add(member.id);
+    };
+    for (const member of project.team_members ?? []) addRecipient(member.user);
+    const usedFallback = recipients.size === 0;
+    if (usedFallback) {
+      const users = await User.findAll(activeUsers);
+      users.forEach(addRecipient);
     }
     if (recipients.size) {
       const status = active.length ? 'pending approval' : 'not started';
@@ -132,6 +143,6 @@ export class DrawingReminderController {
         })),
       );
     }
-    return { count: recipients.size };
+    return { count: recipients.size, usedFallback };
   }
 }

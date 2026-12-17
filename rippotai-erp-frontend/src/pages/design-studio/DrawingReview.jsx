@@ -119,7 +119,7 @@ export default function DrawingReview({
         data: { baseRevisionId: revisionId },
         file,
       }).unwrap();
-      toast.success('Redlines saved. Use Review in the status bar to give an approval decision.');
+      toast.success('Redlines saved. Use review in the status bar to give an approval decision.');
       onSaved(revision.id);
     } catch (failure) {
       toast.error(
@@ -254,7 +254,7 @@ export default function DrawingReview({
           <div
             className="ds-review-image-scroll"
             role="region"
-            aria-label={title || 'Drawing image'}
+            aria-label={title || 'Drawing Image'}
             tabIndex={0}
           >
             <div
@@ -284,23 +284,23 @@ export default function DrawingReview({
         )}
       </div>
       <div ref={dock} className="ds-review-dock">
-        <div className="ds-review-tools" role="group" aria-label="Drawing review tools">
-          {reviewer && strokes.length > 0 && <span role="status">Unshared redlines · Share before reviewing</span>}
+        <div className="ds-review-tools" role="group" aria-label="Drawing Review Tools">
+          {reviewer && strokes.length > 0 && <span role="status">Unshared Redlines · Share Before Reviewing</span>}
           {shared.isError ? (
-            <button type="button" onClick={shared.refetch}>Redlines unavailable · Retry</button>
+            <button type="button" onClick={shared.refetch}>Redlines Unavailable · Retry</button>
           ) : shared.currentData?.length > 0 && (
-            <span role="status">Shared redlines ({shared.currentData.length})</span>
+            <span role="status">Shared Redlines ({shared.currentData.length})</span>
           )}
           <Button
             size="sm"
             variant="ghost"
             icon={ZoomOut}
-            title="Zoom out"
-            aria-label="Zoom out"
+            title="Zoom Out"
+            aria-label="Zoom Out"
             disabled={zoom <= 0.5}
             onClick={() => setZoom((value) => value - 0.25)}
           />
-          <output aria-label="Zoom level">{zoom * 100}%</output>
+          <output aria-label="Zoom Level">{zoom * 100}%</output>
           <Button
             size="sm"
             variant="ghost"
@@ -314,16 +314,16 @@ export default function DrawingReview({
             size="sm"
             variant="ghost"
             icon={Scan}
-            title="Fit width"
-            aria-label="Fit width"
+            title="Fit Width"
+            aria-label="Fit Width"
             onClick={fit}
           />
           <Button
             size="sm"
             variant="ghost"
             icon={RotateCw}
-            title="Rotate clockwise"
-            aria-label="Rotate 90 degrees clockwise"
+            title="Rotate Clockwise"
+            aria-label="Rotate 90 Degrees Clockwise"
             disabled={!!draft || (kind === 'image' && !imageRatio)}
             onClick={() => setRotation((angle) => (angle + 90) % 360)}
           />
@@ -331,8 +331,8 @@ export default function DrawingReview({
             size="sm"
             variant="ghost"
             icon={expanded ? Minimize : Maximize}
-            title={expanded ? 'Exit expanded view' : 'Expand viewer'}
-            aria-label={expanded ? 'Exit expanded view' : 'Expand viewer'}
+            title={expanded ? 'Exit Expanded View' : 'Expand Viewer'}
+            aria-label={expanded ? 'Exit Expanded View' : 'Expand Viewer'}
             aria-pressed={expanded}
             onClick={() => setExpanded(!expanded)}
           />
@@ -340,8 +340,8 @@ export default function DrawingReview({
             size="sm"
             variant={!marking ? 'soft' : 'ghost'}
             icon={Hand}
-            title="Pan and scroll"
-            aria-label="Pan and scroll"
+            title="Pan and Scroll"
+            aria-label="Pan and Scroll"
             aria-pressed={!marking}
             onClick={() => setMarking(false)}
           />
@@ -359,8 +359,8 @@ export default function DrawingReview({
             size="sm"
             variant="ghost"
             icon={Undo2}
-            title="Undo redline"
-            aria-label="Undo redline"
+            title="Undo Redline"
+            aria-label="Undo Redline"
             disabled={saving || !strokes.length}
             onClick={() => {
               setUndone([...undone, strokes.at(-1)]);
@@ -371,8 +371,8 @@ export default function DrawingReview({
             size="sm"
             variant="ghost"
             icon={Redo2}
-            title="Redo redline"
-            aria-label="Redo redline"
+            title="Redo Redline"
+            aria-label="Redo Redline"
             disabled={saving || !undone.length}
             onClick={() => {
               setStrokes([...strokes, undone.at(-1)]);

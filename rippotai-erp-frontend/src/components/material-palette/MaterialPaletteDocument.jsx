@@ -77,7 +77,7 @@ function Cover({ m }) {
       />
       <Line x1={408} x2={552} y={246.4} c={GOLD} sw={1.5} />
       <T x={0} y={265.7} s={18} c={GOLD} w={960} align="center" ls={2.2}>
-        MATERIAL PALETTE
+        Material Palette
       </T>
       {rows.map(([label, value], i) => (
         <div key={label}>
@@ -142,7 +142,7 @@ function Index({ sections }) {
   return (
     <Page>
       <T x={50.4} y={49.5} s={29.4} c={G}>
-        INDEX
+        Index
       </T>
       <Line x1={43.2} x2={916.8} y={82.7} sw={1.25} />
       {blocks}
@@ -207,8 +207,8 @@ function MaterialPage({ p }) {
           borderRadius: pt(10),
         }}
       />
-      <Panel x={70.5} label="LOCATION" src={p.location} />
-      <Panel x={387.1} label="MATERIAL IMAGE" src={p.image} />
+      <Panel x={70.5} label="Location" src={p.location} />
+      <Panel x={387.1} label="Material Image" src={p.image} />
       <T
         x={703.8}
         y={p.sub ? 160 : 190.2}
@@ -291,7 +291,7 @@ function SignOff({ m }) {
   return (
     <Page>
       <T x={50.4} y={49.5} s={29.4} c={G}>
-        SIGN-OFF
+        Sign-off
       </T>
       <Line x1={43.2} x2={916.8} y={82.7} sw={1.25} />
       <T x={50.4} y={104.5} s={13} c={INK} w={860} lh={18.9}>
@@ -328,7 +328,7 @@ function SignOff({ m }) {
         RIPPOTAI
       </T>
       <T x={502.9} y={372} s={11} c={G} wt={700} ls={0.6}>
-        CLIENT APPROVAL
+        Client Approval
       </T>
       <Line x1={43.2} x2={464.3} y={429.1} c={INK} sw={1.25} />
       {signature.url && (

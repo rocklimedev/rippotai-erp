@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // ONE form to upload or edit a drawing or a design / project document file.
 // Same fields everywhere — Upload, Edit and "Upload new version":
 //   Project · Category (default names, or add a new name) · Name · Issued date
@@ -175,15 +176,15 @@ export default function FileUploadForm({
   const existingRow = rows.find((row) => row.id === existing?.id);
   const versionLabel = isDrawing
     ? existing
-      ? nextRevisionLabel(existing)
-      : 'V0'
+      ? formatRevision(nextRevisionLabel(existing))
+      : 'Rev 0'
     : cfg.key === 'design'
       ? existing
         ? designRevisionLabel(docVersionLabel(existing, versionTerm), existingRow?.revisionOffset)
         : 'R0'
       : existing
-        ? docVersionLabel(existing, versionTerm)
-        : 'V1';
+        ? formatRevision(docVersionLabel(existing, versionTerm))
+        : 'Rev 1';
   const fileRequired = !editing || (isDrawing && focusFile);
   const changeRevisionDate = Boolean(savedDrawingRevision && !file && issueDate !== savedIssueDate);
   const needsIssueDate = changeRevisionDate && !issueDate;
@@ -360,7 +361,7 @@ export default function FileUploadForm({
         {isList ? (
           <UploadTypePicker
             label={categoryLabel}
-            placeholder={isDrawing ? 'Select a category (e.g. Electrical)' : 'Select a document'}
+            placeholder={isDrawing ? 'Select a category (e.g. Electrical)' : 'Select a Document'}
             required={isDrawing}
             types={types}
             value={effectiveType?.id || ''}
@@ -401,7 +402,7 @@ export default function FileUploadForm({
           />
         )}
         <Field
-          label={isDrawing ? 'Drawing name' : 'Document name'}
+          label={isDrawing ? 'Drawing Name' : 'Document Name'}
           required
           error={
             tried && !name.trim()
@@ -414,7 +415,7 @@ export default function FileUploadForm({
             existing && !editing
               ? `${existing.title || cfg.name} is already uploaded — this file becomes ${versionLabel}.`
               : isDrawing && isList && !editing
-                ? 'Each upload is a separate drawing (V0). Update a drawing from its own page.'
+                ? 'Each upload is a separate drawing (Rev 0). Update a drawing from its own page.'
                 : null
           }
         >
@@ -422,17 +423,17 @@ export default function FileUploadForm({
             value={name}
             maxLength={255}
             disabled={busy}
-            placeholder={isDrawing ? 'e.g. Ground floor power layout' : 'e.g. Concept Design 02'}
+            placeholder={isDrawing ? 'e.g. Ground floor power layout' : 'e.g. Concept design 02'}
             onChange={(e) => setName(e.target.value)}
             data-testid="sdu-name"
           />
         </Field>
         <Field
-          label="Issue date"
+          label="Issue Date"
           htmlFor="upload-issue-date"
           hint={
             savedDrawingRevision && !file && !focusFile
-              ? `Revision ${savedDrawingRevision.revision}`
+              ? `${formatRevision(savedDrawingRevision.revision)}`
               : undefined
           }
           error={tried && needsIssueDate ? 'Enter an issue date' : undefined}

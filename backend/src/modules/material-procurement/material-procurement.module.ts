@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CdnModule } from '../cdn/cdn.module';
 import { SequelizeModule } from '@nestjs/sequelize';
 
 import {
@@ -73,6 +74,7 @@ import { VendorTradeController } from './controllers/vendor-trade.controller';
  */
 @Module({
   imports: [
+    CdnModule,
     SequelizeModule.forFeature([
       Boq,
       VendorRateComparison,

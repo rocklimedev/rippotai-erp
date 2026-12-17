@@ -18,6 +18,7 @@ export interface MaterialProcurementItemCreationAttributes {
   materialId: string;
   serialNo: number;
   brand?: string | null;
+  imageUrl?: string | null;
 
   area?: string | null;
   location?: string | null;
@@ -106,6 +107,9 @@ export class MaterialProcurementItem extends Model<
     allowNull: true,
   })
   declare brand: string | null;
+
+  @Column({ type: DataType.TEXT, allowNull: true })
+  declare imageUrl: string | null;
 
   // ============================================================
   // LOCATION / AREA

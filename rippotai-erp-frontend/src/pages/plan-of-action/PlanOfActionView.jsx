@@ -31,7 +31,7 @@ export function PlanOfActionView() {
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
-    { label: 'Plans of action', to: '/crm/plan-of-action/all' },
+    { label: 'Plans of Action', to: '/crm/plan-of-action/all' },
     { label: 'Plan' },
   ];
 
@@ -39,14 +39,14 @@ export function PlanOfActionView() {
     if (
       !(await appConfirm('This permanently removes the plan of action.', {
         title: 'Delete plan of action?',
-        confirmLabel: 'Delete plan of action',
+        confirmLabel: 'Delete Plan of Action',
         tone: 'danger',
       }))
     )
       return;
     try {
       await deletePlanOfAction(id).unwrap();
-      toast.success('Plan of Action deleted');
+      toast.success('Plan of action deleted');
       nav('/crm/plan-of-action/all');
     } catch (e) {
       toast.error(e?.data?.detail || e?.data?.message || 'Failed to delete');
@@ -57,7 +57,7 @@ export function PlanOfActionView() {
       return;
     try {
       await publishPlanOfAction(id).unwrap();
-      toast.success('Plan of Action published');
+      toast.success('Plan of action published');
     } catch (e) {
       toast.error(e?.data?.detail || e?.data?.message || 'Failed to publish');
     }
@@ -66,17 +66,17 @@ export function PlanOfActionView() {
   if (isFetching && !poa)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Plan of action" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Plan of Action" subtitle="Loading…" />
       </Page>
     );
   if (isError || !poa)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Plan of action" />
+        <PageHeader crumbs={crumbs} title="Plan of Action" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Plan of action not found"
+            title="Plan of Action Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>
@@ -94,7 +94,7 @@ export function PlanOfActionView() {
         actions={
           <>
             <DestructiveActionMenu
-              label="Delete plan of action"
+              label="Delete Plan of Action"
               onSelect={removePlan}
               disabled={deleting}
             />

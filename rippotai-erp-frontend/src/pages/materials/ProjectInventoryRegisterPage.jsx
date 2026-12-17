@@ -80,7 +80,7 @@ const RECEIVED_COLUMNS = [
   { key: "brand", label: "Brand", get: (r) => r.brand },
   {
     key: "received_from",
-    label: "Received From (Vendor / Supplier)",
+    label: "Received from (Vendor / Supplier)",
     get: (r) => r.received_from,
   },
   {
@@ -98,7 +98,7 @@ const RECEIVED_COLUMNS = [
   { key: "unit", label: "Unit", get: (r) => r.unit },
   {
     key: "challan_bill_no",
-    label: "Challan / Bill No.",
+    label: "Challan / bill no.",
     get: (r) => r.challan_bill_no,
   },
   {
@@ -117,8 +117,8 @@ const RECEIVED_COLUMNS = [
     wide: true,
     get: (r) => r.condition_shortage_noted,
   },
-  { key: "stored_at", label: "Stored At", get: (r) => r.stored_at },
-  { key: "received_by", label: "Received By", get: (r) => r.received_by },
+  { key: "stored_at", label: "Stored at", get: (r) => r.stored_at },
+  { key: "received_by", label: "Received by", get: (r) => r.received_by },
   { key: "remarks", label: "Remarks", wide: true, get: (r) => r.remarks },
   {
     key: "balance_after",
@@ -165,7 +165,7 @@ const ISSUED_COLUMNS = [
   { key: "unit", label: "Unit", get: (r) => r.unit },
   {
     key: "issued_to",
-    label: "Issued To (Contractor / Trade)",
+    label: "Issued to (Contractor / Trade)",
     get: (r) => r.issued_to,
   },
   {
@@ -173,7 +173,7 @@ const ISSUED_COLUMNS = [
     label: "For Which Work",
     get: (r) => r.for_which_work,
   },
-  { key: "issued_by", label: "Issued By", get: (r) => r.issued_by },
+  { key: "issued_by", label: "Issued by", get: (r) => r.issued_by },
   { key: "remarks", label: "Remarks", wide: true, get: (r) => r.remarks },
   {
     key: "balance_after",
@@ -554,7 +554,7 @@ export default function ProjectInventoryRegisterPage() {
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A9899]"
           />
           <Input
-            placeholder="Search material, vendor, work, challan…"
+            placeholder="Search Material, Vendor, Work, challan…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="pl-9"
@@ -576,7 +576,7 @@ export default function ProjectInventoryRegisterPage() {
             }}
             className="h-9 text-[13px] text-[#333333] font-semibold"
           >
-            Clear dates ×
+            Clear Dates ×
           </button>
         )}
 
@@ -697,7 +697,7 @@ function SummaryCard({ label: text, value, warn = false }) {
   return (
     <Card>
       <div className="p-4">
-        <div className="text-[12px] text-[#7B898A] uppercase tracking-wide">
+        <div className="text-[12px] text-[#7B898A] normal-case tracking-wide">
           {text}
         </div>
         <div

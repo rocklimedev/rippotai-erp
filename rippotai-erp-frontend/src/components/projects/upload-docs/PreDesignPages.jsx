@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Pre Design stage: Existing Layout, Proposed Layout, Pitch Presentation,
 // Business Proposal and Concept Design 01 – 3D, one sequence per project.
 import { useState } from 'react';
@@ -47,7 +48,7 @@ export function PreDesignList() {
       </Toolbar>
       <Card flush>
         {!list.length ? (
-          <EmptyState icon={FolderOpen} title={isLoading ? 'Loading…' : 'No projects'} />
+          <EmptyState icon={FolderOpen} title={isLoading ? 'Loading…' : 'No Projects'} />
         ) : (
           <div data-testid="pre-design-table">
             {list.map((p) => {
@@ -77,7 +78,7 @@ export function PreDesignList() {
                     {next ? (
                       <>Next: <strong style={{ color: 'var(--text)', fontWeight: 600 }}>{next.label}</strong></>
                     ) : (
-                      <Pill tone="ok" size="sm">Pre Design complete</Pill>
+                      <Pill tone="ok" size="sm">Pre Design Complete</Pill>
                     )}
                   </div>
                 </div>
@@ -135,12 +136,12 @@ function StepRow({ slot, index, row, types, rows, current, onUpload, onRevisions
             <ReviewStatusPill state={row.reviewState} status={row.status} prettyStatus={prettyStatus} toneFor={toneFor} />
           ) : (
             <Pill size="sm" tone={current ? 'brand' : 'mute'}>
-              {current ? 'Next' : 'Not started'}
+              {current ? 'Next' : 'Not Started'}
             </Pill>
           )}
         </div>
         <div className="pd-step__meta">
-          {row?.hasFile ? `${row.version} · updated ${formatDay(row.updatedAt)}` : 'No file yet'}
+          {row?.hasFile ? `${formatRevision(row.version)} · updated ${formatDay(row.updatedAt)}` : 'No File Yet'}
         </div>
         <div className="pd-step__actions">
           {(access.canCreate || access.canEdit) && (!row || row.kind === 'document') && (
@@ -150,7 +151,7 @@ function StepRow({ slot, index, row, types, rows, current, onUpload, onRevisions
               icon={CloudUpload}
               onClick={() => onUpload({ slot, types, rows, typeId: row?.typeId })}
             >
-              {row ? 'New revision' : 'Upload'}
+              {row ? 'New Revision' : 'Upload'}
             </Button>
           )}
           {row && (

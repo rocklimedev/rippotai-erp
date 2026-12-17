@@ -16,25 +16,25 @@ export const APP_META = {
   dashboard: {
     name: 'Dashboard',
     base: '/dashboard',
-    searchPh: 'Search applications',
+    searchPh: 'Search Applications',
   },
 
   projects: {
     name: 'Projects',
     base: '/projects',
-    searchPh: 'Search projects, clients',
+    searchPh: 'Search Projects, Clients',
   },
 
   design: {
     name: 'Design',
     base: '/design',
-    searchPh: 'Search briefs, recces, scope of work, drawings',
+    searchPh: 'Search Briefs, Recces, Scope of Work, Drawings',
   },
 
   build: {
     name: 'Build',
     base: '/build',
-    searchPh: 'Search BOQ, PO, WO, procurement, site',
+    searchPh: 'Search BOQ, PO, WO, Procurement, Site',
   },
 
   ledger: {
@@ -45,22 +45,22 @@ export const APP_META = {
   adminConsole: {
     name: 'Admin Console',
     base: '/console',
-    searchPh: 'Search users, roles, permissions, settings',
+    searchPh: 'Search Users, Roles, Permissions, Settings',
   },
   tasks: {
     name: 'Tasks',
     base: '/tasks',
-    searchPh: 'Search tasks',
+    searchPh: 'Search Tasks',
   },
   calendar: {
     name: 'Calendar',
     base: '/calendar',
-    searchPh: 'Search events',
+    searchPh: 'Search Events',
   },
   commandCenter: {
     name: 'Command Center',
     base: '/command-center',
-    searchPh: 'Search anything',
+    searchPh: 'Search Anything',
   },
   settings: {
     name: 'Settings',
@@ -98,6 +98,7 @@ export const APP_MENUS = {
   // ------------------------------------------------------------
   projects: [
     { label: 'Projects', slug: '/projects' },
+    { label: 'Pipeline', slug: '/projects/pipeline' },
     { label: 'Clients', slug: '/clients' },
     { label: 'Templates', slug: '/projects/templates' },
     { label: 'File Manager', slug: '/projects/file-manager' },
@@ -110,7 +111,6 @@ export const APP_MENUS = {
     {
       label: 'CRM',
       items: [
-        I('Pipeline', '/crm/pipeline'),
         I('Client Brief', '/crm/brief/all'),
         I('Site Recce', '/crm/recce/all'),
         I('Scope of Work', '/crm/scope-of-work/all'),
@@ -323,7 +323,7 @@ export function sectionNameFor(app, slug) {
   return (
     (slug || '')
       .split('-')
-      .map((s) => s[0]?.toUpperCase() + s.slice(1))
+      .map((s, i) => i ? s : s[0]?.toUpperCase() + s.slice(1))
       .join(' ') || 'Section'
   );
 }

@@ -264,7 +264,7 @@ export function BriefForm() {
     if (uploadingReferences || isSubmitting) return;
     if (isEditMode && existingBrief?.status !== "DRAFT") {
       toast.error(
-        "Return this brief to Draft or create a new version before editing.",
+        "Return this brief to draft or create a new revision before editing.",
       );
       return;
     }
@@ -273,7 +273,7 @@ export function BriefForm() {
       return;
     }
     if (!values.projectCategory) {
-      toast.error("Select Residential, Commercial or Institutional");
+      toast.error("Select residential, commercial or institutional");
       return;
     }
     if (values.siteType === "OTHER" && !values.siteTypeOther?.trim()) {
@@ -302,7 +302,7 @@ export function BriefForm() {
         }).unwrap();
 
         toast.success(
-          `Project brief v${
+          `Project brief Rev ${
             data?.version ?? existingBrief?.version ?? 1
           } updated successfully`,
         );
@@ -318,7 +318,7 @@ export function BriefForm() {
       const data = await createProjectBrief(payload).unwrap();
 
       toast.success(
-        `Project brief v${data?.version ?? 1} created successfully`,
+        `Project brief Rev ${data?.version ?? 1} created successfully`,
       );
 
       nav(`/documents/brief/${data.id}`);
@@ -347,7 +347,7 @@ export function BriefForm() {
   if (isEditMode && (briefLoading || briefFetching) && !initialized) {
     return (
       <Page width="form">
-        <EmptyState icon={Loader2} title="Loading project brief…" />
+        <EmptyState icon={Loader2} title="Loading Project brief…" />
       </Page>
     );
   }
@@ -357,7 +357,7 @@ export function BriefForm() {
       <Page width="form">
         <EmptyState
           icon={AlertCircle}
-          title="Unable to load this brief"
+          title="Unable to Load This Brief"
           text="Reload the page to try again."
           action={
             <Button onClick={() => window.location.reload()}>Reload</Button>
@@ -439,7 +439,7 @@ export function BriefForm() {
           { label: "Forms" },
           { label: isEditMode ? "Edit project brief" : "Project brief" },
         ]}
-        submitLabel={isEditMode ? "Update brief" : "Save brief"}
+        submitLabel={isEditMode ? "Update Brief" : "Save Brief"}
         projectId={projectId}
         onProjectChange={changeProject}
         onAddProject={() => setShowNewProjectModal(true)}

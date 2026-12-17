@@ -33,7 +33,7 @@ export default function SecuritySettings() {
             <div className="px-6 py-4 border-b">
               <h3 className="font-semibold flex items-center gap-2">
                 <Mail size={18} aria-hidden="true" />
-                Email verification
+                Email Verification
               </h3>
             </div>
             <div className="px-6 py-5 space-y-3">

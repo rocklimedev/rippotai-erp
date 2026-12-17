@@ -7,7 +7,7 @@
 // =========================================================
 
 export const SITE_AREA_UNIT_OPTIONS = [
-  { value: "SQ_FT", label: "Sq. Ft." },
+  { value: "SQ_FT", label: "Sq. ft." },
   { value: "GAJ", label: "Gaj" },
   { value: "OTHER", label: "Other" },
 ];
@@ -80,7 +80,7 @@ export const STYLE_DIRECTION_OPTIONS = [
   { value: "CLASSIC_TRADITIONAL", label: "Classic / Traditional" },
   { value: "INDIAN_CONTEMPORARY", label: "Indian Contemporary" },
   { value: "INDUSTRIAL", label: "Industrial" },
-  { value: "MID_CENTURY", label: "Mid-Century" },
+  { value: "MID_CENTURY", label: "Mid-century" },
   { value: "LUXE_OPULENT", label: "Luxe / Opulent" },
   { value: "WARM_RUSTIC", label: "Warm / Rustic" },
   { value: "OTHER", label: "Other" },
@@ -93,13 +93,13 @@ export const YES_NO_OPTIONS = [
 
 export const FACING_ORIENTATION_OPTIONS = [
   { value: "NORTH", label: "North" },
-  { value: "NORTH_EAST", label: "North-East" },
+  { value: "NORTH_EAST", label: "North-east" },
   { value: "EAST", label: "East" },
-  { value: "SOUTH_EAST", label: "South-East" },
+  { value: "SOUTH_EAST", label: "South-east" },
   { value: "SOUTH", label: "South" },
-  { value: "SOUTH_WEST", label: "South-West" },
+  { value: "SOUTH_WEST", label: "South-west" },
   { value: "WEST", label: "West" },
-  { value: "NORTH_WEST", label: "North-West" },
+  { value: "NORTH_WEST", label: "North-west" },
 ];
 
 // Mock data for drawings available — replace with real API later
@@ -125,11 +125,11 @@ export const SITE_RESTRICTION_TYPES = [
   },
   {
     value: "structuralChangesPermitted",
-    label: "Structural Changes Permitted?",
+    label: "Structural changes permitted?",
   },
   {
     value: "materialMovementRestrictions",
-    label: "Material Movement Restrictions (lift, staircase, hours)",
+    label: "Material Movement Restrictions (Lift, Staircase, Hours)",
   },
   { value: "neighbourSensitivities", label: "Neighbour Sensitivities" },
   {
@@ -164,7 +164,7 @@ export const BRIEF_SECTIONS = [
       },
       {
         key: "referredBySource",
-        label: "Referred By / Source",
+        label: "Referred by / Source",
       },
     ],
   },
@@ -226,7 +226,7 @@ export const BRIEF_SECTIONS = [
       },
       {
         key: "liftAvailable",
-        label: "Lift Available?",
+        label: "Lift available?",
         type: "select",
         options: YES_NO_OPTIONS,
       },
@@ -332,7 +332,7 @@ export const BRIEF_SECTIONS = [
             key: "relation",
             label: "Relation",
             type: "select",
-            placeholder: "Select relation",
+            placeholder: "Select Relation",
             options: [
               "Self", "Spouse", "Partner", "Father", "Mother", "Son", "Daughter",
               "Brother", "Sister", "Grandfather", "Grandmother", "Grandson",
@@ -458,13 +458,13 @@ export const BRIEF_SECTIONS = [
     title: "References & Inspiration",
     key: "references",
     fields: [
-      { key: "referenceImages", label: "Reference images", type: "reference-images", fullWidth: true },
+      { key: "referenceImages", label: "Reference Images", type: "reference-images", fullWidth: true },
       {
         key: "references",
         label: "References",
         type: "textarea",
         rows: 6,
-        placeholder: "Enter one reference per line",
+        placeholder: "Enter One Reference per Line",
       },
     ],
   },
@@ -478,7 +478,7 @@ export const BRIEF_SECTIONS = [
     fields: [
       {
         key: "phasingRequired",
-        label: "Phasing Required?",
+        label: "Phasing required?",
         type: "select",
         options: YES_NO_OPTIONS,
       },
@@ -492,13 +492,13 @@ export const BRIEF_SECTIONS = [
             key: "phaseName",
             label: "Phase",
             type: "text",
-            placeholder: "e.g. Design Development",
+            placeholder: "e.g. Design development",
           },
           {
             key: "description",
             label: "Description",
             type: "text",
-            placeholder: "Describe the phase",
+            placeholder: "Describe the Phase",
           },
           {
             key: "startDate",

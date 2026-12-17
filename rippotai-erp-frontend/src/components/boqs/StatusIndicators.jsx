@@ -12,13 +12,13 @@ export function SaveChip({ state }) {
   if (state === 'saved')
     return (
       <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[#333333]">
-        <Cloud size={12} /> All changes saved
+        <Cloud size={12} /> All Changes Saved
       </span>
     );
   if (state === 'error')
     return (
       <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[#333333]">
-        <CloudOff size={12} /> Save failed — Retry
+        <CloudOff size={12} /> Save Failed — Retry
       </span>
     );
   return null;

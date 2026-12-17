@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 1010 routes, 971 staff routes and 382 assignable staff capabilities.
+There are 1016 routes, 973 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -71,6 +71,10 @@ There are 1010 routes, 971 staff routes and 382 assignable staff capabilities.
 | auth | `POST /auth/renew` | AuthController.renew | `account:renew` | account (scoped) |
 | auth | `POST /auth/request-email-verification` | AuthController.requestEmailVerification | `auth:request-email-verification` | public |
 | auth | `POST /auth/reset-password` | AuthController.resetPassword | `auth:reset-password` | public |
+| auth | `PATCH /auth/me/shortcuts/project` | AuthController.saveShortcutProject | `shortcuts:update-own` | account (scoped) |
+| auth | `PATCH /auth/me/shortcuts` | AuthController.saveShortcuts | `shortcuts:update-own` | account (scoped) |
+| auth | `PATCH /auth/me/shortcuts/visit` | AuthController.saveShortcutVisit | `shortcuts:update-own` | account (scoped) |
+| auth | `GET /auth/me/shortcuts` | AuthController.shortcuts | `shortcuts:read` | account (scoped) |
 | auth | `POST /auth/signup` | AuthController.signup | `auth:signup` | public |
 | auth | `POST /auth/verify-email` | AuthController.verifyEmail | `auth:verify-email` | public |
 | auth | `GET /auth/tokens/user/:userId` | AuthTokensController.findAllForUser | `sessions:read-own` | account (scoped) |
@@ -418,6 +422,8 @@ There are 1010 routes, 971 staff routes and 382 assignable staff capabilities.
 | material-procurement | `DELETE /material-procurement/:id` | MaterialProcurementController.remove | `material-procurement:delete` | staff |
 | material-procurement | `POST /material-procurement/:id/submit` | MaterialProcurementController.submit | `material-procurement:submit` | staff |
 | material-procurement | `PATCH /material-procurement/:id` | MaterialProcurementController.update | `material-procurement:update` | staff |
+| material-procurement | `POST /material-procurement/:id/images` | MaterialProcurementController.uploadEditImage | `material-procurement:update` | staff |
+| material-procurement | `POST /material-procurement/images` | MaterialProcurementController.uploadImage | `material-procurement:create` | staff |
 | material-procurement | `POST /procurement/rate-sheets/:id/approve` | MaterialRateSheetController.approve | `procurement-rate-sheets:approve` | staff |
 | material-procurement | `POST /procurement/rate-sheets` | MaterialRateSheetController.create | `procurement-rate-sheets:create` | staff |
 | material-procurement | `GET /procurement/rate-sheets/by-requirement/:materialRequirementId` | MaterialRateSheetController.findAllForRequirement | `procurement-rate-sheets:read` | staff |

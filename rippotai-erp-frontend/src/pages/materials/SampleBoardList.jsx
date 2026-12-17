@@ -60,7 +60,7 @@ export default function SampleBoardList() {
     >
       <div className="flex gap-3 flex-wrap">
         <Input
-          placeholder="Search sample boards…"
+          placeholder="Search Sample boards…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="max-w-sm"
@@ -78,19 +78,19 @@ export default function SampleBoardList() {
           <table className="w-full text-[14px]">
             <thead className="bg-[#F4F6F7]">
               <tr>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Sample Board
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Vendor
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Images
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Status
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Updated
                 </th>
                 <th className="text-right px-3 py-3 w-[110px]">Actions</th>

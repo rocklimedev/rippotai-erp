@@ -29,7 +29,7 @@ export const flowRedirectRoutes = [
   to('/crm/scope-of-approval/*', '/crm/scope-of-work/all'),
 
   // Leads › Sources → Pipeline
-  to('/crm/leads/sources', '/crm/pipeline'),
+  to('/crm/leads/sources', '/projects/pipeline'),
 
   // Budget Estimate list (hidden; forms stay reachable from the Business Proposal)
   to('/ledger/budget-estimates/all', '/ledger/budget-guides/all'),
@@ -47,7 +47,6 @@ export const flowRedirectRoutes = [
 
   // Site visit report, separate QC pages, RFIs / mock-ups
   to('/site-operations/site-visits', '/site-operations/visit-assignments'),
-  to('/site-operations/site-visits/*', '/site-operations/visit-assignments'),
   to('/site-operations/qc/history', '/site-operations/checklists'),
   to('/site-operations/qc/handoff-status', '/site-operations/checklists'),
   to('/site-operations/rfis', '/build'),

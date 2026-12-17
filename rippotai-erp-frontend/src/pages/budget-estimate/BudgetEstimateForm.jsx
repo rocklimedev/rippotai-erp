@@ -30,31 +30,31 @@ const SAVE_KEY = "bc.budget-estimate.draft";
 const BUDGET_SECTIONS = [
   {
     key: "basic",
-    title: "Estimate details",
+    title: "Estimate Details",
     description: "Name the estimate and who it is for.",
     fields: [
       {
         key: "estimate_number",
-        label: "Estimate number",
+        label: "Estimate Number",
         description: "Leave blank to auto-generate.",
         type: "text",
         placeholder: "e.g. EST-2026-031",
       },
       {
         key: "title",
-        label: "Estimate title",
+        label: "Estimate Title",
         type: "text",
         placeholder: "e.g. Kapoor Farmhouse — interiors budget",
         required: true,
       },
       {
         key: "estimate_date",
-        label: "Estimate date",
+        label: "Estimate Date",
         type: "date",
       },
       {
         key: "client_name",
-        label: "Client name",
+        label: "Client Name",
         type: "text",
         placeholder: "e.g. Mr. & Mrs. Kapoor",
       },
@@ -135,7 +135,7 @@ const BUDGET_SECTIONS = [
 
   {
     key: "categories",
-    title: "Categories & items",
+    title: "Categories & Items",
     description:
       "Break the estimate into categories with quantity × rate lines.",
     type: "categories",
@@ -143,14 +143,14 @@ const BUDGET_SECTIONS = [
 
   {
     key: "miscellaneous",
-    title: "Miscellaneous charges",
+    title: "Miscellaneous Charges",
     description: "One-off charges listed separately on the estimate.",
     type: "miscellaneous",
   },
 
   {
     key: "terms",
-    title: "Terms & conditions",
+    title: "Terms & Conditions",
     description: "Printed at the end of the estimate.",
     fields: [
       {
@@ -641,8 +641,8 @@ export function BudgetEstimateForm() {
         return (
           <div className="cf-block">
             <EmptyState
-              title="No categories yet"
-              text="Add a category such as Flooring or Carpentry, then its line items."
+              title="No Categories Yet"
+              text="Add a category such as flooring or carpentry, then its line items."
               action={
                 <Button variant="soft" icon={Plus} onClick={addCategory}>
                   Add category
@@ -695,7 +695,7 @@ export function BudgetEstimateForm() {
                     {inr(categorySum)}
                   </span>
                   <RemoveRow
-                    label="Remove category"
+                    label="Remove Category"
                     onClick={() =>
                       setCategories((list) => {
                         list.splice(categoryIndex, 1);
@@ -718,7 +718,7 @@ export function BudgetEstimateForm() {
                         <th className="num" style={{ width: 140 }}>
                           Amount
                         </th>
-                        <th className="actions" aria-label="Row actions" />
+                        <th className="actions" aria-label="Row Actions" />
                       </tr>
                     </thead>
                     <tbody>
@@ -810,7 +810,7 @@ export function BudgetEstimateForm() {
                   style={{ background: "transparent" }}
                 >
                   <AddRow onClick={() => addCategoryItem(categoryIndex)}>
-                    Add item
+                    Add Item
                   </AddRow>
                 </div>
               </div>
@@ -823,7 +823,7 @@ export function BudgetEstimateForm() {
               icon={Plus}
               onClick={addCategory}
             >
-              Add category
+              Add Category
             </Button>
           </div>
         </div>
@@ -847,7 +847,7 @@ export function BudgetEstimateForm() {
                       Value
                     </th>
                     <th>Notes</th>
-                    <th className="actions" aria-label="Row actions" />
+                    <th className="actions" aria-label="Row Actions" />
                   </tr>
                 </thead>
                 <tbody>
@@ -895,7 +895,7 @@ export function BudgetEstimateForm() {
             </div>
           )}
           <div>
-            <AddRow onClick={addMisc}>Add charge</AddRow>
+            <AddRow onClick={addMisc}>Add Charge</AddRow>
           </div>
         </div>
       );
@@ -926,7 +926,7 @@ export function BudgetEstimateForm() {
                 variant="soft"
                 onClick={() => navigate(`/ledger/budget-estimate/${editId}`)}
               >
-                Back to estimate
+                Back to Estimate
               </Button>
             )
           }
@@ -940,12 +940,12 @@ export function BudgetEstimateForm() {
       title={
         isEdit
           ? `Edit ${existing?.estimate_number || "budget estimate"}`
-          : "New budget estimate"
+          : "New Budget Estimate"
       }
       subtitle={<>Headline amounts, category lines and charges — totals update as you type.<PrefillNotice prefill={prefill} /></>}
       crumbs={[
         { label: "Ledger", to: "/ledger" },
-        { label: "Budget estimates", to: "/ledger/budget-estimates/all" },
+        { label: "Budget Estimates", to: "/ledger/budget-estimates/all" },
         ...(isEdit
           ? [
               {
@@ -966,21 +966,21 @@ export function BudgetEstimateForm() {
       onSubmit={handleSubmit}
       isSubmitting={isSubmitting}
       renderSection={renderSection}
-      submitLabel={isEdit ? "Save changes" : "Save estimate"}
+      submitLabel={isEdit ? "Save Changes" : "Save Estimate"}
       aside={
         <TotalsCard
           title="Summary"
           rows={[
-            { label: "Items subtotal", value: inr(totals.subtotal) },
-            { label: "Design fee", value: inr(values.design_amount) },
-            { label: "Execution fee", value: inr(values.execution_amount) },
-            { label: "Site supervision", value: inr(values.supervisor_amount) },
-            { label: "Additional amount", value: inr(values.additional_amount) },
+            { label: "Items Subtotal", value: inr(totals.subtotal) },
+            { label: "Design Fee", value: inr(values.design_amount) },
+            { label: "Execution Fee", value: inr(values.execution_amount) },
+            { label: "Site Supervision", value: inr(values.supervisor_amount) },
+            { label: "Additional Amount", value: inr(values.additional_amount) },
             {
               label: `Miscellaneous${Number(values.misc_percentage) ? ` (${values.misc_percentage}%)` : ""}`,
               value: inr(totals.percentageMisc),
             },
-            { label: "One-off charges", value: inr(totals.miscItemsTotal) },
+            { label: "One-Off Charges", value: inr(totals.miscItemsTotal) },
             {
               label: "Discount",
               value: `− ${inr(values.discount_amount || 0)}`,
@@ -990,7 +990,7 @@ export function BudgetEstimateForm() {
               value: inr(totals.taxAmount),
             },
           ]}
-          totalLabel="Total estimate"
+          totalLabel="Total Estimate"
           total={inr(totals.total)}
           meta={
             categoriesTotal || miscTotal

@@ -4,10 +4,10 @@ import { APP_META, AUTOMATION_APP_ENABLED, navigationAppFor } from '@/config/app
 import { canOpenFrontendRoute } from './frontend-route-access';
 
 export const ACCESS_LEVELS = [
-  { key: 'none', label: 'No access', short: 'None', description: 'Hidden. Cannot be opened.' },
+  { key: 'none', label: 'No Access', short: 'None', description: 'Hidden. Cannot be opened.' },
   {
     key: 'view',
-    label: 'View only',
+    label: 'View Only',
     short: 'View',
     description: 'Open, read, print and export. Forms are read-only.',
   },
@@ -21,7 +21,7 @@ export const ACCESS_LEVELS = [
     key: 'create',
     label: 'Create',
     short: 'Create',
-    description: 'View & Edit, plus start new records, issue and deliver them.',
+    description: 'View & edit, plus start new records, issue and deliver them.',
   },
   {
     key: 'full',
@@ -93,7 +93,7 @@ const ROUTE_RESOURCES = [
   [/^\/crm\/(scope-of-work|forms\/scope-of-work)/, 'scope-of-work'],
   [/^\/crm\/(plan-of-action|forms\/plan-of-action)/, 'plan-of-actions'],
   [/^\/crm\/(business-proposal|forms\/business-proposal)/, 'business-proposals'],
-  [/^\/crm\/(pipeline|leads)/, 'leads'],
+  [/^\/(?:projects\/pipeline|crm\/(?:pipeline|leads))/, 'leads'],
   [/^\/ledger\/(payment-schedule|forms\/payment-schedule|aggrements)/, 'payment-schedules'],
   [/^\/ledger\/(budget-estimates?|forms\/budget-estimate)/, 'budget-estimates'],
   [/^\/ledger\/budget-guides/, 'budget-guides'],
@@ -115,7 +115,7 @@ const ROUTE_RESOURCES = [
   [/^\/site-operations\/admin-dpr/, 'dpr-admin-reports'],
   [/^\/site-operations\/snag-lists/, 'site-ops-snag-lists'],
   [/^\/site-operations\/checklists/, 'quality-checklists'],
-  [/^\/site-operations\/(site-visits|visit-assignments)/, 'site-ops-visits'],
+  [/^\/site-operations\/(site-visits?|visit-assignments)(?:\/|$)/, 'site-ops-visits'],
   [/^\/site-operations\/rfis/, 'site-ops-rfis'],
   [/^\/site-operations\/mockups/, 'site-ops-mockups'],
   [/^\/design-studio\/(all|new|upload|[^/]+(\/edit)?$)/, 'drawings'],

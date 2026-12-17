@@ -47,7 +47,7 @@ export default function NewVendorModal({ onClose, onCreated }) {
 
   return (
     <Modal
-      title="New vendor"
+      title="New Vendor"
       subtitle="Add the basics now — complete the profile later from the vendor directory."
       onClose={onClose}
       testId="new-vendor-modal"
@@ -57,7 +57,7 @@ export default function NewVendorModal({ onClose, onCreated }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={save} disabled={saving} data-testid="nv-save">
-            {saving ? 'Saving…' : 'Add vendor'}
+            {saving ? 'Saving…' : 'Add Vendor'}
           </Button>
         </>
       }
@@ -74,12 +74,12 @@ export default function NewVendorModal({ onClose, onCreated }) {
             autoFocus
             value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
-            placeholder="e.g. Shree Tiles & Co."
+            placeholder="e.g. Shree tiles & co."
             data-testid="nv-company"
           />
         </Field>
         <div className="inos-form-grid">
-          <Field label="Contact name">
+          <Field label="Contact Name">
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -106,7 +106,7 @@ export default function NewVendorModal({ onClose, onCreated }) {
             data-testid="nv-email"
           />
         </Field>
-        <Field label="Primary category">
+        <Field label="Primary Category">
           <SelectInput
             value={form.primary_category}
             onChange={(e) => setForm({ ...form, primary_category: e.target.value })}

@@ -72,9 +72,9 @@ export default function BoqApprovalWorkflow({ boq, busy, refreshBoq, children })
     <section aria-labelledby="boq-approval-heading" className="bc-card space-y-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="boq-approval-heading" className="text-base font-semibold text-[#333333]">Approval workflow</h2>
+          <h2 id="boq-approval-heading" className="text-base font-semibold text-[#333333]">Approval Workflow</h2>
           <p className="mt-1 text-sm text-[#6B7B7C]">
-            Version {boq.version || 1} · {statusLabels[boq.status] || boq.status}
+            Revision {boq.version || 1} · {statusLabels[boq.status] || boq.status}
             {boq.approved_at && <> · <ApprovalTime value={boq.approved_at} /></>}
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function BoqApprovalWorkflow({ boq, busy, refreshBoq, children })
               setEmail((current) => current || boq.project?.client?.email || '');
               setOpen(true);
             }}>
-              Share with client
+              Share with Client
             </Button>
           )}
         </div>
@@ -94,7 +94,7 @@ export default function BoqApprovalWorkflow({ boq, busy, refreshBoq, children })
       {canRead && projectId && (
         <div className="border-t border-[#EAEEF0] pt-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Client approval history</h3>
+            <h3 className="text-sm font-semibold">Client Approval History</h3>
             <Button size="sm" variant="secondary" icon={RefreshCw} disabled={loading} onClick={() => {
               void refetch();
               void refreshBoq();
@@ -102,7 +102,7 @@ export default function BoqApprovalWorkflow({ boq, busy, refreshBoq, children })
           </div>
           {failed && <p role="alert" className="mt-2 text-sm">Could not load the client approval history.</p>}
           {loading && !history && <p className="mt-2 text-sm text-[#6B7B7C]">Loading approval history…</p>}
-          {!loading && !failed && !events.length && <p className="mt-2 text-sm text-[#6B7B7C]">No client approval links or decisions for this version yet.</p>}
+          {!loading && !failed && !events.length && <p className="mt-2 text-sm text-[#6B7B7C]">No client approval links or decisions for this revision yet.</p>}
           {events.length > 0 && (
             <ol className="mt-2 divide-y divide-[#EAEEF0]">
               {events.map((event) => (
@@ -131,38 +131,38 @@ export default function BoqApprovalWorkflow({ boq, busy, refreshBoq, children })
 
       <Dialog open={open} onOpenChange={(next) => { if (!creating) setOpen(next); }}>
         <DialogContent className="max-w-md">
-          <DialogTitle>Share with client</DialogTitle>
+          <DialogTitle>Share with Client</DialogTitle>
           <DialogDescription>
-            Create a 30-day link to review the visible items and notes in BOQ version {boq.version || 1}. The client can approve or request changes.
+            Create a 30-day link to review the visible items and notes in BOQ revision {boq.version || 1}. The client can approve or request changes.
           </DialogDescription>
           {link ? (
             <div className="space-y-3">
               <label className="block text-sm font-semibold">
-                Approval link
+                Approval Link
                 <input className="inos-input mt-1 w-full" value={link.url || ''} readOnly onFocus={(event) => event.target.select()} />
               </label>
               <p className="text-sm text-[#6B7B7C]">Anyone with this link can open the review. Send it directly to your client.</p>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" disabled={!link.url} onClick={copyLink}>Copy approval link</Button>
-                <Button size="sm" variant="secondary" onClick={() => setLink(null)}>Create another link</Button>
+                <Button size="sm" disabled={!link.url} onClick={copyLink}>Copy Approval Link</Button>
+                <Button size="sm" variant="secondary" onClick={() => setLink(null)}>Create Another Link</Button>
               </div>
             </div>
           ) : (
             <form className="space-y-3" onSubmit={createLink}>
               <label className="block text-sm font-semibold">
-                Client name
+                Client Name
                 <input className="inos-input mt-1 w-full" value={name} onChange={(event) => setName(event.target.value)} required />
               </label>
               <label className="block text-sm font-semibold">
-                Client email
+                Client Email
                 <input className="inos-input mt-1 w-full" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={showRates} onChange={(event) => setShowRates(event.target.checked)} />
-                Show unit rates
+                Show Unit Rates
               </label>
               <p className="text-sm text-[#6B7B7C]">If this BOQ changes, create a new link for the revised copy.</p>
-              <Button size="sm" type="submit" loading={creating} disabled={busy}>Create approval link</Button>
+              <Button size="sm" type="submit" loading={creating} disabled={busy}>Create Approval Link</Button>
             </form>
           )}
         </DialogContent>

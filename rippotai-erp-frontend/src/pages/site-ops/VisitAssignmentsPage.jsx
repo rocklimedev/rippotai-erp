@@ -1,11 +1,16 @@
 import ArchitectVisitScheduleList from '@/pages/doc-lists/ArchitectVisitScheduleList';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarCheck, Download, Plus } from 'lucide-react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { siteVisitPath } from '@/lib/site-visit-path';
+import { CalendarCheck, Download, MoreHorizontal, Plus } from 'lucide-react';
+import { fmtDate } from '@/components/doc-list/doc-utils';
+import '@/components/doc-list/doc-list.css';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import {
   useSiteProjects,
-  useProjectParam,
   ProjectPicker,
   rowProjectName,
   useTradeTeams,
@@ -47,13 +52,17 @@ const message = (e) =>
     : e?.data?.message || 'Unable to save allocation';
 // Without a project the page is the Architect Site Visit Schedule list.
 export default function VisitAssignmentsPage() {
+  const { projectId } = useParams();
   const [params] = useSearchParams();
-  if (!params.get('project') && !params.get('new')) return <ArchitectVisitScheduleList />;
-  return <VisitAssignmentsEditor />;
+  if (!projectId && params.get('project')) {
+    return <Navigate replace to={siteVisitPath(params.get('project'))} />;
+  }
+  if (!projectId && !params.get('new')) return <ArchitectVisitScheduleList />;
+  return <VisitAssignmentsEditor key={projectId} projectId={projectId || ''} />;
 }
 
-function VisitAssignmentsEditor() {
-  const [projectId, setProjectId] = useProjectParam();
+function VisitAssignmentsEditor({ projectId }) {
+  const navigate = useNavigate();
   const [downloadSchedule, { isLoading: exportingSchedule }] = useDownloadVisitScheduleMutation();
   const { projects, nameOf } = useSiteProjects();
   const teams = useTradeTeams();
@@ -136,117 +145,128 @@ function VisitAssignmentsEditor() {
         actions={
           <>
             <Button icon={Download} disabled={exportingSchedule} onClick={() => downloadSchedule(projectId || undefined)}>
-              {exportingSchedule ? 'Preparing Excel…' : 'Visit schedule (Excel)'}
+              {exportingSchedule ? 'Preparing Excel…' : 'Visit Schedule (Excel)'}
             </Button>
-            <Button variant="primary" icon={Plus} onClick={() => start()}>Allocate visit</Button>
+            <Button variant="primary" icon={Plus} onClick={() => start()}>Allocate Visit</Button>
           </>
         }
       />
-      <Card flush>
-        <Toolbar>
-          <SearchInput value={search} onChange={setSearch} placeholder="Search allocations" />
-          <ProjectPicker className="max-w-full sm:w-64" projects={projects} value={projectId} onChange={setProjectId} />
-          <SelectInput
-            className="sm:w-44"
-            aria-label="Allocation status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="active">Active</option>
-            <option value="inactive">Inactive / legacy</option>
-            <option value="all">All</option>
-          </SelectInput>
-        </Toolbar>
+      <Card flush className="dl-card">
+        <div className="dl-filters">
+          <Toolbar>
+            <SearchInput value={search} onChange={setSearch} placeholder="Search Allocations" />
+            <ProjectPicker className="dl-project" projects={projects} value={projectId} onChange={(id) => navigate(siteVisitPath(id))} />
+            <SelectInput
+              className="dl-sort"
+              aria-label="Allocation Status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive / legacy</option>
+              <option value="all">All</option>
+            </SelectInput>
+          </Toolbar>
+        </div>
         {error ? (
           <div className="p-4" role="alert">Unable to load allocations. Please try again.</div>
         ) : isLoading ? (
-          <p className="p-4" role="status">Loading allocations…</p>
+          <p className="dl-loading" role="status">Loading allocations…</p>
         ) : !rows.length ? (
-          <EmptyState icon={CalendarCheck} title="No visit allocations found" />
+          <EmptyState icon={CalendarCheck} title="No Visit Allocations Found" />
         ) : (
-          <div className="inos-table-wrap">
-            <table className="inos-table">
+          <div className="inos-table-wrap inos-table-wrap--stacked">
+            <table className="inos-table dl-table inos-table--stacked" role="table" aria-label="Visit Assignments">
               <thead>
                 <tr>
-                  {[
-                    'Project',
-                    'Visitor',
-                    'Date',
-                    'Stage / Purpose',
-                    'Visit type',
-                    'Status',
-                    'Actions',
-                  ].map((h) => (
-                    <th scope="col" key={h}>
-                      {h}
-                    </th>
-                  ))}
+                  <th scope="col" className="dl-col-sno">S.no</th>
+                  <th scope="col">Project Name</th>
+                  <th scope="col">Visitor</th>
+                  <th scope="col" className="dl-col-date">Date</th>
+                  <th scope="col">Stage / Purpose</th>
+                  <th scope="col" className="dl-col-status">Status</th>
+                  <th scope="col" className="dl-col-review">Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                {rows.map((a) => (
-                  <tr key={a.id}>
-                    <td>{rowProjectName(a, nameOf)}</td>
-                    <td>
-                      {a.externalPartyName || a.team?.name || `Team ${a.teamId || '—'}`}
-                      <div className="text-xs text-[var(--text-2)]">{prettyStatus(a.visitorType)}</div>
-                    </td>
-                    <td>{a.scheduledDate || 'Legacy recurrence'}</td>
-                    <td className="max-w-md whitespace-normal">
-                      {a.stageName || a.purpose || 'Requires event allocation'}
-                      {a.checksPurpose && (
-                        <p className="mt-1 text-xs text-[var(--text-2)]">{a.checksPurpose}</p>
-                      )}
-                    </td>
-                    <td>{a.visitType || '—'}</td>
-                    <td>
-                      <StatusPill status={a.visitLogs?.[0]?.status || (a.isActive ? 'Allocated' : 'Inactive')} />
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        {a.isActive && a.visitLogs?.[0]?.status !== 'COMPLETED' && (
-                          <>
-                            <Button
-                              size="sm"
-                              disabled={!!a.visitLogs?.length}
-                              onClick={() => start(a)}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              onClick={async () => {
-                                try {
-                                  await deactivate(a.id).unwrap();
-                                  toast.success('Allocation cancelled');
-                                } catch (e) {
-                                  toast.error(message(e));
-                                }
-                              }}
-                            >
-                              Cancel
-                            </Button>
-                          </>
+              <tbody role="rowgroup">
+                {rows.map((a, index) => {
+                  const visit = a.visitLogs?.[0];
+                  const canManage = a.isActive && visit?.status !== 'COMPLETED';
+                  const visitor = a.externalPartyName || a.team?.name || (a.teamId ? `Team ${a.teamId}` : prettyStatus(a.visitorType));
+                  return (
+                    <tr key={a.id} role="row">
+                      <td className="dl-col-sno tabular" data-column-label="S.No">{index + 1}</td>
+                      <td className="dl-name inos-table__record font-semibold text-[var(--brand)]">
+                        {rowProjectName(a, nameOf)}
+                      </td>
+                      <td className="dl-project-cell" data-column-label="Visitor">
+                        <div className="font-medium text-[var(--text)]">{visitor}</div>
+                        {visitor !== prettyStatus(a.visitorType) && (
+                          <div className="text-xs">{prettyStatus(a.visitorType)}</div>
                         )}
-                        {a.visitLogs?.length ? (
-                          <Link
-                            className="inos-btn inos-btn--secondary inos-btn--sm"
-                            to={`/site-operations/site-visits/${a.visitLogs[0].id}`}
-                          >
-                            View visit
-                          </Link>
-                        ) : a.isActive && a.scheduledDate ? (
-                          <Link
-                            className="inos-btn inos-btn--secondary inos-btn--sm"
-                            to={`/site-operations/site-visits/new?assignment=${a.id}`}
-                          >
-                            Record visit
-                          </Link>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="dl-date dl-col-date" data-column-label="Date">
+                        {a.scheduledDate ? fmtDate(a.scheduledDate) : 'Legacy Recurrence'}
+                      </td>
+                      <td className="dl-name break-words" data-column-label="Stage / Purpose">
+                        {a.stageName || a.purpose || 'Requires Event Allocation'}
+                        {a.visitType && <div className="text-xs text-[var(--text-2)]">{prettyStatus(a.visitType)}</div>}
+                        {a.checksPurpose && (
+                          <p className="mt-1 text-xs text-[var(--text-2)]">{a.checksPurpose}</p>
+                        )}
+                      </td>
+                      <td className="dl-col-status inos-table__status" data-column-label="Status">
+                        <StatusPill status={visit?.status || (a.isActive ? 'Allocated' : 'Inactive')} />
+                      </td>
+                      <td className="dl-col-review inos-table__actions">
+                        {canManage || visit ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                className="inos-btn inos-btn--secondary inos-btn--sm"
+                                aria-label={`Actions for ${visitor}, row ${index + 1}`}
+                              >
+                                <MoreHorizontal size={16} aria-hidden />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {visit || (a.isActive && a.scheduledDate) ? (
+                                <DropdownMenuItem asChild>
+                                  <Link to={visit
+                                    ? `/site-operations/site-visits/${visit.id}`
+                                    : `/site-operations/site-visits/new?assignment=${a.id}`}>
+                                    {visit ? 'View Visit' : 'Record Visit'}
+                                  </Link>
+                                </DropdownMenuItem>
+                              ) : null}
+                              {canManage && (
+                                <>
+                                  <DropdownMenuItem disabled={!!visit} onSelect={() => start(a)}>
+                                    Edit
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    className="text-destructive"
+                                    onSelect={async () => {
+                                      try {
+                                        await deactivate(a.id).unwrap();
+                                        toast.success('Allocation cancelled');
+                                      } catch (e) {
+                                        toast.error(message(e));
+                                      }
+                                    }}
+                                  >
+                                    Cancel Allocation
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -255,7 +275,7 @@ function VisitAssignmentsEditor() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit visit allocation' : 'Allocate visit'}</DialogTitle>
+            <DialogTitle>{editing ? 'Edit Visit Allocation' : 'Allocate Visit'}</DialogTitle>
             <DialogDescription>
               {editing
                 ? 'Project, visitor type and stage are locked. Logged events cannot be edited.'
@@ -279,7 +299,7 @@ function VisitAssignmentsEditor() {
                 ))}
               </SelectInput>
             </Field>
-            <Field htmlFor="allocation-type" label="Visitor type">
+            <Field htmlFor="allocation-type" label="Visitor Type">
               <SelectInput
                 id="allocation-type"
                 disabled={!!editing}
@@ -299,7 +319,7 @@ function VisitAssignmentsEditor() {
               </SelectInput>
             </Field>
             {form.visitorType === 'ARCHITECT' ? (
-              <Field htmlFor="allocation-stage" label="Visit stage" required>
+              <Field htmlFor="allocation-stage" label="Visit Stage" required>
                 <SelectInput
                   id="allocation-stage"
                   required
@@ -333,7 +353,7 @@ function VisitAssignmentsEditor() {
                 />
               </Field>
             )}
-            <Field htmlFor="allocation-date" label="Scheduled date" required>
+            <Field htmlFor="allocation-date" label="Scheduled Date" required>
               <TextInput
                 id="allocation-date"
                 type="date"
@@ -342,7 +362,7 @@ function VisitAssignmentsEditor() {
                 onChange={(e) => change('scheduledDate', e.target.value)}
               />
             </Field>
-            <Field htmlFor="allocation-team" label="Allocated team">
+            <Field htmlFor="allocation-team" label="Allocated Team">
               <SelectInput
                 id="allocation-team"
                 value={form.teamId}
@@ -363,7 +383,7 @@ function VisitAssignmentsEditor() {
               </SelectInput>
             </Field>
             {!form.teamId && (
-              <Field htmlFor="allocation-visitor" label="Allocated visitor name" required>
+              <Field htmlFor="allocation-visitor" label="Allocated Visitor Name" required>
                 <TextInput
                   id="allocation-visitor"
                   required
@@ -374,7 +394,7 @@ function VisitAssignmentsEditor() {
               </Field>
             )}
             <Button type="submit" variant="primary" disabled={creating || updating || loadingStages}>
-              {creating || updating ? 'Saving…' : 'Save allocation'}
+              {creating || updating ? 'Saving…' : 'Save Allocation'}
             </Button>
           </form>
         </DialogContent>

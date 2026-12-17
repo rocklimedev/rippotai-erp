@@ -44,13 +44,13 @@ function GlobalSearch({ open, setOpen }) {
   return (
     <CommandDialog open={open} onOpenChange={(value) => { setOpen(value); if (!value) setQ(""); }}>
       <Command shouldFilter={false}>
-        <CommandInput placeholder="Search projects, clients, drawings or documents…" value={q} onValueChange={setQ} />
+        <CommandInput placeholder="Search Projects, Clients, Drawings or documents…" value={q} onValueChange={setQ} />
         <CommandList>
-          {q.trim().length < 2 ? <CommandEmpty>Type at least 2 characters…</CommandEmpty>
+          {q.trim().length < 2 ? <CommandEmpty>Type at Least 2 characters…</CommandEmpty>
             : isFetching ? <CommandEmpty>Searching…</CommandEmpty>
             : isError ? <CommandEmpty>Could not load search results. Try again.</CommandEmpty>
             : !hits.length ? <CommandEmpty>No results found.</CommandEmpty>
-            : <CommandGroup heading="Search results">
+            : <CommandGroup heading="Search Results">
               {hits.map((hit) => <CommandItem key={`${hit.entity_type}:${hit.id}`} value={`${hit.entity_type}:${hit.id}`} onSelect={() => { setOpen(false); setQ(""); navigate(pathForEntity(hit)); }}>
                 <Search size={14} className="mr-2" />
                 <span className="flex-1">{hit.title}</span>
@@ -106,7 +106,7 @@ export default function LandingShell() {
             data-testid="inos-logo"
             onClick={() => navigate("/dashboard")}
             className="flex items-center gap-2 shrink-0"
-            aria-label="INOS home"
+            aria-label="INOS Home"
           >
             <div
               className="w-10 h-10 rounded-xl nm-raised flex items-center justify-center text-[#333333] font-semibold"
@@ -121,7 +121,7 @@ export default function LandingShell() {
               >
                 INOS
               </div>
-              <div className="text-[10px] uppercase tracking-[0.24em] text-[#6B7B7C] mt-1">
+              <div className="text-[10px] normal-case tracking-[0.24em] text-[#6B7B7C] mt-1">
                 ERP · Beta
               </div>
             </div>
@@ -189,7 +189,7 @@ export default function LandingShell() {
                 ))}
                 {notifs.length === 0 && (
                   <div className="py-4 text-center text-[12px] text-[#B5C4B6]">
-                    No notifications yet
+                    No Notifications Yet
                   </div>
                 )}
                 {notifs.length > 0 && unread > 0 && (
@@ -199,7 +199,7 @@ export default function LandingShell() {
                       onSelect={() => markAllAsRead(user?.id)}
                       className="text-[12px] text-center justify-center text-[#6B7B7C]"
                     >
-                      Mark all as read
+                      Mark All as Read
                     </DropdownMenuItem>
                   </>
                 )}
@@ -223,7 +223,7 @@ export default function LandingShell() {
                     <div className="text-[12.5px] font-semibold text-[#333333] leading-tight">
                       {user?.name}
                     </div>
-                    <div className="text-[10.5px] text-[#B5C4B6] capitalize leading-tight">
+                    <div className="text-[10.5px] text-[#B5C4B6] normal-case leading-tight">
                       {user?.role?.replace("_", " ")}
                     </div>
                   </div>
@@ -252,7 +252,7 @@ export default function LandingShell() {
                   }}
                   data-testid="landing-logout-btn"
                 >
-                  <LogOut size={14} className="mr-2" /> Sign out
+                  <LogOut size={14} className="mr-2" /> Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

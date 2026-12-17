@@ -32,7 +32,7 @@ export const LeadsKpiRow = () => {
       >
         {data.kpis.map((k) => (
           <div key={k.label} className="flex flex-col justify-end min-w-0">
-            <div className="text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C] font-semibold truncate">
+            <div className="text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C] font-semibold truncate">
               {k.label}
             </div>
             <Stat value={k.value} note={k.sub} />
@@ -111,7 +111,7 @@ export const LeadsAvgTimeInStage = () => {
         })}
         {rows.length === 0 && (
           <div className="text-[11.5px] text-[#B5C4B6] py-4 text-center">
-            No data
+            No Data
           </div>
         )}
       </div>
@@ -158,7 +158,7 @@ export const LeadsBySource = () => {
         ))}
         {rows.length === 0 && (
           <div className="text-[11.5px] text-[#B5C4B6] py-4 text-center">
-            No data
+            No Data
           </div>
         )}
       </div>
@@ -195,7 +195,7 @@ export const LeadsStuckLeads = () => {
     <WidgetShell title="Stuck Leads" subtitle=">7 days">
       <RowList
         rows={rows}
-        onClick={(r) => nav(`/crm/pipeline?deal=${r.id}`)}
+        onClick={(r) => nav(`/projects/pipeline?deal=${r.id}`)}
         empty="No stuck leads"
       />
     </WidgetShell>

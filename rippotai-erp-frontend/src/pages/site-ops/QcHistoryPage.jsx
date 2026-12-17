@@ -285,7 +285,7 @@ export default function QcHistoryPage() {
               <span>Unable to load QC history.</span>
 
               <Button size="sm" variant="outline" onClick={() => refetch()}>
-                Try again
+                Try Again
               </Button>
             </AlertDescription>
           </Alert>
@@ -309,7 +309,7 @@ export default function QcHistoryPage() {
                   disabled={exportingChecklist}
                   onClick={() => downloadExecutionChecklist(projectId)}
                 >
-                  {exportingChecklist ? 'Preparing Excel…' : 'Execution checklist (Excel)'}
+                  {exportingChecklist ? 'Preparing Excel…' : 'Execution Checklist (Excel)'}
                 </Button>
               )}
 
@@ -355,7 +355,7 @@ export default function QcHistoryPage() {
           <CardHeader className="border-b bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base">QC Sign-offs</CardTitle>
+                <CardTitle className="text-base">QC Sign-Offs</CardTitle>
 
                 <p className="mt-1 text-sm text-slate-500">
                   {filteredHistory.length} record
@@ -387,9 +387,9 @@ export default function QcHistoryPage() {
 
                       <TableHead>Attempt</TableHead>
 
-                      <TableHead>Checked By</TableHead>
+                      <TableHead>Checked by</TableHead>
 
-                      <TableHead>Checked At</TableHead>
+                      <TableHead>Checked at</TableHead>
 
                       <TableHead className="w-[70px]" />
                     </TableRow>
@@ -507,7 +507,7 @@ export default function QcHistoryPage() {
                   <StatusBadge status={selectedQc.result} />
                 </div>
 
-                <SheetTitle>QC Sign-off #{selectedQc.id}</SheetTitle>
+                <SheetTitle>QC Sign-Off #{selectedQc.id}</SheetTitle>
 
                 <SheetDescription>
                   Recorded on {formatDateTime(selectedQc.checkedAt)}
@@ -540,9 +540,9 @@ export default function QcHistoryPage() {
 
                     <DetailRow label="Attempt" value={`Attempt ${selectedQc.attemptNumber || 1}`} />
 
-                    <DetailRow label="Checked By" value={selectedQc.checkedBy} />
+                    <DetailRow label="Checked by" value={selectedQc.checkedBy} />
 
-                    <DetailRow label="Checked At" value={formatDateTime(selectedQc.checkedAt)} />
+                    <DetailRow label="Checked at" value={formatDateTime(selectedQc.checkedAt)} />
                   </div>
                 </section>
 
@@ -653,7 +653,7 @@ function EmptyState() {
         <ClipboardCheck className="h-7 w-7 text-slate-500" />
       </div>
 
-      <h3 className="mt-4 text-sm font-semibold text-slate-900">No QC history found</h3>
+      <h3 className="mt-4 text-sm font-semibold text-slate-900">No QC History Found</h3>
 
       <p className="mt-1 max-w-sm text-sm text-slate-500">
         No quality-control sign-offs match the current filters.

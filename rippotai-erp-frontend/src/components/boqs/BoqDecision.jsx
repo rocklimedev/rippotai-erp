@@ -21,7 +21,7 @@ export function BoqDecision({ decision }) {
   return (
     <div className="space-y-1 text-sm">
       <p className="font-semibold text-[#1F453B]">
-        {decision.kind === 'boq_approved' ? 'Approved by client' : 'Client requested changes'}
+        {decision.kind === 'boq_approved' ? 'Approved by Client' : 'Client Requested Changes'}
       </p>
       <p className="text-[#6B7B7C]">
         {decision.signatory_name && <>{decision.signatory_name} · </>}
@@ -31,7 +31,7 @@ export function BoqDecision({ decision }) {
         <p className="text-[#6B7B7C]">
           {decision.data?.version != null && (
             <>
-              Version {decision.data.version}
+              Revision {decision.data.version}
               {total != null && ' · '}
             </>
           )}

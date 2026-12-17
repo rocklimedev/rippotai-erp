@@ -235,7 +235,7 @@ export default function SiteInventoryList() {
           />
 
           <Input
-            placeholder="Search material or code…"
+            placeholder="Search Material or code…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="pl-9"
@@ -247,7 +247,7 @@ export default function SiteInventoryList() {
             onClick={clearProjectFilter}
             className="text-[13px] text-[#333333] font-semibold"
           >
-            Clear project filter ×
+            Clear Project Filter ×
           </button>
         )}
 
@@ -365,7 +365,7 @@ export default function SiteInventoryList() {
                             )
                           }
                           className="p-1.5 rounded hover:bg-[#EAEEF0]"
-                          title="View inventory"
+                          title="View Inventory"
                         >
                           <Eye size={15} />
                         </button>
@@ -421,7 +421,7 @@ function SummaryCard({ label, value }) {
   return (
     <Card>
       <div className="p-4">
-        <div className="text-[12px] text-[#7B898A] uppercase tracking-wide">
+        <div className="text-[12px] text-[#7B898A] normal-case tracking-wide">
           {label}
         </div>
 

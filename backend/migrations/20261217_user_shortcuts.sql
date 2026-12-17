@@ -1,0 +1,3 @@
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS sidebar_shortcuts JSON NULL,
+  ADD COLUMN IF NOT EXISTS shortcut_project JSON NULL;

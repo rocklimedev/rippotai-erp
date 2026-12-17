@@ -60,7 +60,7 @@ export function PlannerExportsTab({ projectId, plannerId, module, moduleLabel })
       {!items.length ? (
         <EmptyState
           icon={FileText}
-          title="Nothing to export"
+          title="Nothing to Export"
           text="Initialize the planner before generating a PDF."
         />
       ) : (

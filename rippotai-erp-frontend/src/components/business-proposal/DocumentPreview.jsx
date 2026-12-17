@@ -321,11 +321,11 @@ function Footer({ dark = false, siteAddress = '' }) {
   return (
     <div
       className={[
-        'mt-auto flex items-center justify-between border-t pt-3 text-[8px] uppercase tracking-widest',
+        'mt-auto flex items-center justify-between border-t pt-3 text-[8px] normal-case tracking-widest',
         dark ? 'border-white/15 text-white/40' : 'border-[var(--stroke)] text-[var(--muted)]',
       ].join(' ')}
     >
-      <span>BUSINESS PROPOSAL</span>
+      <span>Business Proposal</span>
       <span>{siteAddress}</span>
     </div>
   );
@@ -418,7 +418,7 @@ function SectionHeading({ number, title }) {
 
 function Eyebrow({ children }) {
   return (
-    <p className="mb-3 text-[8px] font-medium uppercase tracking-[0.12em] text-[var(--muted)]">
+    <p className="mb-3 text-[8px] font-medium normal-case tracking-[0.12em] text-[var(--muted)]">
       {children}
     </p>
   );
@@ -705,19 +705,19 @@ export default function DocumentPreview({ proposal }) {
             <div className="mx-auto my-7 h-px w-[110px] bg-[var(--gold,#d9af61)]" />
 
             <p className="text-[15px] font-medium text-[var(--gold,#d9af61)]">
-              {COVER?.title || 'BUSINESS PROPOSAL'}
+              {COVER?.title || 'Business Proposal'}
             </p>
 
-            <p className="mt-4 text-[7px] uppercase tracking-widest text-white/50">
-              {COVER?.subtitle || 'INTERIOR DESIGN & TURNKEY EXECUTION'}
+            <p className="mt-4 text-[7px] normal-case tracking-widest text-white/50">
+              {COVER?.subtitle || 'Interior Design & Turnkey Execution'}
             </p>
 
-            <p className="mt-1 text-[7px] uppercase tracking-widest text-white/50">
+            <p className="mt-1 text-[7px] normal-case tracking-widest text-white/50">
               {projectName || 'PROJECT'} · {siteAddress}
             </p>
 
-            <p className="mt-12 text-[7px] uppercase tracking-widest text-white/40">
-              PREPARED FOR · {clientName || '______________________'}
+            <p className="mt-12 text-[7px] normal-case tracking-widest text-white/40">
+              Prepared for · {clientName || '______________________'}
             </p>
           </div>
 
@@ -759,14 +759,14 @@ export default function DocumentPreview({ proposal }) {
           PAGE 3
       ====================================================== */}
 
-      <SectionDivider number="01" title="Welcome note" />
+      <SectionDivider number="01" title="Welcome Note" />
 
       {/* ======================================================
           PAGE 4
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="01" title="Welcome note" />
+        <SectionHeading number="01" title="Welcome Note" />
 
         <div className="mt-10 space-y-5 text-[9px] leading-[1.65]">
           <p>
@@ -795,7 +795,7 @@ export default function DocumentPreview({ proposal }) {
         <div className="mt-10 border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-12">
             <div>
-              <Eyebrow>What this proposal covers</Eyebrow>
+              <Eyebrow>What This Proposal Covers</Eyebrow>
 
               <BulletList
                 items={[
@@ -840,32 +840,32 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="02" title="Project detail" />
+        <SectionHeading number="02" title="Project Detail" />
 
         <div className="mt-9 grid grid-cols-2 gap-x-10 gap-y-5">
           <Field
-            label="Project name"
+            label="Project Name"
             value={getProjectField(pd, 'projectName', 'project_name', 'name')}
           />
 
-          <Field label="Client name" value={getProjectField(pd, 'clientName', 'client_name')} />
+          <Field label="Client Name" value={getProjectField(pd, 'clientName', 'client_name')} />
 
-          <Field label="Site address" value={siteAddress} />
+          <Field label="Site Address" value={siteAddress} />
 
           <Field
-            label="Total area (sq ft)"
+            label="Total Area (sq ft)"
             value={getProjectField(pd, 'totalArea', 'total_area')}
           />
 
-          <Field label="Unit type" value={getProjectField(pd, 'unitType', 'unit_type')} />
+          <Field label="Unit Type" value={getProjectField(pd, 'unitType', 'unit_type')} />
 
           <Field
-            label="Built-up area (sq ft)"
+            label="Built-Up Area (sq ft)"
             value={getProjectField(pd, 'builtUpArea', 'built_up_area')}
           />
 
           <Field
-            label="Carpet area (sq ft)"
+            label="Carpet Area (sq ft)"
             value={getProjectField(pd, 'carpetArea', 'carpet_area')}
           />
 
@@ -874,7 +874,7 @@ export default function DocumentPreview({ proposal }) {
           <Field label="Bedrooms" value={pd.bedrooms} />
 
           <Field
-            label="Date of issue"
+            label="Date of Issue"
             value={getProjectField(pd, 'dateOfIssue', 'date_of_issue')}
           />
 
@@ -884,7 +884,7 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-10">
-          <Eyebrow>Project type</Eyebrow>
+          <Eyebrow>Project Type</Eyebrow>
 
           <div className="border-t border-[var(--gold,#d9af61)] pt-6">
             <div className="grid grid-cols-2 gap-x-12 gap-y-4">
@@ -904,7 +904,7 @@ export default function DocumentPreview({ proposal }) {
 
       <Page>
         <div className="border-t border-[var(--gold,#d9af61)] pt-3">
-          <Eyebrow>Work type</Eyebrow>
+          <Eyebrow>Work Type</Eyebrow>
         </div>
 
         <div className="grid grid-cols-2 gap-12">
@@ -924,7 +924,7 @@ export default function DocumentPreview({ proposal }) {
           </div>
 
           <div>
-            <Checkbox label="Turnkey execution" checked={selected(workType, 'Turnkey')} />
+            <Checkbox label="Turnkey Execution" checked={selected(workType, 'Turnkey')} />
 
             <div className="mt-6 border-t border-[var(--stroke)] pt-5">
               <p className="mb-3 text-[9px]">Everything under consultancy, plus</p>
@@ -941,7 +941,7 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-12">
-          <Eyebrow>The brief in one paragraph</Eyebrow>
+          <Eyebrow>The Brief in One Paragraph</Eyebrow>
 
           <div className="border-b border-[var(--stroke)] pb-5 text-[9px] leading-relaxed">
             {getProjectField(pd, 'brief', 'projectBrief', 'project_brief')}
@@ -949,7 +949,7 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-12">
-          <Eyebrow>Constraints and site conditions noted</Eyebrow>
+          <Eyebrow>Constraints and Site Conditions Noted</Eyebrow>
 
           <div className="border-b border-[var(--stroke)] pb-5 text-[9px] leading-relaxed">
             {getProjectField(pd, 'constraints', 'siteConstraints', 'site_constraints')}
@@ -968,11 +968,11 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="03" title="Scope of work" />
+        <SectionHeading number="03" title="Scope of Work" />
 
         <div className="mt-10 grid grid-cols-3 gap-8">
           <InfoBlock
-            title="INCLUDED"
+            title="Included"
             items={
               included.length
                 ? included
@@ -988,7 +988,7 @@ export default function DocumentPreview({ proposal }) {
           />
 
           <InfoBlock
-            title="NOT INCLUDED"
+            title="Not Included"
             items={
               notIncluded.length
                 ? notIncluded
@@ -1004,7 +1004,7 @@ export default function DocumentPreview({ proposal }) {
           />
 
           <InfoBlock
-            title="OPTIONAL — QUOTED SEPARATELY"
+            title="Optional — Quoted Separately"
             items={
               optional.length
                 ? optional
@@ -1028,7 +1028,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <Eyebrow>Scope by discipline</Eyebrow>
+        <Eyebrow>Scope by Discipline</Eyebrow>
 
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-10 gap-y-7">
@@ -1040,7 +1040,7 @@ export default function DocumentPreview({ proposal }) {
 
         <p className="mt-8 border-t border-[var(--gold,#d9af61)] pt-5 text-[8px] leading-relaxed text-[var(--muted)]">
           The area-wise scope matrix — every discipline against every space — is issued as a
-          separate annexure and forms part of the Agreement.
+          separate annexure and forms part of the agreement.
         </p>
       </Page>
 
@@ -1048,18 +1048,18 @@ export default function DocumentPreview({ proposal }) {
           PAGE 11
       ====================================================== */}
 
-      <SectionDivider number="04" title="How we Work" />
+      <SectionDivider number="04" title="How We Work" />
 
       {/* ======================================================
           PAGE 12
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="04" title="How we work" />
+        <SectionHeading number="04" title="How We Work" />
 
         <div className="mt-10 grid grid-cols-2 gap-x-12 gap-y-8">
           <InfoBlock
-            title="One point of contact"
+            title="One Point of Contact"
             items={[
               'You speak to the Project Lead, start to finish',
               'Decisions confirmed in writing, on one channel',
@@ -1067,27 +1067,27 @@ export default function DocumentPreview({ proposal }) {
           />
 
           <InfoBlock
-            title="Nothing hidden in the BOQ"
+            title="Nothing Hidden in the BOQ"
             items={['Every item priced line by line', 'No lump sums, no unexplained allowances']}
           />
 
           <InfoBlock
-            title="Sign-off before spend"
+            title="Sign-Off Before Spend"
             items={['Nothing ordered before you approve it', 'Changes quoted in writing, first']}
           />
 
           <InfoBlock
-            title="Payment follows progress"
+            title="Payment Follows Progress"
             items={['Milestones release against stages of work', 'Never against calendar dates']}
           />
         </div>
 
         <div className="mt-12">
-          <Eyebrow>Who you deal with</Eyebrow>
+          <Eyebrow>Who You Deal with</Eyebrow>
 
           <div className="grid grid-cols-2 gap-x-12 gap-y-7">
             <div>
-              <p className="text-[11px] font-medium">Principal Architect</p>
+              <p className="text-[11px] font-medium">Principal architect</p>
 
               <p className="mt-1 text-[10px]">{CONTACT?.principal?.name || 'Sagar Chhabra'}</p>
 
@@ -1097,7 +1097,7 @@ export default function DocumentPreview({ proposal }) {
             </div>
 
             <div>
-              <p className="text-[11px] font-medium">Site Supervisor</p>
+              <p className="text-[11px] font-medium">Site supervisor</p>
 
               <p className="mt-1 text-[8px] text-[var(--muted)]">On site every working day</p>
 
@@ -1107,7 +1107,7 @@ export default function DocumentPreview({ proposal }) {
             </div>
 
             <div>
-              <p className="text-[11px] font-medium">Project Lead</p>
+              <p className="text-[11px] font-medium">Project lead</p>
 
               <p className="mt-1 text-[10px]">{CONTACT?.projectLead?.name || 'Sarthi Jangra'}</p>
 
@@ -1115,7 +1115,7 @@ export default function DocumentPreview({ proposal }) {
             </div>
 
             <div>
-              <p className="text-[11px] font-medium">Admin Coordinator</p>
+              <p className="text-[11px] font-medium">Admin coordinator</p>
 
               <p className="mt-1 text-[8px] text-[var(--muted)]">
                 Billing, documents and scheduling
@@ -1134,7 +1134,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <Eyebrow>Where you sign off</Eyebrow>
+        <Eyebrow>Where You Sign Off</Eyebrow>
 
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-12 gap-y-7">
@@ -1157,7 +1157,7 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-12">
-          <Eyebrow>What you receive, and when</Eyebrow>
+          <Eyebrow>What You Receive, and When</Eyebrow>
 
           <div className="border-t border-[var(--gold,#d9af61)] pt-7">
             <div className="space-y-6">
@@ -1169,7 +1169,7 @@ export default function DocumentPreview({ proposal }) {
               <div>
                 <p className="text-[10px] font-medium">Weekly</p>
                 <p className="mt-1 text-[8px] text-[var(--muted)]">
-                  Progress walkthrough with the Project Lead
+                  Progress walkthrough with the project lead
                 </p>
               </div>
 
@@ -1202,7 +1202,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="05" title="Plan of action" />
+        <SectionHeading number="05" title="Plan of Action" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
           {first(poa?.executionDescription, poa?.execution_description, poa?.description) ||
@@ -1210,9 +1210,9 @@ export default function DocumentPreview({ proposal }) {
         </p>
 
         <div className="mt-8">
-          <div className="grid grid-cols-[38px_1fr_75px] gap-4 border-b border-[var(--stroke)] pb-3 text-[8px] uppercase tracking-wide text-[var(--muted)]">
+          <div className="grid grid-cols-[38px_1fr_75px] gap-4 border-b border-[var(--stroke)] pb-3 text-[8px] normal-case tracking-wide text-[var(--muted)]">
             <span>Phase</span>
-            <span>What happens</span>
+            <span>What Happens</span>
             <span className="text-right">Duration</span>
           </div>
 
@@ -1233,7 +1233,7 @@ export default function DocumentPreview({ proposal }) {
                     </p>
 
                     {phase.parallel && (
-                      <p className="mt-2 text-[7px] uppercase tracking-wide text-[var(--gold,#b8860b)]">
+                      <p className="mt-2 text-[7px] normal-case tracking-wide text-[var(--gold,#b8860b)]">
                         {phase.parallel}
                       </p>
                     )}
@@ -1269,7 +1269,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="06" title="Budget estimate" />
+        <SectionHeading number="06" title="Budget Estimate" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
           {first(be?.description, be?.estimateDescription, be?.estimate_description) ||
@@ -1279,7 +1279,7 @@ export default function DocumentPreview({ proposal }) {
         {categories.length > 0 ? (
           <table className="mt-8 w-full border-collapse text-[8px]">
             <thead>
-              <tr className="border-b border-[var(--stroke)] text-left text-[7px] uppercase tracking-wide text-[var(--muted)]">
+              <tr className="border-b border-[var(--stroke)] text-left text-[7px] normal-case tracking-wide text-[var(--muted)]">
                 <th className="py-3">Item</th>
 
                 <th className="py-3 text-right">Qty</th>
@@ -1319,7 +1319,7 @@ export default function DocumentPreview({ proposal }) {
 
               <tr>
                 <td colSpan={3} className="py-4 text-[12px] font-medium">
-                  Total estimate
+                  Total Estimate
                 </td>
 
                 <td className="py-4 text-right text-[12px] font-medium">
@@ -1347,7 +1347,7 @@ export default function DocumentPreview({ proposal }) {
       <Page>
         <div className="grid grid-cols-2 gap-12">
           <div>
-            <Eyebrow>What the estimate assumes</Eyebrow>
+            <Eyebrow>What the Estimate Assumes</Eyebrow>
 
             <div className="border-t border-[var(--gold,#d9af61)] pt-6">
               <BulletList
@@ -1367,7 +1367,7 @@ export default function DocumentPreview({ proposal }) {
           </div>
 
           <div>
-            <Eyebrow>What sits outside it</Eyebrow>
+            <Eyebrow>What Sits Outside It</Eyebrow>
 
             <div className="border-t border-[var(--gold,#d9af61)] pt-6">
               <BulletList
@@ -1388,7 +1388,7 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-14">
-          <Eyebrow>How the number firms up</Eyebrow>
+          <Eyebrow>How the Number Firms Up</Eyebrow>
 
           <div className="border-t border-[var(--gold,#d9af61)] pt-6">
             <div className="grid grid-cols-2 gap-x-12 gap-y-8">
@@ -1422,7 +1422,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="07" title="Payment schedule" />
+        <SectionHeading number="07" title="Payment Schedule" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
           Each milestone falls due before the corresponding phase is mobilised, so material can be
@@ -1431,10 +1431,10 @@ export default function DocumentPreview({ proposal }) {
 
         <table className="mt-8 w-full border-collapse text-[9px]">
           <thead>
-            <tr className="border-b border-[var(--stroke)] text-left text-[8px] uppercase tracking-wide text-[var(--muted)]">
+            <tr className="border-b border-[var(--stroke)] text-left text-[8px] normal-case tracking-wide text-[var(--muted)]">
               <th className="py-3">Milestone</th>
 
-              <th className="py-3">Release trigger</th>
+              <th className="py-3">Release Trigger</th>
 
               <th className="py-3 text-right">Share</th>
             </tr>
@@ -1472,7 +1472,7 @@ export default function DocumentPreview({ proposal }) {
 
             <tr>
               <td colSpan={2} className="py-4 text-[10px] font-medium">
-                Total contract value
+                Total Contract Value
               </td>
 
               <td className="py-4 text-right text-[10px] font-medium">{paymentTotal}%</td>
@@ -1486,7 +1486,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <Eyebrow>Key terms</Eyebrow>
+        <Eyebrow>Key Terms</Eyebrow>
 
         <div className="border-t border-[var(--gold,#d9af61)] pt-7">
           <div className="grid grid-cols-2 gap-x-12 gap-y-7">
@@ -1519,8 +1519,8 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <p className="mt-10 text-[8px] leading-relaxed text-[var(--muted)]">
-          The full Payment Schedule is issued as a separate document and forms part of the
-          Agreement.
+          The full payment schedule is issued as a separate document and forms part of the
+          agreement.
         </p>
       </Page>
 
@@ -1535,7 +1535,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <SectionHeading number="08" title="Next steps" />
+        <SectionHeading number="08" title="Next Steps" />
 
         <p className="mt-8 text-[9px] leading-relaxed text-[var(--muted)]">
           Five things stand between this proposal and a live site. Most clients clear them inside a
@@ -1548,19 +1548,19 @@ export default function DocumentPreview({ proposal }) {
             : [
                 {
                   code: '01',
-                  title: 'Review this proposal',
+                  title: 'Review This Proposal',
                   line1: 'Take a week. Mark anything unclear',
                   line2: 'We will walk it through with you',
                 },
                 {
                   code: '02',
-                  title: 'Confirm the scope',
+                  title: 'Confirm the Scope',
                   line1: 'Confirm engagement and optional items',
                   line2: 'We revise the BOQ against your decisions',
                 },
                 {
                   code: '03',
-                  title: 'Freeze cost at Gate 02',
+                  title: 'Freeze Cost at Gate 02',
                   line1: 'BOQ priced line by line and signed',
                   line2: 'The estimate becomes a firm number',
                 },
@@ -1572,7 +1572,7 @@ export default function DocumentPreview({ proposal }) {
                 },
                 {
                   code: '05',
-                  title: 'Release M1 and mobilise',
+                  title: 'Release M1 and Mobilise',
                   line1: 'Booking and mobilisation payment',
                   line2: 'Site team mobilises after formal clearance',
                 },
@@ -1635,7 +1635,7 @@ export default function DocumentPreview({ proposal }) {
       ====================================================== */}
 
       <Page>
-        <Eyebrow>Talk to us</Eyebrow>
+        <Eyebrow>Talk to Us</Eyebrow>
 
         <div className="border-t border-[var(--gold,#d9af61)] pt-8">
           <div className="grid grid-cols-2 gap-12">
@@ -1644,7 +1644,7 @@ export default function DocumentPreview({ proposal }) {
                 {CONTACT?.principal?.name || 'Sagar Chhabra'}
               </p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">Principal Architect</p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">Principal architect</p>
 
               <p className="mt-3 text-[8px] text-[var(--muted)]">Design direction and approvals</p>
             </div>
@@ -1654,7 +1654,7 @@ export default function DocumentPreview({ proposal }) {
                 {CONTACT?.projectLead?.name || 'Sarthi Jangra'}
               </p>
 
-              <p className="mt-1 text-[8px] text-[var(--muted)]">Project Lead</p>
+              <p className="mt-1 text-[8px] text-[var(--muted)]">Project lead</p>
 
               <p className="mt-3 text-[8px] text-[var(--muted)]">Your single point of contact</p>
             </div>
@@ -1664,7 +1664,7 @@ export default function DocumentPreview({ proposal }) {
             <p className="text-[11px] font-medium">{BRAND?.name || 'Rippotai'}</p>
 
             <p className="mt-1 text-[8px] text-[var(--muted)]">
-              Architecture · Interiors · Turnkey
+              Architecture · interiors · turnkey
             </p>
 
             <p className="mt-1 text-[8px] text-[var(--muted)]">Delhi NCR</p>
@@ -1672,11 +1672,11 @@ export default function DocumentPreview({ proposal }) {
         </div>
 
         <div className="mt-12 border-t border-[var(--stroke)] pt-7">
-          <Eyebrow>Proposal validity</Eyebrow>
+          <Eyebrow>Proposal Validity</Eyebrow>
 
           <p className="text-[9px]">
             {getProjectField(pd, 'validity', 'proposalValidity') ||
-              'Thirty days from date of issue'}
+              'Thirty Days from Date of Issue'}
           </p>
 
           <p className="mt-1 text-[8px] text-[var(--muted)]">Rates held for the stated period</p>
@@ -1694,7 +1694,7 @@ export default function DocumentPreview({ proposal }) {
           <div>
             <Eyebrow>For Rippotai</Eyebrow>
 
-            <p className="text-[10px] font-medium">Authorised Signatory</p>
+            <p className="text-[10px] font-medium">Authorised signatory</p>
             {signature.url && (
               <PrivateImage
                 src={signature.url}
@@ -1717,9 +1717,9 @@ export default function DocumentPreview({ proposal }) {
           </div>
 
           <div>
-            <Eyebrow>Accepted by the client</Eyebrow>
+            <Eyebrow>Accepted by the Client</Eyebrow>
 
-            <p className="text-[10px] font-medium">Client Signature</p>
+            <p className="text-[10px] font-medium">Client signature</p>
 
             <p className="mt-2 text-[8px]">Name · __________________</p>
 

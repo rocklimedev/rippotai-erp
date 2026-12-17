@@ -2208,6 +2208,7 @@ CREATE TABLE IF NOT EXISTS `material_procurement_items` (
   `is_total_area_manual` tinyint(1) DEFAULT NULL,
   `brand` varchar(150) COLLATE utf8_unicode_ci DEFAULT NULL,
   `custom_values` json DEFAULT NULL,
+  `image_url` text DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_material_procurement_items_serial` (`procurement_id`,`serial_no`) USING BTREE,
   KEY `idx_material_procurement_items_procurement_id` (`procurement_id`) USING BTREE,

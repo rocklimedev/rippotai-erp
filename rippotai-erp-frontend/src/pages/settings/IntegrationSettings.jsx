@@ -145,7 +145,7 @@ function IntegrationCard({
           {isLoading ? (
             <Button size="sm" disabled className="w-full sm:w-auto">
               <RefreshCw className="mr-2 h-3.5 w-3.5 animate-spin" />
-              Checking status
+              Checking Status
             </Button>
           ) : connected ? (
             <Button
@@ -365,7 +365,7 @@ export default function IntegrationSettings() {
       <Dialog open={manageOpen} onOpenChange={setManageOpen}>
         <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Manage Zoho reminders</DialogTitle>
+            <DialogTitle>Manage Zoho Reminders</DialogTitle>
             <DialogDescription>
               Choose task and calendar destinations and reminder preferences. Enabled reminders sync
               automatically in the background every minute.

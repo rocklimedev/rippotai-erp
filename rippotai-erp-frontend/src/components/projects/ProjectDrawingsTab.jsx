@@ -120,7 +120,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
           Loading…
         </p>
       ) : !rows.length ? (
-        <EmptyState icon={LayoutGrid} title="No drawings yet" />
+        <EmptyState icon={LayoutGrid} title="No Drawings Yet" />
       ) : (
         <div className="inos-table-wrap inos-table-wrap--stacked">
           <table className="inos-table inos-table--stacked pj-drawings-table" role="table" data-testid="project-drawings-table">
@@ -180,7 +180,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                           variant="ghost"
                           size="sm"
                           iconRight={ArrowUpRight}
-                          title="Open file in a new tab"
+                          title="Open File in a New Tab"
                           disabled={!rev}
                           onClick={() => openRow({ kind: 'drawing', id: d.id, record: d })}
                           data-testid="drawing-open-file"

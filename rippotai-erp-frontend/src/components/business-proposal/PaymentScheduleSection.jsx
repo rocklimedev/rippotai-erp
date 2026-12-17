@@ -64,12 +64,12 @@ const DEFAULT_MILESTONES = [
 const DEFAULT_KEY_TERMS = [
   {
     id: 'invoicing-due-date',
-    label: 'Invoicing and due date',
+    label: 'Invoicing and Due Date',
     value: 'Payment due within three working days of invoice',
   },
   {
     id: 'mode-of-payment',
-    label: 'Mode of payment',
+    label: 'Mode of Payment',
     value:
       'NEFT, RTGS or cheque to the Rippotai account only. No cash, and no payment to anyone at site',
   },
@@ -80,7 +80,7 @@ const DEFAULT_KEY_TERMS = [
   },
   {
     id: 'delay-in-release',
-    label: 'Delay in release',
+    label: 'Delay in Release',
     value: 'Beyond seven days, work may pause. Timeline extends day for day',
   },
   {
@@ -95,7 +95,7 @@ const DEFAULT_KEY_TERMS = [
   },
   {
     id: 'title-of-materials',
-    label: 'Title of materials',
+    label: 'Title of Materials',
     value: 'Passes to the Client on full milestone payment',
   },
   {
@@ -255,7 +255,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
           </div>
 
           <div>
-            <CardTitle>Payment schedule</CardTitle>
+            <CardTitle>Payment Schedule</CardTitle>
 
             <CardDescription className="mt-1">
               Stage-based and monthly payment milestones — edit before generating
@@ -321,7 +321,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                   </th>
 
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    Release trigger
+                    Release Trigger
                   </th>
 
                   <th className="w-28 px-4 py-3 text-right font-medium text-muted-foreground">
@@ -356,7 +356,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                     <td className="p-3">
                       <Input
                         value={milestone.trigger}
-                        placeholder="Release trigger"
+                        placeholder="Release Trigger"
                         onChange={(event) => updateMilestone(index, 'trigger', event.target.value)}
                       />
                       <Input
@@ -385,7 +385,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
                         variant="ghost"
                         size="icon"
                         onClick={() => removeMilestone(index)}
-                        title="Remove milestone"
+                        title="Remove Milestone"
                         className="text-muted-foreground hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -450,18 +450,18 @@ export default function PaymentScheduleSection({ data, onChange }) {
                 </div>
 
                 <div className="mt-3 space-y-2">
-                  <Label>Due date</Label>
+                  <Label>Due Date</Label>
                   <Input
                     type="date"
                     aria-label={`Mobile due date for ${milestone.name || milestone.code}`}
                     value={(milestone.dueDate || '').slice(0, 10)}
                     onChange={(event) => updateMilestone(index, 'dueDate', event.target.value)}
                   />
-                  <Label>Release trigger</Label>
+                  <Label>Release Trigger</Label>
 
                   <Input
                     value={milestone.trigger}
-                    placeholder="Release trigger"
+                    placeholder="Release Trigger"
                     onChange={(event) => updateMilestone(index, 'trigger', event.target.value)}
                   />
                 </div>
@@ -482,7 +482,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
             className="gap-2 text-primary"
           >
             <Plus className="h-4 w-4" />
-            Add milestone
+            Add Milestone
           </Button>
 
           <div
@@ -511,7 +511,7 @@ export default function PaymentScheduleSection({ data, onChange }) {
 
         <div className="border-t pt-6">
           <div className="mb-4">
-            <h3 className="text-sm font-semibold">Key terms</h3>
+            <h3 className="text-sm font-semibold">Key Terms</h3>
 
             <p className="mt-1 text-xs text-muted-foreground">
               These terms form part of the proposal payment schedule.
@@ -537,13 +537,13 @@ export default function PaymentScheduleSection({ data, onChange }) {
         ==================================================== */}
 
         <div className="rounded-lg border p-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-semibold normal-case tracking-widest text-muted-foreground">
             Agreement note
           </p>
 
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            The full sixteen-clause Payment Schedule is issued as a separate document and forms part
-            of the Agreement.
+            The full sixteen-clause payment schedule is issued as a separate document and forms part
+            of the agreement.
           </p>
         </div>
       </CardContent>

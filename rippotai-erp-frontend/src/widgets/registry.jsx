@@ -343,22 +343,22 @@ export const WIDGETS = {
   "clients.total": () => (
     <StubWidget
       title="Total Clients"
-      message="Activates when Clients app launches"
+      message="Activates when clients app launches"
     />
   ),
   "clients.recent": () => (
     <StubWidget
       title="Recent Clients"
-      message="This widget will activate when Clients launches"
+      message="This widget will activate when clients launches"
     />
   ),
   "calendar.today": CalendarTodayW,
   "calendar.upcoming": CalendarUpcomingW,
   "chats.unread": () => (
-    <StubWidget title="Unread" message="Activates when Chats launches" />
+    <StubWidget title="Unread" message="Activates when chats launches" />
   ),
   "chats.mentions": () => (
-    <StubWidget title="My Mentions" message="Activates when Chats launches" />
+    <StubWidget title="My Mentions" message="Activates when chats launches" />
   ),
   "tasks.due_today": TasksDueTodayW,
   "tasks.overdue": TasksOverdueW,
@@ -370,13 +370,13 @@ export const WIDGETS = {
   "activity.recent": () => (
     <StubWidget
       title="Recent Activity"
-      message="Activates when Activity launches"
+      message="Activates when activity launches"
     />
   ),
   "activity.mine": () => (
     <StubWidget
       title="My Activity"
-      message="Activates when Activity launches"
+      message="Activates when activity launches"
     />
   ),
   // Inventory

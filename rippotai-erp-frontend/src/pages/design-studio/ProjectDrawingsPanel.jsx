@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Drawings of one project, for the project workspace. Thumbnail grid + upload shortcut.
 import { useNavigate } from "react-router-dom";
 import { CloudUpload, FolderOpen, LayoutGrid } from "lucide-react";
@@ -45,7 +46,7 @@ export default function ProjectDrawingsPanel({ projectId, limit }) {
       ) : !list.length ? (
         <EmptyState
           icon={LayoutGrid}
-          title="No drawings yet"
+          title="No Drawings Yet"
           text="Upload plans, sections and details — they'll appear here with their latest revision."
           action={
             <Button variant="soft" icon={CloudUpload} onClick={() => nav(`/design-studio/upload?project=${projectId}`)}>
@@ -67,7 +68,7 @@ export default function ProjectDrawingsPanel({ projectId, limit }) {
                     {d.discipline || "—"} · {formatDate(updatedAt(d))}
                   </span>
                   <div className="ds-dcard__foot">
-                    <span className="ds-rev">Rev {rev?.revision || "—"}</span>
+                    <span className="ds-rev">{formatRevision(rev?.revision || '—')}</span>
                     <Pill tone={statusTone(d.status)} size="sm">
                       {d.status || "Draft"}
                     </Pill>

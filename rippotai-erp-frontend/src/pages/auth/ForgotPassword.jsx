@@ -50,7 +50,7 @@ export default function ForgotPassword() {
                 className="text-[22px] font-bold text-center"
                 style={{ color: TEXT, fontFamily: "Poppins" }}
               >
-                Check your email
+                Check Your Email
               </h1>
 
               <p
@@ -68,7 +68,7 @@ export default function ForgotPassword() {
                 className="mt-5 h-11 w-full rounded-lg text-[14px] font-semibold border border-[#DDD8CE] disabled:opacity-60"
                 style={{ color: TEXT }}
               >
-                {isLoading ? "Resending..." : "Resend email"}
+                {isLoading ? "Resending..." : "Resend Email"}
               </button>
             </>
           ) : (
@@ -77,7 +77,7 @@ export default function ForgotPassword() {
                 className="text-[22px] font-bold text-center"
                 style={{ color: TEXT, fontFamily: "Poppins" }}
               >
-                Forgot password
+                Forgot Password
               </h1>
 
               <p
@@ -113,7 +113,7 @@ export default function ForgotPassword() {
                   className="mt-2 h-11 rounded-lg text-white text-[14px] font-semibold disabled:opacity-60"
                   style={{ background: GREEN }}
                 >
-                  {isLoading ? "Sending..." : "Send reset link"}
+                  {isLoading ? "Sending..." : "Send Reset Link"}
                 </button>
               </form>
             </>

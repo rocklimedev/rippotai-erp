@@ -89,8 +89,8 @@ const MOCK_DASHBOARD = {
     {
       id: 1,
       type: "lead",
-      title: "New lead created",
-      description: "Aarav Mehta added as a new commercial lead",
+      title: "New Lead Created",
+      description: "Aarav mehta added as a new commercial lead",
       user: "Priya Sharma",
       time: "12 min ago",
       icon: UserPlus,
@@ -98,8 +98,8 @@ const MOCK_DASHBOARD = {
     {
       id: 2,
       type: "brief",
-      title: "Project Brief approved",
-      description: "Verde Residence — Project Brief v3 approved",
+      title: "Project Brief Approved",
+      description: "Verde residence — project brief rev 3 approved",
       user: "Rohan Kapoor",
       time: "38 min ago",
       icon: FileCheck2,
@@ -107,7 +107,7 @@ const MOCK_DASHBOARD = {
     {
       id: 3,
       type: "recce",
-      title: "Site Recce completed",
+      title: "Site Recce Completed",
       description: "Palm Avenue Residence site recce marked completed",
       user: "Amit Singh",
       time: "1 hr ago",
@@ -116,8 +116,8 @@ const MOCK_DASHBOARD = {
     {
       id: 4,
       type: "scope",
-      title: "Scope of Work submitted",
-      description: "Skyline Office — SOW moved to review",
+      title: "Scope of Work Submitted",
+      description: "Skyline office — SOW moved to review",
       user: "Neha Verma",
       time: "2 hrs ago",
       icon: FileText,
@@ -125,7 +125,7 @@ const MOCK_DASHBOARD = {
     {
       id: 5,
       type: "payment",
-      title: "Payment milestone updated",
+      title: "Payment Milestone Updated",
       description: "₹4,50,000 milestone marked as payable",
       user: "Finance Team",
       time: "3 hrs ago",
@@ -134,7 +134,7 @@ const MOCK_DASHBOARD = {
     {
       id: 6,
       type: "plan",
-      title: "Plan of Action updated",
+      title: "Plan of Action Updated",
       description: "Execution plan updated with 3 new phases",
       user: "Rohan Kapoor",
       time: "5 hrs ago",
@@ -154,7 +154,7 @@ const MOCK_DASHBOARD = {
     },
     {
       id: 2,
-      title: "Scope of Work review",
+      title: "Scope of Work Review",
       project: "Palm Avenue Residence",
       date: "01 Sep 2026",
       time: "03:00 PM",
@@ -163,7 +163,7 @@ const MOCK_DASHBOARD = {
     },
     {
       id: 3,
-      title: "Payment milestone",
+      title: "Payment Milestone",
       project: "Verde Residence",
       date: "02 Sep 2026",
       time: "10:00 AM",
@@ -172,7 +172,7 @@ const MOCK_DASHBOARD = {
     },
     {
       id: 4,
-      title: "Plan phase deadline",
+      title: "Plan Phase Deadline",
       project: "Skyline Office",
       date: "03 Sep 2026",
       time: "06:00 PM",
@@ -181,7 +181,7 @@ const MOCK_DASHBOARD = {
     },
     {
       id: 5,
-      title: "Project Brief approval",
+      title: "Project Brief Approval",
       project: "Urban Nest",
       date: "04 Sep 2026",
       time: "12:00 PM",
@@ -295,7 +295,7 @@ function StatCard({
       <Card className="h-full hover:border-[rgba(31,69,59,0.2)] hover:shadow-sm transition-all">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7A8889]">
+            <div className="text-[12px] font-semibold normal-case tracking-[0.12em] text-[#7A8889]">
               {title}
             </div>
 
@@ -337,7 +337,7 @@ function StatCard({
 
         {href && (
           <div className="mt-4 flex items-center gap-1 text-[12px] font-semibold text-[#1F453B] opacity-0 group-hover:opacity-100 transition-opacity">
-            View details
+            View Details
             <ChevronRight size={13} />
           </div>
         )}
@@ -451,7 +451,7 @@ export default function CRMDashboard() {
             subtitle={`${data.leads.new} new this period`}
             icon={Users}
             trend={10.3}
-            href="/crm/pipeline"
+            href="/projects/pipeline"
           />
 
           <StatCard
@@ -493,12 +493,12 @@ export default function CRMDashboard() {
             <SectionHeader
               title="Leads"
               subtitle="Current sales pipeline"
-              href="/crm/pipeline"
+              href="/projects/pipeline"
             />
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-xl bg-[#F7F9F8] p-3">
-                <div className="text-[11px] uppercase tracking-[0.1em] text-[#8A9697]">
+                <div className="text-[11px] normal-case tracking-[0.1em] text-[#8A9697]">
                   Total
                 </div>
 
@@ -508,7 +508,7 @@ export default function CRMDashboard() {
               </div>
 
               <div className="rounded-xl bg-[#EAF1F8] p-3">
-                <div className="text-[11px] uppercase tracking-[0.1em] text-[#315A7D]">
+                <div className="text-[11px] normal-case tracking-[0.1em] text-[#315A7D]">
                   New
                 </div>
 
@@ -518,7 +518,7 @@ export default function CRMDashboard() {
               </div>
 
               <div className="rounded-xl bg-[#FFF4DC] p-3">
-                <div className="text-[11px] uppercase tracking-[0.1em] text-[#8A6500]">
+                <div className="text-[11px] normal-case tracking-[0.1em] text-[#8A6500]">
                   Active
                 </div>
 
@@ -528,7 +528,7 @@ export default function CRMDashboard() {
               </div>
 
               <div className="rounded-xl bg-[#E8F3EE] p-3">
-                <div className="text-[11px] uppercase tracking-[0.1em] text-[#276749]">
+                <div className="text-[11px] normal-case tracking-[0.1em] text-[#276749]">
                   Won
                 </div>
 
@@ -588,7 +588,7 @@ export default function CRMDashboard() {
                   </div>
 
                   <div className="text-[11px] text-[#8A9697]">
-                    Active projects
+                    Active Projects
                   </div>
                 </div>
               </div>
@@ -632,7 +632,7 @@ export default function CRMDashboard() {
                   </div>
 
                   <div className="text-[11px] text-[#8A9697]">
-                    Total projects
+                    Total Projects
                   </div>
                 </div>
               </div>
@@ -889,7 +889,7 @@ export default function CRMDashboard() {
             />
 
             <div className="rounded-xl bg-[#F7F9F8] p-4">
-              <div className="text-[11px] uppercase tracking-[0.1em] text-[#8A9697]">
+              <div className="text-[11px] normal-case tracking-[0.1em] text-[#8A9697]">
                 Total Payable
               </div>
 
@@ -905,7 +905,7 @@ export default function CRMDashboard() {
             <div className="mt-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] text-[#6B7B7C]">
-                  Active schedules
+                  Active Schedules
                 </span>
 
                 <span className="font-semibold text-[#263335]">
@@ -915,7 +915,7 @@ export default function CRMDashboard() {
 
               <div className="flex items-center justify-between">
                 <span className="text-[13px] text-[#6B7B7C]">
-                  Pending milestones
+                  Pending Milestones
                 </span>
 
                 <span className="font-semibold text-[#8A6500]">
@@ -925,7 +925,7 @@ export default function CRMDashboard() {
 
               <div className="flex items-center justify-between">
                 <span className="text-[13px] text-[#6B7B7C]">
-                  Total schedules
+                  Total Schedules
                 </span>
 
                 <span className="font-semibold text-[#263335]">
@@ -939,7 +939,7 @@ export default function CRMDashboard() {
               onClick={() => nav("/ledger/payment-schedule/all")}
               className="mt-5 w-full h-9 rounded-lg border border-[#DCE4DF] text-[12px] font-semibold text-[#1F453B] hover:bg-[#F7F9F8]"
             >
-              Manage payment schedules
+              Manage Payment Schedules
             </button>
           </Card>
 
@@ -987,7 +987,7 @@ export default function CRMDashboard() {
                     </div>
 
                     <span
-                      className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase ${getPriorityClass(
+                      className={`px-2 py-1 rounded-md text-[10px] font-bold normal-case ${getPriorityClass(
                         item.priority,
                       )}`}
                     >

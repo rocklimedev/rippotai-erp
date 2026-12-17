@@ -96,7 +96,7 @@ export default function UserMenu({ side = "bottom", align = "end", compact = fal
             </div>
 
             <div
-              className="text-[11px] capitalize leading-tight truncate"
+              className="text-[11px] normal-case leading-tight truncate"
               style={{
                 color: '#6B7B7C',
               }}
@@ -140,7 +140,7 @@ export default function UserMenu({ side = "bottom", align = "end", compact = fal
           </div>
 
           <div
-            className="text-[12px] capitalize truncate"
+            className="text-[12px] normal-case truncate"
             style={{
               color: '#6B7B7C',
             }}
@@ -157,7 +157,7 @@ export default function UserMenu({ side = "bottom", align = "end", compact = fal
 
         <DropdownMenuItem className="py-2.5 px-3 text-[14px]" onClick={() => nav('/settings')}>
           <Settings size={15} className="mr-2" />
-          Account settings
+          Account Settings
         </DropdownMenuItem>
 
         {/* ---------------------------------------------------- */}
@@ -190,7 +190,7 @@ export default function UserMenu({ side = "bottom", align = "end", compact = fal
           }}
         >
           <LogOut size={15} className="mr-2" />
-          Sign out &amp; clear local drafts
+          Sign Out &amp; Clear Local Drafts
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

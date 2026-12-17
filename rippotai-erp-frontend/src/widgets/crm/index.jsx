@@ -38,7 +38,7 @@ export const CrmTotalLeads = () => {
   const nav = useNavigate();
   const d = useEndpoint("/crm/dashboard");
   return (
-    <WidgetShell title="Total Leads" onClick={() => nav("/crm/pipeline")}>
+    <WidgetShell title="Total Leads" onClick={() => nav("/projects/pipeline")}>
       <Stat
         value={d?.leads?.total ?? "—"}
         sub={
@@ -117,7 +117,7 @@ export const CrmLeadsBreakdown = () => {
     <WidgetShell title="Leads Pipeline">
       <RowList
         rows={rows}
-        onClick={() => nav("/crm/pipeline")}
+        onClick={() => nav("/projects/pipeline")}
         empty="No lead data yet"
       />
     </WidgetShell>

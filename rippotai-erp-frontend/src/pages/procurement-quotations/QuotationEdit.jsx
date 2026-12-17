@@ -100,7 +100,7 @@ export default function QuotationEdit() {
   if (isLoading || !form)
     return (
       <Page width="form">
-        <PageHeader title="Edit quotation" />
+        <PageHeader title="Edit Quotation" />
         <Card>Loading…</Card>
       </Page>
     );
@@ -146,7 +146,7 @@ export default function QuotationEdit() {
             remarks: p.remarks || undefined,
           })),
       }).unwrap();
-      toast.success(`Saved as version ${saved.version}`);
+      toast.success(`Saved as revision ${saved.version}`);
       nav(`${LIST}/${id}`);
     } catch (e) {
       toast.error(e?.data?.message?.toString?.() || 'Could not save the quotation.');
@@ -166,19 +166,19 @@ export default function QuotationEdit() {
       />
       <Card>
         <FormSection step={1} title="Vendor">
-          <Field label="Vendor name">
+          <Field label="Vendor Name">
             <TextInput value={form.vendor_name} onChange={set('vendor_name')} />
           </Field>
-          <Field label="Vendor type">
+          <Field label="Vendor Type">
             <TextInput value={form.vendor_type} onChange={set('vendor_type')} />
           </Field>
-          <Field label="Phone number">
+          <Field label="Phone Number">
             <TextInput value={form.vendor_phone} onChange={set('vendor_phone')} />
           </Field>
-          <Field label="Order type">
+          <Field label="Order Type">
             <SelectInput value={form.vendor_kind} onChange={set('vendor_kind')}>
-              <option value="MATERIAL">Material — Purchase Order</option>
-              <option value="LABOUR">Labour — Work Order</option>
+              <option value="MATERIAL">Material — purchase order</option>
+              <option value="LABOUR">Labour — work order</option>
             </SelectInput>
           </Field>
           <Field label="Address" full>
@@ -186,19 +186,19 @@ export default function QuotationEdit() {
           </Field>
         </FormSection>
         <FormSection step={2} title="Project">
-          <Field label="Project name">
+          <Field label="Project Name">
             <TextInput value={form.project_name} onChange={set('project_name')} />
           </Field>
           <Field label="Client">
             <TextInput value={form.client_name} onChange={set('client_name')} />
           </Field>
-          <Field label="Project address" full>
+          <Field label="Project Address" full>
             <TextInput value={form.project_address} onChange={set('project_address')} />
           </Field>
           <Field label="Date">
             <TextInput type="date" value={form.quotation_date} onChange={set('quotation_date')} />
           </Field>
-          <Field label="Valid until" optional>
+          <Field label="Valid Until" optional>
             <TextInput type="date" value={form.valid_until} onChange={set('valid_until')} />
           </Field>
         </FormSection>
@@ -296,7 +296,7 @@ export default function QuotationEdit() {
                         size="sm"
                         variant="ghost"
                         icon={Trash2}
-                        aria-label="Remove line"
+                        aria-label="Remove Line"
                         onClick={() =>
                           update((f) => ({ ...f, items: f.items.filter((_, k) => k !== i) }))
                         }
@@ -338,11 +338,11 @@ export default function QuotationEdit() {
               icon={Plus}
               onClick={() => update((f) => ({ ...f, items: [...f.items, blankLine()] }))}
             >
-              Add line
+              Add Line
             </Button>
           </div>
         </FormSection>
-        <FormSection step={4} title="Payment terms" columns={1} tick={false}>
+        <FormSection step={4} title="Payment Terms" columns={1} tick={false}>
           <div className="inos-table-wrap">
             <table className="inos-table">
               <thead>
@@ -394,7 +394,7 @@ export default function QuotationEdit() {
                         size="sm"
                         variant="ghost"
                         icon={Trash2}
-                        aria-label="Remove stage"
+                        aria-label="Remove Stage"
                         onClick={() =>
                           update((f) => ({
                             ...f,
@@ -416,7 +416,7 @@ export default function QuotationEdit() {
                 update((f) => ({ ...f, payment_terms: [...f.payment_terms, blankStage()] }))
               }
             >
-              Add stage
+              Add Stage
             </Button>
           </div>
         </FormSection>
@@ -427,7 +427,7 @@ export default function QuotationEdit() {
         </FormSection>
         <FormActions
           onCancel={() => nav(`${LIST}/${id}`)}
-          submitLabel={`Save as v${q.version + 1}`}
+          submitLabel={`Save as rev ${q.version + 1}`}
           submitting={saving}
           onSubmit={submit}
         />

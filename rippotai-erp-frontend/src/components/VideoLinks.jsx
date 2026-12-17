@@ -15,7 +15,7 @@ export function VideoLinks({ links }) {
           textDecoration: 'underline',
         }}
       >
-        Watch video {index + 1}
+        Watch Video {index + 1}
       </a>
     ));
 }
@@ -25,7 +25,7 @@ export function VideoLinksField({ links, onChange }) {
   return (
     <div style={{ gridColumn: '1 / -1', marginBlock: 12 }}>
       <label>
-        Video links (one URL per line)
+        Video Links (One URL per Line)
         <textarea
           rows={3}
           placeholder="https://…"

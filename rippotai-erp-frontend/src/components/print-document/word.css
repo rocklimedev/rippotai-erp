@@ -44,14 +44,14 @@
   line-height: 1.2;
   letter-spacing: 2pt;
   color: var(--wd-green);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .pd-doc .wd-cover__subtitle {
   margin: 1.5mm 0 0;
   font-size: 7.5pt;
   letter-spacing: 1pt;
   color: var(--wd-sage);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .wd-cover__rows {
   position: absolute;
@@ -85,7 +85,7 @@
   line-height: 1.2;
   letter-spacing: 0.4pt;
   color: var(--wd-sage);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .wd-cover__row:not(.wd-cover__row--wide) .wd-cover__label {
   margin-bottom: 2.4mm;
@@ -122,7 +122,7 @@
   line-height: 1;
   letter-spacing: 0.6pt;
   color: var(--wd-sage);
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 
@@ -154,7 +154,7 @@
   font-size: 8pt;
   line-height: 1.2;
   letter-spacing: 0.7pt;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wd-ink);
   padding-bottom: 4.3mm;
   border-bottom: 0.75pt solid var(--wd-gold);
@@ -315,7 +315,7 @@
   font-size: 9pt;
   line-height: 1.2;
   letter-spacing: 0.3pt;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wd-ink);
 }
 .wd-thead > span {
@@ -424,7 +424,7 @@
 .pd-doc .wd-sign__label {
   font-size: 6pt;
   letter-spacing: 0.9pt;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wd-ink);
   margin-bottom: 8mm;
 }

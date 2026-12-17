@@ -70,14 +70,14 @@ const ENTITY_LABEL = {
   vendor: 'Vendor',
   boq: 'BOQ',
   project_brief: 'Brief',
-  site_recce: 'Site Recce',
+  site_recce: 'Site recce',
   task: 'Task',
   calendar_event: 'Calendar',
   document: 'Document',
   drawing: 'Drawing',
-  work_order: 'Work Order',
-  delivery_challan: 'Delivery Challan',
-  scope_of_work: 'Scope of Work',
+  work_order: 'Work order',
+  delivery_challan: 'Delivery challan',
+  scope_of_work: 'Scope of work',
 };
 
 // ============================================================
@@ -358,13 +358,13 @@ export default function CommandShellSearch({ currentApp }) {
             inputRef.current?.focus();
           }}
         >
-          <Dialog.Title className="sr-only">Command palette</Dialog.Title>
+          <Dialog.Title className="sr-only">Command Palette</Dialog.Title>
           <div className="command-palette__search">
             <Search size={21} aria-hidden="true" />
             <input
               ref={inputRef}
               role="combobox"
-              aria-label="Search or run a command"
+              aria-label="Search or Run a Command"
               aria-autocomplete="list"
               aria-expanded="true"
               aria-controls={listId}
@@ -375,17 +375,17 @@ export default function CommandShellSearch({ currentApp }) {
                 setSelectedId(null);
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Search or run a command…"
+              placeholder="Search or Run a command…"
             />
             <Dialog.Close asChild>
-              <button type="button" className="command-palette__close" aria-label="Close search">
+              <button type="button" className="command-palette__close" aria-label="Close Search">
                 <X size={17} aria-hidden="true" />
               </button>
             </Dialog.Close>
           </div>
 
           <div className="command-palette__body">
-            <div id={listId} role="listbox" aria-label="Commands and search results" aria-busy={isFetching}>
+            <div id={listId} role="listbox" aria-label="Commands and Search Results" aria-busy={isFetching}>
               {[...commandsByGroup].map(([group, commands]) => (
                 <div key={group} className="command-palette__group" role="group" aria-label={group}>
                   <div className="command-palette__heading" aria-hidden="true">{group}</div>
@@ -393,8 +393,8 @@ export default function CommandShellSearch({ currentApp }) {
                 </div>
               ))}
               {searchResults.length > 0 && (
-                <div className="command-palette__group" role="group" aria-label="Matching records">
-                  <div className="command-palette__heading" aria-hidden="true">Matching records</div>
+                <div className="command-palette__group" role="group" aria-label="Matching Records">
+                  <div className="command-palette__heading" aria-hidden="true">Matching Records</div>
                   {searchResults.map((item, index) => renderOption(item, allResults.length + index))}
                 </div>
               )}
@@ -402,7 +402,7 @@ export default function CommandShellSearch({ currentApp }) {
             {isFetching && <p className="command-palette__status" role="status">Searching…</p>}
             {!isFetching && !allItems.length && (
               <p className="command-palette__status" role="status">
-                {trimmedQuery ? <>No matches for “{trimmedQuery}”.</> : 'Type to search for a record.'}
+                {trimmedQuery ? <>No Matches for “{trimmedQuery}”.</> : 'Type to search for a record.'}
               </p>
             )}
           </div>
