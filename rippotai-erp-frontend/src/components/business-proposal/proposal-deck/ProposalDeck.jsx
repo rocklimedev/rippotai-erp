@@ -136,10 +136,10 @@ function Cover({ m }) {
     <Page n={1} header={false} bg={C.green}>
       <Img src={coverArt} x={0} y={0} w={540} h={597.6} />
       <T x={30.2} y={666.4} s={34} c="#fff">
-        BUSINESS
+        Business
       </T>
       <T x={30.2} y={706.2} s={34} c="#fff">
-        PROPOSAL
+        Proposal
       </T>
       <HLine x1={30.2} x2={122.4} y={781.9} c={C.gold} sw={1.8} />
       <T x={30.2} y={812.1} s={15} c="#fff" w={480}>
@@ -158,14 +158,14 @@ function Cover({ m }) {
 function Welcome({ m }) {
   return (
     <Page n={2}>
-      <Eyebrow>01 WELCOME NOTE</Eyebrow>
+      <Eyebrow>01 Welcome Note</Eyebrow>
       <T x={28.8} y={100.7} s={27} c={C.title} w={300} lh={32.05}>
         {m.headline}
       </T>
       <Img src={welcomeIso} x={85.2} y={197.3} w={369.6} h={277.2} />
       <Box x={30.2} y={524.2} w={479.5} h={237.6} fill="#fff" stroke={C.line} />
       <T x={56.2} y={563.1} s={14} c={C.ink} w={430} lh={17.7}>
-        Thank you{m.clientName ? ", " : " "}
+        Thank You{m.clientName ? ", " : " "}
         {m.clientName ? <b style={{ fontWeight: 700 }}>{m.clientName}</b> : null}
         {m.clientName ? ", " : ""}for trusting Rippotai. {m.welcome}
       </T>
@@ -174,7 +174,7 @@ function Welcome({ m }) {
         {m.signer.name}
       </T>
       <T x={56.2} y={740.3} s={8} c={C.sage} ls={0.3}>
-        {`${(m.signer.role || PRINCIPAL.role).toUpperCase()} · RIPPOTAI`}
+        {`${m.signer.role || PRINCIPAL.role} · RIPPOTAI`}
       </T>
     </Page>
   );
@@ -184,8 +184,8 @@ function Snapshot({ m }) {
   const xs = [30.2, 195.1, 360];
   return (
     <Page n={3}>
-      <Eyebrow>02 PROJECT DETAILS</Eyebrow>
-      <Title>Project Snapshot.</Title>
+      <Eyebrow>02 Project Details</Eyebrow>
+      <Title>Project snapshot.</Title>
       <Sub>The fixed facts we are designing and sequencing around.</Sub>
       {m.stats.map((st, i) => (
         <div key={i}>
@@ -214,7 +214,7 @@ function Snapshot({ m }) {
       ))}
       <Box x={30.2} y={649.4} w={479.5} h={149.8} fill={C.sand} stroke={C.line} />
       <T x={54.8} y={673.8} s={13} c={C.brand}>
-        Neighbouring context
+        Neighbouring Context
       </T>
       <T x={53.9} y={705.3} s={12} c="#5a5a5a" wt={100} w={430} lh={15.1}>
         {m.context}
@@ -234,14 +234,14 @@ const GATES = ["Brief", "Concept", "BOQ Freeze", "GFC Drawings", "Execution", "H
 function HowWeWork() {
   return (
     <Page n={4}>
-      <Eyebrow>03 HOW WE WORK</Eyebrow>
+      <Eyebrow>03 How We Work</Eyebrow>
       <Title>Clear gates. Clean approvals.</Title>
       <Sub>Four principles and six sign-off steps before site decisions become spend.</Sub>
       {PRINCIPLES.map(([icon, t, s], i) => (
         <IconCard key={t} x={30.2} y={195.8 + 70.6 * i} w={479.5} h={59} icon={icon} iconSize={24.5} ix={43.2} iy={208.8 + 70.6 * i} tx={77.8} ty={209.9 + 70.6 * i} title={t} sub={s} />
       ))}
       <T x={30.3} y={503.2} s={8} c={C.sage} ls={0.4}>
-        PROCESS GATES
+        Process Gates
       </T>
       {GATES.map((g, i) => {
         const x = i % 2 ? 277.2 : 30.2;
@@ -261,7 +261,7 @@ function HowWeWork() {
       })}
       <Img src={gatesStreet} x={52.2} y={740.2} w={432} h={288} />
       <T x={0} y={779.9} s={9} c="#5e7d73" w={540} align="center" ls={2.2}>
-        YOU SIGN OFF AT EVERY GATE
+        You Sign Off at Every Gate
       </T>
     </Page>
   );
@@ -280,9 +280,9 @@ function OurPlan({ m }) {
   return (
     <Page n={5}>
       <Eyebrow s={10} y={67.5}>
-        04 OUR PLAN
+        04 Our Plan
       </Eyebrow>
-      <Title>Turnkey Execution.</Title>
+      <Title>Turnkey execution.</Title>
       <Sub y={147.3} w={250} c={C.muted}>
         One team, one BOQ, one accountable delivery from first drawing to move-in.
       </Sub>
@@ -291,7 +291,7 @@ function OurPlan({ m }) {
       ))}
       <Box x={30.2} y={504} w={479.5} h={234} fill={C.green} />
       <T x={53.3} y={529.5} s={14} c={C.gold} wt={700}>
-        WHY THIS FITS YOU
+        Why This Fits You
       </T>
       {paras.map((p, i) => (
         <T key={i} x={53.3} y={tops[i]} s={12} c="#ebf2ed" w={440} lh={13.2}>
@@ -318,7 +318,7 @@ function Spaces({ m }) {
           <div key={sp.name}>
             <HLine x1={243.9} x2={265.5} y={y + 4.7} c={C.gold} sw={1} />
             <T x={278.4} y={y} s={11} c={C.title} wt={700}>
-              {String(sp.name).toUpperCase()}
+              {String(sp.name)}
             </T>
             <T x={278.4} y={y + 13.4} s={8} c="#2e302e" w={225} lh={12}>
               {sp.detail}
@@ -340,7 +340,7 @@ function Timeline({ m }) {
   return (
     <Page n={7}>
       <Eyebrow s={10} y={67.5}>
-        PROPOSED TIMELINES
+        Proposed Timelines
       </Eyebrow>
       <Title>{m.rangeTitle}</Title>
       <Sub y={146.8} w={440}>
@@ -371,10 +371,10 @@ function Timeline({ m }) {
       })}
       <Box x={30.2} y={684} w={479.5} h={123.8} fill={C.sand} stroke={C.line} />
       <T x={54.8} y={711.5} s={8} c={C.sage} ls={0.3}>
-        DESIRED START
+        Desired Start
       </T>
       <T x={285.9} y={711.5} s={8} c={C.sage} ls={0.3}>
-        OVERALL EXECUTION
+        Overall Execution
       </T>
       <T x={54.8} y={739.2} s={15} c={C.brand}>
         {m.desiredStart}
@@ -399,8 +399,8 @@ function Scope({ m }) {
   const incStep = Math.min(14.3, 150 / Math.max(inc.length, 1));
   return (
     <Page n={8}>
-      <Eyebrow>05 SCOPE OF WORK</Eyebrow>
-      <Title>Services Confirmed In Your Brief.</Title>
+      <Eyebrow>05 Scope of Work</Eyebrow>
+      <Title>Services confirmed in your brief.</Title>
       <Sub>A summary view of what sits inside this proposal and what will be handled separately.</Sub>
       {SCOPE_SERVICES.map(([icon, t], i) => {
         const x = i % 2 ? 277.2 : 30.2;
@@ -409,7 +409,7 @@ function Scope({ m }) {
       })}
       <Box x={30.2} y={381.6} w={479.5} h={194.4} fill="#fff" stroke={C.line} />
       <T x={53.3} y={405.3} s={8} c={C.sage} ls={0.3}>
-        INCLUDED
+        Included
       </T>
       {inc.map((t, i) => (
         <T key={i} x={57.6} y={437.4 + incStep * i} s={inc.length > 9 ? 10 : 12} c={C.ink}>
@@ -418,7 +418,7 @@ function Scope({ m }) {
       ))}
       <Box x={30.2} y={601.2} w={479.5} h={128.2} fill={C.sand} stroke={C.line} />
       <T x={53.3} y={624.2} s={8} c={C.sage} ls={0.3}>
-        NOT IN THIS SCOPE
+        Not in This Scope
       </T>
       {exc.map((t, i) => (
         <T key={i} x={57.6} y={654 + 14 * i} s={11} c={C.ink} w={440}>
@@ -458,18 +458,18 @@ function Fees({ m }) {
   ];
   return (
     <Page n={10} bg="#fff">
-      <Eyebrow>OUR FEES</Eyebrow>
+      <Eyebrow>Our Fees</Eyebrow>
       <T x={30.2} y={103.7} s={25} c="#0d3b33" w={480} lh={34.1}>
-        One Fee. Open Books
+        One fee. Open Books
         <br />
-        Underneath It.
+        Underneath it.
       </T>
       <T x={30.2} y={178.1} s={10} c="#000" w={390} lh={16.1}>
         Everything we buy for your home — material, labour, vendors — is passed to you at what it costs us, priced line by line. What we earn is the single number below.
       </T>
       <Box x={30.2} y={264.9} w={472.8} h={146.4} fill="#0e3b32" />
       <T x={57.6} y={282.3} s={7} c="#c9a34f" ls={1.4}>
-        PROFESSIONAL FEE
+        Professional Fee
       </T>
       <T x={57.6} y={300.8} s={35} c="#fff">
         {pct}
@@ -477,10 +477,10 @@ function Fees({ m }) {
       </T>
       <HLine x1={57.6} x2={475} y={345.5} c="rgba(255,255,255,0.35)" sw={0.5} />
       <T x={57.6} y={355.3} s={6} c="#9cb0ab" ls={1.2}>
-        HOW IT IS CALCULATED
+        How It is Calculated
       </T>
       <T x={284.4} y={355.3} s={6} c="#9cb0ab" ls={1.2}>
-        WHAT SITS ON TOP
+        What Sits on Top
       </T>
       <T x={57.6} y={367.8} s={9} c="#fff" w={150} lh={13.9}>
         On the cost of work actually carried out, not on the estimate
@@ -499,7 +499,7 @@ function Fees({ m }) {
         </T>
       )}
       <T x={30.2} y={472.1} s={7} c="#000" wt={700} ls={1.2}>
-        WHAT THE FEE COVERS
+        What the Fee Covers
       </T>
       {FEE_COVERS.map(([t, s], i) => {
         const x = i % 2 ? 269.6 : 30.2;
@@ -518,7 +518,7 @@ function Fees({ m }) {
       })}
       <Box x={33.6} y={717.6} w={472.8} h={146.4} fill="#eae5d8" />
       <T x={49.2} y={763} s={6} c="#6e6b66" ls={1.2}>
-        GOOD TO KNOW
+        Good to Know
       </T>
       {good.map((g, i) => (
         <div key={i}>
@@ -544,10 +544,10 @@ function HowYouPay({ m }) {
   return (
     <Page n={11}>
       <Eyebrow s={10} y={67.5}>
-        OUR FEES
+        Our Fees
       </Eyebrow>
       <T x={30.2} y={103.7} s={25} c={C.title}>
-        HOW YOU PAY — CHOOSE EITHER
+        How You Pay — Choose Either
       </T>
       <T x={30} y={134.6} s={12} c="#0d0d0d">
         Both come to the same total. Pick whichever suits you at signing.
@@ -556,13 +556,13 @@ function HowYouPay({ m }) {
         <Box key={x} x={x} y={244.3} w={232.2} h={270.6} fill="#fff" stroke="#d8d4c8" sw={0.75} />
       ))}
       <T x={43.8} y={257} s={6.9} c={C.gold} ls={1}>
-        OPTION A
+        Option A
       </T>
       <T x={291.6} y={257} s={6.9} c={C.gold} ls={1}>
-        OPTION B
+        Option B
       </T>
       <T x={43.8} y={275.3} s={17.6} c={C.title}>
-        Pay By Stage
+        Pay by Stage
       </T>
       <T x={291.6} y={275.3} s={17.6} c={C.title}>
         Pay Monthly
@@ -621,9 +621,9 @@ function NextSteps({ m }) {
   return (
     <Page n={12}>
       <Eyebrow s={10} y={67.5}>
-        NEXT STEPS
+        Next Steps
       </Eyebrow>
-      <Title>From Review To Mobilization.</Title>
+      <Title>From review to mobilization.</Title>
       <Sub>Simple decisions, in the right order.</Sub>
       {steps.map((s, i) => {
         const y = 193 + step * i;
@@ -663,7 +663,7 @@ function NextSteps({ m }) {
         {String(c.website || "www.rippotai.in").replace(/^https?:\/\//, "")}
       </T>
       <T x={60} y={772} s={8} c={C.sage} w={420} lh={10.1} align="center">
-        This proposal is valid for thirty days from the date of issue. Figures are indicative until the BOQ is frozen and the Agreement is signed.
+        This proposal is valid for thirty days from the date of issue. Figures are indicative until the BOQ is frozen and the agreement is signed.
       </T>
       {m.needs.length > 0 && (
         <T x={30.2} y={818} s={8} c={C.sage} w={480} lh={11}>
@@ -683,7 +683,7 @@ function Closing({ m }) {
       </T>
       <HLine x1={217.4} x2={321.8} y={597.8} c={C.gold} sw={1.5} />
       <T x={0} y={643.6} s={8} c={C.title} w={540} align="center" ls={0.9}>
-        ARCHITECTURE · INTERIOR · TURNKEY
+        Architecture · Interior · Turnkey
       </T>
       <Img src={buildingClosing} x={51.1} y={695.5} w={437} h={252.2} style={{ opacity: 0.82 }} />
     </Page>

@@ -31,7 +31,7 @@ test('uses the record route rather than constructing project-nested paths', () =
   assert.equal(pathForEntity({ entity_type: 'project_brief', id: 'brief' }), '/crm/brief/brief');
 });
 test('preserves the selected lead, user and calendar date in deep links', () => {
-  assert.equal(pathForEntity({ entity_type: 'lead', id: 'deal' }), '/crm/pipeline?deal=deal');
+  assert.equal(pathForEntity({ entity_type: 'lead', id: 'deal' }), '/projects/pipeline?deal=deal');
   assert.equal(pathForEntity({ entity_type: 'user', id: 'staff' }), '/console/users?userId=staff');
   assert.equal(pathForEntity({ entity_type: 'calendar_event', id: 'event', meta: { starts_at: '2026-10-27T10:00:00Z' } }), '/calendar?eventId=event&date=2026-10-27');
 });

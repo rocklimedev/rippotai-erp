@@ -79,12 +79,12 @@ export default function SnagCreatePage() {
             <Label className="bc-form-label">Project *</Label>
             <Select value={form.project_id} onValueChange={(v) => set('project_id', v)}>
               <SelectTrigger className="bc-input">
-                <SelectValue placeholder="Select project" />
+                <SelectValue placeholder="Select Project" />
               </SelectTrigger>
               <SelectContent>
                 {projects.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    {p.name || 'Untitled project'}
+                    {p.name || 'Untitled Project'}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -141,7 +141,7 @@ export default function SnagCreatePage() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label className="bc-form-label">Linked visit ID</Label>
+            <Label className="bc-form-label">Linked Visit ID</Label>
             <Input
               className="bc-input"
               value={form.visit_id}
@@ -157,7 +157,7 @@ export default function SnagCreatePage() {
             className="bc-input min-h-[100px]"
             value={form.observation}
             onChange={(e) => set('observation', e.target.value)}
-            placeholder="Describe the defect or observation…"
+            placeholder="Describe the Defect or observation…"
             required
           />
         </div>
@@ -173,7 +173,7 @@ export default function SnagCreatePage() {
 
         <div className="flex gap-3 pt-2">
           <Button type="submit" className="bc-btn-primary" disabled={isLoading}>
-            {isLoading ? 'Creating…' : 'Create snag'}
+            {isLoading ? 'Creating…' : 'Create Snag'}
           </Button>
           <Button
             type="button"

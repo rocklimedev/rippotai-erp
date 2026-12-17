@@ -64,7 +64,7 @@ export function DrawingsAll() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Drawing No.</TableHead>
+                  <TableHead>Drawing no.</TableHead>
                   <TableHead>Title</TableHead>
                   <TableHead>Discipline</TableHead>
                   <TableHead>Rev.</TableHead>
@@ -383,7 +383,7 @@ export function DrawingUpload() {
               <Button type="submit" disabled={submitting}>
                 <Upload className="mr-2 h-4 w-4" />
                 {creating
-                  ? 'Creating Drawing...'
+                  ? 'Creating drawing...'
                   : uploading
                     ? 'Uploading Revision...'
                     : 'Upload Drawing'}

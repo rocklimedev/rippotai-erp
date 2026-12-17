@@ -211,7 +211,7 @@ export function phaseProgress(phases = []) {
 export function PhaseStepper({ phases = [], label }) {
   if (!phases.length) return null;
   return (
-    <div className="pj-stepper" role="list" aria-label={label || 'Project phases'}>
+    <div className="pj-stepper" role="list" aria-label={label || 'Project Phases'}>
       {phases.map((p, i) => (
         <div
           key={p.id}

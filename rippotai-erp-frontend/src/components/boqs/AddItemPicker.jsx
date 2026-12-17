@@ -140,7 +140,7 @@ export function AddItemPicker({
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search item library…"
+            placeholder="Search Item library…"
             className="h-10 flex-1 px-3 rounded-lg border border-[#DDD8CE] bg-[#FAF8F5] text-[13.5px]"
             data-testid="item-picker-search"
           />
@@ -148,7 +148,7 @@ export function AddItemPicker({
             onClick={() => setCreating((v) => !v)}
             className="w-10 h-10 rounded-lg border border-[#1F453B] text-[#333333] flex items-center justify-center hover:bg-[#EFF2F9]"
             data-testid="item-picker-new-toggle"
-            title="Create new item"
+            title="Create New Item"
           >
             <Plus size={16} />
           </button>
@@ -159,7 +159,7 @@ export function AddItemPicker({
             data-testid="item-picker-inline-create"
           >
             <div className="text-[12px] font-semibold text-[#333333] mb-2">
-              New Item (added to library too)
+              New Item (Added to Library Too)
             </div>
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -187,7 +187,7 @@ export function AddItemPicker({
               </select>
               {newItem.category_id === CREATE_NEW && (
                 <input
-                  placeholder="New category name *"
+                  placeholder="New Category Name *"
                   value={newItem.new_category_name}
                   onChange={(e) =>
                     setNewItem({
@@ -207,7 +207,7 @@ export function AddItemPicker({
               />
               <input
                 type="number"
-                placeholder="Default rate"
+                placeholder="Default Rate"
                 value={newItem.default_rate}
                 onChange={(e) =>
                   setNewItem({
@@ -221,7 +221,7 @@ export function AddItemPicker({
                 <RichTextEditor
                   value={newItem.notes}
                   onChange={(notes) => setNewItem((current) => ({ ...current, notes }))}
-                  label="New item notes"
+                  label="New Item Notes"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ export function AddItemPicker({
         >
           {results.length === 0 && (
             <div className="p-4 text-center text-[13px] text-[#6B7B7C]">
-              No matches{q ? ' — click + to create' : ''}.
+              No Matches{q ? ' — click + to create' : ''}.
             </div>
           )}
           {results.map((it) => (

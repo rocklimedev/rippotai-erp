@@ -65,7 +65,7 @@
 }
 .boq-estimate span {
   color: #687d7d;
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 10.5pt;
 }
 .boq-estimate b {
@@ -115,7 +115,7 @@
 .boq-cost-summary h3 {
   margin: 0 0 3mm;
   color: #687d7d;
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 11.5pt;
   letter-spacing: 0.5px;
 }

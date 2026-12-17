@@ -96,7 +96,7 @@ export default function Login() {
               className="mt-2 h-11 rounded-lg text-white text-[14px] font-semibold disabled:opacity-60"
               style={{ background: GREEN }}
             >
-              {loading ? "Signing in…" : "Sign In"}
+              {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
         </div>
@@ -106,7 +106,7 @@ export default function Login() {
         >
           Accounts are provisioned by your administrator.{" "}
           <Link to="/verify-email" className="font-semibold" style={{ color: GREEN }}>
-            Verify your email
+            Verify Your Email
           </Link>
           <Link to="/forgot-password" className="block mt-3 font-semibold" style={{ color: GREEN }}>
             Forgot password?

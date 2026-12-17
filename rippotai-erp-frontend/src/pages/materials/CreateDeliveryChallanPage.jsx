@@ -47,7 +47,7 @@ export default function CreateDeliveryChallanPage() {
 
   if (isLoadingLookups || (isEditMode && challanLoading)) {
     return (
-      <LoadingBlock label="Loading delivery challan…" />
+      <LoadingBlock label="Loading Delivery challan…" />
     );
   }
 

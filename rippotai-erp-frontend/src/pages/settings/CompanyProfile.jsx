@@ -210,13 +210,13 @@ export default function CompanyProfile() {
     <Page width="narrow">
       <PageHeader
         crumbs={adminCrumbs('Company profile')}
-        title="Company profile"
+        title="Company Profile"
         subtitle="Letterhead, tax registration and bank details printed on purchase orders, work orders and challans."
         actions={
           bankReady ? (
-            <Pill tone="ok">Bank details on PDFs</Pill>
+            <Pill tone="ok">Bank Details on PDFs</Pill>
           ) : (
-            <Pill tone="warn">No bank account yet</Pill>
+            <Pill tone="warn">No Bank Account Yet</Pill>
           )
         }
       />
@@ -239,7 +239,7 @@ export default function CompanyProfile() {
               title="Company"
               description="How the firm appears in the letterhead block."
             >
-              <Field label="Name on documents" required error={errors.name}>
+              <Field label="Name on Documents" required error={errors.name}>
                 <TextInput
                   value={form.name}
                   onChange={set('name')}
@@ -247,7 +247,7 @@ export default function CompanyProfile() {
                   invalid={!!errors.name}
                 />
               </Field>
-              <Field label="Legal name" optional hint="Registered entity, if different.">
+              <Field label="Legal Name" optional hint="Registered entity, if different.">
                 <TextInput
                   value={form.legalName}
                   onChange={set('legalName')}
@@ -259,7 +259,7 @@ export default function CompanyProfile() {
                   rows={2}
                   value={form.address}
                   onChange={set('address')}
-                  placeholder="Street, area, city, PIN"
+                  placeholder="Street, Area, City, PIN"
                 />
               </Field>
               <Field label="Phone">
@@ -309,7 +309,7 @@ export default function CompanyProfile() {
                     {form.logoUrl ? (
                       <img src={form.logoUrl} alt="Company logo" style={{ maxHeight: 48 }} />
                     ) : (
-                      <span className="adm-cell-sub">No logo</span>
+                      <span className="adm-cell-sub">No Logo</span>
                     )}
                   </div>
                   <label className="inos-btn inos-btn--soft" style={{ cursor: 'pointer' }}>
@@ -331,7 +331,7 @@ export default function CompanyProfile() {
 
             <FormSection
               step={2}
-              title="Tax registration"
+              title="Tax Registration"
               description="Printed under the company name on every commercial document."
             >
               <Field label="GSTIN" error={errors.gstin} hint="15 characters">
@@ -356,10 +356,10 @@ export default function CompanyProfile() {
 
             <FormSection
               step={3}
-              title="Bank account"
-              description="Shown in the “Bank details” section of printed documents. Leave the account number empty to hide it."
+              title="Bank Account"
+              description="Shown in the “bank details” section of printed documents. Leave the account number empty to hide it."
             >
-              <Field label="Bank name">
+              <Field label="Bank Name">
                 <TextInput value={form.bank} onChange={set('bank')} placeholder="HDFC Bank" />
               </Field>
               <Field label="Branch">
@@ -369,14 +369,14 @@ export default function CompanyProfile() {
                   placeholder="Nehru Place, New Delhi"
                 />
               </Field>
-              <Field label="Account name">
+              <Field label="Account Name">
                 <TextInput
                   value={form.accountName}
                   onChange={set('accountName')}
                   placeholder="Rippotai Architecture LLP"
                 />
               </Field>
-              <Field label="Account number" error={errors.accountNumber}>
+              <Field label="Account Number" error={errors.accountNumber}>
                 <TextInput
                   inputMode="numeric"
                   value={form.accountNumber}
@@ -406,11 +406,11 @@ export default function CompanyProfile() {
 
             <FormSection
               step={4}
-              title="Billing defaults"
+              title="Billing Defaults"
               description="Pre-filled on new invoices and orders."
               columns={2}
             >
-              <Field label="Default GST rate (%)" error={errors.defaultGstRate}>
+              <Field label="Default GST Rate (%)" error={errors.defaultGstRate}>
                 <TextInput
                   type="number"
                   min={0}
@@ -420,7 +420,7 @@ export default function CompanyProfile() {
                   invalid={!!errors.defaultGstRate}
                 />
               </Field>
-              <Field label="Invoice prefix" optional>
+              <Field label="Invoice Prefix" optional>
                 <TextInput
                   value={form.invoicePrefix}
                   onChange={set('invoicePrefix')}
@@ -431,7 +431,7 @@ export default function CompanyProfile() {
 
             <FormActions
               note={dirty ? 'Unsaved changes' : 'All changes saved'}
-              submitLabel="Save profile"
+              submitLabel="Save Profile"
               submitting={saving}
               submitDisabled={!dirty}
             />

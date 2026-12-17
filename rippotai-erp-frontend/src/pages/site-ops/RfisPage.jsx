@@ -204,7 +204,7 @@ export default function RfisPage() {
     <Page>
       <PageHeader
         crumbs={[{ label: 'Site Operations', to: '/site-operations' }, { label: 'RFIs' }]}
-        title="Requests for information"
+        title="Requests for Information"
         subtitle="Site queries routed to the right team, answered and closed out."
         actions={
           <Button variant="primary" icon={Plus} onClick={openRaise}>
@@ -233,7 +233,7 @@ export default function RfisPage() {
           onClick={() => setTab('answered')}
         />
         <StatTile
-          label="Urgent / high"
+          label="Urgent / High"
           value={counts.urgent}
           meta="Not yet closed"
           icon={<AlertTriangle />}
@@ -289,7 +289,7 @@ export default function RfisPage() {
         {isLoading ? (
           <div style={{ padding: 32, color: 'var(--text-3)' }}>Loading RFIs…</div>
         ) : isError ? (
-          <EmptyState icon={XCircle} title="Couldn't load RFIs" text="Please refresh the page." />
+          <EmptyState icon={XCircle} title="Couldn't Load RFIs" text="Please refresh the page." />
         ) : !rows.length ? (
           <EmptyState
             icon={MessageSquareWarning}
@@ -460,7 +460,7 @@ export default function RfisPage() {
                   </span>
                 </p>
               ) : (
-                <span style={{ color: 'var(--text-3)' }}>No response yet</span>
+                <span style={{ color: 'var(--text-3)' }}>No Response Yet</span>
               )}
             </Field>
           </div>
@@ -482,7 +482,7 @@ export default function RfisPage() {
               disabled={!response.trim()}
               onClick={submitRespond}
             >
-              Save response
+              Save Response
             </Button>
           </>
         }
@@ -495,7 +495,7 @@ export default function RfisPage() {
                 rows={5}
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
-                placeholder="Instruction or clarification for site"
+                placeholder="Instruction or Clarification for Site"
               />
             </Field>
           </div>
@@ -521,11 +521,11 @@ export default function RfisPage() {
           </>
         }
       >
-        <Field label="Route to team" required>
+        <Field label="Route to Team" required>
           <SelectInput
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
-            placeholder="Select a team"
+            placeholder="Select a Team"
           >
             {teams.map((t) => (
               <option key={t.id} value={t.id}>
@@ -562,7 +562,7 @@ export default function RfisPage() {
             <ProjectPicker
               value={form.projectId}
               onChange={(v) => setForm((f) => ({ ...f, projectId: v }))}
-              placeholder="Select a project"
+              placeholder="Select a Project"
               projects={projects}
               invalid={tried && invalid.projectId}
             />
@@ -603,7 +603,7 @@ export default function RfisPage() {
             <SelectInput
               value={form.routedToTeamId}
               onChange={(e) => setForm((f) => ({ ...f, routedToTeamId: e.target.value }))}
-              placeholder="Select a team"
+              placeholder="Select a Team"
             >
               {teams.map((t) => (
                 <option key={t.id} value={t.id}>

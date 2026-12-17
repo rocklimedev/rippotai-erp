@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import { appConfirm } from "@/lib/app-dialog";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -160,7 +161,7 @@ export function BusinessProposalAll() {
             }}
             className="text-[13px] text-[#333333] font-semibold"
           >
-            Clear project filter ×
+            Clear Project Filter ×
           </button>
         )}
       </div>
@@ -172,25 +173,25 @@ export function BusinessProposalAll() {
           >
             <thead className="bg-[#F4F6F7]">
               <tr>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Title
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Category
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
-                  Version
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
+                  Revision
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Status
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
-                  Uploaded By
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
+                  Uploaded by
                 </th>
-                <th className="text-left px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                <th className="text-left px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                   Date
                 </th>
-                <th className="text-right px-3 py-3 text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C] w-[180px]">
+                <th className="text-right px-3 py-3 text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C] w-[180px]">
                   Actions
                 </th>
               </tr>
@@ -243,7 +244,7 @@ export function BusinessProposalAll() {
                                 <Circle
                                   size={14}
                                   className="text-[#B5C4B6] shrink-0"
-                                  title="Not approved"
+                                  title="Not Approved"
                                 />
                               )}
                               <span
@@ -257,7 +258,7 @@ export function BusinessProposalAll() {
                             </div>
                           </td>
                           <td className="px-3 py-2.5">{r.category}</td>
-                          <td className="px-3 py-2.5">{r.version || "V1"}</td>
+                          <td className="px-3 py-2.5">{formatRevision(r.version || 1)}</td>
                           <td className="px-3 py-2.5">
                             <span className="px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-[#EAEEF0] text-[#333333]">
                               {r.status || "draft"}
@@ -304,7 +305,7 @@ export function BusinessProposalAll() {
                                 onClick={() => toggleLock(r)}
                                 className="p-1.5 rounded hover:bg-[#EAEEF0]"
                                 title={
-                                  r.isLocked ? "Unapprove (admin)" : "Approve"
+                                  r.isLocked ? "Unapprove (Admin)" : "Approve"
                                 }
                                 data-testid={`doc-lock-${r.id}`}
                                 aria-label={
@@ -330,7 +331,7 @@ export function BusinessProposalAll() {
                                 className="p-1.5 rounded hover:bg-[#F4E1D6] text-[#B04D26] disabled:opacity-40 disabled:cursor-not-allowed"
                                 title={
                                   r.status === 'approved' || r.versions?.some((version) => version.status === 'approved')
-                                    ? 'Approved documents cannot be deleted'
+                                    ? 'Approved Documents Cannot be Deleted'
                                     : 'Delete'
                                 }
                                 data-testid={`doc-delete-${r.id}`}
@@ -387,7 +388,7 @@ export function BusinessProposalAll() {
                 </div>
                 <div className="text-[12px] text-[#6B7B7C] truncate">
                   {viewing.project_name || "—"} · {viewing.category} ·{" "}
-                  {viewing.version || "V1"}
+                  {formatRevision(viewing.version || 1)}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -425,7 +426,7 @@ export function BusinessProposalAll() {
                     Preview not available for this file type.
                   </div>
                   <div className="text-[12px] mt-1">
-                    Use the Download button to open it locally.
+                    Use the download button to open it locally.
                   </div>
                 </div>
               )}
@@ -546,7 +547,7 @@ export function EditDocumentModal({ doc, onClose }) {
           </div>
           <div>
             <label className="text-[12px] font-semibold text-[#333333] mb-1 block">
-              Replace file (optional)
+              Replace File (Optional)
             </label>
             <input
               type="file"

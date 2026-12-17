@@ -57,7 +57,7 @@ const fmt = (d) =>
 const tidy = (s) =>
   String(s || '')
     .toLowerCase()
-    .replace(/\b[a-z]/g, (c) => c.toUpperCase())
+    .replace(/^[a-z]/, (c) => c.toUpperCase())
     .replace(/\bAnd\b/g, 'and');
 const real = (s) => (s && String(s).trim().toUpperCase() !== 'NULL' ? s : '');
 
@@ -161,14 +161,14 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
             )
           }
         >
-          Open project planner
+          Open Project Planner
         </Button>
       </div>
     );
 
   return (
     <Card
-      title="Project documents"
+      title="Project Documents"
       subtitle="Create or upload documents for each project stage."
       actions={
         activeProjectId && (
@@ -185,7 +185,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
       }
     >
       <div className="pdb-filters">
-        <SearchInput value={q} onChange={setQ} placeholder="Search documents" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Documents" />
         {!projectId && projects.length > 0 && (
           <select
             className="inos-select pdb-project"
@@ -198,7 +198,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
           >
             {projects.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name || item.project_name || 'Untitled project'}
+                {item.name || item.project_name || 'Untitled Project'}
               </option>
             ))}
           </select>
@@ -208,7 +208,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
       {!activeProjectId && (
         <EmptyState
           icon={FileText}
-          title="No projects yet"
+          title="No Projects Yet"
           text="Create a project to manage its documents."
         />
       )}
@@ -220,7 +220,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
       {isError && (
         <EmptyState
           icon={FileText}
-          title="Documents could not be loaded"
+          title="Documents Could Not be Loaded"
           text="Try refreshing the project documents."
           action={<Button onClick={refetch}>Try again</Button>}
         />
@@ -228,7 +228,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
 
       {project && !isError && (
         <>
-          <nav className="pdb-stages" aria-label="Project stages">
+          <nav className="pdb-stages" aria-label="Project Stages">
             {stages.map((s, i) => (
               <span key={s.key} className="pdb-stage-wrap">
                 {i > 0 && (
@@ -293,7 +293,7 @@ export default function ProjectDocumentsBoard({ projects = [], projectId }) {
           ) : (
             <EmptyState
               icon={FileText}
-              title="No document stages configured"
+              title="No Document Stages Configured"
               text="Configure the project document phases to start creating and uploading documents."
             />
           )}

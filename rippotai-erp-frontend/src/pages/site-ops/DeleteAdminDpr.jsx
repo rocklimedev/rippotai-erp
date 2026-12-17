@@ -30,7 +30,7 @@ export default function DeleteAdminDpr({ document, onDeleted }) {
   };
   return (
     <>
-      <DestructiveActionMenu label="Delete saved DPR" onSelect={() => setOpen(true)} disabled={isLoading} />
+      <DestructiveActionMenu label="Delete Saved DPR" onSelect={() => setOpen(true)} disabled={isLoading} />
       <AlertDialog
         open={open}
         onOpenChange={(value) => {
@@ -39,9 +39,9 @@ export default function DeleteAdminDpr({ document, onDeleted }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Admin DPR?</AlertDialogTitle>
+            <AlertDialogTitle>Delete admin DPR?</AlertDialogTitle>
             <AlertDialogDescription>
-              {document.title || 'This saved DPR'} and its saved Excel workbook will be permanently
+              {document.title || 'This Saved DPR'} and its saved Excel workbook will be permanently
               deleted. Source progress and coordination entries remain available in the workspace.
               This cannot be undone.
             </AlertDialogDescription>

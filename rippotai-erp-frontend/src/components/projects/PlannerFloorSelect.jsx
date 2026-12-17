@@ -44,7 +44,7 @@ export default function PlannerFloorSelect({
         </optgroup>
       ))}
       {groups.unplacedSpaces.length > 0 && (
-        <optgroup label="Spaces without a floor">
+        <optgroup label="Spaces Without a Floor">
           {groups.unplacedSpaces.map(({ id, name }) => (
             <option key={id} value={id}>
               {name}

@@ -56,7 +56,7 @@ export default function ComingSoon(props) {
             </div>
           </div>
         )}
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1">
           {meta?.name || "INOS"}
         </div>
         <h1 className="text-2xl font-bold text-[#333333] tracking-tight">

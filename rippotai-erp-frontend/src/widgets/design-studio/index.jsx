@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { WidgetShell, Stat, RowList, useEndpoint } from "../common/hooks";
@@ -36,7 +37,7 @@ export const DesignRecentRevisions = () => {
     id: r.id,
     drawingId: r.drawing_id,
     title: r.title || r.drawing_number,
-    subtitle: [r.project_name, r.drawing_number, `Rev ${r.revision}`].filter(Boolean).join(" · "),
+    subtitle: [r.project_name, r.drawing_number, formatRevision(r.revision)].filter(Boolean).join(" · "),
     right: formatDate(r.created_at),
   }));
   return (
@@ -344,12 +345,12 @@ export const DesignReviewQueue = () => {
   const d = useEndpoint("/design-studio/dashboard");
   const items = (d?.approvals || []).slice(0, 8);
   return (
-    <WidgetShell title="Drawings to review" href="/design/dock">
+    <WidgetShell title="Drawings to Review" href="/design/dock">
       <ListBody count={items.length} empty="Nothing waiting for review">
         {items.map((a) => (
           <div key={a.id} className="py-2 min-w-0 flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <RowTitle>{a.title || "Untitled sheet"}</RowTitle>
+              <RowTitle>{a.title || "Untitled Sheet"}</RowTitle>
               <RowMeta>
                 {[a.project_name, a.type, a.submitted_by && `from ${a.submitted_by}`].filter(Boolean).join(" · ")}
               </RowMeta>
@@ -367,7 +368,7 @@ export const DesignNextTasks = () => {
   const d = useEndpoint("/design-studio/dashboard");
   const items = (d?.tasks || []).slice(0, 8);
   return (
-    <WidgetShell title="Upcoming design tasks" href="/tasks">
+    <WidgetShell title="Upcoming Design Tasks" href="/tasks">
       <ListBody count={items.length} empty="No open design tasks">
         {items.map((t) => {
           const days = daysUntil(t.due_date);
@@ -401,7 +402,7 @@ export const DesignProjectDesks = () => {
   const d = useEndpoint("/design-studio/dashboard");
   const items = (d?.projects || []).slice(0, 8);
   return (
-    <WidgetShell title="Project desks" href="/projects">
+    <WidgetShell title="Project Desks" href="/projects">
       <ListBody count={items.length} empty="No design projects yet">
         {items.map((p) => (
           <div key={p.id} className="py-2.5 min-w-0">

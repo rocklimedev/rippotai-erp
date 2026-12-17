@@ -126,7 +126,7 @@ export default function InviteUserModal({ onClose, user }) {
       onClose={onClose}
       busy={saving}
       icon={isEdit ? UserCog : UserPlus}
-      title={isEdit ? 'Edit user' : 'Invite user'}
+      title={isEdit ? 'Edit User' : 'Invite User'}
       subtitle={
         isEdit
           ? `Update ${user?.name || 'this person'}'s details and role.`
@@ -139,13 +139,13 @@ export default function InviteUserModal({ onClose, user }) {
           onCancel={onClose}
           submitting={saving}
           submittingLabel={isEdit ? 'Saving…' : 'Creating…'}
-          submitLabel={isEdit ? 'Save changes' : 'Create user'}
+          submitLabel={isEdit ? 'Save Changes' : 'Create User'}
           disabled={rolesLoading}
         />
       }
     >
       <div className="inos-form-grid">
-        <Field label="Full name" required error={errors.name} full htmlFor="iu-name">
+        <Field label="Full Name" required error={errors.name} full htmlFor="iu-name">
           <TextInput
             id="iu-name"
             autoFocus
@@ -156,7 +156,7 @@ export default function InviteUserModal({ onClose, user }) {
           />
         </Field>
 
-        <Field label="Work email" required error={errors.email} full htmlFor="iu-email">
+        <Field label="Work Email" required error={errors.email} full htmlFor="iu-email">
           <TextInput
             id="iu-email"
             type="email"
@@ -189,7 +189,7 @@ export default function InviteUserModal({ onClose, user }) {
               value={form.role_id}
               invalid={!!errors.role_id}
               onChange={(e) => handleChange('role_id', e.target.value)}
-              placeholder="Select a role"
+              placeholder="Select a Role"
             >
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
@@ -201,7 +201,7 @@ export default function InviteUserModal({ onClose, user }) {
         </Field>
 
         <Field
-          label={isEdit ? 'New password' : 'Temporary password'}
+          label={isEdit ? 'New Password' : 'Temporary Password'}
           required={!isEdit}
           optional={isEdit}
           full
@@ -226,7 +226,7 @@ export default function InviteUserModal({ onClose, user }) {
             <Button
               variant="secondary"
               icon={showPassword ? EyeOff : Eye}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? 'Hide Password' : 'Show Password'}
               onClick={() => setShowPassword((v) => !v)}
               style={{ height: 40, width: 40 }}
             />
@@ -243,7 +243,7 @@ export default function InviteUserModal({ onClose, user }) {
           />
         </Field>
 
-        <Field label="Job title" optional htmlFor="iu-title">
+        <Field label="Job Title" optional htmlFor="iu-title">
           <TextInput
             id="iu-title"
             value={form.job_title}
@@ -252,14 +252,14 @@ export default function InviteUserModal({ onClose, user }) {
           />
         </Field>
 
-        <Field label="Document role label" optional htmlFor="iu-document-role"
+        <Field label="Document Role Label" optional htmlFor="iu-document-role"
           hint="Used on document covers. Access permissions are managed through the account role.">
           <TextInput
             id="iu-document-role"
             list="iu-document-role-options"
             value={form.role_label}
             maxLength={150}
-            placeholder="e.g. Principal Architect or Project Lead"
+            placeholder="e.g. Principal architect or project lead"
             onChange={(e) => handleChange('role_label', e.target.value)}
           />
           <datalist id="iu-document-role-options">

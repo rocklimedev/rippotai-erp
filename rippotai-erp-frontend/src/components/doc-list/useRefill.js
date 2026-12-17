@@ -26,7 +26,7 @@ export function useRefill({ type, projectId, editPath, enabled = true, label }) 
       .then((r) => {
         if (!r?.id) return;
         toast.info(
-          `Opened the saved ${label || 'document'} for this project. Saving creates a new version.`,
+          `Opened the saved ${label || 'document'} for this project. Saving creates a new revision.`,
         );
         // Full navigation so the form mounts fresh in edit mode with the saved data.
         window.location.replace(pathRef.current(r.id));

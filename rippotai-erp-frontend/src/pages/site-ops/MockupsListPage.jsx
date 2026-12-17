@@ -70,7 +70,7 @@ export default function MockupsListPage() {
             <Button asChild className="bc-btn-primary">
               <Link to="/site-ops/mockups/new">
                 <Plus className="h-4 w-4 mr-1.5" />
-                Propose mockup
+                Propose Mockup
               </Link>
             </Button>
           </>
@@ -104,7 +104,7 @@ export default function MockupsListPage() {
             </Select>
           </div>
           <Button className="bc-btn-primary h-10" onClick={load}>
-            Load mockups
+            Load Mockups
           </Button>
         </div>
       </div>

@@ -38,7 +38,7 @@ export default function FrontendRouteRestrictions({ groupName, paths, access, ca
       aria-describedby={hintId}
       aria-busy={busy || undefined}
     >
-      <Field label="Search frontend routes" htmlFor={searchId}>
+      <Field label="Search Frontend Routes" htmlFor={searchId}>
         <TextInput
           id={searchId}
           type="search"

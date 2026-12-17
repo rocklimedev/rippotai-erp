@@ -86,7 +86,7 @@ export default function MockupCreatePage() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Finish type</Label>
+            <Label>Finish Type</Label>
             <Input
               className="bc-input"
               value={form.finishType}

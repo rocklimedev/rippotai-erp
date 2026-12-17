@@ -488,7 +488,7 @@ export function ConversationScreen({
               <CenterState text="Loading channel members…" fill />
             ) : membersQuery.isError ? (
               <>
-                <CenterState title="Couldn't load channel members" text="Please try again." fill />
+                <CenterState title="Couldn't Load Channel Members" text="Please try again." fill />
 
                 <button className="cliq-control" type="button" onClick={membersQuery.refetch}>
                   Retry
@@ -601,7 +601,7 @@ export function ConversationScreen({
                             style={{
                               fontSize: 9,
                               color: T.muted,
-                              textTransform: 'capitalize',
+                              textTransform: 'none',
                             }}
                           >
                             {member.role}
@@ -663,7 +663,7 @@ export function ConversationScreen({
           <>
             {!chatId ? (
               <CenterState
-                title="No linked chat yet"
+                title="No Linked Chat Yet"
                 text="Files appear here after the conversation has a chat id."
                 fill
               />
@@ -693,7 +693,7 @@ export function ConversationScreen({
            */
           <>
             <CenterState
-              title={chat.kind === 'person' ? 'Message this person' : 'Message this channel'}
+              title={chat.kind === 'person' ? 'Message This Person' : 'Message This Channel'}
               text={
                 hasDestination
                   ? 'You can send a message or file here. History will appear when Cliq provides the linked conversation.'
@@ -720,7 +720,7 @@ export function ConversationScreen({
            * ==================================================================
            */
           <>
-            <CenterState title="Couldn't load messages" text="Your draft is safe." fill />
+            <CenterState title="Couldn't Load Messages" text="Your draft is safe." fill />
 
             <button className="cliq-control" type="button" onClick={history.refetch}>
               Retry
@@ -828,7 +828,7 @@ export function ConversationScreen({
             {/*
              * ATTACH FILE
              */}
-            <IconButton label="Attach file" onClick={handlePickFile}>
+            <IconButton label="Attach File" onClick={handlePickFile}>
               <PaperclipIcon />
             </IconButton>
 
@@ -870,7 +870,7 @@ export function ConversationScreen({
               type="button"
               onClick={handleSend}
               disabled={!canSend}
-              aria-label="Send message"
+              aria-label="Send Message"
               style={{
                 flexShrink: 0,
                 width: 34,

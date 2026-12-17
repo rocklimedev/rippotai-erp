@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { API_URL } from '../../lib/config';
 import { requestResponse } from '../../lib/request-response';
@@ -12,7 +13,7 @@ export const fmtDate = (iso) =>
   });
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 9);
-export const vLabel = (r) => r.label || `V${r.n}`;
+export const vLabel = (r) => formatRevision(r.label || r.n);
 
 let pdfjsP, libP;
 const pdfjs = () =>
@@ -75,7 +76,7 @@ export async function buildPdf(sheets, withIndex) {
     const header = (p) => {
       p.drawText('Drawing docket', { x: 40, y: 790, size: 22, font: bold, color: green });
       p.drawText('Drawing', { x: 40, y: 736, size: 10, font: bold, color: green });
-      p.drawText('Version', { x: 360, y: 736, size: 10, font: bold, color: green });
+      p.drawText('Revision', { x: 360, y: 736, size: 10, font: bold, color: green });
       p.drawText('Docket pages', { x: 440, y: 736, size: 10, font: bold, color: green });
       return 716;
     };

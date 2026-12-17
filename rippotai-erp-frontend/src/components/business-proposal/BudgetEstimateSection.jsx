@@ -353,11 +353,11 @@ export default function BudgetEstimateSection({ data, onChange }) {
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-semibold leading-none tracking-tight">Budget estimate</h3>
+            <h3 className="text-base font-semibold leading-none tracking-tight">Budget Estimate</h3>
 
             <p className="text-sm text-muted-foreground">
               Indicative proposal-stage estimate. The final amount is confirmed when the BOQ is
-              priced and frozen at Gate 02.
+              priced and frozen at gate 02.
             </p>
           </div>
         </CardHeader>
@@ -368,10 +368,10 @@ export default function BudgetEstimateSection({ data, onChange }) {
           ==================================================== */}
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <FormField label="Estimate number">
+            <FormField label="Estimate Number">
               <Input
                 value={normalizedData.estimateNumber}
-                placeholder="Estimate number"
+                placeholder="Estimate Number"
                 onChange={(e) =>
                   updateData({
                     estimateNumber: e.target.value,
@@ -380,10 +380,10 @@ export default function BudgetEstimateSection({ data, onChange }) {
               />
             </FormField>
 
-            <FormField label="Estimate title">
+            <FormField label="Estimate Title">
               <Input
                 value={normalizedData.title}
-                placeholder="Budget estimate"
+                placeholder="Budget Estimate"
                 onChange={(e) =>
                   updateData({
                     title: e.target.value,
@@ -395,7 +395,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
             <FormField label="Client">
               <Input
                 value={normalizedData.clientName}
-                placeholder="Client name"
+                placeholder="Client Name"
                 onChange={(e) =>
                   updateData({
                     clientName: e.target.value,
@@ -407,7 +407,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
             <FormField label="Location">
               <Input
                 value={normalizedData.location}
-                placeholder="Project location"
+                placeholder="Project Location"
                 onChange={(e) =>
                   updateData({
                     location: e.target.value,
@@ -475,7 +475,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                 <div className="flex items-center gap-3 border-b bg-muted/40 p-4">
                   <Input
                     value={category.name}
-                    placeholder="Category name"
+                    placeholder="Category Name"
                     onChange={(e) => updateCategory(categoryIndex, 'name', e.target.value)}
                     className="font-semibold"
                   />
@@ -485,8 +485,8 @@ export default function BudgetEstimateSection({ data, onChange }) {
                     variant="ghost"
                     size="icon"
                     onClick={() => removeCategory(categoryIndex)}
-                    title="Remove category"
-                    aria-label="Remove category"
+                    title="Remove Category"
+                    aria-label="Remove Category"
                     className="shrink-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -495,7 +495,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
                 {/* TABLE HEADER */}
 
-                <div className="hidden grid-cols-[minmax(0,1fr)_90px_130px_140px_48px] items-center gap-3 border-b px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+                <div className="hidden grid-cols-[minmax(0,1fr)_90px_130px_140px_48px] items-center gap-3 border-b px-4 py-3 text-[11px] font-semibold normal-case tracking-wide text-muted-foreground md:grid">
                   <span>Description</span>
                   <span>Qty</span>
                   <span>Rate</span>
@@ -516,7 +516,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                       <FormField label="Description">
                         <Input
                           value={item.description}
-                          placeholder="Item description"
+                          placeholder="Item Description"
                           onChange={(e) =>
                             updateItem(categoryIndex, itemIndex, 'description', e.target.value)
                           }
@@ -571,8 +571,8 @@ export default function BudgetEstimateSection({ data, onChange }) {
                           variant="ghost"
                           size="icon"
                           onClick={() => removeItem(categoryIndex, itemIndex)}
-                          title="Remove item"
-                          aria-label="Remove item"
+                          title="Remove Item"
+                          aria-label="Remove Item"
                           className="text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -606,7 +606,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
                     className="px-3 text-sm font-semibold"
                   >
                     <Plus className="mr-2 h-4 w-4" />
-                    Add item
+                    Add Item
                   </Button>
                 </div>
               </div>
@@ -622,7 +622,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
             className="mt-3 px-3 text-sm font-semibold"
           >
             <Plus className="mr-2 h-4 w-4" />
-            Add category
+            Add Category
           </Button>
 
           {/* ====================================================
@@ -718,7 +718,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
             <div className="space-y-1">
               <h3 className="text-base font-semibold leading-none tracking-tight">
-                Estimate assumptions
+                Estimate Assumptions
               </h3>
 
               <p className="text-sm text-muted-foreground">
@@ -781,7 +781,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
 
           <div className="space-y-1">
             <h3 className="text-base font-semibold leading-none tracking-tight">
-              How the number firms up
+              How the Number Firms Up
             </h3>
 
             <p className="text-sm text-muted-foreground">
@@ -811,7 +811,7 @@ export default function BudgetEstimateSection({ data, onChange }) {
               },
               {
                 no: '04',
-                title: 'Variations only',
+                title: 'Variations Only',
                 text: 'Any change is quoted in writing before it is executed.',
               },
             ].map((item, index, items) => (

@@ -335,7 +335,7 @@ export default function QuickCreateDeal({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? 'Edit deal' : 'New deal'}
+      title={editing ? 'Edit Deal' : 'New Deal'}
       description={
         editing
           ? 'Changes to location, size, budget and contact also update the linked project and client.'
@@ -355,7 +355,7 @@ export default function QuickCreateDeal({
             disabled={isLoading || resolvingAddress}
             data-testid={editing ? 'edit-deal-submit' : 'create-deal-submit'}
           >
-            {editing ? 'Save changes' : 'Create deal'}
+            {editing ? 'Save Changes' : 'Create Deal'}
           </Button>
         </>
       }
@@ -384,7 +384,7 @@ export default function QuickCreateDeal({
               id="qc-client"
               value={form.clientId}
               onChange={(e) => onClientPick(e.target.value)}
-              placeholder={editing ? 'No client linked' : 'Select an existing client…'}
+              placeholder={editing ? 'No Client Linked' : 'Select an Existing client…'}
               invalid={!!errors.clientId}
             >
               {sortedClients.map((c) => (
@@ -404,7 +404,7 @@ export default function QuickCreateDeal({
           </Field>
         ) : (
           <Field
-            label="New client name"
+            label="New Client Name"
             required
             htmlFor="qc-newclient"
             error={errors.newClientName}
@@ -424,18 +424,18 @@ export default function QuickCreateDeal({
                 style={{ justifySelf: 'start' }}
                 onClick={() => setMode('existing')}
               >
-                Pick an existing client instead
+                Pick an Existing Client Instead
               </button>
             )}
           </Field>
         )}
 
-        <Field label="Contact person" optional htmlFor="qc-contact">
+        <Field label="Contact Person" optional htmlFor="qc-contact">
           <TextInput
             id="qc-contact"
             value={form.contact}
             onChange={(e) => set('contact', e.target.value)}
-            placeholder="Who you're speaking with"
+            placeholder="Who you're Speaking with"
           />
         </Field>
 
@@ -448,7 +448,7 @@ export default function QuickCreateDeal({
                 value={form.phone}
                 onChange={(e) => set('phone', e.target.value)}
                 onKeyDown={blockNonDigits}
-                placeholder="10-digit phone number"
+                placeholder="10-Digit Phone Number"
                 inputMode="numeric"
                 pattern="[0-9]*"
                 autoComplete="tel-national"
@@ -470,7 +470,7 @@ export default function QuickCreateDeal({
                 value={form.whatsapp}
                 onChange={(e) => set('whatsapp', e.target.value)}
                 onKeyDown={blockNonDigits}
-                placeholder="If different from phone"
+                placeholder="If Different from Phone"
                 inputMode="numeric"
                 invalid={!!errors.whatsapp}
               />
@@ -478,7 +478,7 @@ export default function QuickCreateDeal({
           </>
         )}
 
-        <Field label="Deal / project name" required htmlFor="qc-deal" error={errors.dealName}>
+        <Field label="Deal / Project Name" required htmlFor="qc-deal" error={errors.dealName}>
           <TextInput
             id="qc-deal"
             value={form.dealName}
@@ -489,14 +489,14 @@ export default function QuickCreateDeal({
         </Field>
 
         <Field
-          label="Deal value"
+          label="Deal Value"
           optional
           htmlFor="qc-amount"
           error={errors.amount}
           hint={
             amountValue && !Number.isNaN(amountValue)
               ? `= ${formatINR(amountValue, { compact: false })}`
-              : 'Type 45 L, 1.2 Cr or a full amount.'
+              : 'Type 45 L, 1.2 cr or a full amount.'
           }
         >
           <div className="crm-input-prefix">
@@ -556,18 +556,18 @@ export default function QuickCreateDeal({
         </Field>
 
         {showReferralName && (
-          <Field label="Referral name" optional htmlFor="qc-referral-name">
+          <Field label="Referral Name" optional htmlFor="qc-referral-name">
             <TextInput
               id="qc-referral-name"
               value={form.referralName}
               onChange={(e) => set('referralName', e.target.value)}
-              placeholder="Enter the referrer's name"
+              placeholder="Enter the referrer's Name"
               maxLength={255}
             />
           </Field>
         )}
 
-        <Field label="Expected close" optional htmlFor="qc-close">
+        <Field label="Expected Close" optional htmlFor="qc-close">
           <TextInput
             id="qc-close"
             type="date"
@@ -578,7 +578,7 @@ export default function QuickCreateDeal({
 
         {!editing && (
           <Field
-            label="Google Maps link"
+            label="Google Maps Link"
             optional
             full
             htmlFor="qc-maps-url"
@@ -592,7 +592,7 @@ export default function QuickCreateDeal({
                 maxLength={4096}
                 value={form.mapsUrl}
                 onChange={(e) => set('mapsUrl', e.target.value)}
-                placeholder="Paste a Google Maps place or pin link"
+                placeholder="Paste a Google Maps Place or Pin Link"
                 disabled={resolvingAddress}
                 invalid={!!errors.mapsUrl}
               />
@@ -601,7 +601,7 @@ export default function QuickCreateDeal({
                 onClick={lookupAddress}
                 disabled={!form.mapsUrl.trim() || resolvingAddress}
               >
-                {resolvingAddress ? 'Looking up…' : 'Find address'}
+                {resolvingAddress ? 'Looking up…' : 'Find Address'}
               </Button>
             </div>
           </Field>
@@ -644,7 +644,7 @@ export default function QuickCreateDeal({
           </div>
         </Field>
 
-        <Field label="Project type" full>
+        <Field label="Project Type" full>
           <ChoiceGroup
             value={form.type}
             onChange={(v) => set('type', v)}
@@ -653,7 +653,7 @@ export default function QuickCreateDeal({
           />
         </Field>
 
-        <Field label="Lead temperature" optional full>
+        <Field label="Lead Temperature" optional full>
           <div data-testid="qc-temp">
             <ChoiceGroup
               value={form.tag}
@@ -664,7 +664,7 @@ export default function QuickCreateDeal({
           </div>
         </Field>
 
-        <Field label="Notes / brief" optional full htmlFor="qc-desc">
+        <Field label="Notes / Brief" optional full htmlFor="qc-desc">
           <TextInput
             id="qc-desc"
             value={form.description}

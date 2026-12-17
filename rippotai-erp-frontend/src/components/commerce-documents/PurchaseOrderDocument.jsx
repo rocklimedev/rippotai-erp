@@ -129,7 +129,7 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
 
     return [
       {
-        title: 'Order details',
+        title: 'Order Details',
         blocks: [
           <Parties
             key="p"
@@ -160,14 +160,14 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
             cols={3}
             items={[
               { label: 'PO no.', value: po.po_number, strong: true },
-              { label: 'PO date', value: fmtDate(po.po_date) },
+              { label: 'PO Date', value: fmtDate(po.po_date) },
               { label: 'Deliver by', value: fmtDate(po.target_delivery_date) },
               {
                 label: 'Against',
                 value:
                   po.source_type && po.source_type !== 'MANUAL' ? humanize(po.source_type) : '',
               },
-              { label: 'Delivery notes', value: po.notes, wide: true },
+              { label: 'Delivery Notes', value: po.notes, wide: true },
             ]}
           />,
         ],
@@ -186,11 +186,11 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
                   { label: 'Subtotal', value: subtotal, always: true },
                   { label: 'Discount', value: -Math.abs(discount) },
                   discount
-                    ? { label: 'Taxable value', value: subtotal - discount, muted: true }
+                    ? { label: 'Taxable Value', value: subtotal - discount, muted: true }
                     : null,
                   { label: `GST @ ${gstPct}%`, value: gst },
                   { label: 'Cartage', value: cartage },
-                  { label: 'Grand total', value: total, grand: true },
+                  { label: 'Grand Total', value: total, grand: true },
                 ])}
               />
             ),
@@ -198,7 +198,7 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
         ],
       },
       {
-        title: 'Terms & conditions',
+        title: 'Terms & Conditions',
         blocks: [
           <Terms key="t" items={[...PO_STANDARD_TERMS, ...termsList(po.terms_and_conditions)]} />,
         ],
@@ -222,7 +222,7 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
       ref={ref}
       className={COMMERCE_CLASS}
       docType="Purchase Order"
-      title={proj.name || 'Purchase order'}
+      title={proj.name || 'Purchase Order'}
       subtitle={po.agency_name}
       coverDetails={[
         { label: 'Vendor', value: po.agency_name, sub: po.contact_person },
@@ -230,14 +230,14 @@ const PurchaseOrderDocument = forwardRef(function PurchaseOrderDocument({ po, pr
         { label: 'Ship to', value: proj.site_location || po.ship_to_address },
         { label: 'PO no.', value: po.po_number },
         {
-          label: 'PO date',
+          label: 'PO Date',
           value: fmtDate(po.po_date),
           sub: po.target_delivery_date
             ? `Deliver by ${fmtDate(po.target_delivery_date, { short: true })}`
             : '',
         },
         {
-          label: 'Order value',
+          label: 'Order Value',
           value: rs(po.total_amount),
           sub: Number(po.gst_percent) ? `Incl. GST @ ${Number(po.gst_percent)}%` : '',
         },

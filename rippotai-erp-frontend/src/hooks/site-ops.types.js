@@ -3,13 +3,13 @@
 // --- Architect visit enums ---
 export const VisitType = {
   MANDATORY: "Mandatory",
-  HOLD_POINT: "Hold Point",
-  AS_REQUIRED: "As Required",
-  MANDATORY_CRITICAL: "Mandatory (Critical)",
+  HOLD_POINT: "Hold point",
+  AS_REQUIRED: "As required",
+  MANDATORY_CRITICAL: "Mandatory (critical)",
 };
 
 export const ArchitectVisitStatus = {
-  NOT_SCHEDULED: "Not Scheduled",
+  NOT_SCHEDULED: "Not scheduled",
   SCHEDULED: "Scheduled",
   COMPLETED: "Completed",
   CANCELLED: "Cancelled",
@@ -17,7 +17,7 @@ export const ArchitectVisitStatus = {
 
 export const SnagStatus = {
   OPEN: "Open",
-  IN_PROGRESS: "In Progress",
+  IN_PROGRESS: "In progress",
   RECTIFIED: "Rectified",
   CLOSED: "Closed",
 };

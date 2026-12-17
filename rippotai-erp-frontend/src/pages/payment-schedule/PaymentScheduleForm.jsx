@@ -340,7 +340,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
         change_note: changeNote || undefined,
       }).unwrap();
 
-      toast.success(`Saved as v${(editingTemplate.current_version || 1) + 1}`);
+      toast.success(`Saved as Rev ${(editingTemplate.current_version || 1) + 1}`);
 
       if (updated?.current_version) {
         setValues((prev) => prev.Overview?.terms_template_id === editingTemplate.id ? ({
@@ -374,7 +374,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
           />
         </Field>
 
-        <Field label="Total contract value" required hint="Excluding GST and variations." htmlFor="ps-cv">
+        <Field label="Total Contract Value" required hint="Excluding GST and variations." htmlFor="ps-cv">
           <Affix pre="₹">
             <TextInput
               id="ps-cv"
@@ -389,7 +389,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
           </Affix>
         </Field>
 
-        <Field label="GST rate" optional hint="Leave blank if not yet applicable." htmlFor="ps-gst">
+        <Field label="GST Rate" optional hint="Leave blank if not yet applicable." htmlFor="ps-gst">
           <Affix post="%">
             <TextInput
               id="ps-gst"
@@ -405,7 +405,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
         </Field>
 
         <Field
-          label="Terms & conditions"
+          label="Terms & Conditions"
           optional
           full
           htmlFor="ps-terms"
@@ -413,8 +413,8 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
             !isTermsLoading && termsTemplates.length === 0
               ? "No terms templates yet — create one with “New template”."
               : overview.terms_template_id && overview.terms_version
-                ? `Locked to version ${overview.terms_version} — later edits to the template won't change this schedule.`
-                : "Attach a terms template. Its current version is stored with the schedule."
+                ? `Locked to revision ${overview.terms_version} — later edits to the template won't change this schedule.`
+                : "Attach a terms template. Its current revision is stored with the schedule."
           }
         >
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -424,13 +424,13 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
                 value={overview.terms_template_id || ""}
                 onChange={(e) => handleTermsTemplateChange(e.target.value)}
                 disabled={isTermsLoading}
-                placeholder={isTermsLoading ? "Loading terms templates…" : "Select terms template"}
+                placeholder={isTermsLoading ? "Loading Terms templates…" : "Select Terms Template"}
               >
                 {termsTemplates.map((template) => (
                   <option key={template.id} value={template.id}>
                     {template.name}
                     {template.is_default ? " (default)" : ""}
-                    {` — v${template.current_version}`}
+                    {` — Rev ${template.current_version}`}
                   </option>
                 ))}
               </SelectInput>
@@ -441,7 +441,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
               </Button>
             )}
             <Button variant="ghost" icon={Plus} onClick={() => setCreateOpen(true)}>
-              New template
+              New Template
             </Button>
           </div>
         </Field>
@@ -542,7 +542,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
       <div style={{ display: "grid", gap: 14 }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <Button variant="secondary" size="sm" icon={Plus} onClick={addMilestone}>
-            Add milestone
+            Add Milestone
           </Button>
           <Button
             variant="ghost"
@@ -552,11 +552,11 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
             disabled={milestones.length > 0}
             title={
               milestones.length > 0
-                ? "Clear existing milestones first to load the template"
-                : "Load the standard 7-phase milestone template"
+                ? "Clear Existing Milestones First to Load the Template"
+                : "Load the Standard 7-Phase Milestone Template"
             }
           >
-            Load standard 7 phases
+            Load Standard 7 Phases
           </Button>
           <span style={{ marginLeft: "auto" }} className={`inos-pill ${percentageIsValid ? "inos-pill--ok" : "inos-pill--warn"}`}>
             <span className="inos-pill__dot" aria-hidden />
@@ -578,7 +578,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
           <div className="cf-block">
             <EmptyState
               icon={Wand2}
-              title="No milestones yet"
+              title="No Milestones Yet"
               text="Start from the standard 7-phase template (booking to handover), or add milestones one at a time."
               action={
                 <Button variant="soft" icon={Wand2} onClick={loadStandardMilestones}>
@@ -646,28 +646,28 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
                             : amount || ""
                         }
                         onChange={(e) => updateMilestone(index, "amount", e.target.value)}
-                        placeholder={contractValue > 0 ? "0.00" : "Set contract value"}
+                        placeholder={contractValue > 0 ? "0.00" : "Set Contract Value"}
                         disabled={contractValue <= 0}
                         style={{ textAlign: "right" }}
                       />
                     </Affix>
                   </Field>
                   <div className="cf-ms-actions">
-                    <IconAction icon={ArrowUp} label="Move up" disabled={index === 0} onClick={() => moveMilestone(index, "up")} />
+                    <IconAction icon={ArrowUp} label="Move Up" disabled={index === 0} onClick={() => moveMilestone(index, "up")} />
                     <IconAction
                       icon={ArrowDown}
-                      label="Move down"
+                      label="Move Down"
                       disabled={index === milestones.length - 1}
                       onClick={() => moveMilestone(index, "down")}
                     />
-                    <RemoveRow label="Remove milestone" onClick={() => removeMilestone(index)} />
+                    <RemoveRow label="Remove Milestone" onClick={() => removeMilestone(index)} />
                   </div>
                 </div>
                 <Grid cols={2}>
-                  <Field label="Due date" optional>
+                  <Field label="Due Date" optional>
                     <TextInput type="date" value={milestone.due_date || ""} onChange={(e) => updateMilestone(index, "due_date", e.target.value)} />
                   </Field>
-                  <Field label="What it covers" optional>
+                  <Field label="What It Covers" optional>
                     <TextArea
                       rows={2}
                       value={milestone.description}
@@ -675,7 +675,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
                       placeholder="e.g. Design sign-off, site mobilisation"
                     />
                   </Field>
-                  <Field label="Release trigger" optional>
+                  <Field label="Release Trigger" optional>
                     <TextArea
                       rows={2}
                       value={milestone.release_trigger}
@@ -691,7 +691,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
         {milestones.length > 0 && (
           <div>
             <Button variant="ghost" size="sm" icon={Plus} onClick={addMilestone} className="cf-add-row">
-              Add milestone
+              Add Milestone
             </Button>
           </div>
         )}
@@ -723,7 +723,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
     }
 
     if (overview.terms_template_id && !overview.terms_version) {
-      return toast.error("Unable to determine the selected terms version.");
+      return toast.error("Unable to determine the selected terms revision.");
     }
 
     const incomplete = milestones.filter(
@@ -818,7 +818,7 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
   if (isEdit && isLoadingExisting) {
     return (
       <Page width="form">
-        <LoadingBlock label="Loading payment schedule…" />
+        <LoadingBlock label="Loading Payment schedule…" />
       </Page>
     );
   }
@@ -830,15 +830,15 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
   return (
     <>
       <PaymentSectionForm
-        title={isEdit ? "Edit payment schedule" : "New payment schedule"}
+        title={isEdit ? "Edit Payment Schedule" : "New Payment Schedule"}
         subtitle={<>Set the contract value and GST, then split payments into milestones that add up to 100%.<PrefillNotice prefill={prefill} /></>}
         crumbs={[
           { label: "Ledger", to: "/ledger" },
-          { label: "Payment schedules", to: "/ledger/payment-schedule/all" },
+          { label: "Payment Schedules", to: "/ledger/payment-schedule/all" },
           { label: isEdit ? "Edit" : "New" },
         ]}
         onCancel={() => navigate(-1)}
-        submitLabel={isEdit ? "Update schedule" : "Save schedule"}
+        submitLabel={isEdit ? "Update Schedule" : "Save Schedule"}
         sections={PAYMENT_SCHEDULE_SECTIONS.map((section) => ({
           ...section,
           label: section.type === "overview" ? "Contract & terms" : section.type === "milestones" ? "Payment milestones" : section.title,
@@ -854,16 +854,16 @@ export function PaymentScheduleForm({ scheduleId: scheduleIdProp }) {
             <TotalsCard
               title="Summary"
               rows={[
-                { label: "Contract value", value: inr(contractValue) },
+                { label: "Contract Value", value: inr(contractValue) },
                 { label: `GST${gstRate ? ` (${gstRate}%)` : ""}`, value: inr(gstAmount) },
                 { label: "Milestones", value: milestones.length },
-                { label: "Shares allocated", value: `${totalPercentage}%` },
+                { label: "Shares Allocated", value: `${totalPercentage}%` },
               ]}
-              totalLabel="Total payable"
+              totalLabel="Total Payable"
               total={inr(totalPayable)}
             />
             {milestones.length > 0 && Math.abs(totalPercentage - 100) > 0.01 && (
-              <Callout tone="warn" title="Shares must add up to 100%">
+              <Callout tone="warn" title="Shares Must Add Up to 100%">
                 {totalPercentage < 100
                   ? `${round2(100 - totalPercentage)}% still to allocate.`
                   : `Over by ${round2(totalPercentage - 100)}%.`}
@@ -935,10 +935,10 @@ function CreateTermsTemplateDialog({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>New terms template</DialogTitle>
+          <DialogTitle>New Terms Template</DialogTitle>
           <DialogDescription>
-            This becomes v1. You can edit the wording later — each edit creates
-            a new version rather than overwriting this one.
+            This becomes rev 1. You can edit the wording later — each edit creates
+            a new revision rather than overwriting this one.
           </DialogDescription>
         </DialogHeader>
 
@@ -946,11 +946,11 @@ function CreateTermsTemplateDialog({
           {/* Name */}
           <div>
             <label className="inos-label">
-              Template name
+              Template Name
             </label>
             <input
               className="inos-input" style={{ marginTop: 6 }}
-              placeholder="e.g. Standard Payment Schedule Terms"
+              placeholder="e.g. Standard payment schedule terms"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             />
@@ -980,7 +980,7 @@ function CreateTermsTemplateDialog({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="inos-label">
-                Terms content
+                Terms Content
               </label>
               <button
                 type="button"
@@ -1045,7 +1045,7 @@ Any variation in scope shall be treated as extra work.`}
                 <Loader2 size={14} className="animate-spin" /> Creating…
               </span>
             ) : (
-              "Create template"
+              "Create Template"
             )}
           </button>
         </DialogFooter>
@@ -1078,8 +1078,8 @@ function EditTermsTemplateDialog({
         <DialogHeader>
           <DialogTitle>Edit "{template.name}"</DialogTitle>
           <DialogDescription>
-            Saving creates v{(template.current_version || 1) + 1}. Documents
-            that already snapshotted an earlier version are unaffected.
+            Saving Creates Rev {(template.current_version || 1) + 1}. Documents
+            that already snapshotted an earlier revision are unaffected.
           </DialogDescription>
         </DialogHeader>
 
@@ -1112,7 +1112,7 @@ function EditTermsTemplateDialog({
 
           <div>
             <label className="inos-label">
-              Change note (optional)
+              Change Note (Optional)
             </label>
             <input
               className="inos-input" style={{ marginTop: 6 }}
@@ -1121,7 +1121,7 @@ function EditTermsTemplateDialog({
               onChange={(e) => setChangeNote(e.target.value)}
             />
             <p className="inos-hint" style={{ display: "block", marginTop: 4 }}>
-              Describe what changed for version history
+              Describe what changed for revision history
             </p>
           </div>
         </div>
@@ -1145,7 +1145,7 @@ function EditTermsTemplateDialog({
                 <Loader2 size={14} className="animate-spin" /> Saving…
               </span>
             ) : (
-              "Save as new version"
+              "Save as New Revision"
             )}
           </button>
         </DialogFooter>

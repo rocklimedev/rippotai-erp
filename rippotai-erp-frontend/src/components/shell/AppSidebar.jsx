@@ -1,12 +1,12 @@
 import { createElement, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, ChevronDown, ChevronsLeft } from 'lucide-react';
+import { ChevronDown, ChevronsLeft } from 'lucide-react';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { APP_META } from '@/config/appNav';
 import { useAuth } from '@/context/AuthContext';
 import { activeItem, sidebarItems } from './nav-items';
-import { useRecent } from './recent';
+import Shortcuts from './Shortcuts';
 import { navIcon } from './sidebar-icons';
 
 function SidebarTooltip({ label, enabled, children }) {
@@ -18,34 +18,6 @@ function SidebarTooltip({ label, enabled, children }) {
         {label}
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-function Shortcuts({ collapsed }) {
-  const { project } = useRecent();
-  const location = useLocation();
-  const projectLabel = project ? `Current project: ${project.label}` : 'Current project';
-  return (
-    <div className="inos-side__foot" data-testid="sidebar-shortcuts">
-      {!collapsed && <div className="inos-side__section">Shortcuts</div>}
-      <SidebarTooltip label={projectLabel} enabled={collapsed}>
-        <Link
-          to={project?.to || '/projects'}
-          className={`inos-side__shortcut ${project && location.pathname === project.to ? 'is-active' : ''}`}
-          aria-label={collapsed ? projectLabel : undefined}
-          title={collapsed ? undefined : projectLabel}
-          data-testid="shortcut-current-project"
-        >
-          <ArrowUpRight size={15} aria-hidden />
-          {!collapsed && (
-            <span className="inos-side__shortcut-text">
-              <span>Current project</span>
-              {project && <small>{project.label}</small>}
-            </span>
-          )}
-        </Link>
-      </SidebarTooltip>
-    </div>
   );
 }
 
@@ -122,8 +94,8 @@ export default function AppSidebar({ app, collapsed, onToggle, mobileOpen, onClo
               type="button"
               className="inos-side__collapse"
               onClick={onToggle}
-              aria-label="Hide menu"
-              title="Hide menu"
+              aria-label="Hide Menu"
+              title="Hide Menu"
             >
               <ChevronsLeft size={16} />
             </button>
@@ -185,7 +157,9 @@ export default function AppSidebar({ app, collapsed, onToggle, mobileOpen, onClo
             })}
           </ul>
         </nav>
-        <Shortcuts collapsed={collapsed} />
+        {user?.id && (
+          <Shortcuts key={user.id} user={user} collapsed={collapsed} onNavigate={onCloseMobile} />
+        )}
       </aside>
     </TooltipProvider>
   );

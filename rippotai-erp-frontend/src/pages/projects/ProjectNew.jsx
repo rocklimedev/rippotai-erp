@@ -253,7 +253,7 @@ export default function ProjectNew() {
       <Page width="form">
         <PageHeader
           crumbs={[{ label: 'Projects', to: '/projects' }, { label: 'Edit' }]}
-          title="Edit project"
+          title="Edit Project"
         />
         <Skeleton height={220} />
         <Skeleton height={160} />
@@ -274,9 +274,9 @@ export default function ProjectNew() {
                 { label: project?.name || 'Project', to: backTarget },
                 { label: 'Edit' },
               ]
-            : [{ label: 'Projects', to: '/projects' }, { label: 'New project' }]
+            : [{ label: 'Projects', to: '/projects' }, { label: 'New Project' }]
         }
-        title={isEdit ? 'Edit project' : 'New project'}
+        title={isEdit ? 'Edit Project' : 'New Project'}
         subtitle={
           isEdit
             ? 'Update the basics — phases, documents and team stay as they are.'
@@ -292,7 +292,7 @@ export default function ProjectNew() {
           description="What the project is called and where the site is."
         >
           <Field
-            label="Project name"
+            label="Project Name"
             required
             full
             htmlFor="pj-name"
@@ -311,7 +311,7 @@ export default function ProjectNew() {
             />
           </Field>
 
-          <Field label="Site location" required htmlFor="pj-site" error={errors.site_location}>
+          <Field label="Site Location" required htmlFor="pj-site" error={errors.site_location}>
             <TextInput
               id="pj-site"
               value={form.site_location}
@@ -323,19 +323,19 @@ export default function ProjectNew() {
             />
           </Field>
 
-          <Field label="Google Maps link" optional htmlFor="pj-maps-link">
+          <Field label="Google Maps Link" optional htmlFor="pj-maps-link">
             <TextInput
               id="pj-maps-link"
               type="url"
               maxLength={4096}
               value={form.google_maps_url}
               onChange={(e) => set('google_maps_url', e.target.value)}
-              placeholder="Paste a Google Maps place or pin link"
+              placeholder="Paste a Google Maps Place or Pin Link"
             />
           </Field>
 
           <Field
-            label="Project type"
+            label="Project Type"
             htmlFor="pj-type"
             hint={
               types.length ? undefined : typesLoading ? 'Loading types…' : 'No types yet — add one.'
@@ -362,8 +362,8 @@ export default function ProjectNew() {
                 variant="secondary"
                 icon={Plus}
                 onClick={() => setShowAddType((v) => !v)}
-                title="Add new project type"
-                aria-label="Add new project type"
+                title="Add New Project Type"
+                aria-label="Add New Project Type"
                 data-testid="add-project-type-btn"
               />
             </div>
@@ -373,7 +373,7 @@ export default function ProjectNew() {
             <div className="pj-inline-panel" data-testid="add-type-modal">
               <div className="pj-inline-panel__head">
                 <span className="pj-inline-panel__title">
-                  <Tag size={15} aria-hidden /> New project type
+                  <Tag size={15} aria-hidden /> New Project Type
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => setShowAddType(false)}>
                   Cancel
@@ -385,7 +385,7 @@ export default function ProjectNew() {
                   value={newTypeName}
                   onChange={(e) => setNewTypeName(e.target.value)}
                   placeholder="e.g. Boutique retail"
-                  aria-label="New project type name"
+                  aria-label="New Project Type Name"
                   data-testid="new-type-name"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -400,7 +400,7 @@ export default function ProjectNew() {
                   loading={creatingType}
                   data-testid="new-type-save"
                 >
-                  Add type
+                  Add Type
                 </Button>
               </div>
               <span className="inos-hint">Becomes available for every future project.</span>
@@ -452,10 +452,10 @@ export default function ProjectNew() {
                 variant="secondary"
                 icon={UserPlus}
                 onClick={() => setShowAddClient((v) => !v)}
-                title="Add new client"
+                title="Add New Client"
                 data-testid="add-client-btn"
               >
-                New client
+                New Client
               </Button>
             </div>
           </Field>
@@ -464,14 +464,14 @@ export default function ProjectNew() {
             <div className="pj-inline-panel" data-testid="add-client-modal">
               <div className="pj-inline-panel__head">
                 <span className="pj-inline-panel__title">
-                  <UserPlus size={15} aria-hidden /> New client
+                  <UserPlus size={15} aria-hidden /> New Client
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => setShowAddClient(false)}>
                   Cancel
                 </Button>
               </div>
               <div className="inos-form-grid">
-                <Field label="Client name" required full>
+                <Field label="Client Name" required full>
                   <TextInput
                     autoFocus
                     value={newClientName}
@@ -510,7 +510,7 @@ export default function ProjectNew() {
                   loading={creatingClient}
                   data-testid="new-client-save"
                 >
-                  Add client
+                  Add Client
                 </Button>
               </div>
             </div>
@@ -535,7 +535,7 @@ export default function ProjectNew() {
           </Field>
 
           <Field
-            label="Expected completion"
+            label="Expected Completion"
             optional
             htmlFor="pj-ecd"
             hint="Used for the ECD on the projects list."
@@ -582,7 +582,7 @@ export default function ProjectNew() {
               loading={busy}
               data-testid="btn-create-project-confirm"
             >
-              {isEdit ? 'Save changes' : 'Create project'}
+              {isEdit ? 'Save Changes' : 'Create Project'}
             </Button>
           </div>
         </div>

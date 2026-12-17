@@ -77,7 +77,7 @@ function MoneyView({ money, onOpen }) {
     <>
       <Stats>
         <StatTile
-          label="Contract value"
+          label="Contract Value"
           value={inr(t.contract)}
           meta={`${money.projects.length} live projects`}
           icon={<IndianRupee />}
@@ -90,27 +90,27 @@ function MoneyView({ money, onOpen }) {
           tone="ok"
         />
         <StatTile
-          label="Billed, not collected"
+          label="Billed, Not Collected"
           value={inr(t.outstanding)}
           meta="Milestones due but unpaid"
           icon={<AlertTriangle />}
           tone={t.outstanding ? 'bad' : undefined}
         />
         <StatTile
-          label="Committed spend"
+          label="Committed Spend"
           value={inr(t.committed)}
           meta="Approved POs + work orders"
           icon={<ClipboardCheck />}
           tone="warn"
         />
         <StatTile
-          label="Contract − committed"
+          label="Contract − Committed"
           value={inr(t.margin)}
           meta="Headroom before more spend"
           icon={<ShieldCheck />}
         />
         <StatTile
-          label="Open pipeline"
+          label="Open Pipeline"
           value={inr(t.pipelineOpen)}
           meta={`${t.pipelineOpenCount} deals · won ${inr(t.pipelineWon)}`}
           icon={<ArrowUpRight />}
@@ -125,7 +125,7 @@ function MoneyView({ money, onOpen }) {
               <th className="num">Contract</th>
               <th className="num">Committed</th>
               <th className="num">Collected</th>
-              <th className="num">Billed, unpaid</th>
+              <th className="num">Billed, Unpaid</th>
               <th>Headroom</th>
             </tr>
           </thead>
@@ -142,7 +142,7 @@ function MoneyView({ money, onOpen }) {
                   </td>
                   <td className="num tabular">{inr(p.contract)}</td>
                   <td className="num tabular">
-                    {p.committed ? inr(p.committed) : <span className="ap-muted">None yet</span>}
+                    {p.committed ? inr(p.committed) : <span className="ap-muted">None Yet</span>}
                   </td>
                   <td className="num tabular">{inr(p.collected)}</td>
                   <td className="num tabular">
@@ -156,11 +156,11 @@ function MoneyView({ money, onOpen }) {
                           tone={spent > 85 ? 'bad' : spent > 65 ? 'warn' : 'ok'}
                         />
                         <span className="tabular">
-                          {p.committed ? `${p.marginPct}% left` : 'Nothing committed'}
+                          {p.committed ? `${p.marginPct}% left` : 'Nothing Committed'}
                         </span>
                       </>
                     ) : (
-                      <span className="ap-muted">No contract value</span>
+                      <span className="ap-muted">No Contract Value</span>
                     )}
                   </td>
                 </tr>
@@ -185,7 +185,7 @@ function AccessView({ access, onOpen }) {
     <>
       <Stats>
         <StatTile
-          label="People with access"
+          label="People with Access"
           value={s.active}
           meta={`${s.users} accounts in total`}
           icon={<Users />}
@@ -198,21 +198,21 @@ function AccessView({ access, onOpen }) {
           tone={s.admins > 2 ? 'warn' : undefined}
         />
         <StatTile
-          label="Logins this week"
+          label="Logins This Week"
           value={s.loginsWeek}
           meta={`${s.peopleWeek} people · ${s.loginsToday} today`}
           icon={<History />}
           tone="info"
         />
         <StatTile
-          label="Dormant / never logged in"
+          label="Dormant / Never Logged in"
           value={s.dormant + s.neverLoggedIn}
           meta="Active accounts unused 30+ days"
           icon={<AlertTriangle />}
           tone={s.dormant + s.neverLoggedIn ? 'warn' : undefined}
         />
         <StatTile
-          label="Live client links"
+          label="Live Client Links"
           value={s.clientLinks}
           meta="Shared outside the firm"
           icon={<Link2 />}
@@ -227,7 +227,7 @@ function AccessView({ access, onOpen }) {
               <tr>
                 <th>Person</th>
                 <th>Role</th>
-                <th>Last login</th>
+                <th>Last Login</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -270,7 +270,7 @@ function AccessView({ access, onOpen }) {
           {access.clientLinks.length === 0 ? (
             <EmptyState
               icon={Link2}
-              title="No live client links"
+              title="No Live Client Links"
               text="Nothing from INOS is currently open to people outside the firm."
             />
           ) : (
@@ -328,12 +328,12 @@ function AuditView({ access }) {
           Sensitive actions — approvals, rejections, status and access changes
         </p>
         {access.sensitive.length === 0 ? (
-          <EmptyState icon={History} title="No sensitive actions yet" />
+          <EmptyState icon={History} title="No Sensitive Actions Yet" />
         ) : (
           <table className="ap-table">
             <thead>
               <tr>
-                <th>What happened</th>
+                <th>What Happened</th>
                 <th>By</th>
                 <th>When</th>
               </tr>
@@ -363,14 +363,14 @@ function AuditView({ access }) {
         {access.overrides.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title="No overrides"
+            title="No Overrides"
             text="Every phase gate so far was cleared with its full evidence."
           />
         ) : (
           <table className="ap-table">
             <thead>
               <tr>
-                <th>Project · gate</th>
+                <th>Project · Gate</th>
                 <th>Cleared by</th>
                 <th>When</th>
               </tr>
@@ -398,9 +398,9 @@ function AuditView({ access }) {
 }
 
 const PRIVATE_TABS = [
-  { value: 'money', label: 'Money & margins', icon: IndianRupee },
-  { value: 'access', label: 'Access & sharing', icon: KeyRound },
-  { value: 'audit', label: 'Audit trail', icon: History },
+  { value: 'money', label: 'Money & Margins', icon: IndianRupee },
+  { value: 'access', label: 'Access & Sharing', icon: KeyRound },
+  { value: 'audit', label: 'Audit Trail', icon: History },
 ];
 
 export default function AuthorityPanel({ onOpen }) {
@@ -429,7 +429,7 @@ export default function AuthorityPanel({ onOpen }) {
       <Card>
         <EmptyState
           icon={forbidden ? Lock : AlertTriangle}
-          title={forbidden ? 'Super authority only' : "Couldn't load the authority dashboard"}
+          title={forbidden ? 'Super Authority Only' : "Couldn't Load the Authority Dashboard"}
           text={
             forbidden
               ? 'This view is limited to the ADMIN and SUPERADMIN roles.'
@@ -450,7 +450,7 @@ export default function AuthorityPanel({ onOpen }) {
     return (
       <Card>
         <div className="ap-loading">
-          <RefreshCw className="ap-spin" /> Gathering approvals, money and access…
+          <RefreshCw className="ap-spin" /> Gathering Approvals, Money and access…
         </div>
       </Card>
     );
@@ -473,7 +473,7 @@ export default function AuthorityPanel({ onOpen }) {
             <h3>
               {summary.approvalCount
                 ? `${summary.approvalCount} approvals need you`
-                : "You're all caught up"}
+                : "You're All Caught Up"}
             </h3>
             <p className="ap-hero__sub">
               Visible only to ADMIN and SUPERADMIN · updated {ago(data.generatedAt, true)}
@@ -509,7 +509,7 @@ export default function AuthorityPanel({ onOpen }) {
       <Card
         title={
           <span className="ap-private-title">
-            <Lock aria-hidden /> Only you can see this
+            <Lock aria-hidden /> Only You Can See This
           </span>
         }
         subtitle="Margins, who has access and what was approved or changed — hidden from every other role."

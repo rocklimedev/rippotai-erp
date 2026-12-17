@@ -92,7 +92,7 @@ export default function QuotationView() {
         <Card>
           <EmptyState
             icon={FileText}
-            title="Quotation not found"
+            title="Quotation Not Found"
             action={<Button onClick={() => nav(LIST)}>All quotations</Button>}
           />
         </Card>
@@ -172,7 +172,7 @@ export default function QuotationView() {
         actions={
           <>
             {canDelete && !order && (
-              <DestructiveActionMenu label="Delete quotation" onSelect={del} disabled={deleting} />
+              <DestructiveActionMenu label="Delete Quotation" onSelect={del} disabled={deleting} />
             )}
             {canUpdate && (
               <Button
@@ -250,7 +250,7 @@ export default function QuotationView() {
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span className="inos-label" style={{ margin: 0 }}>
-              Version
+              Revision
             </span>
             {versions.map((v) => (
               <button
@@ -270,7 +270,7 @@ export default function QuotationView() {
                   color: (shownVersion || q.version) === v ? '#fff' : 'inherit',
                 }}
               >
-                v{v}
+                Rev {v}
                 {v === q.version ? ' · current' : ''}
               </button>
             ))}
@@ -328,7 +328,7 @@ export default function QuotationView() {
         id={id}
         extraItems={(q.history || []).map((h) => ({
           key: `qv:${h.version}`,
-          version: `v${h.version}`,
+          version: `Rev ${h.version}`,
           label: 'Saved',
           at: h.created_at || h.createdAt,
           href: `${LIST}/${id}?version=${h.version}`,

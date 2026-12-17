@@ -11,8 +11,8 @@ import './procurement-panel.css';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const VIEWS = [
-  { value: 'vendor', label: 'Vendor view', icon: Store },
-  { value: 'project', label: 'Project view', icon: Building2 },
+  { value: 'vendor', label: 'Vendor View', icon: Store },
+  { value: 'project', label: 'Project View', icon: Building2 },
 ];
 const TONE = { DRAFT: 'mute', SUBMITTED: 'warn', APPROVED: 'ok', ORDERED: 'brand' };
 const pretty = (s) =>
@@ -41,7 +41,7 @@ function QuoteLink({ q, onOpen }) {
       className="pp-link"
       onClick={() => onOpen(`/procurement/quotations/${q.id}`)}
     >
-      {q.quotation_number} · v{q.version || 1} <ArrowUpRight aria-hidden />
+      {q.quotation_number} · Rev {q.version || 1} <ArrowUpRight aria-hidden />
     </button>
   );
 }
@@ -96,7 +96,7 @@ export default function ProcurementPanel({ onOpen }) {
           value={q}
           onChange={setQ}
           placeholder={
-            view === 'vendor' ? 'Search vendors or projects' : 'Search projects or vendors'
+            view === 'vendor' ? 'Search Vendors or Projects' : 'Search Projects or Vendors'
           }
         />
       </div>
@@ -105,8 +105,8 @@ export default function ProcurementPanel({ onOpen }) {
       {!isLoading && !isError && !shown.length && (
         <EmptyState
           icon={Package}
-          title="No quotations yet"
-          text="Finalise a vendor in a Vendor Comparison Sheet and create its quotation."
+          title="No Quotations Yet"
+          text="Finalise a vendor in a vendor comparison sheet and create its quotation."
         />
       )}
 
@@ -167,8 +167,8 @@ export default function ProcurementPanel({ onOpen }) {
             <table className="pp-table">
               <thead>
                 <tr>
-                  <th>Finalised vendor</th>
-                  <th>Latest quotation</th>
+                  <th>Finalised Vendor</th>
+                  <th>Latest Quotation</th>
                   <th>Status</th>
                   <th className="is-num">Amount</th>
                 </tr>

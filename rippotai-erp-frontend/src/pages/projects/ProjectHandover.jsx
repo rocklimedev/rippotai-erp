@@ -76,7 +76,7 @@ export default function ProjectHandover() {
   const header = (
     <PageHeader
       crumbs={crumbs}
-      title="Handover package"
+      title="Handover Package"
       subtitle="Compile the final drawings, approvals and certificates into one package for client delivery."
       actions={
         status && (
@@ -88,7 +88,7 @@ export default function ProjectHandover() {
               disabled={busy || !status.ready}
               data-testid="btn-prepare-package"
             >
-              Prepare package
+              Prepare Package
             </Button>
             <Button
               variant="primary"
@@ -97,7 +97,7 @@ export default function ProjectHandover() {
               disabled={busy || !(pkgResult || status.package)}
               data-testid="btn-deliver-client"
             >
-              Deliver to client
+              Deliver to Client
             </Button>
           </>
         )
@@ -113,7 +113,7 @@ export default function ProjectHandover() {
           <Card>
             <EmptyState
               icon={PackageOpen}
-              title="Handover status isn't available"
+              title="Handover Status isn't Available"
               text="The handover checklist could not be loaded for this project. It may not be set up on this server yet."
               action={
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -121,7 +121,7 @@ export default function ProjectHandover() {
                     Retry
                   </Button>
                   <Button variant="primary" onClick={() => nav(`/projects/${id}`)}>
-                    Back to project
+                    Back to Project
                   </Button>
                 </div>
               }
@@ -147,7 +147,7 @@ export default function ProjectHandover() {
         subtitle={`${status.available} of ${status.required} required items available`}
         actions={
           status.ready ? (
-            <Pill tone="ok">Ready to package</Pill>
+            <Pill tone="ok">Ready to Package</Pill>
           ) : (
             <Pill tone="warn">{status.percent}% ready</Pill>
           )
@@ -221,7 +221,7 @@ export default function ProjectHandover() {
 
       {clientUrl && (
         <Card
-          title="Client link"
+          title="Client Link"
           subtitle="Share this link with the client to accept the handover."
         >
           <div style={{ display: 'grid', gap: 12 }}>
@@ -236,7 +236,7 @@ export default function ProjectHandover() {
                 className="inos-btn inos-btn--soft inos-btn--sm"
               >
                 <ExternalLink aria-hidden />
-                <span>Open as client</span>
+                <span>Open as Client</span>
               </a>
             </div>
           </div>

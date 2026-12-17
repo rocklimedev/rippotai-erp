@@ -10,7 +10,7 @@ import { canUseDocumentRoute } from '@/lib/permissions';
 import '@/components/doc-list/doc-list.css';
 
 export function submissionLabel(status) {
-  return status === 'resubmit' ? 'Send for approval again' : prettyStatus(status);
+  return status === 'resubmit' ? 'Send for Approval Again' : prettyStatus(status);
 }
 
 const tone = {
@@ -40,19 +40,19 @@ export default function MySubmissions() {
       <Card flush className="dl-card">
         <div className="dl-filters">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search submissions" />
-            <select className="inos-select dl-project" value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Submission status">
+            <SearchInput value={search} onChange={setSearch} placeholder="Search Submissions" />
+            <select className="inos-select dl-project" value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Submission Status">
               <option value="">All statuses</option>
               {statuses.map((key) => <option key={key} value={key}>{submissionLabel(key)}</option>)}
             </select>
           </Toolbar>
         </div>
         {isError ? (
-          <EmptyState title="Could not load submissions" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState title="Could Not Load Submissions" action={<Button onClick={refetch}>Retry</Button>} />
         ) : isLoading ? (
           <p className="dl-loading" role="status">Loading submissions…</p>
         ) : !shown.length ? (
-          <EmptyState icon={ClipboardList} title={rows.length ? 'No matching submissions' : 'No documents submitted for approval yet'} />
+          <EmptyState icon={ClipboardList} title={rows.length ? 'No Matching Submissions' : 'No Documents Submitted for Approval Yet'} />
         ) : (
           <div className="inos-table-wrap inos-table-wrap--stacked">
             <table className="inos-table dl-table inos-table--stacked" aria-busy={isFetching || undefined}>

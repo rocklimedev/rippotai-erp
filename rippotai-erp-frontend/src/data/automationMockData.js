@@ -199,14 +199,14 @@ export const automationRuns = [
       priority: "HIGH",
     },
     conditions: [
-      { label: "RFI status equals OPEN", passed: true },
-      { label: "RFI age greater than 24 hours", passed: true },
-      { label: "Project status not equals COMPLETED", passed: true },
+      { label: "RFI Status Equals OPEN", passed: true },
+      { label: "RFI Age Greater Than 24 Hours", passed: true },
+      { label: "Project Status Not Equals COMPLETED", passed: true },
     ],
     actions: [
-      { label: "Notification sent to Project Manager", status: "SUCCESS" },
-      { label: "Escalation created", status: "SUCCESS" },
-      { label: "Cliq alert sent", status: "SUCCESS" },
+      { label: "Notification Sent to Project Manager", status: "SUCCESS" },
+      { label: "Escalation Created", status: "SUCCESS" },
+      { label: "Cliq Alert Sent", status: "SUCCESS" },
     ],
   },
   {
@@ -229,11 +229,11 @@ export const automationRuns = [
     },
     conditions: [
       { label: "Task status equals IN_PROGRESS", passed: true },
-      { label: "Current date greater than due date", passed: true },
+      { label: "Current Date Greater Than Due Date", passed: true },
     ],
     actions: [
-      { label: "Notification sent to assignee", status: "SUCCESS" },
-      { label: "Notification sent to Project Manager", status: "SUCCESS" },
+      { label: "Notification Sent to Assignee", status: "SUCCESS" },
+      { label: "Notification Sent to Project Manager", status: "SUCCESS" },
     ],
   },
   {
@@ -256,11 +256,11 @@ export const automationRuns = [
     },
     conditions: [
       { label: "Brief status equals SIGNED_OFF", passed: true },
-      { label: "Brief version is latest", passed: true },
+      { label: "Brief Revision is Latest", passed: true },
     ],
     actions: [
-      { label: "Design task created", status: "SUCCESS" },
-      { label: "Designer notified", status: "SUCCESS" },
+      { label: "Design Task Created", status: "SUCCESS" },
+      { label: "Designer Notified", status: "SUCCESS" },
     ],
   },
   {
@@ -282,12 +282,12 @@ export const automationRuns = [
       total: 4850000,
     },
     conditions: [
-      { label: "Estimate status equals APPROVED", passed: true },
-      { label: "Project is active", passed: true },
+      { label: "Estimate Status Equals APPROVED", passed: true },
+      { label: "Project is Active", passed: true },
     ],
     actions: [
-      { label: "Procurement task creation", status: "FAILED" },
-      { label: "Procurement notification", status: "SKIPPED" },
+      { label: "Procurement Task Creation", status: "FAILED" },
+      { label: "Procurement Notification", status: "SKIPPED" },
     ],
     error:
       "Unable to create procurement task: downstream service returned 500.",
@@ -311,12 +311,12 @@ export const automationRuns = [
       ageHours: 52,
     },
     conditions: [
-      { label: "Approval status equals PENDING", passed: true },
-      { label: "Approval age greater than 48 hours", passed: true },
+      { label: "Approval Status Equals PENDING", passed: true },
+      { label: "Approval Age Greater Than 48 Hours", passed: true },
     ],
     actions: [
-      { label: "Approver notified", status: "SUCCESS" },
-      { label: "PM escalation created", status: "SUCCESS" },
+      { label: "Approver Notified", status: "SUCCESS" },
+      { label: "PM Escalation Created", status: "SUCCESS" },
     ],
   },
 ];
@@ -382,7 +382,7 @@ export const escalations = [
   {
     id: "ESC-001",
     type: "RFI",
-    title: "RFI-0042 response overdue",
+    title: "RFI-0042 Response Overdue",
     project: "Villa 24",
     priority: "CRITICAL",
     currentLevel: 2,
@@ -393,7 +393,7 @@ export const escalations = [
   {
     id: "ESC-002",
     type: "TASK",
-    title: "Electrical execution task overdue",
+    title: "Electrical Execution Task Overdue",
     project: "Office 07",
     priority: "HIGH",
     currentLevel: 1,
@@ -404,7 +404,7 @@ export const escalations = [
   {
     id: "ESC-003",
     type: "APPROVAL",
-    title: "Drawing approval pending",
+    title: "Drawing Approval Pending",
     project: "Apartment 12",
     priority: "HIGH",
     currentLevel: 2,
@@ -415,7 +415,7 @@ export const escalations = [
   {
     id: "ESC-004",
     type: "DELIVERY",
-    title: "Marble delivery delayed",
+    title: "Marble Delivery Delayed",
     project: "Villa 31",
     priority: "MEDIUM",
     currentLevel: 1,
@@ -509,7 +509,7 @@ export const auditLogs = [
     user: "Dhruv",
     action: "UPDATED_RULE",
     target: "TASK_OVERDUE",
-    description: "Added Project Manager notification.",
+    description: "Added project manager notification.",
     timestamp: "13 Sep 2026, 17:31",
   },
   {

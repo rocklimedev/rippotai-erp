@@ -128,9 +128,9 @@ export default function EstimateSignature() {
         { label: 'Home', to: '/dashboard' },
         { label: 'Settings', to: '/settings' },
         { label: 'My Approvals', to: '/approvals' },
-        { label: 'Estimate signature' },
+        { label: 'Estimate Signature' },
       ]}
-      title="Estimate signature"
+      title="Estimate Signature"
       subtitle="The signature and name printed on every estimate you approve."
     />
   );
@@ -141,7 +141,7 @@ export default function EstimateSignature() {
         {header}
         <Card>
           <EmptyState
-            title="Admins only"
+            title="Admins Only"
             text="The estimate approval signature can only be managed by administrators."
             action={
               <Button variant="soft" onClick={() => nav('/approvals')}>
@@ -163,7 +163,7 @@ export default function EstimateSignature() {
           {loadFailed ? (
             <EmptyState
               icon={PenLine}
-              title="Couldn't load your account"
+              title="Couldn't Load Your Account"
               text="We need your profile to show the current signature. Refresh to try again."
               action={
                 <Button variant="soft" icon={RefreshCw} onClick={() => window.location.reload()}>
@@ -187,9 +187,9 @@ export default function EstimateSignature() {
       {header}
 
       <Card
-        title="Current signature"
+        title="Current Signature"
         subtitle={currentSig.url ? 'Shown on approved estimates.' : undefined}
-        actions={currentSig.url ? <Pill tone="ok">In use</Pill> : <Pill tone="warn">Not set</Pill>}
+        actions={currentSig.url ? <Pill tone="ok">In Use</Pill> : <Pill tone="warn">Not Set</Pill>}
       >
         {currentSig.url ? (
           <div style={{ display: 'grid', gap: 10 }}>
@@ -217,12 +217,12 @@ export default function EstimateSignature() {
       </Card>
 
       <Card
-        title={currentSig.url ? 'Replace signature' : 'Upload signature'}
+        title={currentSig.url ? 'Replace Signature' : 'Upload Signature'}
         subtitle="PNG or JPG, up to 2 MB. A transparent PNG looks best."
       >
         <div style={{ display: 'grid', gap: 18 }}>
           <Field
-            label="Name under the signature"
+            label="Name Under the Signature"
             htmlFor="sig-name"
             hint="Printed below the signature, e.g. your full name and title."
           >
@@ -234,7 +234,7 @@ export default function EstimateSignature() {
             />
           </Field>
 
-          <Field label="Signature image" required>
+          <Field label="Signature Image" required>
             {sigPreview ? (
               <div style={{ display: 'grid', gap: 8 }}>
                 <div className="adm-sig">
@@ -261,7 +261,7 @@ export default function EstimateSignature() {
                 <span className="inos-icon-tile">
                   <ImageUp aria-hidden />
                 </span>
-                <span className="adm-drop__title">Choose an image</span>
+                <span className="adm-drop__title">Choose an Image</span>
                 <span className="adm-drop__hint">PNG or JPG · max 2 MB</span>
                 <input
                   type="file"
@@ -294,7 +294,7 @@ export default function EstimateSignature() {
               </Button>
             )}
             <Button variant="primary" onClick={saveSignature} disabled={!sigFile || sigSaving}>
-              {sigSaving ? 'Saving…' : 'Save signature'}
+              {sigSaving ? 'Saving…' : 'Save Signature'}
             </Button>
           </div>
         </div>

@@ -1110,10 +1110,10 @@ export default function DeliveryChallanForm({
       <PageHeader
         crumbs={[
           { label: 'Procurement', to: '/procurement' },
-          { label: 'Delivery challans', to: '/procurement/delivery-challans' },
+          { label: 'Delivery Challans', to: '/procurement/delivery-challans' },
           { label: isEditMode ? 'Edit' : 'New' },
         ]}
-        title={isEditMode ? 'Edit delivery challan' : 'New delivery challan'}
+        title={isEditMode ? 'Edit Delivery Challan' : 'New Delivery Challan'}
         subtitle={
           <>
             Record what arrived on site — link a purchase order to load its lines automatically.
@@ -1123,7 +1123,7 @@ export default function DeliveryChallanForm({
         actions={
           onCancel && (
             <Button variant="ghost" icon={ArrowLeft} onClick={onCancel} disabled={isSubmitting}>
-              Back to list
+              Back to List
             </Button>
           )
         }
@@ -1133,12 +1133,12 @@ export default function DeliveryChallanForm({
         {/* 1 — Challan details */}
         <DocSection
           step={1}
-          title="Challan details"
+          title="Challan Details"
           description="Start with the purchase order — project, vendor and lines fill in from it."
         >
           <Grid cols={2}>
             <Field
-              label="Purchase order"
+              label="Purchase Order"
               optional
               full
               hint={
@@ -1153,7 +1153,7 @@ export default function DeliveryChallanForm({
                 options={purchaseOrderOptions}
                 value={form.purchase_order_id}
                 onChange={handlePurchaseOrderChange}
-                placeholder="Search purchase orders"
+                placeholder="Search Purchase Orders"
                 searchPlaceholder="PO number…"
                 emptyText="No purchase orders found."
               />
@@ -1165,7 +1165,7 @@ export default function DeliveryChallanForm({
                 value={form.project_id}
                 onChange={handleProjectChange}
                 invalid={Boolean(getError('project_id'))}
-                placeholder="Select project"
+                placeholder="Select Project"
                 searchPlaceholder="Search projects…"
                 emptyText="No projects found."
               />
@@ -1176,14 +1176,14 @@ export default function DeliveryChallanForm({
                 options={vendorOptions}
                 value={form.vendor_id}
                 onChange={(value) => updateField('vendor_id', value)}
-                placeholder="Select vendor"
+                placeholder="Select Vendor"
                 searchPlaceholder="Search vendors…"
                 emptyText="No vendors found."
               />
             </Field>
 
             <Field
-              label="Challan date"
+              label="Challan Date"
               htmlFor="challan_date"
               required
               error={getError('challan_date')}
@@ -1202,7 +1202,7 @@ export default function DeliveryChallanForm({
                 id="dc-site"
                 value={form.site_id || ''}
                 onChange={(event) => updateField('site_id', event.target.value)}
-                placeholder={availableSites.length ? 'No site' : 'No sites set up'}
+                placeholder={availableSites.length ? 'No Site' : 'No Sites Set Up'}
                 disabled={!availableSites.length}
               >
                 {availableSites.map((site) => (
@@ -1213,7 +1213,7 @@ export default function DeliveryChallanForm({
               </SelectInput>
             </Field>
 
-            <Field label="Delivery address" optional full htmlFor="site_address">
+            <Field label="Delivery Address" optional full htmlFor="site_address">
               <TextInput
                 id="site_address"
                 value={form.site_address}
@@ -1228,7 +1228,7 @@ export default function DeliveryChallanForm({
         <DocSection
           step={2}
           flush
-          title="Delivered materials"
+          title="Delivered Materials"
           description="Enter what arrived, then split it into accepted, short, damaged and rejected."
           actions={
             <Button variant="secondary" size="sm" icon={Plus} onClick={addItem}>
@@ -1237,7 +1237,7 @@ export default function DeliveryChallanForm({
           }
           footer={
             <>
-              <AddRow onClick={addItem}>Add item</AddRow>
+              <AddRow onClick={addItem}>Add Item</AddRow>
               <span className="inos-hint tabular">
                 {form.items.length} {form.items.length === 1 ? 'line' : 'lines'} · Delivered{' '}
                 <strong style={{ color: 'var(--text)' }}>{qty(totals.quantity)}</strong>
@@ -1268,7 +1268,7 @@ export default function DeliveryChallanForm({
                 </th>
                 <th style={{ width: 150 }}>Condition</th>
                 <th style={{ minWidth: 130 }}>Stored at</th>
-                <th className="actions" aria-label="Row actions" />
+                <th className="actions" aria-label="Row Actions" />
               </tr>
             </thead>
             <tbody>
@@ -1304,13 +1304,13 @@ export default function DeliveryChallanForm({
                           value={item.material_id}
                           onChange={(value) => handleMaterialChange(index, value)}
                           invalid={Boolean(materialError)}
-                          placeholder="Search materials"
+                          placeholder="Search Materials"
                           searchPlaceholder="Name or code…"
                           emptyText="No materials found."
                         />
                         <FieldError message={materialError} />
                         {item.purchase_order_item_id && (
-                          <div className="cf-sub">Linked to PO line</div>
+                          <div className="cf-sub">Linked to PO Line</div>
                         )}
                       </td>
                       <td>
@@ -1401,14 +1401,14 @@ export default function DeliveryChallanForm({
                             onChange={(event) =>
                               updateItem(index, 'condition_notes', event.target.value)
                             }
-                            placeholder="Condition notes"
-                            aria-label="Condition notes"
+                            placeholder="Condition Notes"
+                            aria-label="Condition Notes"
                           />
                           <TextInput
                             value={item.remarks}
                             onChange={(event) => updateItem(index, 'remarks', event.target.value)}
-                            placeholder="Line remarks"
-                            aria-label="Line remarks"
+                            placeholder="Line Remarks"
+                            aria-label="Line Remarks"
                           />
                         </div>
                         {breakdownError && <FieldError message={breakdownError} />}
@@ -1431,11 +1431,11 @@ export default function DeliveryChallanForm({
                   rows={[
                     { label: 'Project', value: projectLabel || '—' },
                     {
-                      label: 'Purchase order',
+                      label: 'Purchase Order',
                       value: getDisplayString(selectedPurchaseOrder?.po_number) || 'Not linked',
                     },
                     { label: 'Vendor', value: vendorLabel || '—' },
-                    { label: 'Challan date', value: form.challan_date || '—' },
+                    { label: 'Challan Date', value: form.challan_date || '—' },
                   ]}
                 />
                 <TotalsCard
@@ -1456,7 +1456,7 @@ export default function DeliveryChallanForm({
                   }
                 />
                 {(getError('items') || itemErrorCount > 0) && (
-                  <Callout tone="bad" title="Check the material lines">
+                  <Callout tone="bad" title="Check the Material Lines">
                     {getError('items') ||
                       `${itemErrorCount} field${itemErrorCount === 1 ? '' : 's'} need fixing.`}
                   </Callout>
@@ -1468,11 +1468,11 @@ export default function DeliveryChallanForm({
           {/* 3 — Receiving checks & notes */}
           <DocSection
             step={3}
-            title="Receiving checks & notes"
+            title="Receiving Checks & Notes"
             description="Confirm the checks done at the gate and note any discrepancies."
           >
             <Grid cols={2}>
-              <Field label="Checks done" full>
+              <Field label="Checks Done" full>
                 <div
                   className="inos-choices"
                   style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}
@@ -1489,7 +1489,7 @@ export default function DeliveryChallanForm({
                       style={{ opacity: form.gate_pass_received ? 1 : 0.25 }}
                       aria-hidden
                     />
-                    Gate pass received
+                    Gate Pass Received
                   </button>
                   <button
                     type="button"
@@ -1503,11 +1503,11 @@ export default function DeliveryChallanForm({
                       style={{ opacity: form.material_checked ? 1 : 0.25 }}
                       aria-hidden
                     />
-                    Material checked
+                    Material Checked
                   </button>
                 </div>
               </Field>
-              <Field label="General remarks" optional>
+              <Field label="General Remarks" optional>
                 <TextArea
                   rows={3}
                   value={form.general_remarks}
@@ -1515,16 +1515,16 @@ export default function DeliveryChallanForm({
                   placeholder="e.g. Received by site supervisor, unloaded by vendor"
                 />
               </Field>
-              <Field label="Discrepancy notes" optional>
+              <Field label="Discrepancy Notes" optional>
                 <TextArea
                   rows={3}
                   value={form.discrepancy_notes}
                   onChange={(event) => updateField('discrepancy_notes', event.target.value)}
-                  placeholder="Shortages, damages or rejections and why"
+                  placeholder="Shortages, Damages or Rejections and Why"
                 />
               </Field>
               <Field
-                label="Attachment link"
+                label="Attachment Link"
                 optional
                 full
                 hint="Link to the scanned challan or photos."
@@ -1548,7 +1548,7 @@ export default function DeliveryChallanForm({
             </span>
           }
           onCancel={onCancel}
-          submitLabel={isEditMode ? 'Update challan' : 'Save challan'}
+          submitLabel={isEditMode ? 'Update Challan' : 'Save Challan'}
           submitting={isSubmitting}
         />
       </form>

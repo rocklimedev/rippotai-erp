@@ -30,7 +30,7 @@ export default function DeleteDailyReport({ report, onDeleted }) {
   };
   return (
     <span onClick={(event) => event.stopPropagation()}>
-      <DestructiveActionMenu label="Delete daily site report" onSelect={() => setOpen(true)} disabled={isLoading} />
+      <DestructiveActionMenu label="Delete Daily Site Report" onSelect={() => setOpen(true)} disabled={isLoading} />
       <AlertDialog
         open={open}
         onOpenChange={(value) => {
@@ -41,7 +41,7 @@ export default function DeleteDailyReport({ report, onDeleted }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete daily site report?</AlertDialogTitle>
             <AlertDialogDescription>
-              The report for {report.reportDate} and its manpower entries will be permanently
+              The Report for {report.reportDate} and its manpower entries will be permanently
               deleted. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -196,7 +196,7 @@ export function DocFormLayout({ crumbs, title, subtitle, actions, nav = [], chil
       <PageHeader crumbs={crumbs} title={title} subtitle={subtitle} actions={actions} />
       <div className={nav.length ? 'crmf-layout' : undefined}>
         {nav.length > 0 && (
-          <nav className="crmf-nav" aria-label="Form sections">
+          <nav className="crmf-nav" aria-label="Form Sections">
             <div className="crmf-nav__head">
               <div className="crmf-nav__meta">
                 <span>Progress</span>
@@ -415,7 +415,7 @@ export function ProjectPicker({
             >
               {value && !projects.some((p) => p.id === value) && (
                 <option value={value} disabled>
-                  {loading ? 'Loading selected project…' : 'Selected project'}
+                  {loading ? 'Loading Selected project…' : 'Selected Project'}
                 </option>
               )}
               {projects.map((p) => (
@@ -539,7 +539,7 @@ export function KV({ items }) {
           <div key={label} className="crmf-kv__item">
             <div className="crmf-kv__label">{label}</div>
             <div className={cx('crmf-kv__value', empty && 'is-empty')}>
-              {empty ? 'Not recorded' : value}
+              {empty ? 'Not Recorded' : value}
             </div>
           </div>
         );

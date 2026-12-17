@@ -266,7 +266,7 @@ export default function QuotationsDashboard() {
         return (
           <div className="flex flex-wrap items-center gap-2" data-testid="quotations-attention">
             <span className="text-[12.5px] font-semibold text-[var(--text-3)] mr-1">
-              Needs attention
+              Needs Attention
             </span>
             {items.map(([label, n, Icon, k]) => (
               <Button
@@ -360,7 +360,7 @@ export default function QuotationsDashboard() {
                 <col className="w-auto" /> {/* Quotation Date — flexible */}
                 <col className="w-10" /> {/* Actions */}
               </colgroup>
-              <thead className="text-[11px] uppercase tracking-wider text-[#B5C4B6]">
+              <thead className="text-[11px] normal-case tracking-wider text-[#B5C4B6]">
                 <tr className="border-b border-[var(--line)]">
                   <th className="w-8 py-2">
                     <input

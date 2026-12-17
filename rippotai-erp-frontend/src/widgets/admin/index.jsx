@@ -42,7 +42,7 @@ export const AdminOpenLeads = () => {
   const nav = useNavigate();
   const d = useEndpoint("/admin/dashboard");
   return (
-    <WidgetShell title="Open Leads" onClick={() => nav("/crm/pipeline")}>
+    <WidgetShell title="Open Leads" onClick={() => nav("/projects/pipeline")}>
       <Stat value={d?.stats?.open_leads ?? "—"} sub="across all stages" />
     </WidgetShell>
   );
@@ -130,7 +130,7 @@ export const AdminLeadPipeline = () => {
     <WidgetShell title="Lead Pipeline">
       <RowList
         rows={rows}
-        onClick={() => nav("/crm/pipeline")}
+        onClick={() => nav("/projects/pipeline")}
         empty="No pipeline data yet"
       />
     </WidgetShell>

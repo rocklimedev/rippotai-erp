@@ -15,7 +15,7 @@ function CompleteDetailsModal({ template, missing, onCancel, onSubmit }) {
     <Modal
       open
       onClose={onCancel}
-      title="Complete the details"
+      title="Complete the Details"
       description={`“${template.name}” needs the following before it can be generated. Everything else was filled from the project.`}
       width={520}
       footer={
@@ -147,7 +147,7 @@ export default function ProjectTemplatesPanel({ project }) {
         {TEMPLATES.length === 0 ? (
           <EmptyState
             icon={FileText}
-            title="No templates yet"
+            title="No Templates Yet"
             text="Templates added to the registry will show up here."
           />
         ) : (
@@ -171,8 +171,8 @@ export default function ProjectTemplatesPanel({ project }) {
                   disabled={t.type === 'static'}
                   title={
                     t.type === 'static'
-                      ? 'This template is a ready-made PDF'
-                      : 'Preview the generated document'
+                      ? 'This Template is a Ready-Made PDF'
+                      : 'Preview the Generated Document'
                   }
                   onClick={() => start(t, 'generate')}
                 >

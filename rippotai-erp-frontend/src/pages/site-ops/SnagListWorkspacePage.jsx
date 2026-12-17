@@ -1,20 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, ClipboardCheck, Info, Plus, Save, Trash2, X } from 'lucide-react';
-import './snag-list-workspace.css';
-import {
-  Page,
-  PageHeader,
-  Card,
-  Button,
-  Field,
-  TextInput,
-  TextArea,
-  SelectInput,
-  Pill,
-  StatusPill,
-} from '@/components/inos';
+import { ArrowLeft } from 'lucide-react';
+import { useHeaderPresence, usePageTitle } from '@/components/shell/page-title';
+import { Page, Card, Button, Field, TextInput, SelectInput } from '@/components/inos';
+import { SnagSheet, SnagSummary } from './SnagSheet';
 import { useSiteProjects } from './siteProjects';
 import {
   useGetSnagDocumentQuery,
@@ -22,7 +12,6 @@ import {
   useUploadSnagPhotoMutation,
 } from '@/api/site-ops/snag-lists.api';
 import { snagError } from './SnagListsPage';
-const statuses = ['Open', 'In Progress', 'Rectified', 'Closed'];
 const row = () => ({
   key: crypto.randomUUID(),
   floor: '',
@@ -35,7 +24,7 @@ const row = () => ({
   remarks: '',
 });
 const initial = () => ({
-  title: 'Snag list',
+  title: 'Snag List',
   document_date: new Date().toLocaleDateString('en-CA', {
     timeZone: 'Asia/Kolkata',
   }),
@@ -45,27 +34,36 @@ export default function SnagListWorkspacePage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { currentData: existing, error } = useGetSnagDocumentQuery(id, { skip: !id });
-  if (id && (error || !existing)) return (
-    <Page className="snag-list-workspace">
-      <Card>
-        {error ? (
-          <div className="snag-feedback" role="alert">
-            Unable to load snag list.
-            <Button onClick={() => navigate('/site-operations/snag-lists')}>Back to list</Button>
-          </div>
-        ) : <div className="snag-feedback" role="status">Loading snag list…</div>}
-      </Card>
-    </Page>
-  );
+  if (id && (error || !existing))
+    return (
+      <Page className="snag-list-workspace">
+        <Card>
+          {error ? (
+            <div className="snag-feedback" role="alert">
+              Unable to load snag list.
+              <Button onClick={() => navigate('/site-operations/snag-lists')}>Back to List</Button>
+            </div>
+          ) : (
+            <div className="snag-feedback" role="status">
+              Loading Snag list…
+            </div>
+          )}
+        </Card>
+      </Page>
+    );
   return <SnagListForm key={id || 'new'} id={id} existing={existing} />;
 }
 
 function SnagListForm({ id, existing }) {
   const navigate = useNavigate();
+  usePageTitle(id ? 'Edit snag list' : 'Create snag list');
+  useHeaderPresence(true);
   const [params, setParams] = useSearchParams();
-  const [form, setForm] = useState(() => existing
-    ? { ...existing, items: existing.items.map((item) => ({ ...item, key: crypto.randomUUID() })) }
-    : initial());
+  const [form, setForm] = useState(() =>
+    existing
+      ? { ...existing, items: existing.items.map((item) => ({ ...item, key: crypto.randomUUID() })) }
+      : initial(),
+  );
   const projectId = id ? form.project_id : params.get('projectId') || params.get('project_id') || '';
   const { projects } = useSiteProjects();
   const [save, saving] = useSaveSnagDocumentMutation();
@@ -79,16 +77,16 @@ function SnagListForm({ id, existing }) {
   const uploadPhotos = async (key, files) => {
     const target = form.items.find((i) => i.key === key);
     if (!files.length) return;
-    if ((target?.photos.length || 0) + files.length > 10)
+    if ((target?.photos?.length || 0) + files.length > 10)
       return toast.error('Attach up to 10 photos per snag row');
-    setUploading(true);
+    setUploading(key);
     try {
       for (const file of files) {
         const result = await upload(file).unwrap();
         setForm((f) => ({
           ...f,
           items: f.items.map((i) =>
-            i.key === key ? { ...i, photos: [...i.photos, result.url] } : i,
+            i.key === key ? { ...i, photos: [...(i.photos || []), result.url] } : i,
           ),
         }));
       }
@@ -100,6 +98,9 @@ function SnagListForm({ id, existing }) {
   };
   const submit = async (e) => {
     e.preventDefault();
+    if (uploading || saving.isLoading) return;
+    const missing = form.items.findIndex((item) => !item.observation?.trim());
+    if (missing !== -1) return toast.error(`Enter an observation for row ${missing + 1}`);
     const body = {
       title: form.title,
       project_id: projectId,
@@ -121,41 +122,35 @@ function SnagListForm({ id, existing }) {
     }
   };
   return (
-    <Page className="snag-list-workspace">
-      <PageHeader
-        crumbs={[
-          { label: 'Site Operations' },
-          { label: 'Snag lists', to: '/site-operations/snag-lists' },
-          { label: id ? 'Edit' : 'Workspace' },
-        ]}
-        icon={<ClipboardCheck size={22} />}
-        title={id ? 'Edit snag list' : 'Create snag list'}
-        subtitle="Capture site observations, assign scope and track rectification in one place."
-        actions={
-          <Button
-            icon={ArrowLeft}
-            onClick={() =>
-              navigate(id ? `/site-operations/snag-lists/${id}` : '/site-operations/snag-lists')
-            }
-          >
-            Back
-          </Button>
-        }
-      />
-      <form onSubmit={submit}>
-        <Card
-          title="Document details"
-          subtitle="Set the project and inspection date for this snag list."
+    <Page className="qc-workspace snag-list-workspace">
+      <header className="qc-top">
+        <button
+          type="button"
+          onClick={() => navigate(id ? `/site-operations/snag-lists/${id}` : '/site-operations/snag-lists')}
         >
+          <ArrowLeft size={16} />
+          {id ? 'Back to Snag List' : 'Snag Lists'}
+        </button>
+        <span className="qc-divider" aria-hidden>
+          /
+        </span>
+        <span>Snag Workspace</span>
+      </header>
+      <form className="snag-form" onSubmit={submit}>
+        <SnagSummary items={form.items}>
+          <span className="qc-eyebrow">{id ? 'Edit Snag List' : 'New Snag List'}</span>
+          <h1>
+            <input
+              className="snag-title"
+              aria-label="Title"
+              placeholder="Snag List Title"
+              required
+              maxLength={255}
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            />
+          </h1>
           <div className="snag-details-grid">
-            <Field label="Title" required>
-              <TextInput
-                required
-                maxLength={255}
-                value={form.title}
-                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              />
-            </Field>
             <Field label="Project" required>
               <SelectInput
                 required
@@ -163,13 +158,16 @@ function SnagListForm({ id, existing }) {
                 value={projectId}
                 onChange={(event) => {
                   const value = event.target.value;
-                  setParams((previous) => {
-                    const next = new URLSearchParams(previous);
-                    next.delete('project_id');
-                    if (value) next.set('projectId', value);
-                    else next.delete('projectId');
-                    return next;
-                  }, { replace: true });
+                  setParams(
+                    (previous) => {
+                      const next = new URLSearchParams(previous);
+                      next.delete('project_id');
+                      if (value) next.set('projectId', value);
+                      else next.delete('projectId');
+                      return next;
+                    },
+                    { replace: true },
+                  );
                 }}
               >
                 <option value="">Select project</option>
@@ -183,7 +181,7 @@ function SnagListForm({ id, existing }) {
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Document date" required>
+            <Field label="Document Date" required>
               <TextInput
                 required
                 type="date"
@@ -192,182 +190,22 @@ function SnagListForm({ id, existing }) {
               />
             </Field>
           </div>
-        </Card>
-        <Card
-          className="snag-rows"
-          flush
-          title="Site observations"
-          subtitle="Record each snag with its location, photos and current status."
-          actions={
-            <Pill tone="brand" dot={false}>
-              {form.items.length} {form.items.length === 1 ? 'observation' : 'observations'}
-            </Pill>
-          }
-        >
-          <div
-            className="inos-table-wrap snag-table-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label="Editable site observations"
-          >
-            <table className="inos-table snag-table">
-              <caption className="snag-sr-only">
-                Site observations with location, attachments, scope and rectification status
-              </caption>
-              <thead>
-                <tr>
-                  {[
-                    'S. No.',
-                    'Floor',
-                    'Room',
-                    'Category',
-                    'Observation',
-                    'Photo',
-                    'Scope',
-                    'Status',
-                    'Remarks',
-                    'Actions',
-                  ].map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {form.items.map((item, index) => (
-                  <tr key={item.key}>
-                    <td>
-                      <span className="snag-row-number">{String(index + 1).padStart(2, '0')}</span>
-                    </td>
-                    {['floor', 'room', 'category', 'observation'].map((k) => (
-                      <td key={k} style={{ minWidth: k === 'observation' ? 250 : 150 }}>
-                        <TextArea
-                          aria-label={`${k}, row ${index + 1}`}
-                          required={k === 'observation'}
-                          maxLength={k === 'floor' ? 100 : k === 'observation' ? 10000 : 150}
-                          value={item[k]}
-                          onChange={(e) => editRow(item.key, k, e.target.value)}
-                        />
-                      </td>
-                    ))}
-                    <td className="snag-photo-cell">
-                      <input
-                        className="snag-photo-input"
-                        aria-label={`Upload photos, row ${index + 1}`}
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        disabled={uploading || saving.isLoading || item.photos.length >= 10}
-                        onChange={(e) => {
-                          uploadPhotos(item.key, Array.from(e.target.files || []));
-                          e.target.value = '';
-                        }}
-                      />
-                      <p className="snag-photo-hint">
-                        {item.photos.length}/10 photos{uploading ? ' · Uploading…' : ''}
-                      </p>
-                      {item.photos.map((url, n) => (
-                        <div className="snag-attachment" key={url + n}>
-                          <a href={url} target="_blank" rel="noreferrer">
-                            Photo {n + 1}
-                          </a>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            icon={X}
-                            aria-label={`Remove photo ${n + 1}, row ${index + 1}`}
-                            disabled={uploading || saving.isLoading}
-                            onClick={() =>
-                              editRow(
-                                item.key,
-                                'photos',
-                                item.photos.filter((_, j) => j !== n),
-                              )
-                            }
-                          ></Button>
-                        </div>
-                      ))}
-                    </td>
-                    <td style={{ minWidth: 150 }}>
-                      <TextArea
-                        aria-label={`Scope, row ${index + 1}`}
-                        maxLength={150}
-                        value={item.scope}
-                        onChange={(e) => editRow(item.key, 'scope', e.target.value)}
-                      />
-                    </td>
-                    <td style={{ minWidth: 180 }}>
-                      <div className="snag-status">
-                        <StatusPill status={item.status} />
-                      </div>
-                      <SelectInput
-                        aria-label={`Status, row ${index + 1}`}
-                        value={item.status}
-                        onChange={(e) => editRow(item.key, 'status', e.target.value)}
-                      >
-                        {statuses.map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </SelectInput>
-                    </td>
-                    <td style={{ minWidth: 200 }}>
-                      <TextArea
-                        aria-label={`Remarks, row ${index + 1}`}
-                        maxLength={5000}
-                        value={item.remarks}
-                        onChange={(e) => editRow(item.key, 'remarks', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        icon={Trash2}
-                        aria-label={`Remove observation ${index + 1}`}
-                        disabled={form.items.length === 1 || uploading || saving.isLoading}
-                        onClick={() =>
-                          setForm((f) => ({
-                            ...f,
-                            items: f.items.filter((i) => i.key !== item.key),
-                          }))
-                        }
-                      >
-                        Remove row
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="snag-save-bar">
-            <span className="snag-save-hint">{form.items.length} of 500 observations</span>
-            <div className="snag-save-actions">
-              <Button
-                icon={Plus}
-                disabled={form.items.length >= 500 || uploading || saving.isLoading}
-                onClick={() => setForm((f) => ({ ...f, items: [...f.items, row()] }))}
-              >
-                Add row
-              </Button>
-              <Button
-                icon={Save}
-                type="submit"
-                variant="primary"
-                loading={saving.isLoading}
-                disabled={uploading || saving.isLoading}
-              >
-                Save snag list
-              </Button>
-            </div>
-          </div>
-          <div className="snag-note">
-            <Info size={16} aria-hidden />
-            <span>
-              Photos are retained as attachment links in Excel. Saving preserves this revision's
-              records and complete Excel file.
-            </span>
-          </div>
-        </Card>
+        </SnagSummary>
+        <SnagSheet
+          items={form.items}
+          editor={{
+            saving: saving.isLoading,
+            uploading,
+            upload: uploadPhotos,
+            edit: editRow,
+            add: () => {
+              const next = row();
+              setForm((f) => ({ ...f, items: [...f.items, next] }));
+              return next.key;
+            },
+            remove: (key) => setForm((f) => ({ ...f, items: f.items.filter((item) => item.key !== key) })),
+          }}
+        />
       </form>
     </Page>
   );

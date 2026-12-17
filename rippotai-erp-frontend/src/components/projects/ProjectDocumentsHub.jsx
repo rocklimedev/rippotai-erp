@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Project › Documents: one row per document of the INOS flow — does it exist,
 // version, status, last edited, and one-click Open / Create / Upload /
 // Revisions / Download.
@@ -115,11 +116,9 @@ export default function ProjectDocumentsHub({ project }) {
           ? `${entry.count} record${entry.count === 1 ? '' : 's'}`
           : '—'
         : latest?.version != null
-          ? /^v/i.test(String(latest.version))
-            ? String(latest.version).toUpperCase()
-            : `V${latest.version}`
+          ? formatRevision(latest.version)
           : latest && !latest.workspace
-            ? 'V1'
+            ? 'Rev 1'
             : '—';
     return {
       doc,
@@ -148,9 +147,9 @@ export default function ProjectDocumentsHub({ project }) {
           <thead>
             <tr>
               <th>Document</th>
-              <th>Version</th>
+              <th>Revision</th>
               <th>Status</th>
-              <th>Last edited</th>
+              <th>Last Edited</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
@@ -207,7 +206,7 @@ export default function ProjectDocumentsHub({ project }) {
                         </Pill>
                       )
                     ) : (
-                      <Pill size="sm">Not started</Pill>
+                      <Pill size="sm">Not Started</Pill>
                     )}
                   </td>
                   <td className="muted">{formatDay(r.updated)}</td>
@@ -251,7 +250,7 @@ export default function ProjectDocumentsHub({ project }) {
                         access.can('documents', 'read') && (
                           <IconBtn
                             icon={Download}
-                            label="Download template"
+                            label="Download Template"
                             onClick={() => setTemplateConfig(uploadConfig)}
                           />
                         )}
@@ -271,7 +270,7 @@ export default function ProjectDocumentsHub({ project }) {
                           icon={CloudUpload}
                           label={
                             latest?.workspace
-                              ? 'Upload palette file'
+                              ? 'Upload Palette File'
                               : `Upload new ${uploadVersionTerm(uploadConfig).toLowerCase()}`
                           }
                           onClick={() => setUpload({ doc, existing: row })}
@@ -290,7 +289,7 @@ export default function ProjectDocumentsHub({ project }) {
                           variant="ghost"
                           size="sm"
                           iconRight={ArrowUpRight}
-                          title="Open file in a new tab"
+                          title="Open File in a New Tab"
                           onClick={() => openRow(row)}
                           data-testid={`hub-file-${doc.key}`}
                         >
@@ -303,7 +302,7 @@ export default function ProjectDocumentsHub({ project }) {
                         can(listPath(doc)) && (
                           <IconBtn
                             icon={List}
-                            label="All versions"
+                            label="All Revisions"
                             onClick={() =>
                               nav(
                                 `${doc.listPath}?projectId=${project.id}&project_id=${project.id}`,

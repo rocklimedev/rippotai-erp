@@ -93,7 +93,7 @@ export function ListScreen({
           </div>
         </div>
 
-        <IconButton label={expanded ? 'Reduce size' : 'Expand'} onClick={onExpand}>
+        <IconButton label={expanded ? 'Reduce Size' : 'Expand'} onClick={onExpand}>
           <ExpandIcon />
         </IconButton>
         <IconButton label="Close Cliq" onClick={onClose}>
@@ -134,7 +134,7 @@ export function ListScreen({
           <span style={{ color: T.muted, display: 'flex', gap: 6 }}>
             <button
               type="button"
-              aria-label="Toggle unread filter"
+              aria-label="Toggle Unread Filter"
               disabled={section === 'people'}
               onClick={() => setTab(tab === 'unread' ? 'recent' : 'unread')}
               style={{
@@ -148,8 +148,8 @@ export function ListScreen({
             </button>
             <button
               type="button"
-              aria-label="Mentions unavailable"
-              title="Mentions are not available in this integration"
+              aria-label="Mentions Unavailable"
+              title="Mentions are Not Available in This Integration"
               disabled
               style={{
                 border: 0,
@@ -198,7 +198,7 @@ export function ListScreen({
         }}
       >
         <TabButton active={tab === 'recent'} onClick={() => setTab('recent')}>
-          {section === 'people' ? 'All people' : 'Recent'}
+          {section === 'people' ? 'All People' : 'Recent'}
         </TabButton>
         {section !== 'people' && (
           <TabButton active={tab === 'unread'} onClick={() => setTab('unread')}>
@@ -213,7 +213,7 @@ export function ListScreen({
           <CenterState text="Loading your chats…" />
         ) : !cliqConnected ? (
           <CenterState
-            title="Cliq isn't connected"
+            title="Cliq isn't Connected"
             text="Connect your Zoho Cliq account to chat from here."
           />
         ) : isChatsError ? (
@@ -225,7 +225,7 @@ export function ListScreen({
           </>
         ) : chats.length === 0 ? (
           <CenterState
-            title="Nothing here"
+            title="Nothing Here"
             text={
               tab === 'unread'
                 ? "You're all caught up."
@@ -249,7 +249,7 @@ export function ListScreen({
           switchSection('people');
           requestAnimationFrame(() => searchRef.current?.focus());
         }}
-        aria-label="New chat"
+        aria-label="New Chat"
         style={{
           position: 'absolute',
           right: 14,

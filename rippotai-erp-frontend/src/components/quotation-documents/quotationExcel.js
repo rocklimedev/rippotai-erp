@@ -58,7 +58,7 @@ export async function buildQuotationWorkbook(template, model, signatureUrl) {
   sub8.value =
     [
       model.number,
-      model.version > 1 ? `Version ${model.version}` : '',
+      model.version > 1 ? `Revision ${model.version}` : '',
       model.project.client ? `Client: ${model.project.client}` : '',
     ]
       .filter(Boolean)

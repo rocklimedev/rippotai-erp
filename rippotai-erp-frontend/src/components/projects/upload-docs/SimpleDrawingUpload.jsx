@@ -209,8 +209,8 @@ export default function SimpleDrawingUpload({
         </Field>
         {cfg.phaseCode && (
           <UploadTypePicker
-            label="Drawing category"
-            placeholder="Select a category"
+            label="Drawing Category"
+            placeholder="Select a Category"
             types={types}
             value={matchedType?.id || ''}
             onSelect={(_, category) => {
@@ -228,7 +228,7 @@ export default function SimpleDrawingUpload({
           />
         )}
         <Field
-          label="Document name"
+          label="Document Name"
           required
           error={tried && !name.trim() ? 'Enter a document name' : null}
           hint={
@@ -248,7 +248,7 @@ export default function SimpleDrawingUpload({
             value={name}
             maxLength={255}
             disabled={busy}
-            placeholder="e.g. Tender – Electrical"
+            placeholder="e.g. Tender – electrical"
             onChange={(e) => setName(e.target.value)}
             data-testid="sdu-name"
           />
@@ -260,7 +260,7 @@ export default function SimpleDrawingUpload({
             </datalist>
           )}
         </Field>
-        <Field label="Issued date">
+        <Field label="Issued Date">
           <TextInput
             type="date"
             value={issueDate}

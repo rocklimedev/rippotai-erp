@@ -80,7 +80,7 @@ export default function SnagsListPage() {
             <Button asChild className="bc-btn-primary">
               <Link to="/site-ops/snags/new">
                 <Plus className="h-4 w-4 mr-1.5" />
-                New snag
+                New Snag
               </Link>
             </Button>
           </>
@@ -95,13 +95,13 @@ export default function SnagsListPage() {
             onValueChange={(v) => setFilter('project_id', v === 'all' ? undefined : v)}
           >
             <SelectTrigger className="bc-input w-[220px] h-10">
-              <SelectValue placeholder="All projects" />
+              <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All projects</SelectItem>
+              <SelectItem value="all">All Projects</SelectItem>
               {projects.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
-                  {p.name || 'Untitled project'}
+                  {p.name || 'Untitled Project'}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -112,10 +112,10 @@ export default function SnagsListPage() {
             onValueChange={(v) => setFilter('status', v === 'all' ? undefined : v)}
           >
             <SelectTrigger className="bc-input w-[160px] h-10">
-              <SelectValue placeholder="All statuses" />
+              <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="all">All Statuses</SelectItem>
               {STATUS_OPTIONS.map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}

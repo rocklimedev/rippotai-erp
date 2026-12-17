@@ -60,10 +60,10 @@ export default function BoqTemplateNew() {
         <PageHeader
           crumbs={[
             { label: 'Ledger', to: '/ledger' },
-            { label: 'BOQ templates', to: '/ledger/boq/templates' },
+            { label: 'BOQ Templates', to: '/ledger/boq/templates' },
             { label: 'New' },
           ]}
-          title="New BOQ template"
+          title="New BOQ Template"
           subtitle="Name it and pick a tier — you'll add categories and items in the editor next."
           actions={
             <Button variant="ghost" icon={ArrowLeft} onClick={() => nav('/boq/templates')}>
@@ -79,7 +79,7 @@ export default function BoqTemplateNew() {
             description="How it appears when someone starts a new BOQ."
           >
             <Grid cols={1}>
-              <Field label="Template name" required htmlFor="tpl-name">
+              <Field label="Template Name" required htmlFor="tpl-name">
                 <TextInput
                   id="tpl-name"
                   placeholder="e.g. 2BHK interior — premium"
@@ -100,7 +100,7 @@ export default function BoqTemplateNew() {
                     name="Tier"
                     value={tier}
                     onChange={setTier}
-                    options={[{ value: '', label: 'No tier' }, ...TIERS]}
+                    options={[{ value: '', label: 'No Tier' }, ...TIERS]}
                   />
                 </div>
               </Field>
@@ -132,7 +132,7 @@ export default function BoqTemplateNew() {
                 disabled={busy || !name.trim()}
                 data-testid="template-new-submit"
               >
-                {busy ? 'Creating…' : 'Create & open editor'}
+                {busy ? 'Creating…' : 'Create & Open Editor'}
               </Button>
             </div>
           </div>

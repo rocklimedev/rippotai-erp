@@ -163,14 +163,14 @@ export default function ClientSettings() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search name, email, phone or company"
+          placeholder="Search Name, Email, Phone or Company"
         />
         <Segmented
           value={showDeleted ? 'all' : 'current'}
           onChange={(v) => setShowDeleted(v === 'all')}
           options={[
             { value: 'current', label: 'Current' },
-            { value: 'all', label: 'Include deleted' },
+            { value: 'all', label: 'Include Deleted' },
           ]}
         />
         <ToolbarSpacer />
@@ -197,7 +197,7 @@ export default function ClientSettings() {
                 <TableEmpty
                   cols={6}
                   icon={Building2}
-                  title={clientsError ? "Couldn't load clients" : 'No clients yet'}
+                  title={clientsError ? "Couldn't Load Clients" : 'No Clients Yet'}
                   text={
                     clientsError
                       ? "The clients service didn't respond. Try again in a moment."
@@ -206,7 +206,7 @@ export default function ClientSettings() {
                   action={
                     !clientsError && (
                       <Button variant="soft" icon={UserPlus} onClick={() => setModalClient('new')}>
-                        Add client
+                        Add Client
                       </Button>
                     )
                   }
@@ -215,7 +215,7 @@ export default function ClientSettings() {
                 <TableEmpty
                   cols={6}
                   icon={SearchX}
-                  title="No matching clients"
+                  title="No Matching Clients"
                   text="Try a different name, phone or company."
                 />
               ) : (
@@ -238,7 +238,7 @@ export default function ClientSettings() {
                         <div className="adm-cell-main">
                           <Avatar name={client.name} size={36} />
                           <div style={{ minWidth: 0 }}>
-                            <div className="adm-cell-title">{client.name || 'Unnamed client'}</div>
+                            <div className="adm-cell-title">{client.name || 'Unnamed Client'}</div>
                             {sub && <div className="adm-cell-sub">{sub}</div>}
                           </div>
                         </div>

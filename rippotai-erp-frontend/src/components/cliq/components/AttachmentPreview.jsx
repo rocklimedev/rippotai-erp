@@ -285,7 +285,7 @@ export function AttachmentPreview({
             <span
               role="button"
               tabIndex={0}
-              aria-label="Download video"
+              aria-label="Download Video"
               onClick={handleDownload}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

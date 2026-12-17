@@ -301,7 +301,7 @@ export default function QcHandoffStatus() {
                 <Alert className="border-amber-200 bg-amber-50 lg:flex-1">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
 
-                  <AlertTitle className="text-amber-800">Select a project</AlertTitle>
+                  <AlertTitle className="text-amber-800">Select a Project</AlertTitle>
 
                   <AlertDescription className="text-amber-700">
                     Choose a project to view its current QC handoff status.
@@ -417,7 +417,7 @@ export default function QcHandoffStatus() {
                     <ClipboardCheck className="h-6 w-6 text-[#1F453B]" />
                   </div>
 
-                  <h3 className="font-medium">No handoff records found</h3>
+                  <h3 className="font-medium">No Handoff Records Found</h3>
 
                   <p className="mt-1 max-w-md text-sm text-muted-foreground">
                     {search || statusFilter !== 'ALL'
@@ -440,9 +440,9 @@ export default function QcHandoffStatus() {
 
                         <TableHead>Attempt</TableHead>
 
-                        <TableHead>Checked By</TableHead>
+                        <TableHead>Checked by</TableHead>
 
-                        <TableHead>Checked At</TableHead>
+                        <TableHead>Checked at</TableHead>
 
                         <TableHead className="text-right">Handoff</TableHead>
                       </TableRow>
@@ -562,8 +562,8 @@ export default function QcHandoffStatus() {
                                 <TableCell colSpan={8} className="bg-muted/20 p-0">
                                   <div className="grid gap-6 p-6 lg:grid-cols-3">
                                     <div>
-                                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Current Status
+                                      <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                                        Current status
                                       </p>
 
                                       <div className="mt-2">
@@ -572,20 +572,20 @@ export default function QcHandoffStatus() {
                                     </div>
 
                                     <div>
-                                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Next Trade
+                                      <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                                        Next trade
                                       </p>
 
                                       <p className="mt-2 text-sm font-medium">
                                         {row.nextTradeName ||
                                           row.nextTeamName ||
-                                          'Next trade not specified'}
+                                          'Next Trade Not Specified'}
                                       </p>
                                     </div>
 
                                     <div>
-                                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Handoff Decision
+                                      <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                                        Handoff decision
                                       </p>
 
                                       <p
@@ -600,8 +600,8 @@ export default function QcHandoffStatus() {
                                     </div>
 
                                     <div className="lg:col-span-3">
-                                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        QC Notes
+                                      <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                                        QC notes
                                       </p>
 
                                       <div className="mt-2 rounded-lg border bg-background p-4 text-sm text-muted-foreground">
@@ -633,11 +633,11 @@ export default function QcHandoffStatus() {
           <Alert className="border-[#B5C4B6] bg-[#F2F6F3]">
             <ClipboardCheck className="h-4 w-4 text-[#1F453B]" />
 
-            <AlertTitle className="text-[#1F453B]">Handoff rule</AlertTitle>
+            <AlertTitle className="text-[#1F453B]">Handoff Rule</AlertTitle>
 
             <AlertDescription className="text-[#52635B]">
               A trade is considered cleared only when its latest QC sign-off is marked{' '}
-              <strong>PASS</strong>. Failed or rework results keep the handoff blocked until another
+              <strong>Pass</strong>. Failed or rework results keep the handoff blocked until another
               QC check passes.
             </AlertDescription>
           </Alert>

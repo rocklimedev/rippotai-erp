@@ -78,7 +78,7 @@ const formatStatus = (status) =>
   String(status || '-')
     .replaceAll('_', ' ')
     .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replace(/^\w/, (letter) => letter.toUpperCase());
 
 /**
  * Real WorkOrder status flow.
@@ -94,14 +94,14 @@ const STATUS_ACTIONS = {
     nextStatus: 'PENDING_APPROVAL',
     label: 'Submit for Approval',
     icon: Send,
-    description: 'Submit this work order for approval. It will move to Pending Approval.',
+    description: 'Submit this work order for approval. It will move to pending approval.',
   },
 
   PENDING_APPROVAL: {
     nextStatus: 'APPROVED',
     label: 'Approve Work Order',
     icon: CheckCircle2,
-    description: 'Approve this work order and move it to the Approved status.',
+    description: 'Approve this work order and move it to the approved status.',
   },
 
   APPROVED: {
@@ -240,14 +240,14 @@ export default function WorkOrderView() {
 
   const crumbs = [
     { label: 'Procurement', to: '/procurement' },
-    { label: 'Work orders', to: '/procurement/work-order/all' },
+    { label: 'Work Orders', to: '/procurement/work-order/all' },
     { label: workOrder ? getWorkOrderNumber(workOrder) : 'Work order' },
   ];
 
   if (isLoading) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Work order" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Work Order" subtitle="Loading…" />
       </Page>
     );
   }
@@ -255,11 +255,11 @@ export default function WorkOrderView() {
   if (isError || !workOrder) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Work order" />
+        <PageHeader crumbs={crumbs} title="Work Order" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Unable to load this work order"
+            title="Unable to Load This Work Order"
             text="It may have been deleted, or the server is unavailable."
             action={
               <InosButton variant="primary" onClick={() => refetch()}>
@@ -287,7 +287,7 @@ export default function WorkOrderView() {
                     variant="ghost"
                     icon={MoreHorizontal}
                     disabled={isUpdatingStatus || isDeleting}
-                    aria-label="More actions"
+                    aria-label="More Actions"
                   />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -303,7 +303,7 @@ export default function WorkOrderView() {
                       }
                     >
                       <Ban className="mr-2 h-4 w-4" />
-                      Cancel work order
+                      Cancel Work Order
                     </DropdownMenuItem>
                   )}
                   {canCancel && <DropdownMenuSeparator />}
@@ -312,7 +312,7 @@ export default function WorkOrderView() {
                     onSelect={() => setDeleteDialogOpen(true)}
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Delete work order
+                    Delete Work Order
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -411,7 +411,7 @@ export default function WorkOrderView() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Work Order?</AlertDialogTitle>
+            <AlertDialogTitle>Delete work order?</AlertDialogTitle>
 
             <AlertDialogDescription>
               This action cannot be undone. The work order{' '}

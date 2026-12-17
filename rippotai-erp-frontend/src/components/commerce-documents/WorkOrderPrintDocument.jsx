@@ -72,14 +72,14 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
 
     return [
       {
-        title: 'Order details',
+        title: 'Order Details',
         blocks: [
           <Parties
             key="p"
             parties={[
               companyParty(company, 'Issued by'),
               {
-                title: 'Service contractor',
+                title: 'Service Contractor',
                 name: wo.contractor_company_name || wo.agency || clean(getVendorName(wo)),
                 lines: [wo.contractor_address || vendor.address],
                 items: [
@@ -98,7 +98,7 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
                 name: clean(getProjectName(wo)),
                 lines: [wo.site_address || wo.project?.site_location],
                 items: [
-                  { label: 'Site lead', value: wo.site_lead || wo.site_contact_person },
+                  { label: 'Site Lead', value: wo.site_lead || wo.site_contact_person },
                   { label: 'Phone', value: fmtPhone(wo.site_phone) },
                   { label: 'Email', value: wo.site_email },
                   { label: 'GSTIN', value: wo.site_gstin },
@@ -112,14 +112,14 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
             items={[
               { label: 'Work order no.', value: getWorkOrderNumber(wo), strong: true },
               { label: 'Date', value: fmtDate(wo.work_order_date || wo.created_at) },
-              { label: 'Target completion', value: fmtDate(wo.target_completion_date) },
-              { label: 'Working hours', value: wo.working_hours },
+              { label: 'Target Completion', value: fmtDate(wo.target_completion_date) },
+              { label: 'Working Hours', value: wo.working_hours },
             ]}
           />,
         ],
       },
       {
-        title: 'Scope of work',
+        title: 'Scope of Work',
         rows: {
           cols: ['No.', 'Description of work', '#Qty', 'Unit', '#Rate', '#Amount'],
           template: '8mm 1fr 17mm 11mm 22mm 26mm',
@@ -155,11 +155,11 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
                   { label: 'Subtotal', value: subtotal, always: true },
                   { label: 'Discount', value: -Math.abs(discount) },
                   discount
-                    ? { label: 'Taxable value', value: subtotal - discount, muted: true }
+                    ? { label: 'Taxable Value', value: subtotal - discount, muted: true }
                     : null,
                   { label: `GST @ ${Number(wo.gst_percentage || 0)}%`, value: gst },
                   { label: 'Cartage', value: cartage },
-                  { label: 'Grand total', value: total, grand: true },
+                  { label: 'Grand Total', value: total, grand: true },
                 ])}
               />
             ),
@@ -167,7 +167,7 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
         ],
       },
       {
-        title: 'Payment schedule',
+        title: 'Payment Schedule',
         rows: stages.length
           ? {
               cols: ['Stage', 'Due', '#Amount', 'Remarks'],
@@ -194,11 +194,11 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
           : null,
         blocks: [
           has(wo.payment_terms)
-            ? { text: { label: 'Payment terms', value: wo.payment_terms } }
+            ? { text: { label: 'Payment Terms', value: wo.payment_terms } }
             : null,
         ],
       },
-      { title: 'Terms & conditions', blocks: [<Terms key="t" items={termItems} />] },
+      { title: 'Terms & Conditions', blocks: [<Terms key="t" items={termItems} />] },
       {
         title: 'Acceptance',
         blocks: [
@@ -244,7 +244,7 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
       ref={ref}
       className={COMMERCE_CLASS}
       docType="Work Order"
-      title={project || 'Work order'}
+      title={project || 'Work Order'}
       subtitle={contractor}
       coverDetails={[
         { label: 'Contractor', value: contractor, sub: wo.contractor_name },
@@ -259,7 +259,7 @@ const WorkOrderPrintDocument = forwardRef(function WorkOrderPrintDocument({ work
             : '',
         },
         {
-          label: 'Order value',
+          label: 'Order Value',
           value: rs(wo.total_amount),
           sub: Number(wo.gst_percentage) ? `Incl. GST @ ${Number(wo.gst_percentage)}%` : '',
         },

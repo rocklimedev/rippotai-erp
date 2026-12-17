@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Review workflow UI shared by every document list and document view:
 // ReviewMenu (Approve / Revise / Reject / Archive + history), the comment
 // dialog and the history drawer (reviews with comments + saved revisions).
@@ -69,7 +70,7 @@ export function ReviewMenu({
   const tracksSubmission = type === 'document' || type === 'drawing';
   const submissionState = exact?.submissionState;
   const maySubmit = !readOnly && (canSubmit ?? (tracksSubmission && exact?.canSubmit));
-  const decisions = type === 'drawing' ? [{ key: 'choose', label: 'Give review', icon: MessageSquare }] : REVIEW_ACTIONS;
+  const decisions = type === 'drawing' ? [{ key: 'choose', label: 'Give Review', icon: MessageSquare }] : REVIEW_ACTIONS;
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
   const menu = useRef(null);
@@ -124,16 +125,16 @@ export function ReviewMenu({
                   try {
                     const result = await submit({ type, id }).unwrap();
                     setOpen(false);
-                    if (result.alreadyPending) toast.info('This version is already pending approval');
-                    else toast.success(submissionState === 'resubmit' ? 'Updated version sent for approval' : 'Submitted for approval');
+                    if (result.alreadyPending) toast.info('This revision is already pending approval');
+                    else toast.success(submissionState === 'resubmit' ? 'Updated revision sent for approval' : 'Submitted for approval');
                     onDone?.();
                   } catch (error) {
                     toast.error(error?.data?.message || 'Could not submit for approval');
                   }
                 }}
               >
-                {submissionState === 'pending' ? 'Already pending approval'
-                  : submissionState === 'resubmit' ? 'Send updated version for approval'
+                {submissionState === 'pending' ? 'Already Pending Approval'
+                  : submissionState === 'resubmit' ? 'Send updated revision for approval'
                     : 'Submit for approval'}
               </button>
             )}
@@ -242,7 +243,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
           <Icon aria-hidden size={18} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <h2 className="dl-dialog__title">{type === 'drawing' ? 'Drawing review' : a.label}</h2>
+          <h2 className="dl-dialog__title">{type === 'drawing' ? 'Drawing Review' : a.label}</h2>
           {name && <p className="dl-dialog__sub">{name}</p>}
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
@@ -252,7 +253,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
       <div className="dl-dialog__body">
         {type === 'drawing' && (
           <>
-            <label className="inos-label" htmlFor="dl-review-status">Approval status</label>
+            <label className="inos-label" htmlFor="dl-review-status">Approval Status</label>
             <select id="dl-review-status" className="inos-select" value={decision} disabled={isLoading} onChange={(event) => setDecision(event.target.value)}>
               <option value="">Choose a decision</option>
               {REVIEW_ACTIONS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
@@ -276,13 +277,13 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
           maxLength={4000}
           onChange={(e) => setComment(e.target.value)}
           aria-invalid={touched && missing ? true : undefined}
-          placeholder={a?.needsComment ? 'What needs to change?' : 'Add a note'}
+          placeholder={a?.needsComment ? 'What needs to change?' : 'Add a Note'}
           data-testid="review-comment"
         />
         {touched && missing && <span className="inos-error">A comment is required.</span>}
         {data?.reviews?.length > 0 && (
           <div className="dl-dialog__history">
-            <div className="dl-subtitle">Previous comments</div>
+            <div className="dl-subtitle">Previous Comments</div>
             <ReviewTimeline reviews={data.reviews.slice(0, 3)} revisionLabel={revisionLabel} version={version} />
           </div>
         )}
@@ -290,7 +291,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
       <div className="dl-dialog__foot">
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="primary" onClick={submit} loading={isLoading} disabled={!a || isLoading} data-testid="review-submit">
-          {type === 'drawing' ? 'Save review' : a.label}
+          {type === 'drawing' ? 'Save Review' : a.label}
         </Button>
       </div>
     </Overlay>
@@ -308,7 +309,7 @@ export function ReviewTimeline({ reviews = [], revisionLabel, version }) {
         const a = ACTION[r.action] || ACTION.approve;
         const label = r.version == null ? null : current && version != null
           ? `${current[1]}${Number(current[2]) + Number(r.version) - Number(version)}`
-          : `v${r.version}`;
+          : formatRevision(r.version);
         return (
           <li key={r.id} className="dl-timeline__item">
             <span className={cx('dl-timeline__dot', `dl-tone--${a.tone}`)}>
@@ -340,7 +341,7 @@ export function HistoryDrawer({
   name,
   version,
   revisionLabel,
-  versionTerm = 'Version',
+  versionTerm = 'Revision',
   onClose,
   earlier = [],
   onViewEarlier,
@@ -363,7 +364,7 @@ export function HistoryDrawer({
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 className="dl-dialog__title">{name || 'Document'}</h2>
           <p className="dl-dialog__sub">
-            {type === 'boq' ? 'Open version' : `Current ${revisionLabel ? 'revision' : versionTerm.toLowerCase()}`} {revisionLabel || `v${version ?? 1}`}
+            {type === 'boq' ? 'Open Revision' : `Current ${revisionLabel ? 'revision' : versionTerm.toLowerCase()}`} {revisionLabel || formatRevision(version ?? 1)}
           </p>
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
@@ -410,12 +411,12 @@ export function HistoryDrawer({
         ) : (
           <ol className="dl-revisions">
             <li className="dl-revisions__item is-current">
-              <strong>{revisionLabel || `v${version ?? 1}`}</strong>
-              <span>{type === 'boq' ? 'Open version' : 'Current'}</span>
+              <strong>{revisionLabel || formatRevision(version ?? 1)}</strong>
+              <span>{type === 'boq' ? 'Open Revision' : 'Current'}</span>
             </li>
             {earlier.map((e) => (
               <li key={e.id} className="dl-revisions__item">
-                <strong>v{e.version}</strong>
+                <strong>{formatRevision(e.version)}</strong>
                 <span>{fmtDateTime(e.updatedAt)}</span>
                 {onViewEarlier && (
                   <button type="button" className="dl-link" onClick={() => onViewEarlier(e)}>
@@ -426,7 +427,7 @@ export function HistoryDrawer({
             ))}
             {revisions.map((r) => (
               <li key={r.id} className="dl-revisions__item">
-                <strong>{type === 'boq' ? `v${version ?? 1} · Saved copy` : `v${r.version}`}</strong>
+                <strong>{type === 'boq' ? `Rev ${version ?? 1} · Saved copy` : formatRevision(r.version)}</strong>
                 <span>
                   Saved {fmtDateTime(r.created_at)}
                   {r.user_name ? ` · replaced by ${r.user_name}` : ''}
@@ -485,7 +486,7 @@ export function ReviewStatusPill({ state, status, prettyStatus, toneFor }) {
     return <Pill tone={REVIEW_STATE[state].tone}>{REVIEW_STATE[state].label}</Pill>;
   if (status)
     return <Pill tone={toneFor(status)}>{prettyStatus(String(status).toLowerCase())}</Pill>;
-  return <Pill tone="mute">Pending review</Pill>;
+  return <Pill tone="mute">Pending Review</Pill>;
 }
 
 /**
@@ -509,13 +510,13 @@ export function DocumentReviewBar({ type, id, name, status, version: versionProp
           onClick={() => setOpen('revisions')}
           title="Revisions"
         >
-          v{version}
+          {formatRevision(version)}
         </button>
       ) : null}
       <span className="dl-viewbar__last" title={last?.comment || undefined}>
         {last
           ? `${REVIEW_STATE[last.action]?.label || last.action} by ${last.user_name || '—'} · ${fmtDateTime(last.created_at)}${last.comment ? ` — “${last.comment}”` : ''}`
-          : 'No reviews yet'}
+          : 'No Reviews Yet'}
       </span>
       <ReviewMenu
         type={type}
@@ -547,8 +548,8 @@ function ReviewStatusPillLite({ state, status }) {
         {String(status)
           .toLowerCase()
           .replace(/[_-]+/g, ' ')
-          .replace(/\b\w/g, (m) => m.toUpperCase())}
+          .replace(/^\w/, (m) => m.toUpperCase())}
       </Pill>
     );
-  return <Pill tone="mute">Pending review</Pill>;
+  return <Pill tone="mute">Pending Review</Pill>;
 }

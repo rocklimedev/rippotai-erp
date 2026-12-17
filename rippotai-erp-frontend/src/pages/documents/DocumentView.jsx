@@ -43,7 +43,7 @@ export default function DocumentView() {
                 title={document?.filename}
                 testId="document-open"
               >
-                Open in new tab
+                Open in New Tab
               </OpenFileLink>
             )}
             {hasFile && <DownloadFileButton kind="document" record={document} />}
@@ -63,7 +63,7 @@ export default function DocumentView() {
               ? `/projects/${encodeURIComponent(document.projectId)}?tab=documents`
               : undefined)
           }
-          listLabel="Project documents"
+          listLabel="Project Documents"
         />
       )}
       <Card>
@@ -71,11 +71,11 @@ export default function DocumentView() {
           <p>Loading document…</p>
         ) : isError || !document ? (
           <EmptyState
-            title="Document unavailable"
+            title="Document Unavailable"
             text="The document may have been deleted or you may not have access."
           />
         ) : !hasFile ? (
-          <EmptyState title="No file attached" />
+          <EmptyState title="No File Attached" />
         ) : hasPreview ? (
           <div className="ds-preview">
             <DrawingPreview
@@ -90,7 +90,7 @@ export default function DocumentView() {
           </div>
         ) : (
           <EmptyState
-            title="No preview for this file type"
+            title="No Preview for This File Type"
             action={
               <OpenFileLink button source={openPath} title={document.filename}>
                 Open in new tab

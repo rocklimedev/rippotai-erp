@@ -54,7 +54,7 @@
   margin: 0;
   font-size: var(--fs-cap);
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--gold);
   font-weight: 700;
 }
@@ -303,7 +303,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-3);
 }
 .ap-table-wrap {
@@ -359,7 +359,7 @@
   text-transform: none;
 }
 .ap-table td .ap-status {
-  text-transform: capitalize;
+  text-transform: none;
 }
 .ap-bad {
   color: var(--bad-fg);

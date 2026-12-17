@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -249,7 +250,7 @@ export default function FileManager({ projectFiles = false }) {
     <section className="flex min-h-[560px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
       <header className="space-y-3 border-b bg-background px-5 py-4">
         {projectFiles && projectRoot && (
-          <nav aria-label="File Manager views" className="flex gap-2">
+          <nav aria-label="File Manager Views" className="flex gap-2">
             <Button
               variant={showStaging ? 'ghost' : 'secondary'}
               aria-current={!showStaging ? 'page' : undefined}
@@ -268,7 +269,7 @@ export default function FileManager({ projectFiles = false }) {
             </Button>
           </nav>
         )}
-        <nav aria-label="Folder breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
+        <nav aria-label="Folder Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
           <button
             type="button"
             className="font-semibold hover:underline"
@@ -326,8 +327,8 @@ export default function FileManager({ projectFiles = false }) {
               aria-hidden="true"
             />
             <Input
-              aria-label={showStaging ? 'Search staging' : 'Search this folder'}
-              placeholder={showStaging ? 'Search files and projects…' : 'Search this folder…'}
+              aria-label={showStaging ? 'Search Staging' : 'Search This Folder'}
+              placeholder={showStaging ? 'Search Files and projects…' : 'Search This folder…'}
               className="pl-9"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -342,7 +343,7 @@ export default function FileManager({ projectFiles = false }) {
                 loading={uploadState.isLoading}
                 onClick={() => picker.current?.click()}
               >
-                Upload template
+                Upload Template
               </Button>
             </>
           )}
@@ -377,7 +378,7 @@ export default function FileManager({ projectFiles = false }) {
             icon={FolderOpen}
             title={
               search.trim()
-                ? 'No matches'
+                ? 'No Matches'
                 : type
                   ? projectFiles
                     ? 'No project files'
@@ -392,13 +393,13 @@ export default function FileManager({ projectFiles = false }) {
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2 text-sm">
                 <SelectFiles
-                  label="Select all files in this view"
+                  label="Select All Files in This View"
                   checked={selectedFiles.length === matching.length}
                   mixed={selectedFiles.length > 0 && selectedFiles.length < matching.length}
                   disabled={!!downloading || !!archiving}
                   onChange={(checked) => setSelected(checked ? matching.map(fileKey) : [])}
                 />
-                {selectedFiles.length ? `${selectedFiles.length} selected` : 'Select all'}
+                {selectedFiles.length ? `${selectedFiles.length} selected` : 'Select All'}
               </label>
               {!!downloadable.length && (
                 <Button
@@ -409,7 +410,7 @@ export default function FileManager({ projectFiles = false }) {
                   loading={downloading === 'selected'}
                   onClick={() => downloadFiles(downloadable)}
                 >
-                  Download selected ({downloadable.length})
+                  Download Selected ({downloadable.length})
                 </Button>
               )}
               {!!archivable.length && (
@@ -421,7 +422,7 @@ export default function FileManager({ projectFiles = false }) {
                   loading={archiving === 'selected'}
                   onClick={() => archiveFiles(archivable)}
                 >
-                  Upload selected to NAS ({archivable.length})
+                  Upload Selected to NAS ({archivable.length})
                 </Button>
               )}
             </div>
@@ -448,7 +449,7 @@ export default function FileManager({ projectFiles = false }) {
                     <div>{file.name}</div>
                     {file.revision && (
                       <div className="text-xs text-muted-foreground">
-                        {file.kind === 'drawing' ? 'Revision' : 'Version'} {file.revision}
+                        {formatRevision(file.revision)}
                         {' · '}
                         {file.approved ? 'Approved' : 'Unapproved'}
                       </div>

@@ -89,7 +89,7 @@ function MaterialMasterPicker({ disabled, onSelect }) {
           type="search"
           value={search}
           disabled={disabled}
-          placeholder="Search name, code or brand"
+          placeholder="Search Name, Code or Brand"
           onChange={(event) => setSearch(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.preventDefault();
@@ -97,7 +97,7 @@ function MaterialMasterPicker({ disabled, onSelect }) {
         />
       </Field>
       {search.trim().length >= 2 && (
-        <Field label="Copy material details" htmlFor={`${id}-result`}>
+        <Field label="Copy Material Details" htmlFor={`${id}-result`}>
           <SelectInput
             id={`${id}-result`}
             value=""
@@ -279,7 +279,7 @@ function PaletteEditor({ projectId }) {
           />
           {canEdit && (
             <Button type="submit" variant="primary" icon={Save} disabled={busy || !dirty}>
-              Save palette
+              Save Palette
             </Button>
           )}
         </div>
@@ -301,12 +301,12 @@ function PaletteEditor({ projectId }) {
               disabled={busy || spaces.length >= 50}
               onClick={() => nameSpace(false)}
             >
-              Add space
+              Add Space
             </Button>
           )
         }
       >
-        <div className="mps-tabs material-palette-tabs" role="group" aria-label="Palette spaces">
+        <div className="mps-tabs material-palette-tabs" role="group" aria-label="Palette Spaces">
           {spaces.map((entry, index) => (
             <button
               key={index}
@@ -336,12 +336,12 @@ function PaletteEditor({ projectId }) {
                 Rename
               </Button>
               <DestructiveActionMenu
-                label="Remove space"
+                label="Remove Space"
                 disabled={busy}
                 onSelect={async () => {
                   const approved = await appConfirm(
                     `Remove ${space.name} and its materials from the palette?`,
-                    { title: 'Remove space?', confirmLabel: 'Remove space', tone: 'danger' },
+                    { title: 'Remove space?', confirmLabel: 'Remove Space', tone: 'danger' },
                   );
                   if (!approved) return;
                   setSpaces((current) => current.filter((_, index) => index !== activeIndex));
@@ -437,7 +437,7 @@ function PaletteEditor({ projectId }) {
                       disabled={busy || space.materials.length >= 50 || materialCount >= 120}
                       onClick={addMaterial}
                     >
-                      Add material
+                      Add Material
                     </Button>
                   </td>
                 </tr>
@@ -450,7 +450,7 @@ function PaletteEditor({ projectId }) {
         <Dialog open onOpenChange={(open) => !open && !busy && setRowIndex(null)}>
           <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{selectedMaterial.name || 'Material details'}</DialogTitle>
+              <DialogTitle>{selectedMaterial.name || 'Material Details'}</DialogTitle>
             </DialogHeader>
             {canEdit && can('materials', 'read') && (
               <MaterialMasterPicker
@@ -511,7 +511,7 @@ function PaletteEditor({ projectId }) {
                   setRowIndex(null);
                 }}
               >
-                Remove material
+                Remove Material
               </Button>
             )}
           </DialogContent>

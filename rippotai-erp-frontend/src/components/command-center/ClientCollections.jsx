@@ -91,7 +91,7 @@ function AddAmountModal({ projects, projectId, onClose }) {
     <Modal
       open
       onClose={() => !isLoading && onClose()}
-      title="Add amount collected"
+      title="Add Amount Collected"
       width={520}
       testId="add-collection-modal"
       footer={
@@ -106,7 +106,7 @@ function AddAmountModal({ projects, projectId, onClose }) {
             loading={isLoading}
             data-testid="collection-save"
           >
-            Add amount
+            Add Amount
           </Button>
         </>
       }
@@ -132,7 +132,7 @@ function AddAmountModal({ projects, projectId, onClose }) {
           </SelectInput>
         </Field>
         {form.project_id && (
-          <Field label="Payment schedule milestone" full>
+          <Field label="Payment Schedule Milestone" full>
             <SelectInput
               value={form.payment_schedule_milestone_id}
               onChange={selectMilestone}
@@ -140,7 +140,7 @@ function AddAmountModal({ projects, projectId, onClose }) {
             >
               <option value="">Enter amount manually</option>
               {schedulesWithMilestones.map((schedule) => (
-                <optgroup key={schedule.id} label={schedule.title || 'Payment schedule'}>
+                <optgroup key={schedule.id} label={schedule.title || 'Payment Schedule'}>
                   {schedule.milestones.map((milestone) => (
                     <option key={milestone.id} value={milestone.id}>
                       {milestone.title} · {inr(milestone.amount)}
@@ -246,7 +246,7 @@ export default function ClientCollections() {
             onClick={() => setAdding({})}
             data-testid="collection-add"
           >
-            Add amount
+            Add Amount
           </Button>
         )}
       </div>
@@ -255,7 +255,7 @@ export default function ClientCollections() {
       {t && (
         <div className="cl-figures">
           <div>
-            <span>Total amount</span>
+            <span>Total Amount</span>
             <strong>{inr(t.total)}</strong>
           </div>
           <div className="is-ok">
@@ -263,11 +263,11 @@ export default function ClientCollections() {
             <strong>{inr(t.collected)}</strong>
           </div>
           <div>
-            <span>Token amount</span>
+            <span>Token Amount</span>
             <strong>{inr(t.token)}</strong>
           </div>
           <div>
-            <span>Project payments</span>
+            <span>Project Payments</span>
             <strong>{inr(t.payments)}</strong>
           </div>
           <div className="is-warn">
@@ -283,7 +283,7 @@ export default function ClientCollections() {
               <th>Project</th>
               <th className="is-num">Total</th>
               <th className="is-num">Token</th>
-              <th className="is-num">Project payments</th>
+              <th className="is-num">Project Payments</th>
               <th>Collected</th>
               <th className="is-num">Balance</th>
               <th />
@@ -351,7 +351,7 @@ export default function ClientCollections() {
                                     size="sm"
                                     icon={Trash2}
                                     onClick={() => del(e)}
-                                    aria-label="Remove entry"
+                                    aria-label="Remove Entry"
                                   />
                                 )}
                               </li>

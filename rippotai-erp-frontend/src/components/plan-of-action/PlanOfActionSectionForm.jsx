@@ -179,7 +179,7 @@ export function PlanOfActionSectionForm({
         extra={
           onSaveDraft && (
             <Button variant="secondary" onClick={onSaveDraft}>
-              Save draft
+              Save Draft
             </Button>
           )
         }

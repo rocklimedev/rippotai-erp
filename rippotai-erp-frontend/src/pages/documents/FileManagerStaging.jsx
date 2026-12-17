@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 import { useState } from 'react';
 import { HardDriveUpload, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -89,7 +90,7 @@ export default function FileManagerStaging({ query, search, sync, queue, openPro
   if (query.isError)
     return (
       <EmptyState
-        title="Could not load the staging queue"
+        title="Could Not Load the Staging Queue"
         text={requestErrorMessage(query.error, 'Try loading the queue again.')}
         action={<Button onClick={query.refetch}>Retry</Button>}
       />
@@ -125,7 +126,7 @@ export default function FileManagerStaging({ query, search, sync, queue, openPro
               loading={operation === 'queue'}
               onClick={() => uploadSelected(chosen)}
             >
-              Upload selected{chosen.length > 0 ? ` (${chosen.length})` : ''}
+              Upload Selected{chosen.length > 0 ? ` (${chosen.length})` : ''}
             </Button>
             <Button
               icon={RefreshCw}
@@ -140,7 +141,7 @@ export default function FileManagerStaging({ query, search, sync, queue, openPro
         )}
       </div>
       {!visible.length ? (
-        <EmptyState title="No files match this view" />
+        <EmptyState title="No Files Match This View" />
       ) : (
         <div className="overflow-x-auto rounded-[var(--r-lg)] border bg-background">
           <table className="w-full text-left text-sm">
@@ -149,7 +150,7 @@ export default function FileManagerStaging({ query, search, sync, queue, openPro
                 {query.currentData?.canManage && (
                   <th scope="col" className="p-3">
                     <SelectFiles
-                      label="Select all eligible files in this view"
+                      label="Select All Eligible Files in This View"
                       checked={selectable.length > 0 && chosen.length === selectable.length}
                       mixed={chosen.length > 0 && chosen.length < selectable.length}
                       disabled={!selectable.length || !!operation}
@@ -200,7 +201,7 @@ export default function FileManagerStaging({ query, search, sync, queue, openPro
                     <td className="p-3 font-medium">
                       {file.name}
                       {file.revision && (
-                        <div className="text-xs text-muted-foreground">{file.revision}</div>
+                        <div className="text-xs text-muted-foreground">{formatRevision(file.revision)}</div>
                       )}
                     </td>
                     <td className="p-3">

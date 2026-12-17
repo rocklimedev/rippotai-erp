@@ -25,7 +25,7 @@ export function BoqActivityPage() {
   return (
     <div className="space-y-6" data-testid="boq-activity-page">
       <div>
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5">
           BOQ · Settings
         </div>
 
@@ -120,7 +120,7 @@ export function BoqActivityPage() {
       <div className="bc-card overflow-hidden">
         <table className="w-full text-left">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b">
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b">
               <th className="px-4 py-3">When</th>
               <th className="px-3 py-3">User</th>
               <th className="px-3 py-3">Action</th>

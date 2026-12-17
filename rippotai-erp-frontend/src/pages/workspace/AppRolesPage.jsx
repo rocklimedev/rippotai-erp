@@ -50,22 +50,22 @@ export default function AppRolesPage({ appKey }) {
   return (
     <Page>
       <PageHeader
-        crumbs={[{ label: meta.name, to: meta.base }, { label: "Roles and permissions" }]}
-        title="Roles and permissions"
+        crumbs={[{ label: meta.name, to: meta.base }, { label: "Roles and Permissions" }]}
+        title="Roles and Permissions"
         subtitle={`How much each role can do in ${meta.name}. Per-document levels live in the Admin Console.`}
         actions={<Button icon={ExternalLink} onClick={() => navigate("/console/roles-permissions")}>Per-document access</Button>}
       />
       <Stats>
-        <StatTile label="Roles with access" value={isLoading ? "—" : `${allowedRoles.length} of ${roles.length}`} icon={<ShieldCheck size={16} />} tone="ok" />
-        <StatTile label="People with access" value={isLoading ? "—" : allowedPeople} icon={<Users size={16} />} tone="info" />
+        <StatTile label="Roles with Access" value={isLoading ? "—" : `${allowedRoles.length} of ${roles.length}`} icon={<ShieldCheck size={16} />} tone="ok" />
+        <StatTile label="People with Access" value={isLoading ? "—" : allowedPeople} icon={<Users size={16} />} tone="info" />
       </Stats>
-      <Card title="Access by role" subtitle="Setting a level here applies it to every document in this app." flush>
+      <Card title="Access by Role" subtitle="Setting a level here applies it to every document in this app." flush>
         {isLoading ? (
           <Loading />
         ) : isError ? (
-          <EmptyState icon={ShieldCheck} title="Couldn't load roles" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={ShieldCheck} title="Couldn't Load Roles" action={<Button onClick={refetch}>Retry</Button>} />
         ) : !roles.length ? (
-          <EmptyState icon={ShieldCheck} title="No roles defined" text="Create roles in the Admin Console first." />
+          <EmptyState icon={ShieldCheck} title="No Roles Defined" text="Create roles in the admin console first." />
         ) : (
           <div className="inos-table-wrap">
             <table className="inos-table">
@@ -73,7 +73,7 @@ export default function AppRolesPage({ appKey }) {
                 <tr>
                   <th>Role</th>
                   <th>People</th>
-                  <th>Access level</th>
+                  <th>Access Level</th>
                 </tr>
               </thead>
               <tbody>
@@ -98,7 +98,7 @@ export default function AppRolesPage({ appKey }) {
                             <Meta>{people.length} {people.length === 1 ? "person" : "people"}</Meta>
                           </div>
                         ) : (
-                          <Meta>Nobody yet</Meta>
+                          <Meta>Nobody Yet</Meta>
                         )}
                       </td>
                       <td>
@@ -117,7 +117,7 @@ export default function AppRolesPage({ appKey }) {
                             ))}
                           </select>
                         ) : (
-                          <Pill tone={r.level === "none" ? "mute" : "ok"}>{r.level === "mixed" ? "Custom mix" : LEVEL_LABEL[r.level]}</Pill>
+                          <Pill tone={r.level === "none" ? "mute" : "ok"}>{r.level === "mixed" ? "Custom Mix" : LEVEL_LABEL[r.level]}</Pill>
                         )}
                       </td>
                     </tr>

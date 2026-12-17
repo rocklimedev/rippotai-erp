@@ -258,19 +258,19 @@ const InventoryDashboard = () => {
               <table className="w-full min-w-[700px]">
                 <thead>
                   <tr className="border-b border-gray-200 bg-[#EAEEF0] text-left">
-                    <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                       Material
                     </th>
 
-                    <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                       Site
                     </th>
 
-                    <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                       Quantity
                     </th>
 
-                    <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                       Status
                     </th>
                   </tr>
@@ -429,27 +429,27 @@ const InventoryDashboard = () => {
             <table className="w-full min-w-[800px]">
               <thead>
                 <tr className="border-b border-gray-200 bg-[#EAEEF0] text-left">
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Material
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Type
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Quantity
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Site
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Reference
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold normal-case tracking-wide text-gray-500">
                     Date
                   </th>
                 </tr>

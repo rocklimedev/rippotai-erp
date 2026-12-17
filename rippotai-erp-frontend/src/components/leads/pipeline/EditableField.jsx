@@ -62,7 +62,7 @@ export default function EditableField({
         className="crm-edit-input"
         type={type === 'date' ? 'date' : 'text'}
         value={draft ?? ''}
-        placeholder={type === 'money' ? '45 L or 1.2 Cr' : placeholder}
+        placeholder={type === 'money' ? '45 L or 1.2 cr' : placeholder}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => commit()}
         onKeyDown={(e) => {

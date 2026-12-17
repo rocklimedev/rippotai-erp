@@ -186,7 +186,7 @@
 
 .adm-perm-group { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
 .adm-perm-group:first-child { border-top: 0; padding-top: 0; }
-.adm-perm-group__name { font-size: 13.5px; font-weight: 650; color: var(--text); padding-top: 7px; text-transform: capitalize; }
+.adm-perm-group__name { font-size: 13.5px; font-weight: 650; color: var(--text); padding-top: 7px; text-transform: none; }
 @media (max-width: 640px) { .adm-perm-group { grid-template-columns: 1fr; gap: 6px; } .adm-perm-group__name { padding-top: 0; } }
 
 /* Switch */

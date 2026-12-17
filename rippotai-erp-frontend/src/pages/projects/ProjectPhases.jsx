@@ -209,7 +209,7 @@ const ProjectPhases = () => {
     <Page>
       <PageHeader
         crumbs={adminCrumbs('Project phases')}
-        title="Project phases"
+        title="Project Phases"
         subtitle="The master stages every project moves through, from brief to handover."
         actions={
           <Button variant="primary" icon={Plus} onClick={openCreate} data-testid="add-phase-btn">
@@ -219,7 +219,7 @@ const ProjectPhases = () => {
       />
 
       <Toolbar>
-        <SearchInput value={search} onChange={setSearch} placeholder="Search phases" />
+        <SearchInput value={search} onChange={setSearch} placeholder="Search Phases" />
         <ToolbarSpacer />
         <Button variant="ghost" icon={RefreshCw} onClick={() => refetch()} disabled={isFetching}>
           {isFetching ? 'Refreshing…' : 'Refresh'}
@@ -246,16 +246,16 @@ const ProjectPhases = () => {
                 <TableEmpty
                   cols={5}
                   icon={Layers3}
-                  title={isError ? "Couldn't load phases" : 'No phases yet'}
+                  title={isError ? "Couldn't Load Phases" : 'No Phases Yet'}
                   text={
                     isError
                       ? "The phases service didn't respond. Try refreshing."
-                      : 'Add the stages your projects move through — for example Brief, Design, Execution.'
+                      : 'Add the stages your projects move through — for example brief, design, execution.'
                   }
                   action={
                     !isError && (
                       <Button variant="soft" icon={Plus} onClick={openCreate}>
-                        Add phase
+                        Add Phase
                       </Button>
                     )
                   }
@@ -264,7 +264,7 @@ const ProjectPhases = () => {
                 <TableEmpty
                   cols={5}
                   icon={SearchX}
-                  title="No matching phases"
+                  title="No Matching Phases"
                   text="Try a different name or code."
                 />
               ) : (
@@ -336,7 +336,7 @@ const ProjectPhases = () => {
         onClose={closeModal}
         busy={saving}
         icon={Layers3}
-        title={editingId ? 'Edit phase' : 'Add phase'}
+        title={editingId ? 'Edit Phase' : 'Add Phase'}
         subtitle="Phases order the project workflow and group its documents."
         width={560}
         testId="phase-modal"
@@ -344,12 +344,12 @@ const ProjectPhases = () => {
           <ModalActions
             onCancel={closeModal}
             submitting={saving}
-            submitLabel={editingId ? 'Save changes' : 'Add phase'}
+            submitLabel={editingId ? 'Save Changes' : 'Add Phase'}
           />
         }
       >
         <div className="inos-form-grid">
-          <Field label="Phase name" required full error={errors.name} htmlFor="ph-name">
+          <Field label="Phase Name" required full error={errors.name} htmlFor="ph-name">
             <TextInput
               id="ph-name"
               name="name"

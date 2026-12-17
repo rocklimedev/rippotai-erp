@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { siteVisitPath } from '@/lib/site-visit-path';
 import { toast } from 'sonner';
 import {
   useGetAllocatedVisitQuery,
@@ -13,32 +14,31 @@ import SiteVisitDocument from '@/components/site-visit/SiteVisitDocument';
 import { downloadDeckPdf } from '@/components/business-proposal/proposal-deck/deckPdf';
 export default function SiteVisitDetailPage() {
   const { id } = useParams();
-  const { data: visit, isLoading, error } = useGetAllocatedVisitQuery(id);
-  const [update, { isLoading: saving }] = useUpdateAllocatedVisitMutation();
-  const [checkIn, { isLoading: checkingIn }] = useCheckInSiteVisitMutation();
-  const [notes, setNotes] = useState('');
-  const [status, setStatus] = useState('SCHEDULED');
-  const docRef = useRef(null);
-  const [downloading, setDownloading] = useState(false);
-  useEffect(() => {
-    if (visit) {
-      setNotes(visit.notes || '');
-      setStatus(visit.status);
-    }
-  }, [visit]);
-  if (isLoading) return <p className="p-6">Loading visit…</p>;
+  const { currentData: visit, isFetching, error } = useGetAllocatedVisitQuery(id);
+  if (isFetching && !visit) return <p className="p-6">Loading visit…</p>;
   if (error || !visit)
     return (
       <p role="alert" className="p-6">
         Unable to load visit.
       </p>
     );
+  return <VisitDetail key={id} id={id} visit={visit} />;
+}
+
+function VisitDetail({ id, visit }) {
+  const [update, { isLoading: saving }] = useUpdateAllocatedVisitMutation();
+  const [checkIn, { isLoading: checkingIn }] = useCheckInSiteVisitMutation();
+  const [notes, setNotes] = useState(visit.notes || '');
+  const [status, setStatus] = useState(visit.status);
+  const docRef = useRef(null);
+  const [downloading, setDownloading] = useState(false);
   const allocation = visit.visitAssignment;
+  const projectId = visit.projectId || visit.project?.id || allocation?.projectId;
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-6">
       <div className="flex items-center justify-between gap-3">
-        <Link className="underline" to="/site-operations/site-visits">
-          Back to visits
+        <Link className="underline" to={siteVisitPath(projectId)}>
+          Back to Visit Assignments
         </Link>
         <Button
           type="button"
@@ -64,7 +64,7 @@ export default function SiteVisitDetailPage() {
         </Button>
       </div>
       <h1 className="text-2xl font-semibold">
-        {allocation?.stageName || visit.purpose || 'Site visit'}
+        {allocation?.stageName || visit.purpose || 'Site Visit'}
       </h1>
       <p>
         {visit.project?.name} · {visit.visitorName} · {visit.scheduledDate}
@@ -76,7 +76,7 @@ export default function SiteVisitDetailPage() {
           Actual visit:{' '}
           {visit.actualVisitAt
             ? new Date(visit.actualVisitAt).toLocaleString()
-            : 'Awaiting attendance'}
+            : 'Awaiting Attendance'}
         </p>
       </div>
       <form
@@ -104,11 +104,11 @@ export default function SiteVisitDetailPage() {
           </select>
         </label>
         <label className="block">
-          Findings / notes
+          Findings / Notes
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
         <Button type="submit" disabled={saving}>
-          Save findings
+          Save Findings
         </Button>
       </form>
       {visit.status === 'SCHEDULED' && (

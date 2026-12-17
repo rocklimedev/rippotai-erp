@@ -260,36 +260,36 @@ const MOCK_DATA = {
     {
       id: 1,
       type: "payment",
-      title: "Payment received",
+      title: "Payment Received",
       description: "₹22.00L received for Verma Residence",
       time: "2 hours ago",
     },
     {
       id: 2,
       type: "schedule",
-      title: "Payment schedule created",
+      title: "Payment Schedule Created",
       description: "New schedule created for Singh Residence",
       time: "5 hours ago",
     },
     {
       id: 3,
       type: "milestone",
-      title: "Milestone completed",
+      title: "Milestone Completed",
       description: "MEP Installation completed at Arora Commercial",
       time: "Yesterday",
     },
     {
       id: 4,
       type: "payment",
-      title: "Payment received",
-      description: "₹39.00L received for Mehta Villa",
+      title: "Payment Received",
+      description: "₹39.00L received for mehta villa",
       time: "Yesterday",
     },
     {
       id: 5,
       type: "overdue",
-      title: "Payment overdue",
-      description: "Rajput House payment is 13 days overdue",
+      title: "Payment Overdue",
+      description: "Rajput house payment is 13 days overdue",
       time: "2 days ago",
     },
   ],
@@ -536,7 +536,7 @@ export default function LedgerDashboard() {
           value={formatCurrency(data.summary.totalPayable, true)}
           subtitle={`${collectionRate}% collected`}
           trend={5.8}
-          trendLabel="Collection efficiency"
+          trendLabel="Collection Efficiency"
         />
 
         <StatCard
@@ -554,7 +554,7 @@ export default function LedgerDashboard() {
           value={formatCurrency(data.summary.outstanding, true)}
           subtitle={`${data.summary.overduePayments} overdue payments`}
           trend={-3.2}
-          trendLabel="Outstanding balance"
+          trendLabel="Outstanding Balance"
         />
       </div>
 
@@ -750,7 +750,7 @@ export default function LedgerDashboard() {
 
           <div className="space-y-3 mt-2">
             <div className="flex justify-between text-[12px]">
-              <span className="text-[#7A8889]">Total payable</span>
+              <span className="text-[#7A8889]">Total Payable</span>
               <span className="font-semibold text-[#333333]">
                 {formatCurrency(data.summary.totalPayable, true)}
               </span>
@@ -796,31 +796,31 @@ export default function LedgerDashboard() {
           <table className="w-full text-[12px]">
             <thead>
               <tr className="border-b border-[rgba(31,69,59,0.08)]">
-                <th className="text-left py-2.5 pr-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 pr-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Schedule
                 </th>
 
-                <th className="text-left py-2.5 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Contract
                 </th>
 
-                <th className="text-left py-2.5 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Payable
                 </th>
 
-                <th className="text-left py-2.5 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Progress
                 </th>
 
-                <th className="text-left py-2.5 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Next Due
                 </th>
 
-                <th className="text-left py-2.5 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-left py-2.5 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Status
                 </th>
 
-                <th className="text-right py-2.5 pl-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                <th className="text-right py-2.5 pl-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                   Action
                 </th>
               </tr>
@@ -967,7 +967,7 @@ export default function LedgerDashboard() {
             onClick={goToPaymentSchedules}
             className="w-full mt-3 h-9 rounded-lg border border-[rgba(31,69,59,0.1)] text-[11px] font-semibold text-[#1F453B] hover:bg-[#F4F6F7]"
           >
-            View all upcoming payments
+            View All Upcoming Payments
           </button>
         </Card>
 
@@ -1014,7 +1014,7 @@ export default function LedgerDashboard() {
             onClick={goToPaymentSchedules}
             className="w-full mt-3 h-9 rounded-lg bg-[#FBEAEA] text-[#9B3D3D] text-[11px] font-semibold hover:bg-[#F8E2E2]"
           >
-            Review overdue payments
+            Review Overdue Payments
           </button>
         </Card>
       </div>
@@ -1042,19 +1042,19 @@ export default function LedgerDashboard() {
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="border-b border-[rgba(31,69,59,0.08)]">
-                  <th className="text-left py-2 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                  <th className="text-left py-2 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                     Project
                   </th>
 
-                  <th className="text-left py-2 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                  <th className="text-left py-2 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                     Milestone
                   </th>
 
-                  <th className="text-left py-2 px-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                  <th className="text-left py-2 px-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                     Method
                   </th>
 
-                  <th className="text-right py-2 pl-3 text-[10px] uppercase tracking-[0.12em] text-[#8A9697]">
+                  <th className="text-right py-2 pl-3 text-[10px] normal-case tracking-[0.12em] text-[#8A9697]">
                     Amount
                   </th>
                 </tr>

@@ -30,7 +30,7 @@ export default function DeleteSnagList({ document, onDeleted }) {
   };
   return (
     <>
-      <DestructiveActionMenu label="Delete snag list" onSelect={() => setOpen(true)} disabled={isLoading} />
+      <DestructiveActionMenu label="Delete Snag List" onSelect={() => setOpen(true)} disabled={isLoading} />
       <AlertDialog
         open={open}
         onOpenChange={(value) => {
@@ -41,7 +41,7 @@ export default function DeleteSnagList({ document, onDeleted }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete snag list?</AlertDialogTitle>
             <AlertDialogDescription>
-              {document.title || 'This snag list'}, all its snag rows, saved revisions and Excel
+              {document.title || 'This Snag List'}, all its snag rows, saved revisions and Excel
               workbooks will be permanently deleted. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

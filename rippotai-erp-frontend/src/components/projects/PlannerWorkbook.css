@@ -65,7 +65,7 @@
   font-size: var(--fs-cap);
   font-weight: 650;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
   text-align: center;
   width: auto !important;
 }
@@ -167,7 +167,7 @@
   padding: 0 10px !important;
   font-size: 11.5px !important;
   font-weight: 600;
-  text-transform: capitalize;
+  text-transform: none;
   background: transparent;
   color: var(--text-3);
 }
@@ -220,7 +220,7 @@
 .planner-sheet .planner-date input { background: transparent; border: 0; width: 100%; font: inherit; color: inherit; }
 .planner-sheet .planner-date.is-late { background: #fbe3e1; color: #a32a20; font-weight: 700; }
 .planner-sheet .planner-date.is-done { background: #e3f1e8; color: #17603a; font-weight: 700; }
-.planner-sheet .planner-date small { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.planner-sheet .planner-date small { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: none; opacity: .8; }
 .planner-sheet .planner-date__text { padding: 2px 0; }
 .planner-sheet .planner-state {
   display: inline-flex; align-items: center; width: 100%; min-height: 30px; padding: 4px 8px;

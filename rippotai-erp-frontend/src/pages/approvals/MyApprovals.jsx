@@ -90,12 +90,12 @@ export default function MyApprovals() {
       <Card flush className="dl-card">
         <div className="dl-filters">
           <Toolbar>
-            <SearchInput value={q} onChange={setQ} placeholder="Search approvals" />
+            <SearchInput value={q} onChange={setQ} placeholder="Search Approvals" />
             <select
               className="inos-select dl-project"
               value={type}
               onChange={(e) => setType(e.target.value)}
-              aria-label="Document type"
+              aria-label="Document Type"
             >
               <option value="">All documents</option>
               {types.map(([k, label]) => (
@@ -108,7 +108,7 @@ export default function MyApprovals() {
         </div>
         {error ? (
           <EmptyState
-            title="Could not load approvals"
+            title="Could Not Load Approvals"
             text={error?.data?.message || 'Try again in a moment.'}
           />
         ) : isLoading ? (
@@ -116,7 +116,7 @@ export default function MyApprovals() {
         ) : !shown.length ? (
           <EmptyState
             icon={CheckCircle2}
-            title={rows.length ? 'No matches' : 'Nothing waiting for your decision'}
+            title={rows.length ? 'No Matches' : 'Nothing Waiting for Your Decision'}
           />
         ) : (
           <div className="inos-table-wrap inos-table-wrap--stacked">
@@ -131,7 +131,7 @@ export default function MyApprovals() {
                   <th>Record</th>
                   <th>Project</th>
                   <th>Submitted by</th>
-                  <th>Waiting since</th>
+                  <th>Waiting Since</th>
                   <th>Status</th>
                   <th>Review</th>
                 </tr>
@@ -139,7 +139,7 @@ export default function MyApprovals() {
               <tbody role="rowgroup">
                 {shown.map((r) => {
                   const to = approvalPath(r);
-                  const revision = r.revision_label || (r.version != null ? `v${r.version}` : '');
+                  const revision = r.revision_label || (r.version != null ? `Rev ${r.version}` : '');
                   const label = [recordCode(r) || r.type_label, revision].filter(Boolean).join(' · ');
                   const file = approvalThumbnail(r);
                   return (

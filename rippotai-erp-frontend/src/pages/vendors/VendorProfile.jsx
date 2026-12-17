@@ -78,7 +78,7 @@ export default function VendorProfile() {
   if (error || !v) {
     return (
       <div className="p-10 text-center text-[13px] text-red-600">
-        Failed to load vendor profile
+        Failed to Load Vendor Profile
       </div>
     );
   }
@@ -161,11 +161,11 @@ export default function VendorProfile() {
                 <ShieldCheck size={16} className="text-[#333333]" />
               )}
               {v.preferred && (
-                <span className="text-[10.5px] uppercase tracking-widest bg-[#EAEEF0] text-[#333333] px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-[10.5px] normal-case tracking-widest bg-[#EAEEF0] text-[#333333] px-2 py-0.5 rounded-full font-semibold">
                   Preferred
                 </span>
               )}
-              <span className="text-[10.5px] uppercase tracking-widest bg-[#EAEEF0] text-[#6B7B7C] px-2 py-0.5 rounded-full font-semibold">
+              <span className="text-[10.5px] normal-case tracking-widest bg-[#EAEEF0] text-[#6B7B7C] px-2 py-0.5 rounded-full font-semibold">
                 {v.status}
               </span>
             </div>
@@ -245,7 +245,7 @@ export default function VendorProfile() {
                   key={k}
                   className="p-3 rounded-xl bg-[#EAEEF0] border border-[#B5C4B6]"
                 >
-                  <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+                  <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                     {k}
                   </div>
                   <div className="text-[18px] font-bold text-[#333333] mt-1">
@@ -256,7 +256,7 @@ export default function VendorProfile() {
             </div>
             {/* Specializations & Brands */}
             <div className="mt-5">
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] mb-2">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] mb-2">
                 Specializations
               </div>
               <div className="flex flex-wrap gap-1">
@@ -271,7 +271,7 @@ export default function VendorProfile() {
               </div>
             </div>
             <div className="mt-4">
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] mb-2">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] mb-2">
                 Brands
               </div>
               <div className="flex flex-wrap gap-1">
@@ -319,7 +319,7 @@ export default function VendorProfile() {
             ["Equipment", v.equipment_available],
           ].map(([k, arr]) => (
             <div key={k}>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] mb-2">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] mb-2">
                 {k}
               </div>
               <div className="flex flex-wrap gap-1">
@@ -351,7 +351,7 @@ export default function VendorProfile() {
           ) : (
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] border-b border-[#B5C4B6]">
+                <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] border-b border-[#B5C4B6]">
                   <th className="py-2">Project</th>
                   <th>Type</th>
                   <th>Phase</th>
@@ -384,7 +384,7 @@ export default function VendorProfile() {
               {Object.entries(rs.breakdown || {}).map(([k, val]) => (
                 <div key={k}>
                   <div className="flex justify-between mb-0.5">
-                    <span className="capitalize text-[#6B7B7C]">
+                    <span className="normal-case text-[#6B7B7C]">
                       {k.replace("_", " ")}
                     </span>
                     <span className="font-semibold">{val}/5</span>
@@ -488,7 +488,7 @@ export default function VendorProfile() {
             ["Lead Time", v.lead_time_days + " days"],
           ].map(([k, val]) => (
             <div key={k}>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                 {k}
               </div>
               <div className="text-[#333333] mt-0.5">{val || "—"}</div>
@@ -509,7 +509,7 @@ export default function VendorProfile() {
             ["Notes", v.notes],
           ].map(([k, val]) => (
             <div key={k}>
-              <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                 {k}
               </div>
               <div className="text-[#333333] mt-0.5">{val || "—"}</div>
@@ -546,7 +546,7 @@ export default function VendorProfile() {
           <div className="flex gap-2 mb-4">
             <input
               className="bc-input"
-              placeholder="Add an internal note"
+              placeholder="Add an Internal Note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addNote()}

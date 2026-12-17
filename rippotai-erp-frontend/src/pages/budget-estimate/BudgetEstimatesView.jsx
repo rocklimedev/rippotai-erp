@@ -66,12 +66,12 @@ export function buildEstimateSections(estimate, termsHtml) {
   const summary = [];
   if (total > 0)
     summary.push(
-      <Figure key="fig" label="Estimated project cost, including taxes" value={total} />,
+      <Figure key="fig" label="Estimated Project Cost, Including Taxes" value={total} />,
     );
   if (categories.length)
     summary.push({
       table: {
-        label: 'Where the budget goes',
+        label: 'Where the Budget Goes',
         cols: ['Trade', '#Items', '#Share', '#Amount'],
         template: '1fr 16mm 18mm 32mm',
         keepWhole: categories.length <= 12,
@@ -91,7 +91,7 @@ export function buildEstimateSections(estimate, termsHtml) {
   // 2 — Trade-wise detail
   if (categories.length)
     sections.push({
-      title: 'Detailed estimate',
+      title: 'Detailed Estimate',
       intro:
         'Quantities are measured from the drawings available today and will be firmed up in the BOQ.',
       blocks: categories.map((c) => ({
@@ -129,7 +129,7 @@ export function buildEstimateSections(estimate, termsHtml) {
   const miscPct = Number(estimate.misc_percentage || 0);
   const additional = Number(estimate.additional_amount || 0);
   const lines = [
-    { label: 'Items subtotal', value: subtotal },
+    { label: 'Items Subtotal', value: subtotal },
     percentageMisc > 0 && {
       label: `Miscellaneous${miscPct ? ` (${pct(miscPct)} of items)` : ''}`,
       value: percentageMisc,
@@ -139,19 +139,19 @@ export function buildEstimateSections(estimate, termsHtml) {
       value: miscTotal,
     },
     additional > 0 && {
-      label: 'Additional amount',
+      label: 'Additional Amount',
       value: additional,
     },
     Number(estimate.design_amount) > 0 && {
-      label: 'Design fee',
+      label: 'Design Fee',
       value: Number(estimate.design_amount),
     },
     Number(estimate.execution_amount) > 0 && {
-      label: 'Execution fee',
+      label: 'Execution Fee',
       value: Number(estimate.execution_amount),
     },
     Number(estimate.supervisor_amount) > 0 && {
-      label: 'Site supervision',
+      label: 'Site Supervision',
       value: Number(estimate.supervisor_amount),
     },
     Number(estimate.discount_amount) > 0 && {
@@ -162,10 +162,10 @@ export function buildEstimateSections(estimate, termsHtml) {
       label: `GST${Number(estimate.tax_percentage) ? ` @ ${pct(estimate.tax_percentage)}` : ''}`,
       value: Number(estimate.tax_amount),
     },
-    total > 0 && { label: 'Estimated total', value: total, grand: true },
+    total > 0 && { label: 'Estimated Total', value: total, grand: true },
   ].filter(Boolean);
   sections.push({
-    title: 'Commercial summary',
+    title: 'Commercial Summary',
     blocks: [
       <Totals key="t" lines={lines} />,
       {
@@ -206,7 +206,7 @@ export default function BudgetEstimateView() {
 
   const crumbs = [
     { label: 'Ledger', to: '/ledger' },
-    { label: 'Budget estimates', to: '/ledger/budget-estimates/all' },
+    { label: 'Budget Estimates', to: '/ledger/budget-estimates/all' },
     { label: 'Estimate' },
   ];
 
@@ -225,17 +225,17 @@ export default function BudgetEstimateView() {
   if (isFetching && !estimate)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Budget estimate" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Budget Estimate" subtitle="Loading…" />
       </Page>
     );
   if (isError || !estimate)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Budget estimate" />
+        <PageHeader crumbs={crumbs} title="Budget Estimate" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Budget estimate not found"
+            title="Budget Estimate Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>
@@ -254,7 +254,7 @@ export default function BudgetEstimateView() {
         title={projectName}
         subtitle={
           <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            Budget estimate {estimate.estimate_number} · version {version}
+            Budget estimate {estimate.estimate_number} · revision {version}
             {estimate.status && (
               <StatusPill status={estimate.locked ? 'locked' : estimate.status} size="sm" />
             )}
@@ -263,7 +263,7 @@ export default function BudgetEstimateView() {
         actions={
           <>
             {!estimate.locked && (
-              <DestructiveActionMenu label="Delete budget estimate" onSelect={async () => {
+              <DestructiveActionMenu label="Delete Budget Estimate" onSelect={async () => {
                   if (
                     await act(
                       deleteBudgetEstimate,
@@ -314,7 +314,7 @@ export default function BudgetEstimateView() {
               loading={downloading}
               onClick={() =>
                 download(pdfFileName('Budget-Estimate', projectName, version), {
-                  title: `Budget Estimate — ${projectName}`,
+                  title: `Budget estimate — ${projectName}`,
                   label: 'budget estimate',
                 })
               }
@@ -335,7 +335,7 @@ export default function BudgetEstimateView() {
             { label: 'Project', value: projectName },
             { label: 'Site', value: estimate.location || project.site_location },
             { label: 'Reference no.', value: estimate.estimate_number },
-            { label: 'Date', value: date, sub: `Version ${version}` },
+            { label: 'Date', value: date, sub: `Revision ${version}` },
             {
               label: 'Prepared by',
               value: estimate.prepared_by || 'Rippotai Architecture',

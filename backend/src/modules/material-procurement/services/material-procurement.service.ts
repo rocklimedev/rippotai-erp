@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { fileScope, privateFileKey } from '../../cdn/file-access';
 
 import { InjectModel } from '@nestjs/sequelize';
 
@@ -262,6 +263,8 @@ export class MaterialProcurementService {
     item: CreateMaterialProcurementItemDto,
     procurementId: string,
   ) {
+    if (item.imageUrl && fileScope(privateFileKey(item.imageUrl) || '') !== 'procurement')
+      throw new BadRequestException('Invalid procurement image');
     const totalArea = item.totalArea ?? this.calculateTotalArea(item);
 
     const amount =
@@ -278,6 +281,7 @@ export class MaterialProcurementService {
 
       materialId: item.materialId,
       brand: item.brand?.trim() || null,
+      imageUrl: item.imageUrl || null,
 
       // --------------------------------------------------------
       // LOCATION / AREA

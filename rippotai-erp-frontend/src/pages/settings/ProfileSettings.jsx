@@ -328,9 +328,9 @@ export default function ProfileSettings() {
         </div>
 
         <div>
-          <p className="font-medium text-[#1F453B]">Profile Picture</p>
+          <p className="font-medium text-[#1F453B]">Profile picture</p>
 
-          <p className="text-sm text-[#6B7B7C]">JPG, PNG or GIF • Maximum 2MB</p>
+          <p className="text-sm text-[#6B7B7C]">JPG, PNG or GIF • maximum 2MB</p>
         </div>
       </div>
 

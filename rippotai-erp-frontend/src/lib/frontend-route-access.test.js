@@ -135,3 +135,21 @@ test('approvals have an independent route and preserve explicit restrictions on 
     assert.equal(canOpenFrontendRoute({ frontend_route_restrictions: [route] }, '/approvals'), false);
   }
 });
+
+test('Pipeline respects CRM and Projects blocks independently of project IDs', (t) => {
+  t.after(() => setFrontendRouteCatalogue([]));
+  const handle = { restrictable: true };
+  setFrontendRouteCatalogue([
+    { path: '/projects/:id', handle },
+    { path: '/projects/pipeline', handle },
+    { path: '/crm/pipeline' },
+  ]);
+  const allowed = (pattern) =>
+    canOpenFrontendRoute({ frontend_route_restrictions: [pattern] }, '/projects/pipeline?deal=7');
+  for (const prefix of ['/crm', '/projects']) {
+    for (const suffix of ['/pipeline', '/pipeline/*', '/*']) {
+      assert.equal(allowed(prefix + suffix), false, prefix + suffix);
+    }
+  }
+  assert.equal(allowed('/projects/:id'), true);
+});

@@ -221,7 +221,7 @@ export function ProjectPlannerForm() {
               value={selectedProjectId}
               onChange={(event) => setSelectedProjectId(event.target.value)}
             >
-              <option value="">Select Project</option>
+              <option value="">Select project</option>
 
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -318,7 +318,7 @@ export function ProjectPlannerForm() {
             />
 
             <Input
-              placeholder="Floor name (e.g. Ground Floor)"
+              placeholder="Floor name (e.g. Ground floor)"
               value={newFloorName}
               onChange={(event) => setNewFloorName(event.target.value)}
             />
@@ -359,7 +359,7 @@ export function ProjectPlannerForm() {
           ) : (
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-lg border border-[var(--line)] p-3">
-                <p className="text-xs uppercase tracking-wide text-[var(--text-3)]">Work Items</p>
+                <p className="text-xs normal-case tracking-wide text-[var(--text-3)]">Work items</p>
 
                 <p className="mt-1 text-xl font-semibold text-[var(--text)]">
                   {templateSummary.workCount}
@@ -367,8 +367,8 @@ export function ProjectPlannerForm() {
               </div>
 
               <div className="rounded-lg border border-[var(--line)] p-3">
-                <p className="text-xs uppercase tracking-wide text-[var(--text-3)]">
-                  Detail Sub-items
+                <p className="text-xs normal-case tracking-wide text-[var(--text-3)]">
+                  Detail sub-items
                 </p>
 
                 <p className="mt-1 text-xl font-semibold text-[var(--text)]">

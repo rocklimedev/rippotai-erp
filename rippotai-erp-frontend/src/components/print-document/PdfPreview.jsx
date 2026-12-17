@@ -38,7 +38,7 @@ export default function PdfPreview({ bytes, title, zoom = 1, rotation = 0, rende
   if (current?.error) {
     return (
       <EmptyState
-        title="Preview unavailable"
+        title="Preview Unavailable"
         text="Could not display this PDF. Download the file to open it."
       />
     );

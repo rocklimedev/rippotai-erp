@@ -89,7 +89,7 @@ export default function ClientsPage() {
       <Stats>
         <StatTile label="Clients" value={totals.clients} icon={<Users size={16} />} />
         <StatTile
-          label="With active projects"
+          label="With Active Projects"
           value={totals.active}
           icon={<Building2 size={16} />}
           tone="ok"
@@ -107,15 +107,15 @@ export default function ClientsPage() {
         <SearchInput
           value={q}
           onChange={setQ}
-          placeholder="Search name, contact, phone or address"
+          placeholder="Search Name, Contact, Phone or Address"
         />
         <Segmented
           value={filter}
           onChange={setFilter}
           options={[
             { value: 'all', label: 'All' },
-            { value: 'active', label: 'Active projects' },
-            { value: 'none', label: 'No projects' },
+            { value: 'active', label: 'Active Projects' },
+            { value: 'none', label: 'No Projects' },
           ]}
         />
         <ToolbarSpacer />
@@ -137,7 +137,7 @@ export default function ClientsPage() {
         <Card>
           <EmptyState
             icon={Users}
-            title={q || filter !== 'all' ? 'No clients match' : 'No clients yet'}
+            title={q || filter !== 'all' ? 'No Clients Match' : 'No Clients Yet'}
             text="Add a client to start a project, estimate or payment schedule for them."
             action={
               <Button variant="primary" icon={Plus} onClick={() => navigate('/clients/new')}>
@@ -249,7 +249,7 @@ export default function ClientsPage() {
                   <th>Phone</th>
                   <th>Email</th>
                   <th className="num">Projects</th>
-                  {canViewFinancialValues && <th className="num">Approved value</th>}
+                  {canViewFinancialValues && <th className="num">Approved Value</th>}
                   <th>Status</th>
                 </tr>
               </thead>

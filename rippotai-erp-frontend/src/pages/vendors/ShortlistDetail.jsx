@@ -61,12 +61,12 @@ export default function ShortlistDetail() {
         <ArrowLeft size={14} /> All Shortlists
       </button>
       <div>
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">
           Shortlist
         </div>
         <h1 className="text-[34px] font-bold text-[#333333]">{sl.name}</h1>
         <div className="text-[13px] text-[#6B7B7C] mt-1">
-          {sl.project_name || "No project"} · {sl.work_package || "—"} ·{" "}
+          {sl.project_name || "No Project"} · {sl.work_package || "—"} ·{" "}
           {sl.items.length} vendors
         </div>
       </div>
@@ -74,7 +74,7 @@ export default function ShortlistDetail() {
       <section className="bc-card overflow-hidden">
         <table className="w-full text-left text-[13px]">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
               <th className="px-4 py-3 w-8">#</th>
               <th className="px-3 py-3">Vendor</th>
               <th className="px-3 py-3">Category</th>
@@ -128,7 +128,7 @@ export default function ShortlistDetail() {
                     </span>
                   </td>
                   <td className="px-3 py-3">{v.price_range}</td>
-                  <td className="px-3 py-3 capitalize">
+                  <td className="px-3 py-3 normal-case">
                     {v.availability_status?.replace("_", " ")}
                   </td>
                   <td className="px-3 py-3">

@@ -56,7 +56,7 @@ const PROJECT_MODE_OPTIONS = [
 
 const STATUS_OPTIONS = [
   { value: 'DRAFT', label: 'Draft' },
-  { value: 'REVIEW', label: 'Under review' },
+  { value: 'REVIEW', label: 'Under Review' },
   { value: 'APPROVED', label: 'Approved' },
   { value: 'ACCEPTED', label: 'Accepted' },
 ];
@@ -357,7 +357,7 @@ export function ScopeOfWorkForm() {
 
   const renderOverviewSection = () => (
     <div className="inos-form-grid">
-      <Field label="Project mode" full>
+      <Field label="Project Mode" full>
         <Choices
           name="Project mode"
           value={overview.project_mode || ''}
@@ -378,7 +378,7 @@ export function ScopeOfWorkForm() {
       </Field>
 
       <Field
-        label="Scope summary"
+        label="Scope Summary"
         required
         full
         error={summaryError ? 'Enter the scope summary.' : undefined}
@@ -393,7 +393,7 @@ export function ScopeOfWorkForm() {
       </Field>
 
       <Field
-        label="Specific exclusions"
+        label="Specific Exclusions"
         full
         hint="One exclusion per line reads best in the document."
       >
@@ -410,7 +410,7 @@ export function ScopeOfWorkForm() {
           rows={3}
           value={overview.notes || ''}
           onChange={(e) => handleFieldChange('Overview', 'notes', e.target.value)}
-          placeholder="Anything else the team should know"
+          placeholder="Anything Else the Team Should Know"
         />
       </Field>
     </div>
@@ -512,8 +512,8 @@ export function ScopeOfWorkForm() {
         {allSpaces.length === 0 ? (
           <EmptyRows
             icon={Folder}
-            title="No spaces yet"
-            text="Add spaces such as Living room, Kitchen, Master bedroom or Bathroom."
+            title="No Spaces Yet"
+            text="Add spaces such as living room, kitchen, master bedroom or bathroom."
           />
         ) : (
           <div className="crmf-rows">
@@ -537,11 +537,11 @@ export function ScopeOfWorkForm() {
                   onRemove={
                     !savedSpace && draftIndex >= 0 ? () => removeSpace(draftIndex) : undefined
                   }
-                  removeLabel="Remove space"
+                  removeLabel="Remove Space"
                 >
                   <div className="inos-form-grid">
                     <Field
-                      label="Space name"
+                      label="Space Name"
                       required
                       error={missingName ? 'Name this space.' : undefined}
                     >
@@ -572,11 +572,11 @@ export function ScopeOfWorkForm() {
         )}
 
         <AddRowButton onClick={addSpace}>
-          {allSpaces.length ? 'Add space' : 'Add first space'}
+          {allSpaces.length ? 'Add Space' : 'Add First Space'}
         </AddRowButton>
         {scopeItemsForSpace(items, null, allSpaces).length > 0 && (
           <div style={{ marginTop: 24 }}>
-            <Callout title="Items needing a space">
+            <Callout title="Items Needing a Space">
               Choose a space for these existing items.
             </Callout>
             {renderItemsSection(null)}
@@ -718,7 +718,7 @@ export function ScopeOfWorkForm() {
         {groupedItems.length === 0 ? (
           <EmptyRows
             icon={ListChecks}
-            title="No scope items yet"
+            title="No Scope Items Yet"
             text="Add a category and describe the work for this space."
           />
         ) : (
@@ -741,7 +741,7 @@ export function ScopeOfWorkForm() {
                   }
                   meta={item.is_excluded ? 'Excluded' : 'Included'}
                   onRemove={() => removeItem(index)}
-                  removeLabel="Remove scope item"
+                  removeLabel="Remove Scope Item"
                 >
                   <div className="inos-form-grid">
                     {spaceId === null && (
@@ -759,7 +759,7 @@ export function ScopeOfWorkForm() {
                           value={item.project_space_id || ''}
                           invalid={showErrors && !item.project_space_id}
                           onChange={(e) => updateItem(index, 'project_space_id', e.target.value)}
-                          placeholder="Select space"
+                          placeholder="Select Space"
                         >
                           {spaceOptions.map((space) => (
                             <option key={space.id} value={space.id}>
@@ -785,7 +785,7 @@ export function ScopeOfWorkForm() {
                         }
                         invalid={showErrors && !item.scope_category_id && !isAddingNewCategory}
                         onChange={(e) => handleCategorySelect(index, item, e.target.value)}
-                        placeholder="Select category"
+                        placeholder="Select Category"
                       >
                         {scopeCategories.map((category) => (
                           <option key={category.id} value={category.id}>
@@ -827,7 +827,7 @@ export function ScopeOfWorkForm() {
                     </Field>
 
                     <Field
-                      label="Scope of work"
+                      label="Scope of Work"
                       required
                       full
                       error={
@@ -850,7 +850,7 @@ export function ScopeOfWorkForm() {
         )}
 
         <AddRowButton onClick={addItem}>
-          {items.length ? 'Add scope item' : 'Add first scope item'}
+          {items.length ? 'Add Scope Item' : 'Add First Scope Item'}
         </AddRowButton>
       </>
     );
@@ -1196,7 +1196,7 @@ export function ScopeOfWorkForm() {
   if (isEditMode && !existingScopeOfWork && (isLoadingScopeOfWork || isFetchingScopeOfWork)) {
     return (
       <Page width="form">
-        <EmptyState icon={Loader2} title="Loading scope of work…" />
+        <EmptyState icon={Loader2} title="Loading Scope of work…" />
       </Page>
     );
   }
@@ -1210,7 +1210,7 @@ export function ScopeOfWorkForm() {
       <Page width="form">
         <EmptyState
           icon={FileSearch}
-          title="Scope of work not found"
+          title="Scope of Work Not Found"
           text="The requested scope of work could not be loaded."
           action={
             <Button onClick={() => navigate('/crm/scope-of-work/all')}>
@@ -1228,7 +1228,7 @@ export function ScopeOfWorkForm() {
 
   return (
     <PlanOfActionSectionForm
-      title={isEditMode ? 'Edit scope of work' : 'Scope of work'}
+      title={isEditMode ? 'Edit Scope of Work' : 'Scope of Work'}
       subtitle={
         <>
           {isEditMode
@@ -1242,7 +1242,7 @@ export function ScopeOfWorkForm() {
         { label: 'Forms' },
         { label: isEditMode ? 'Edit scope of work' : 'Scope of work' },
       ]}
-      submitLabel={isEditMode ? 'Update scope of work' : 'Save scope of work'}
+      submitLabel={isEditMode ? 'Update Scope of Work' : 'Save Scope of Work'}
       sections={SCOPE_OF_WORK_SECTIONS}
       sectionMeta={{
         Overview: {

@@ -90,7 +90,7 @@ export const DOC_META = {
     view: (id) => `/procurement/work-order/${id}`,
   },
   'work-order-payments': {
-    label: 'Payment stages',
+    label: 'Payment Stages',
     view: (id) => `/procurement/work-order/${id}#payments`,
   },
   'site-inventory': {
@@ -162,7 +162,7 @@ export function phaseLabel(code) {
     .replace(/^\d+_/, '')
     .replace(/[_-]+/g, ' ')
     .toLowerCase()
-    .replace(/\b\w/g, (m) => m.toUpperCase());
+    .replace(/^\w/, (m) => m.toUpperCase());
   return /phase|stage/i.test(words) ? words : `${words} phase`;
 }
 

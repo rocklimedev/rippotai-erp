@@ -34,7 +34,7 @@ function PreDesignContext({ projectId, projectName }) {
       >
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
-            {projectName || 'This project'}
+            {projectName || 'This Project'}
           </div>
           <div style={{ fontSize: 12, color: 'var(--text-3)' }}>
             Pre Design · {done} of {steps.length} steps uploaded
@@ -144,7 +144,7 @@ export default function ContractTemplateModal({ cfg, onClose, projectId: fixedPr
             loading={downloading === 'signed'}
             onClick={() => (signing ? download(true) : setSigning(true))}
           >
-            {signing ? 'E-sign & download' : 'E-sign'}
+            {signing ? 'E-Sign & Download' : 'E-sign'}
           </Button>
         </>
       }
@@ -178,7 +178,7 @@ export default function ContractTemplateModal({ cfg, onClose, projectId: fixedPr
             </SelectInput>
           </Field>
         )}
-        <Field label="Saved template" htmlFor="contract-template">
+        <Field label="Saved Template" htmlFor="contract-template">
           <SelectInput
             id="contract-template"
             value={selected?.id || ''}
@@ -207,13 +207,13 @@ export default function ContractTemplateModal({ cfg, onClose, projectId: fixedPr
         {canSave && !adding && (
           <div style={{ gridColumn: '1 / -1' }}>
             <Button variant="secondary" icon={Plus} disabled={busy} onClick={() => setAdding(true)}>
-              Add template
+              Add Template
             </Button>
           </div>
         )}
         {canSave && adding && (
           <form className="sdu" onSubmit={saveTemplate} style={{ gridColumn: '1 / -1' }}>
-            <Field label="Template name" htmlFor="contract-template-name" required>
+            <Field label="Template Name" htmlFor="contract-template-name" required>
               <TextInput
                 id="contract-template-name"
                 required
@@ -256,7 +256,7 @@ export default function ContractTemplateModal({ cfg, onClose, projectId: fixedPr
                 loading={saving}
                 disabled={downloading || !file || !name.trim()}
               >
-                Save template
+                Save Template
               </Button>
             </div>
           </form>
@@ -289,7 +289,7 @@ export default function ContractTemplateModal({ cfg, onClose, projectId: fixedPr
           title="Sign"
           description="Optional. The PDF uses the signature saved in your ERP settings."
         >
-          <Field label="Full name for signature" htmlFor="contract-signature-name" required full>
+          <Field label="Full Name for Signature" htmlFor="contract-signature-name" required full>
             <TextInput
               id="contract-signature-name"
               value={signatureName}

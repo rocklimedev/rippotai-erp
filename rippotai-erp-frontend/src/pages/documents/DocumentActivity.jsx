@@ -77,14 +77,14 @@ export function DocumentActivity() {
   return (
     <div className="space-y-6" data-testid="leads-activity-page">
       <div>
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5">
           Leads · Activity
         </div>
 
         <h1 className="text-[34px] font-bold text-[#333333]">Activity</h1>
 
         <p className="text-[13.5px] text-[#6B7B7C] mt-1">
-          Every change made inside the Leads module — notes, stage changes,
+          Every change made inside the leads module — notes, stage changes,
           follow-ups, proposals and updates.
         </p>
       </div>
@@ -176,7 +176,7 @@ export function DocumentActivity() {
       <div className="bc-card overflow-hidden">
         <table className="w-full text-left">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b">
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b">
               <th className="px-4 py-3">When</th>
 
               <th className="px-3 py-3">User</th>

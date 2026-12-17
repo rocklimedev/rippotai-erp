@@ -160,7 +160,7 @@ function AccompaniedByInput({ value, options, onChange }) {
           ...options,
           { value: '__other__', label: 'Other' },
         ]}
-        placeholder="Select accompanying person"
+        placeholder="Select Accompanying Person"
         onChange={(selected) => {
           setOtherSelected(selected === '__other__');
           onChange(selected === '__other__' ? '' : selected);
@@ -168,8 +168,8 @@ function AccompaniedByInput({ value, options, onChange }) {
       />
       {isOther && (
         <TextInput
-          aria-label="Other accompanying person"
-          placeholder="Enter accompanying person's name"
+          aria-label="Other Accompanying Person"
+          placeholder="Enter Accompanying person's Name"
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -235,13 +235,13 @@ function ExistingSiteLayouts({ images, onChange, onFileUpload, busy, onBusyChang
         </p>
         <label className="inos-btn inos-btn--secondary" style={{ width: 'fit-content' }}>
           <Upload aria-hidden />
-          {busy ? 'Uploading...' : 'Upload layouts'}
+          {busy ? 'Uploading...' : 'Upload Layouts'}
           <input
             type="file"
             accept="image/*"
             multiple
             className="sr-only"
-            aria-label="Upload existing site layout images"
+            aria-label="Upload Existing Site Layout Images"
             disabled={disabled}
             onChange={(event) => {
               const files = Array.from(event.target.files || []);
@@ -292,7 +292,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
 
   return (
     <RowCard
-      title={room?.id ? 'Edit room' : 'New room'}
+      title={room?.id ? 'Edit Room' : 'New Room'}
       meta="Name the room and record its measurements"
       actions={
         <IconButton label="Close" onClick={onCancel} disabled={pendingUploads > 0}>
@@ -301,7 +301,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
       }
     >
       <div className="inos-form-grid">
-        <Field label="Room name" required>
+        <Field label="Room Name" required>
           <TextInput
             value={room.room_name || ''}
             placeholder="e.g. Master bedroom"
@@ -310,7 +310,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
           />
         </Field>
 
-        <Field label="Room type" full>
+        <Field label="Room Type" full>
           <OptionSelect
             value={room.room_type || 'OTHER'}
             options={ROOM_TYPE_OPTIONS}
@@ -319,7 +319,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
         </Field>
 
         {room.room_type === 'OTHER' && (
-          <Field label="Other room type" required full>
+          <Field label="Other Room Type" required full>
             <TextInput
               value={room.room_type_other || ''}
               placeholder="e.g. Study or prayer room"
@@ -360,13 +360,13 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
               checked={Boolean(room._manualArea)}
               onChange={(event) => update('_manualArea', event.target.checked)}
             />
-            Enter area manually
+            Enter Area Manually
           </label>
           <TextInput
             type="number"
             min="0"
             step="0.01"
-            aria-label="Room area in square feet"
+            aria-label="Room Area in Square Feet"
             value={room.area ?? ''}
             readOnly={!room._manualArea}
             onChange={(event) => update('area', event.target.value)}
@@ -375,7 +375,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
       </div>
 
       <div className="inos-form-grid">
-        <Field label="Existing flooring">
+        <Field label="Existing Flooring">
           <TextInput
             value={room.existing_flooring || ''}
             placeholder="e.g. Italian marble"
@@ -383,7 +383,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
           />
         </Field>
 
-        <Field label="Existing ceiling">
+        <Field label="Existing Ceiling">
           <TextInput
             value={room.existing_ceiling || ''}
             placeholder="e.g. POP false ceiling"
@@ -449,7 +449,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
             }))
           }
         >
-          Add room photo / layout
+          Add Room Photo / Layout
         </AddRowButton>
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
@@ -475,7 +475,7 @@ function RoomEditor({ room, onChange, onCancel, onSave, onFileUpload }) {
             )
           }
         >
-          {room?.id ? 'Update room' : 'Add room'}
+          {room?.id ? 'Update Room' : 'Add Room'}
         </Button>
       </div>
     </RowCard>
@@ -532,7 +532,7 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
 
   return (
     <RowCard
-      title={photo?.id ? 'Edit photo / layout shot' : 'New photo / layout shot'}
+      title={photo?.id ? 'Edit Photo / Layout Shot' : 'New Photo / Layout Shot'}
       meta="Link the photo or layout to a room"
       actions={
         <IconButton label="Close" onClick={onCancel}>
@@ -546,23 +546,23 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
             <OptionSelect
               value={photo.room_id || ''}
               options={roomOptions}
-              placeholder="Select a room"
+              placeholder="Select a Room"
               onChange={(value) => update('room_id', value)}
             />
           </Field>
         )}
 
         <Field
-          label="Actual photo"
+          label="Actual Photo"
           hint={
             !onFileUpload ? 'File upload is not configured.' : 'JPG or PNG from the site visit.'
           }
         >
           {photo.photo_url && (
-            <Preview label={photo.photo_file_name || 'Current photo'} url={photo.photo_url} />
+            <Preview label={photo.photo_file_name || 'Current Photo'} url={photo.photo_url} />
           )}
           <UploadButton
-            label={photo.photo_url ? 'Replace photo' : 'Upload photo'}
+            label={photo.photo_url ? 'Replace Photo' : 'Upload Photo'}
             busy={uploading === 'photo'}
             disabled={Boolean(uploading) || !onFileUpload}
             accept="image/*"
@@ -571,19 +571,19 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
         </Field>
 
         <Field
-          label="Layout image"
+          label="Layout Image"
           hint="Marked-up plan showing the camera position. Image or PDF."
         >
           {photo.layout_image_url && (
             <Preview
-              label={photo.layout_file_name || 'Current layout'}
+              label={photo.layout_file_name || 'Current Layout'}
               url={photo.layout_image_url}
             >
               {!/\.pdf(?:$|[?#])/i.test(photo.layout_file_name || photo.layout_image_url) && (
                 <button
                   type="button"
-                  aria-label="Edit layout arrows"
-                  title="Edit layout arrows"
+                  aria-label="Edit Layout Arrows"
+                  title="Edit Layout Arrows"
                   className="absolute right-2 top-2 grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-white text-slate-800 shadow-md hover:bg-slate-100 disabled:opacity-50"
                   disabled={Boolean(uploading) || !onFileUpload}
                   onClick={() => {
@@ -597,7 +597,7 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
             </Preview>
           )}
           <UploadButton
-            label={photo.layout_image_url ? 'Replace layout' : 'Upload layout'}
+            label={photo.layout_image_url ? 'Replace Layout' : 'Upload Layout'}
             busy={uploading === 'layout'}
             disabled={Boolean(uploading) || !onFileUpload}
             accept="image/*,.pdf"
@@ -614,15 +614,15 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
         </Field>
 
         <Field
-          label="Shot marking image"
+          label="Shot Marking Image"
           hint="Appears as a small image at the right edge of the shot."
         >
           {photo.marking_image_url && (
-            <Preview label="Current marking" url={photo.marking_image_url} />
+            <Preview label="Current Marking" url={photo.marking_image_url} />
           )}
           <div className="flex flex-wrap gap-2">
             <UploadButton
-              label={photo.marking_image_url ? 'Replace marking' : 'Upload marking'}
+              label={photo.marking_image_url ? 'Replace Marking' : 'Upload Marking'}
               busy={uploading === 'marking'}
               disabled={Boolean(uploading) || !onFileUpload}
               accept="image/*"
@@ -635,7 +635,7 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
                 disabled={Boolean(uploading)}
                 onClick={() => update('marking_image_url', '')}
               >
-                Remove marking
+                Remove Marking
               </Button>
             )}
           </div>
@@ -661,7 +661,7 @@ function PhotoEditor({ photo, rooms, onChange, onCancel, onSave, onFileUpload, e
             onClick={onSave}
             disabled={!photo?.room_id || !photo?.shot_number || Boolean(uploading)}
           >
-            {photo?.id ? 'Update shot' : 'Add shot'}
+            {photo?.id ? 'Update Shot' : 'Add Shot'}
           </Button>
         </div>
       )}
@@ -772,7 +772,7 @@ export function SiteRecceSectionForm({
 
     const remainingRooms = rooms.filter((room) => String(room.id) !== String(roomId));
 
-    onFieldChange('Room-wise Measurements', 'rooms', remainingRooms);
+    onFieldChange('Room-Wise Measurements', 'rooms', remainingRooms);
 
     if (editingRoom && String(editingRoom.id) === String(roomId)) {
       setEditingRoom(null);
@@ -785,7 +785,7 @@ export function SiteRecceSectionForm({
     }
 
     const committed = commitRoomDraft(rooms, photos, editingRoom);
-    onFieldChange('Room-wise Measurements', 'rooms', committed.rooms);
+    onFieldChange('Room-Wise Measurements', 'rooms', committed.rooms);
     onFieldChange('Room Photos & Layout References', 'photos', committed.photos);
 
     setEditingRoom(null);
@@ -897,7 +897,7 @@ export function SiteRecceSectionForm({
         {restrictions.length === 0 ? (
           <EmptyRows
             icon={ShieldCheck}
-            title="No site restrictions yet"
+            title="No Site Restrictions Yet"
             text="Add society, RWA, access, working-hour, material movement or utility rules found during the recce."
           />
         ) : (
@@ -909,22 +909,22 @@ export function SiteRecceSectionForm({
                 title={
                   (field.restrictionOptions || []).find(
                     (o) => String(o.value) === String(restriction?.type),
-                  )?.label || 'New restriction'
+                  )?.label || 'New Restriction'
                 }
                 onRemove={() => handleDeleteRestriction(index)}
-                removeLabel="Delete restriction"
+                removeLabel="Delete Restriction"
               >
                 <div className="inos-form-grid">
-                  <Field label="Restriction type" required>
+                  <Field label="Restriction Type" required>
                     <OptionSelect
                       value={restriction?.type || ''}
                       options={field.restrictionOptions || []}
-                      placeholder="Select restriction"
+                      placeholder="Select Restriction"
                       onChange={(value) => handleUpdateRestriction(index, 'type', String(value))}
                     />
                   </Field>
 
-                  <Field label="Details / notes">
+                  <Field label="Details / Notes">
                     <TextInput
                       value={restriction?.details || ''}
                       placeholder="e.g. Work allowed 10am–6pm, no Sundays"
@@ -940,7 +940,7 @@ export function SiteRecceSectionForm({
         )}
 
         <AddRowButton onClick={handleAddRestriction}>
-          {restrictions.length ? field.addLabel || 'Add restriction' : 'Add first restriction'}
+          {restrictions.length ? field.addLabel || 'Add restriction' : 'Add First Restriction'}
         </AddRowButton>
       </>
     );
@@ -956,7 +956,7 @@ export function SiteRecceSectionForm({
         {rooms.length === 0 && !editingRoom ? (
           <EmptyRows
             icon={Ruler}
-            title="No rooms yet"
+            title="No Rooms Yet"
             text="Add each room found during the recce with its dimensions."
           />
         ) : (
@@ -982,9 +982,9 @@ export function SiteRecceSectionForm({
                       : getRoomTypeLabel(room.room_type)
                   }
                   onRemove={() => handleDeleteRoom(room.id)}
-                  removeLabel="Delete room"
+                  removeLabel="Delete Room"
                   actions={
-                    <IconButton label="Edit room" onClick={() => handleEditRoom(room)}>
+                    <IconButton label="Edit Room" onClick={() => handleEditRoom(room)}>
                       <Pencil />
                     </IconButton>
                   }
@@ -1030,7 +1030,7 @@ export function SiteRecceSectionForm({
 
         {!editingRoom && (
           <AddRowButton onClick={handleAddRoom}>
-            {rooms.length ? 'Add room' : 'Add first room'}
+            {rooms.length ? 'Add Room' : 'Add First Room'}
           </AddRowButton>
         )}
       </>
@@ -1047,13 +1047,13 @@ export function SiteRecceSectionForm({
         {rooms.length === 0 ? (
           <EmptyRows
             icon={ImageIcon}
-            title="Add rooms first"
+            title="Add Rooms First"
             text="Every photo or layout shot is linked to a room from the section above."
           />
         ) : photos.length === 0 && !editingPhoto ? (
           <EmptyRows
             icon={ImageIcon}
-            title="No photos or layouts yet"
+            title="No Photos or Layouts Yet"
             text="Add the photographs and layout references from the site visit."
           />
         ) : (
@@ -1082,16 +1082,16 @@ export function SiteRecceSectionForm({
                   title={`Shot ${photo.shot_number}`}
                   meta={room?.room_name || 'Unknown room'}
                   onRemove={() => handleDeletePhoto(photo.id)}
-                  removeLabel="Delete shot"
+                  removeLabel="Delete Shot"
                   actions={
-                    <IconButton label="Edit shot" onClick={() => handleEditPhoto(photo)}>
+                    <IconButton label="Edit Shot" onClick={() => handleEditPhoto(photo)}>
                       <Pencil />
                     </IconButton>
                   }
                 >
                   {(photo.photo_url || photo.layout_image_url || photo.marking_image_url) && (
                     <div className="crmf-thumbs">
-                      {photo.photo_url && <Preview label="Actual photo" url={photo.photo_url} />}
+                      {photo.photo_url && <Preview label="Actual Photo" url={photo.photo_url} />}
                       {photo.layout_image_url && (
                         <Preview label="Layout" url={photo.layout_image_url} />
                       )}
@@ -1120,7 +1120,7 @@ export function SiteRecceSectionForm({
 
         {!editingPhoto && rooms.length > 0 && (
           <AddRowButton onClick={handleAddPhoto}>
-            {photos.length ? 'Add shot' : 'Add first shot'}
+            {photos.length ? 'Add Shot' : 'Add First Shot'}
           </AddRowButton>
         )}
       </>
@@ -1184,7 +1184,7 @@ export function SiteRecceSectionForm({
                 <OptionSelect
                   value={fieldValue}
                   options={options}
-                  placeholder={emptyOptions ? 'None available' : 'Select…'}
+                  placeholder={emptyOptions ? 'None Available' : 'Select…'}
                   disabled={emptyOptions}
                   onChange={set}
                 />
@@ -1292,7 +1292,7 @@ export function SiteRecceSectionForm({
 
   return (
     <DocFormLayout
-      crumbs={crumbs || [{ label: 'CRM', to: '/crm' }, { label: 'Forms' }, { label: 'Site recce' }]}
+      crumbs={crumbs || [{ label: 'CRM', to: '/crm' }, { label: 'Forms' }, { label: 'Site Recce' }]}
       title={title}
       subtitle={subtitle}
       nav={nav}
@@ -1333,7 +1333,7 @@ export function SiteRecceSectionForm({
               onClick={onSaveDraft}
               disabled={uploadingSiteLayouts || Boolean(editingRoom || editingPhoto)}
             >
-              Save draft
+              Save Draft
             </Button>
           )
         }

@@ -86,7 +86,7 @@ function Table({ top, head, rows }) {
         <b>{head}</b>
       </T>
       <T x={440.4} y={top + 18.6} c="#000" w={99.6} align="center">
-        <b>DATE/TIME</b>
+        <b>Date/time</b>
       </T>
       {rows.slice(0, 7).map((r, i) => (
         <div key={i}>
@@ -143,25 +143,25 @@ const SiteVisitDocument = forwardRef(function SiteVisitDocument({ visit }, ref) 
         </T>
         <T x={72} y={122.3}><b>PROJECT&nbsp; NAME :</b> {m.project}</T>
         <T x={72} y={135.7} s={9.9}>
-          <b>SITE LOCATION :</b> <span style={{ color: "#666" }}>{m.site}</span>
+          <b>Site Location :</b> <span style={{ color: "#666" }}>{m.site}</span>
         </T>
-        <T x={72} y={148}><b>TEAM/TEAM MEMBER :</b> {m.team}</T>
+        <T x={72} y={148}><b>Team/team Member :</b> {m.team}</T>
         <T x={72} y={161.4} w={468}>
-          <b>INTENT :</b> {m.intent}
+          <b>Intent :</b> {m.intent}
         </T>
-        <T x={72} y={204.4}><b>TASK</b></T>
+        <T x={72} y={204.4}><b>Task</b></T>
         <Lines tops={TASK_LINES} entries={m.tasks} />
       </Page>
       <Page>
         <img className="bp-img" src={bar} alt="" style={{ left: pt(72), top: pt(48), width: pt(468), height: pt(5) }} />
-        <T x={72} y={74.3}><b>LIST OF MATERIAL REQUIRED:</b></T>
+        <T x={72} y={74.3}><b>List of Material Required:</b></T>
         <Table top={104.2} head="MATERIAL" rows={[]} />
-        <T x={72} y={378.2}><b>TEAM LINEUP (IF REQUIRED):</b></T>
+        <T x={72} y={378.2}><b>Team Lineup (If Required):</b></T>
         <Table top={408} head="TEAM" rows={m.teamRows} />
       </Page>
       <Page>
         <img className="bp-img" src={bar} alt="" style={{ left: pt(72), top: pt(48), width: pt(468), height: pt(5) }} />
-        <T x={72} y={74.3}><b>ISSUES ON SITE(URGENT):</b></T>
+        <T x={72} y={74.3}><b>Issues on site(Urgent):</b></T>
         <Lines tops={ISSUE_LINES} c="#000" sw={1.1} />
         <T x={72} y={412} s={11.8}>
           <b>NOTES:</b>

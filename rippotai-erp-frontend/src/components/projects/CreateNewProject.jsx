@@ -139,7 +139,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
     <Modal
       open
       onClose={handleClose}
-      title="New project"
+      title="New Project"
       description="Only the name and site location are required."
       width={560}
       footer={
@@ -148,13 +148,13 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
             Cancel
           </Button>
           <Button variant="primary" type="submit" form="create-project-modal-form" loading={busy}>
-            Create project
+            Create Project
           </Button>
         </>
       }
     >
       <form id="create-project-modal-form" onSubmit={submit} className="inos-form-grid">
-        <Field label="Project name" required full>
+        <Field label="Project Name" required full>
           <TextInput
             autoFocus
             value={name}
@@ -164,7 +164,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
           />
         </Field>
 
-        <Field label="Site location" required full>
+        <Field label="Site Location" required full>
           <TextInput
             value={siteLocation}
             onChange={(e) => setSiteLocation(e.target.value)}
@@ -180,7 +180,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
             disabled={clientsLoading}
           >
             <option value="">
-              {clientsLoading || clientsFetching ? 'Loading…' : 'Select client'}
+              {clientsLoading || clientsFetching ? 'Loading…' : 'Select Client'}
             </option>
             {clients.map((client) => (
               <option key={client.id} value={client.id}>
@@ -191,13 +191,13 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
           </SelectInput>
         </Field>
 
-        <Field label="Project type" optional>
+        <Field label="Project Type" optional>
           <SelectInput
             value={projectTypeId}
             onChange={(e) => setProjectTypeId(e.target.value)}
             disabled={projectTypesLoading}
           >
-            <option value="">{projectTypesLoading ? 'Loading…' : 'Select type'}</option>
+            <option value="">{projectTypesLoading ? 'Loading…' : 'Select Type'}</option>
             {projectTypes.map((type) => (
               <option key={type.id} value={type.id}>
                 {type.name}
@@ -210,7 +210,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
           <div className="pj-inline-panel">
             <div className="pj-inline-panel__head">
               <span className="pj-inline-panel__title">
-                <UserPlus size={15} aria-hidden /> New client
+                <UserPlus size={15} aria-hidden /> New Client
               </span>
               <Button variant="ghost" size="sm" onClick={cancelNewClient}>
                 Cancel
@@ -219,27 +219,27 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
             <TextInput
               value={newClientName}
               onChange={(e) => setNewClientName(e.target.value)}
-              placeholder="Client name"
-              aria-label="Client name"
+              placeholder="Client Name"
+              aria-label="Client Name"
             />
             <div className="inos-form-grid">
               <TextInput
                 value={newClientEmail}
                 onChange={(e) => setNewClientEmail(e.target.value)}
-                placeholder="Email (optional)"
+                placeholder="Email (Optional)"
                 type="email"
-                aria-label="Client email"
+                aria-label="Client Email"
               />
               <TextInput
                 value={newClientPhone}
                 onChange={(e) => setNewClientPhone(e.target.value)}
-                placeholder="Phone (optional)"
-                aria-label="Client phone"
+                placeholder="Phone (Optional)"
+                aria-label="Client Phone"
               />
             </div>
             <div>
               <Button variant="soft" onClick={saveNewClient} loading={creatingClient}>
-                Save client
+                Save Client
               </Button>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
           />
         </Field>
 
-        <Field label="Expected completion" optional>
+        <Field label="Expected Completion" optional>
           <TextInput
             type="date"
             value={expectedCompletionDate}
@@ -272,7 +272,7 @@ export default function NewProjectModal({ open, onClose, onCreated }) {
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Short brief for the team"
+            placeholder="Short Brief for the Team"
           />
         </Field>
 

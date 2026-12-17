@@ -133,14 +133,14 @@ export default function LayoutArrowEditor({ source, initialArrows = [], onSave, 
   }
 
   return createPortal(
-    <dialog ref={dialog} aria-label="Mark room layout" className="m-auto rounded-xl p-4 shadow-xl backdrop:bg-black/60"
+    <dialog ref={dialog} aria-label="Mark Room Layout" className="m-auto rounded-xl p-4 shadow-xl backdrop:bg-black/60"
       style={{ width: 'min(96vw, 1050px)', maxHeight: '96dvh' }}
       onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}>
-      <h2 className="font-semibold">Mark room layout</h2>
+      <h2 className="font-semibold">Mark Room Layout</h2>
       <p className="mb-3 text-sm">Drag to draw a red arrow. Tap or click an arrow to remove it.</p>
       {!image && !error && <p>Loading layout…</p>}
       {error && <p role="alert">{error}</p>}
-      <canvas ref={canvas} aria-label="Drag to draw red arrows"
+      <canvas ref={canvas} aria-label="Drag to Draw Red Arrows"
         style={{ display: image ? 'block' : 'none', margin: 'auto', maxWidth: '100%', maxHeight: '65dvh',
           touchAction: 'none', cursor: 'crosshair', background: 'white' }}
         onPointerDown={(event) => {
@@ -157,10 +157,10 @@ export default function LayoutArrowEditor({ source, initialArrows = [], onSave, 
         <Button type="button" variant="secondary" disabled={saving || history.length === 1}
           onClick={() => setHistory(history.slice(0, -1))}>Undo</Button>
         <Button type="button" variant="ghost" disabled={saving || !image || !arrows.length}
-          onClick={() => change([])}>Clear arrows</Button>
+          onClick={() => change([])}>Clear Arrows</Button>
         <Button type="button" variant="ghost" disabled={saving} onClick={onClose}>Cancel</Button>
         <Button type="button" variant="primary" disabled={saving || history.length === 1} onClick={save}>
-          {saving ? 'Saving…' : 'Save marked layout'}
+          {saving ? 'Saving…' : 'Save Marked Layout'}
         </Button>
       </div>
     </dialog>,

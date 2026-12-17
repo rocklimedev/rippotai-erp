@@ -47,17 +47,17 @@ export default function SiteVisitCreatePage() {
   };
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-6">
-      <h1 className="text-2xl font-semibold">Record site visit</h1>
+      <h1 className="text-2xl font-semibold">Record Site Visit</h1>
       <p>
         Select the allocated event. The project, date and architect stage come from that allocation.
       </p>
       <Link className="underline" to="/site-operations/visit-assignments">
-        Allocate a new visit
+        Allocate a New Visit
       </Link>
       {error && <p role="alert">Unable to load visit allocations.</p>}
       <form className="space-y-4" onSubmit={submit}>
         <div>
-          <Label htmlFor="visit-allocation">Allocated event</Label>
+          <Label htmlFor="visit-allocation">Allocated Event</Label>
           <select
             id="visit-allocation"
             required
@@ -87,7 +87,7 @@ export default function SiteVisitCreatePage() {
           </div>
         )}
         <div>
-          <Label htmlFor="visit-name">Visitor who attended / will attend</Label>
+          <Label htmlFor="visit-name">Visitor Who Attended / Will Attend</Label>
           <Input
             id="visit-name"
             required
@@ -106,7 +106,7 @@ export default function SiteVisitCreatePage() {
           />
         </div>
         <div>
-          <Label htmlFor="visit-notes">Findings / notes</Label>
+          <Label htmlFor="visit-notes">Findings / Notes</Label>
           <Textarea id="visit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         <div>
@@ -120,7 +120,7 @@ export default function SiteVisitCreatePage() {
           />
         </div>
         <Button disabled={saving || !allocation} type="submit">
-          {saving ? 'Saving…' : 'Record visit'}
+          {saving ? 'Saving…' : 'Record Visit'}
         </Button>
       </form>
     </div>

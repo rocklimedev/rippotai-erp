@@ -129,10 +129,10 @@ export default function AutomationRuleBuilder() {
   if (isEdit && (loadingRule || ruleError)) {
     return (
       <Page>
-        <PageHeader crumbs={autoCrumbs({ label: "Rules", to: "/automation/rules" }, { label: "Edit" })} title="Edit rule" subtitle={loadingRule ? "Loading…" : undefined} />
+        <PageHeader crumbs={autoCrumbs({ label: "Rules", to: "/automation/rules" }, { label: "Edit" })} title="Edit Rule" subtitle={loadingRule ? "Loading…" : undefined} />
         {ruleError && (
           <Card>
-            <EmptyState icon={Zap} title="Rule not found" action={<Button onClick={() => nav("/automation/rules")}>Back to rules</Button>} />
+            <EmptyState icon={Zap} title="Rule Not Found" action={<Button onClick={() => nav("/automation/rules")}>Back to rules</Button>} />
           </Card>
         )}
       </Page>
@@ -140,7 +140,7 @@ export default function AutomationRuleBuilder() {
   }
 
   const preview = (
-    <DocSection step={5} title="Preview & test" description="How the rule reads, and what it would match today.">
+    <DocSection step={5} title="Preview & Test" description="How the rule reads, and what it would match today.">
       <Callout tone="brand" icon={Zap}>
         When <strong style={{ display: "inline" }}>{(trigger?.label || "…").toLowerCase()}</strong>
         {form.conditions.length ? (
@@ -167,7 +167,7 @@ export default function AutomationRuleBuilder() {
       {errors.actions && <Callout tone="warn">{errors.actions}</Callout>}
       <div>
         <Button variant="secondary" size="sm" icon={TestTube2} loading={testing} onClick={runTest}>
-          Test against today's data
+          Test Against today's Data
         </Button>
       </div>
       {test && (
@@ -191,7 +191,7 @@ export default function AutomationRuleBuilder() {
     <Page>
       <PageHeader
         crumbs={autoCrumbs({ label: "Rules", to: "/automation/rules" }, { label: isEdit ? existing?.name || "Edit" : "New" })}
-        title={isEdit ? "Edit rule" : "New automation rule"}
+        title={isEdit ? "Edit Rule" : "New Automation Rule"}
         subtitle={
           isEdit ? (
             <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
@@ -218,16 +218,16 @@ export default function AutomationRuleBuilder() {
         <DocLayout aside={preview}>
           <DocSection step={1} title="Rule" description="A name your team will recognise in the run log.">
             <Grid cols={1}>
-              <Field label="Rule name" required error={errors.name} htmlFor="ar-name">
+              <Field label="Rule Name" required error={errors.name} htmlFor="ar-name">
                 <TextInput id="ar-name" value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Payment overdue 15+ days" invalid={!!errors.name} />
               </Field>
               <Field label="Description" optional htmlFor="ar-desc">
-                <TextArea id="ar-desc" rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="What this rule is for" />
+                <TextArea id="ar-desc" rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="What This Rule is for" />
               </Field>
             </Grid>
           </DocSection>
 
-          <DocSection step={2} title="Trigger" description="What the engine looks for. Checked every 30 minutes, on “Run now”, and instantly for event triggers.">
+          <DocSection step={2} title="Trigger" description="What the engine looks for. Checked every 30 minutes, on “run now”, and instantly for event triggers.">
             <Grid cols={1}>
               <Field label="When" error={errors.trigger}>
                 <ChoiceGroup
@@ -297,7 +297,7 @@ export default function AutomationRuleBuilder() {
                         invalid={!!errors[`c${i}`]}
                       />
                     )}
-                    <RemoveRow label="Remove condition" onClick={() => removeItem("conditions", i)} />
+                    <RemoveRow label="Remove Condition" onClick={() => removeItem("conditions", i)} />
                   </div>
                 );
               })}
@@ -314,7 +314,7 @@ export default function AutomationRuleBuilder() {
                       })
                     }
                   >
-                    Add condition
+                    Add Condition
                   </AddRow>
                 </div>
               )}
@@ -354,17 +354,17 @@ export default function AutomationRuleBuilder() {
                         ))}
                       </SelectInput>
                     )}
-                    <RemoveRow label="Remove action" onClick={() => removeItem("actions", i)} />
+                    <RemoveRow label="Remove Action" onClick={() => removeItem("actions", i)} />
                   </div>
                   <Grid cols={a.type === "TASK" ? 3 : 2}>
-                    <Field label={a.type === "TASK" ? "Task title" : "Title"} optional>
-                      <TextInput value={a.title || ""} onChange={(e) => setItem("actions", i, { title: e.target.value })} placeholder="Default: rule name + record" />
+                    <Field label={a.type === "TASK" ? "Task Title" : "Title"} optional>
+                      <TextInput value={a.title || ""} onChange={(e) => setItem("actions", i, { title: e.target.value })} placeholder="Default: Rule Name + Record" />
                     </Field>
                     <Field label="Message" optional>
-                      <TextInput value={a.message || ""} onChange={(e) => setItem("actions", i, { message: e.target.value })} placeholder="Default: project — record" />
+                      <TextInput value={a.message || ""} onChange={(e) => setItem("actions", i, { message: e.target.value })} placeholder="Default: Project — Record" />
                     </Field>
                     {a.type === "TASK" && (
-                      <Field label="Due in (days)">
+                      <Field label="Due in (Days)">
                         <TextInput type="number" min={0} value={a.dueInDays ?? 2} onChange={(e) => setItem("actions", i, { dueInDays: e.target.value })} />
                       </Field>
                     )}
@@ -372,7 +372,7 @@ export default function AutomationRuleBuilder() {
                 </div>
               ))}
               <div>
-                <AddRow onClick={() => set({ actions: [...form.actions, { ...newAction(), _k: Date.now() }] })}>Add action</AddRow>
+                <AddRow onClick={() => set({ actions: [...form.actions, { ...newAction(), _k: Date.now() }] })}>Add Action</AddRow>
               </div>
             </div>
           </DocSection>
@@ -387,11 +387,11 @@ export default function AutomationRuleBuilder() {
               Cancel
             </Button>
             <Button variant="secondary" icon={Save} loading={creating || updating} onClick={() => save(isEdit ? undefined : "DRAFT")}>
-              {isEdit ? "Save changes" : "Save draft"}
+              {isEdit ? "Save Changes" : "Save Draft"}
             </Button>
             {(!isEdit || existing?.status !== "ACTIVE") && (
               <Button variant="primary" type="submit" icon={Send} loading={creating || updating}>
-                Publish rule
+                Publish Rule
               </Button>
             )}
           </div>

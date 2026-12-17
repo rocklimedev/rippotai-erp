@@ -15,7 +15,7 @@ export default function DrawingReminder({ projectId, projectName, category }) {
       <button
         type="button"
         className="ds-category-notify"
-        aria-label={`Notify project designers about ${category.name}`}
+        aria-label={`Notify designers about ${category.name}`}
         aria-expanded={confirming}
         disabled={isLoading}
         onClick={() => {
@@ -27,7 +27,10 @@ export default function DrawingReminder({ projectId, projectName, category }) {
       </button>
       {confirming && (
         <div className="ds-reminder-feedback">
-          <span>Notify architects and interior designers assigned to {projectName || 'this project'} about {category.name}?</span>
+          <span>
+            Notify architects and interior designers assigned to {projectName || 'this project'} about {category.name}?
+            {' '}If none are eligible, all eligible architects and interior designers across the organisation will be notified.
+          </span>
           <button type="button" onClick={send}>Send</button>
           <button type="button" onClick={() => setConfirming(false)}>Cancel</button>
         </div>
@@ -40,8 +43,10 @@ export default function DrawingReminder({ projectId, projectName, category }) {
       {data && (
         <div className="ds-reminder-feedback" role="status">
           {data.count === 0
-            ? 'No eligible architects or interior designers are assigned to this project.'
-            : `Notified ${data.count} team member${data.count === 1 ? '' : 's'}.`}
+            ? 'No eligible architects or interior designers were found in the organisation.'
+            : data.usedFallback
+              ? `No eligible project assignees. Notified all eligible architects and interior designers (${data.count}).`
+              : `Notified ${data.count} project team member${data.count === 1 ? '' : 's'}.`}
         </div>
       )}
     </>

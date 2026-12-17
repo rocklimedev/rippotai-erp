@@ -38,7 +38,7 @@ function DownloadDocketButton({ phaseCode, projectId, projectName, disabled, con
       disabled={disabled || busy}
       onClick={download}
     >
-      {construction ? 'Download Docket' : 'Download docket'}
+      {construction ? 'Download Docket' : 'Download Docket'}
     </Button>
   );
 }
@@ -90,13 +90,13 @@ export default function DrawingProjectListPage({ docKey }) {
         </Card>
       ) : projectsError || drawings.isError ? (
         <Card>
-          <EmptyState title="Could not load project drawing totals" />
+          <EmptyState title="Could Not Load Project Drawing Totals" />
         </Card>
       ) : !visibleProjects.length ? (
         <Card>
           <EmptyState
             icon={FolderOpen}
-            title={query ? 'No projects match your search' : 'No projects found'}
+            title={query ? 'No Projects Match Your Search' : 'No Projects Found'}
           />
         </Card>
       ) : (
@@ -106,8 +106,8 @@ export default function DrawingProjectListPage({ docKey }) {
               <thead>
                 <tr>
                   <th scope="col">Project</th>
-                  <th scope="col">{working ? 'Drawings' : 'Drawings uploaded'}</th>
-                  <th scope="col">{working ? 'Categories' : 'Categories with uploads'}</th>
+                  <th scope="col">{working ? 'Drawings' : 'Drawings Uploaded'}</th>
+                  <th scope="col">{working ? 'Categories' : 'Categories with Uploads'}</th>
                   {working && <th scope="col">Issued to Construction</th>}
                   <th scope="col">Actions</th>
                 </tr>
@@ -164,7 +164,7 @@ export default function DrawingProjectListPage({ docKey }) {
                               className="inos-btn inos-btn--secondary inos-btn--sm"
                               to={`${registerHref}&set=construction`}
                             >
-                              For Construction set
+                              For Construction Set
                             </Link>
                           )}
                           <Button

@@ -174,7 +174,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
   const approve = async () => {
     try {
       await approveDocument(latestDocumentId).unwrap();
-      toast.success('Document approved. Command Center checks updated.');
+      toast.success('Document approved. Command center checks updated.');
     } catch (error) {
       toast.error(error?.data?.message || 'Could not approve document');
     }
@@ -189,7 +189,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
             isUploaded ? 'inos-icon-tile--ok' : isRequired ? 'inos-icon-tile--peach' : '',
           )}
           aria-label={
-            isUploaded ? 'Evidence satisfied' : isRequired ? 'Required, pending' : 'Pending'
+            isUploaded ? 'Evidence Satisfied' : isRequired ? 'Required, pending' : 'Pending'
           }
         >
           {isUploaded ? <CheckCircle2 aria-hidden /> : <FileText aria-hidden />}
@@ -198,7 +198,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
         <div className="pj-list-item__main">
           <div className="pj-chip-row" style={{ gap: 8 }}>
             <span className="pj-cell-title" style={{ fontSize: 14 }}>
-              {documentType?.name || 'Untitled document'}
+              {documentType?.name || 'Untitled Document'}
             </span>
             {documentType?.code && <span className="pj-code">{documentType.code}</span>}
             {isRequired ? (
@@ -240,7 +240,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
                 disabled={approving}
                 onClick={approve}
               >
-                {approving ? 'Approving…' : 'Approve document'}
+                {approving ? 'Approving…' : 'Approve Document'}
               </InosButton>
             )}
           {isNative || isDrawing ? (
@@ -250,7 +250,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
               icon={ArrowRight}
               onClick={() => onUpload(documentType, projectId)}
             >
-              {isNative ? (evidence.recordId ? 'Open source' : 'Create') : 'Open drawings'}
+              {isNative ? (evidence.recordId ? 'Open source' : 'Create') : 'Open Drawings'}
             </InosButton>
           ) : !isUploaded && uploadCount === 0 ? (
             <InosButton
@@ -268,7 +268,7 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
                 variant="secondary"
                 icon={Upload}
                 onClick={() => onUpload(documentType, projectId)}
-                title={allowsMultiple ? 'Upload another file' : 'Replace file'}
+                title={allowsMultiple ? 'Upload Another File' : 'Replace File'}
               >
                 {allowsMultiple ? 'Add' : 'Replace'}
               </InosButton>
@@ -278,8 +278,8 @@ function DocumentTypeRow({ documentType, projectId, onUpload, onDownload }) {
                   variant="ghost"
                   icon={Download}
                   onClick={() => onDownload(latestDocumentId)}
-                  aria-label="Download latest document"
-                  title="Download latest document"
+                  aria-label="Download Latest Document"
+                  title="Download Latest Document"
                 />
               )}
             </>
@@ -371,11 +371,11 @@ function DocumentPhaseCard({
         <div className="pj-list-item__main">
           <div className="pj-chip-row" style={{ gap: 8 }}>
             <span className="pj-cell-title">
-              {phase?.title ? cleanPhaseName(phase.title) : 'Untitled phase'}
+              {phase?.title ? cleanPhaseName(phase.title) : 'Untitled Phase'}
             </span>
             {isEmpty ? (
               <Pill tone="mute" size="sm">
-                No documents set
+                No Documents Set
               </Pill>
             ) : isComplete ? (
               <Pill tone="ok" size="sm">
@@ -439,7 +439,7 @@ function DocumentPhaseCard({
               >
                 {pendingRequired > 0
                   ? `${pendingRequired} required pending`
-                  : 'All required evidence satisfied'}
+                  : 'All Required Evidence Satisfied'}
               </span>
             </div>
           )}
@@ -1000,7 +1000,7 @@ export function DocumentsAll() {
     <Page className="pj-page">
       <PageHeader
         crumbs={[{ label: 'Projects', to: '/projects' }, { label: 'Documents' }]}
-        title="Project documents"
+        title="Project Documents"
         subtitle={
           selectedProjectId
             ? `${selectedProjectName} — phase-wise document checklist`
@@ -1027,7 +1027,7 @@ export function DocumentsAll() {
                 nav(`/projects/documents/upload?project_id=${selectedProjectId}`);
               }}
             >
-              Upload document
+              Upload Document
             </InosButton>
           </>
         }
@@ -1055,7 +1055,7 @@ export function DocumentsAll() {
           tone="peach"
         />
         <StatTile
-          label="Required satisfied"
+          label="Required Satisfied"
           value={`${uploadedRequiredDocuments}/${requiredDocuments}`}
           meta={
             requiredDocuments
@@ -1085,21 +1085,21 @@ export function DocumentsAll() {
             );
           })}
         </SelectInput>
-        <SearchInput value={q} onChange={setQ} placeholder="Search phase, document type, code…" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Phase, Document Type, code…" />
         <label className="pj-check">
           <input
             type="checkbox"
             checked={showCompleted}
             onChange={(e) => setShowCompleted(e.target.checked)}
           />
-          Show completed phases
+          Show Completed Phases
         </label>
         <ToolbarSpacer />
         <InosButton variant="ghost" size="sm" onClick={expandAll}>
-          Expand all
+          Expand All
         </InosButton>
         <InosButton variant="ghost" size="sm" onClick={collapseAll}>
-          Collapse all
+          Collapse All
         </InosButton>
       </Toolbar>
 
@@ -1107,7 +1107,7 @@ export function DocumentsAll() {
         <div className="pj-callout" role="status">
           <AlertTriangle aria-hidden />
           <div>
-            <b>Required documents are still pending</b>
+            <b>Required Documents are Still Pending</b>
             {pendingRequiredDocuments} required document{pendingRequiredDocuments !== 1 ? 's' : ''}{' '}
             must be completed and reviewed before the checklist is complete.
           </div>
@@ -1118,7 +1118,7 @@ export function DocumentsAll() {
         <Card>
           <EmptyState
             icon={AlertTriangle}
-            title="Failed to load document checklist"
+            title="Failed to Load Document Checklist"
             text={error?.data?.message || error?.data?.detail || 'Please try again.'}
             action={
               <InosButton variant="secondary" icon={RefreshCw} onClick={() => refetch()}>
@@ -1183,7 +1183,7 @@ export function DocumentsAll() {
                   ) : (
                     <EmptyState
                       icon={FileText}
-                      title="No document phases"
+                      title="No Document Phases"
                       text="No document phases are configured for this project."
                     />
                   )}
@@ -1194,7 +1194,7 @@ export function DocumentsAll() {
             <Card>
               <EmptyState
                 icon={FolderOpen}
-                title="No projects found"
+                title="No Projects Found"
                 text={q ? 'Try a different search.' : 'No projects are available.'}
               />
             </Card>
@@ -1223,7 +1223,7 @@ export function DocumentsAll() {
             <Card>
               <EmptyState
                 icon={FileText}
-                title="No document phases found"
+                title="No Document Phases Found"
                 text={
                   q
                     ? 'Try a different search.'
@@ -1310,7 +1310,7 @@ export function EditDocumentModal({ doc, onClose }) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Edit document</DialogTitle>
+          <DialogTitle>Edit Document</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={save} className="grid gap-4">
@@ -1325,7 +1325,7 @@ export function EditDocumentModal({ doc, onClose }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="doc_type">Document type</Label>
+            <Label htmlFor="doc_type">Document Type</Label>
             <Select
               value={form.documentTypeId}
               onValueChange={(value) => updateForm('documentTypeId', value)}
@@ -1334,7 +1334,7 @@ export function EditDocumentModal({ doc, onClose }) {
               <SelectTrigger id="doc_type">
                 <SelectValue
                   placeholder={
-                    documentTypesLoading ? 'Loading document types...' : 'Select document type'
+                    documentTypesLoading ? 'Loading document types...' : 'Select Document Type'
                   }
                 />
               </SelectTrigger>
@@ -1387,7 +1387,7 @@ export function EditDocumentModal({ doc, onClose }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="doc_file">Replace file</Label>
+            <Label htmlFor="doc_file">Replace File</Label>
             <Input
               id="doc_file"
               type="file"

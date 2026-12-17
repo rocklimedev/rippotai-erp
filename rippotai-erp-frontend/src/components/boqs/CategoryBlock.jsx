@@ -101,7 +101,7 @@ export function CategoryBlock({
                   touchAction: 'none',
                 }}
                 aria-label={`Drag to move category ${cat.name}`}
-                title={dragDisabled ? 'BOQ is locked' : 'Drag to move this category'}
+                title={dragDisabled ? 'BOQ is Locked' : 'Drag to Move This Category'}
                 disabled={dragDisabled}
                 data-testid={`cat-grip-${cat.code}`}
                 {...dragAttributes}
@@ -127,7 +127,7 @@ export function CategoryBlock({
                   type="button"
                   className="rounded p-1 hover:bg-[#B5C4B6] disabled:opacity-40"
                   aria-label={`Rename category ${cat.name}`}
-                  title={canRenameCat ? 'Rename category' : 'BOQ edit permission is required'}
+                  title={canRenameCat ? 'Rename Category' : 'BOQ Edit Permission is Required'}
                   disabled={!canRenameCat || renamingCategory}
                   onClick={guarded(() => onRenameCat(cat))}
                 >
@@ -137,12 +137,12 @@ export function CategoryBlock({
             </div>
             <div className="text-[11.5px] text-[#B5C4B6]">{items.length} items</div>
             <div className="text-[13px] font-semibold text-[#333333] min-w-[120px] text-right">
-              SUBTOTAL {formatINR(cat.subtotal || 0)}
+              Subtotal {formatINR(cat.subtotal || 0)}
             </div>
             <input
               type="checkbox"
               onChange={(e) => onSelectCategory(cat.id, e.target.checked)}
-              title="Select all in category"
+              title="Select All in Category"
               className="ml-1"
             />
             {moveControls && (
@@ -155,7 +155,7 @@ export function CategoryBlock({
                   type="button"
                   className="rounded border p-1 hover:bg-[#EAEEF0] disabled:opacity-40"
                   aria-label={`Move category ${cat.name} up`}
-                  title="Move category up"
+                  title="Move Category Up"
                   disabled={moving || !moveUp}
                   onClick={moveUp}
                 >
@@ -165,7 +165,7 @@ export function CategoryBlock({
                   type="button"
                   className="rounded border p-1 hover:bg-[#EAEEF0] disabled:opacity-40"
                   aria-label={`Move category ${cat.name} down`}
-                  title="Move category down"
+                  title="Move Category Down"
                   disabled={moving || !moveDown}
                   onClick={moveDown}
                 >
@@ -184,13 +184,13 @@ export function CategoryBlock({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={guarded(() => onAddItem(cat.id))}>
-                  <Plus size={13} className="mr-2" /> Add line
+                  <Plus size={13} className="mr-2" /> Add Line
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={guarded(() => onDeleteCat(cat.id))}
                   className="text-[#333333]"
                 >
-                  <Trash2 size={13} className="mr-2" /> Delete category
+                  <Trash2 size={13} className="mr-2" /> Delete Category
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -243,7 +243,7 @@ export function CategoryBlock({
               className="text-[#333333] font-semibold hover:underline"
               onClick={guarded(() => onAddItem(cat.id))}
             >
-              Add line item
+              Add Line Item
             </button>
           </td>
         </tr>

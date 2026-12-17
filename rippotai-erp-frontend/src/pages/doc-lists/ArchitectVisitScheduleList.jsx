@@ -1,5 +1,6 @@
 import { CalendarCheck } from "lucide-react";
 import ProjectRegisterList from "./ProjectRegisterList";
+import { siteVisitPath } from "@/lib/site-visit-path";
 
 export default function ArchitectVisitScheduleList() {
   return (
@@ -7,10 +8,10 @@ export default function ArchitectVisitScheduleList() {
       type="architect-visit-schedule"
       title="Architect Site Visit Schedule"
       icon={CalendarCheck}
-      viewTo={(r) => `/site-operations/visit-assignments?project=${r.id}&view=1`}
-      editTo={(r) => `/site-operations/visit-assignments?project=${r.id}`}
+      viewTo={(r) => siteVisitPath(r.id)}
+      editTo={(r) => siteVisitPath(r.id)}
       createTo="/site-operations/visit-assignments?new=1"
-      createLabel="New schedule"
+      createLabel="New Schedule"
     />
   );
 }

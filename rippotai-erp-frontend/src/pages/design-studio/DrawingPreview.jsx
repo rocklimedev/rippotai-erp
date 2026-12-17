@@ -82,7 +82,7 @@ export default function DrawingPreview({
   if (error) {
     return (
       <EmptyState
-        title="Preview unavailable"
+        title="Preview Unavailable"
         text={error}
         action={
           <div className="flex justify-center gap-2">
@@ -94,7 +94,7 @@ export default function DrawingPreview({
                 setAttempt((value) => value + 1);
               }}
             >
-              Retry preview
+              Retry Preview
             </Button>
             {kind !== 'model' && <RecordComments type={recordType} id={drawingId} />}
           </div>

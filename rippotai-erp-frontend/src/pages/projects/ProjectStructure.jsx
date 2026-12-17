@@ -553,7 +553,7 @@ export default function ProjectStructure() {
     <Page>
       <PageHeader
         crumbs={adminCrumbs('Project structure')}
-        title="Project structure"
+        title="Project Structure"
         subtitle="Phases and the document types inside them — the skeleton every new project is built on."
         actions={
           <>
@@ -571,7 +571,7 @@ export default function ProjectStructure() {
               onClick={openCreatePhase}
               data-testid="ps-add-phase-btn"
             >
-              Add phase
+              Add Phase
             </Button>
           </>
         }
@@ -580,7 +580,7 @@ export default function ProjectStructure() {
       <Stats>
         <StatTile label="Phases" value={phases.length} icon={<FolderKanban />} />
         <StatTile
-          label="Document types"
+          label="Document Types"
           value={documentTypes.length}
           icon={<FileText />}
           tone="info"
@@ -615,14 +615,14 @@ export default function ProjectStructure() {
                 size="sm"
                 icon={Plus}
                 onClick={openCreatePhase}
-                aria-label="Add phase"
-                title="Add phase"
+                aria-label="Add Phase"
+                title="Add Phase"
               />
             </div>
             <SearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Search phases or documents"
+              placeholder="Search Phases or Documents"
             />
           </div>
 
@@ -637,7 +637,7 @@ export default function ProjectStructure() {
           ) : filteredPhases.length === 0 ? (
             <EmptyState
               icon={search ? SearchX : FolderKanban}
-              title={search ? 'Nothing matches' : 'No phases yet'}
+              title={search ? 'Nothing Matches' : 'No Phases Yet'}
               text={
                 search
                   ? 'Try another search term.'
@@ -646,13 +646,13 @@ export default function ProjectStructure() {
               action={
                 !search && (
                   <Button variant="soft" icon={Plus} onClick={openCreatePhase}>
-                    Add phase
+                    Add Phase
                   </Button>
                 )
               }
             />
           ) : (
-            <div className="adm-tree" role="tree" aria-label="Project structure">
+            <div className="adm-tree" role="tree" aria-label="Project Structure">
               {filteredPhases.map((phase) => {
                 const phaseId = getId(phase);
                 const phaseDocuments = documentsByPhase[phaseId] || [];
@@ -695,18 +695,18 @@ export default function ProjectStructure() {
                           label={`Actions for ${getName(phase)}`}
                           items={[
                             {
-                              label: 'Add document type',
+                              label: 'Add Document Type',
                               icon: FilePlus2,
                               onClick: () => openCreateDocument(phase),
                             },
                             {
-                              label: 'Edit phase',
+                              label: 'Edit Phase',
                               icon: Pencil,
                               onClick: () => openEditPhase(phase),
                             },
                             'sep',
                             {
-                              label: 'Delete phase',
+                              label: 'Delete Phase',
                               icon: Trash2,
                               danger: true,
                               onClick: () => requestDeletePhase(phase),
@@ -747,7 +747,7 @@ export default function ProjectStructure() {
                                     {getName(documentType)}
                                   </span>
                                   <span className="adm-tree__meta" style={{ display: 'block' }}>
-                                    {getCode(documentType) || 'No code'}
+                                    {getCode(documentType) || 'No Code'}
                                     {!getActive(documentType) && ' · Inactive'}
                                   </span>
                                 </span>
@@ -763,7 +763,7 @@ export default function ProjectStructure() {
                                       onClick: () => openEditDocument(documentType),
                                     },
                                     {
-                                      label: 'Move to phase',
+                                      label: 'Move to Phase',
                                       icon: Move,
                                       onClick: () => openMoveDocument(documentType),
                                     },
@@ -797,7 +797,7 @@ export default function ProjectStructure() {
                           onClick={() => openCreateDocument(phase)}
                         >
                           <Plus aria-hidden />
-                          Add document type
+                          Add Document Type
                         </button>
                       </div>
                     )}
@@ -849,7 +849,7 @@ export default function ProjectStructure() {
         onClose={() => setModal(null)}
         busy={isSaving}
         icon={FolderKanban}
-        title={modal === 'create-phase' ? 'Add phase' : 'Edit phase'}
+        title={modal === 'create-phase' ? 'Add Phase' : 'Edit Phase'}
         subtitle={
           modal === 'create-phase'
             ? 'It will be added at the end of the workflow.'
@@ -860,7 +860,7 @@ export default function ProjectStructure() {
           <ModalActions
             onCancel={() => setModal(null)}
             submitting={isSaving}
-            submitLabel={modal === 'create-phase' ? 'Add phase' : 'Save changes'}
+            submitLabel={modal === 'create-phase' ? 'Add Phase' : 'Save Changes'}
           />
         }
       >
@@ -875,7 +875,7 @@ export default function ProjectStructure() {
         busy={isSaving}
         icon={FileText}
         tone="info"
-        title={modal === 'create-document' ? 'Add document type' : 'Edit document type'}
+        title={modal === 'create-document' ? 'Add Document Type' : 'Edit Document Type'}
         subtitle={
           modal === 'create-document'
             ? 'Add a document type under a project phase.'
@@ -886,7 +886,7 @@ export default function ProjectStructure() {
           <ModalActions
             onCancel={() => setModal(null)}
             submitting={isSaving}
-            submitLabel={modal === 'create-document' ? 'Add document type' : 'Save changes'}
+            submitLabel={modal === 'create-document' ? 'Add Document Type' : 'Save Changes'}
           />
         }
       >
@@ -905,7 +905,7 @@ export default function ProjectStructure() {
         onClose={() => setModal(null)}
         busy={updatingDocumentType}
         icon={Move}
-        title="Move document type"
+        title="Move Document Type"
         subtitle={`Move “${selectedDocument ? getName(selectedDocument) : 'document'}” to another phase.`}
         width={480}
         footer={
@@ -918,14 +918,14 @@ export default function ProjectStructure() {
           />
         }
       >
-        <Field label="Destination phase" required htmlFor="mv-phase">
+        <Field label="Destination Phase" required htmlFor="mv-phase">
           <SelectInput
             id="mv-phase"
             value={documentForm.projectPhaseId || ''}
             onChange={(e) =>
               setDocumentForm((prev) => ({ ...prev, projectPhaseId: e.target.value }))
             }
-            placeholder="Choose a phase"
+            placeholder="Choose a Phase"
           >
             {phases.map((phase) => (
               <option key={getId(phase)} value={getId(phase)}>
@@ -1014,7 +1014,7 @@ function KV({ items }) {
           <div key={item.label} className="adm-kv__item">
             <div className="adm-kv__label">{item.label}</div>
             <div className={`adm-kv__value${empty ? ' is-empty' : ''}`}>
-              {empty ? 'Not set' : item.value}
+              {empty ? 'Not Set' : item.value}
             </div>
           </div>
         );
@@ -1030,7 +1030,7 @@ function ComingSoon({ items }) {
         <Settings2 aria-hidden />
       </span>
       <div>
-        <div className="adm-soon__title">Workflow configuration — coming soon</div>
+        <div className="adm-soon__title">Workflow Configuration — Coming Soon</div>
         <div className="adm-soon__text">
           {items.join(', ')} will be configurable here as the project structure evolves.
         </div>
@@ -1057,8 +1057,8 @@ function PhaseDetails({ phase, documents, onEdit, onDelete, onAddDocument, onSel
               size="sm"
               icon={Trash2}
               onClick={onDelete}
-              aria-label="Delete phase"
-              title="Delete phase"
+              aria-label="Delete Phase"
+              title="Delete Phase"
             />
           </>
         }
@@ -1075,18 +1075,18 @@ function PhaseDetails({ phase, documents, onEdit, onDelete, onAddDocument, onSel
       <div className="adm-section">
         <div className="adm-section__head">
           <div>
-            <h3 className="adm-section__title">Document types</h3>
+            <h3 className="adm-section__title">Document Types</h3>
             <p className="adm-section__desc">What this phase is expected to produce.</p>
           </div>
           <Button variant="soft" size="sm" icon={Plus} onClick={onAddDocument}>
-            Add document type
+            Add Document Type
           </Button>
         </div>
 
         {documents.length === 0 ? (
           <EmptyState
             icon={FilePlus2}
-            title="No document types in this phase"
+            title="No Document Types in This Phase"
             text="Add the documents or drawings this phase should deliver, e.g. a site recce report."
           />
         ) : (
@@ -1111,7 +1111,7 @@ function PhaseDetails({ phase, documents, onEdit, onDelete, onAddDocument, onSel
                     {getName(documentType)}
                   </span>
                   <span className="adm-list__sub" style={{ display: 'block' }}>
-                    {getCode(documentType) || 'No code'}
+                    {getCode(documentType) || 'No Code'}
                   </span>
                 </span>
                 <StatusBadge active={getActive(documentType)} />
@@ -1175,7 +1175,7 @@ function DocumentDetails({
                 {phaseLabel(phase)}
               </button>
             ) : (
-              'No phase'
+              'No Phase'
             )}
             {getCode(documentType) && <> · {getCode(documentType)}</>}
           </>
@@ -1186,9 +1186,9 @@ function DocumentDetails({
               Edit
             </Button>
             <RowMenu
-              label="More actions"
+              label="More Actions"
               items={[
-                { label: 'Move to phase', icon: Move, onClick: onMove },
+                { label: 'Move to Phase', icon: Move, onClick: onMove },
                 { label: 'Duplicate', icon: Copy, onClick: onDuplicate },
                 {
                   label: active ? 'Deactivate' : 'Activate',
@@ -1211,7 +1211,7 @@ function DocumentDetails({
               value: documentType?.targetType ? humanize(documentType.targetType) : '',
             },
             { label: 'Phase', value: phase ? phaseLabel(phase) : '' },
-            { label: 'Phase code', value: documentType?.phaseCode || getCode(phase) },
+            { label: 'Phase Code', value: documentType?.phaseCode || getCode(phase) },
             { label: 'Status', value: active ? 'Active' : 'Inactive' },
           ]}
         />
@@ -1228,7 +1228,7 @@ function WelcomePanel({ phases, documents, onAddPhase, onAddDocument }) {
     <Card>
       <EmptyState
         icon={Layers3}
-        title="Select a phase or document"
+        title="Select a Phase or Document"
         text={`Pick anything in the tree to see its details. You have ${plural(phases.length, 'phase')} and ${plural(
           documents.length,
           'document type',
@@ -1241,10 +1241,10 @@ function WelcomePanel({ phases, documents, onAddPhase, onAddDocument }) {
               onClick={onAddDocument}
               disabled={!phases.length}
             >
-              Add document type
+              Add Document Type
             </Button>
             <Button variant="ghost" icon={FolderPlus} onClick={onAddPhase}>
-              Add phase
+              Add Phase
             </Button>
           </div>
         }
@@ -1264,7 +1264,7 @@ function StatusBadge({ active }) {
 function PhaseForm({ form, setForm, errors = {} }) {
   return (
     <div className="inos-form-grid">
-      <Field label="Phase name" required full error={errors.name} htmlFor="psf-name">
+      <Field label="Phase Name" required full error={errors.name} htmlFor="psf-name">
         <TextInput
           id="psf-name"
           autoFocus
@@ -1318,7 +1318,7 @@ function DocumentForm({ form, setForm, phases, errors = {} }) {
         />
       </Field>
 
-      <Field label="Project phase" required error={errors.projectPhaseId} htmlFor="dsf-phase">
+      <Field label="Project Phase" required error={errors.projectPhaseId} htmlFor="dsf-phase">
         <SelectInput
           id="dsf-phase"
           value={form.projectPhaseId || ''}
@@ -1328,7 +1328,7 @@ function DocumentForm({ form, setForm, phases, errors = {} }) {
             const phase = phases.find((item) => getId(item) === value);
             setForm((prev) => ({ ...prev, projectPhaseId: value, phaseCode: getCode(phase) }));
           }}
-          placeholder="Choose a phase"
+          placeholder="Choose a Phase"
         >
           {phases.map((phase) => (
             <option key={getId(phase)} value={getId(phase)}>

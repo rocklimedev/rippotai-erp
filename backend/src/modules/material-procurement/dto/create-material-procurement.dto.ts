@@ -39,7 +39,7 @@ export class MaterialProcurementSheetDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(32)
+  @ArrayMaxSize(33)
   @IsString({ each: true })
   @MaxLength(20, { each: true })
   columnOrder?: string[];
@@ -69,6 +69,11 @@ export class CreateMaterialProcurementItemDto {
   @IsString()
   @MaxLength(150)
   brand?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  imageUrl?: string;
 
   // ----------------------------------------------------------
   // LOCATION / AREA

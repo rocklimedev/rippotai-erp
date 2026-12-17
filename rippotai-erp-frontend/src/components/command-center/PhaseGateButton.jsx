@@ -22,7 +22,7 @@ const title = (s) =>
   s
     .toLowerCase()
     .replace(/_/g, ' ')
-    .replace(/\b[a-z]/g, (c) => c.toUpperCase());
+    .replace(/^[a-z]/, (c) => c.toUpperCase());
 // "Required evidence: 01_BRIEF" → "Brief documents"; "Approved: PRE_PROPOSED_LAYOUT" → "Proposed Layout"
 const label = (s) => {
   const code = String(s || '')
@@ -55,7 +55,7 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
   if (allCleared)
     return (
       <span className="cc-gate-done" data-testid="phase-gate-cleared">
-        <CheckCircle2 aria-hidden /> Gate cleared
+        <CheckCircle2 aria-hidden /> Gate Cleared
       </span>
     );
   if (!canClear) return null;
@@ -130,7 +130,7 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
         onClick={start}
         data-testid="phase-clear-gate"
       >
-        Clear gate
+        Clear Gate
       </Button>
       {open && (
         <Modal
@@ -151,7 +151,7 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
                   onClick={() => setStep(2)}
                   data-testid="clear-gate-next"
                 >
-                  Clear gate
+                  Clear Gate
                 </Button>
               </>
             ) : (
@@ -165,7 +165,7 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
                   loading={isLoading}
                   data-testid="clear-gate-confirm"
                 >
-                  Yes, clear gate
+                  Yes, Clear Gate
                 </Button>
               </>
             )
@@ -182,8 +182,8 @@ export default function PhaseGateButton({ projectId, gates, onFlash }) {
                 </div>
               )}
               <TextArea
-                aria-label="Note (optional)"
-                placeholder="Note (optional)"
+                aria-label="Note (Optional)"
+                placeholder="Note (Optional)"
                 value={note}
                 maxLength={2000}
                 rows={3}

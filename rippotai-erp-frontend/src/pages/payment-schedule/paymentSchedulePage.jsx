@@ -22,24 +22,24 @@ function PaymentSchedulePage() {
 
   const crumbs = [
     { label: 'Ledger', to: '/ledger' },
-    { label: 'Payment schedules', to: '/ledger/payment-schedule/all' },
+    { label: 'Payment Schedules', to: '/ledger/payment-schedule/all' },
     { label: 'Schedule' },
   ];
 
   if (isLoading)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Payment schedule" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Payment Schedule" subtitle="Loading…" />
       </Page>
     );
   if (!scheduleId || isError || !schedule)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Payment schedule" />
+        <PageHeader crumbs={crumbs} title="Payment Schedule" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Payment schedule not found"
+            title="Payment Schedule Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>

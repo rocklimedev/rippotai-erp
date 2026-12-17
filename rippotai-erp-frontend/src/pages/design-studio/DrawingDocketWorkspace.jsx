@@ -113,8 +113,8 @@ function ExtractedPagePreview({ entry }) {
   }, [entry]);
 
   if (preview?.error) return 'Preview unavailable';
-  if (!preview) return <span role="status">Loading page preview…</span>;
-  return <iframe className="docket-page-pdf" src={preview.url} title="Drawing page PDF" />;
+  if (!preview) return <span role="status">Loading Page preview…</span>;
+  return <iframe className="docket-page-pdf" src={preview.url} title="Drawing Page PDF" />;
 }
 
 function PageImage({ entry, maxSide, defer = false, pdfFallback = false }) {
@@ -165,7 +165,7 @@ function PageImage({ entry, maxSide, defer = false, pdfFallback = false }) {
   return (
     <span ref={target} className="page-image">
       {shown?.error
-        ? 'Preview unavailable'
+        ? 'Preview Unavailable'
         : shown?.url && (
             <img
               src={shown.url}
@@ -253,7 +253,7 @@ function DrawingRow({
                 autoFocus
                 name="name"
                 defaultValue={drawing.name}
-                aria-label="Drawing name"
+                aria-label="Drawing Name"
                 maxLength={120}
                 required
               />
@@ -268,19 +268,19 @@ function DrawingRow({
             <div className="dname">{drawing.name}</div>
           )}
           <div className="dmeta">
-            {drawing.number} · {category} · {revision ? vLabel(revision) : 'No versions'}
+            {drawing.number} · {category} · {revision ? vLabel(revision) : 'No Revisions'}
             {revision && revision === latest(drawing) ? ' (latest)' : ''} · {pageCount}{' '}
             {pageCount === 1 ? 'page' : 'pages'} in docket
           </div>
         </div>
         <div className="dtools">
-          <Tool icon={ChevronUp} disabled={first} label="Move up" onClick={() => onMove(-1)} />
-          <Tool icon={ChevronDown} disabled={last} label="Move down" onClick={() => onMove(1)} />
-          <Tool icon={Pencil} label="Rename drawing" onClick={() => setEditing(true)} />
+          <Tool icon={ChevronUp} disabled={first} label="Move Up" onClick={() => onMove(-1)} />
+          <Tool icon={ChevronDown} disabled={last} label="Move Down" onClick={() => onMove(1)} />
+          <Tool icon={Pencil} label="Rename Drawing" onClick={() => setEditing(true)} />
           <Tool
             icon={Trash2}
             danger
-            label="Remove drawing"
+            label="Remove Drawing"
             onClick={() => onConfirm({ drawing })}
           />
         </div>
@@ -292,10 +292,10 @@ function DrawingRow({
           aria-expanded={versionsOpen}
           onClick={() => setVersionsOpen(!versionsOpen)}
         >
-          {versionsOpen ? 'Hide' : 'Show'} versions ({drawing.revisions.length})
+          {versionsOpen ? 'Hide' : 'Show'} revisions ({drawing.revisions.length})
         </button>
         <label className="btn sm revision-upload">
-          <Upload className="icon" aria-hidden /> Upload new revision
+          <Upload className="icon" aria-hidden /> Upload New Revision
           <input
             type="file"
             accept=".pdf,.png,.jpg,.jpeg"
@@ -311,7 +311,7 @@ function DrawingRow({
         <div className="versions">
           {!drawing.revisions.length && (
             <div className="ver">
-              <small>No versions. Upload a revision to add this drawing back.</small>
+              <small>No revisions. Upload a revision to add this drawing back.</small>
             </div>
           )}
           {[...drawing.revisions].reverse().map((item) => (
@@ -319,7 +319,7 @@ function DrawingRow({
               <div className="grow">
                 <strong>{vLabel(item)}</strong>{' '}
                 {item === latest(drawing) && <span className="chip latest">Latest</span>}{' '}
-                {item === revision && <span className="chip green">In docket</span>}
+                {item === revision && <span className="chip green">In Docket</span>}
                 <small>
                   {item.name} · {fmtDate(item.date)} · {item.pages}{' '}
                   {item.pages === 1 ? 'page' : 'pages'}
@@ -647,23 +647,23 @@ export default function DrawingDocketWorkspace({
           crumbs={[
             { label: 'Design Studio', to: '/design-studio' },
             { label: 'Drawings', to: '/design/dock' },
-            { label: 'Create docket' },
+            { label: 'Create Docket' },
           ]}
-          title="Create docket"
+          title="Create Docket"
           actions={
             <>
               <Button variant="ghost" onClick={onBack}>
-                Back to upload
+                Back to Upload
               </Button>
               {canUpload && (
                 <Button variant="primary" icon={Plus} onClick={() => setUploadOpen(true)}>
-                  Add drawings
+                  Add Drawings
                 </Button>
               )}
               <Button icon={Download} disabled={!canExport} onClick={() => exportPages('download')}>
                 {pending === 'download' || pending === 'queue'
                   ? 'Building PDF…'
-                  : 'Download docket'}
+                  : 'Download Docket'}
               </Button>
             </>
           }
@@ -681,7 +681,7 @@ export default function DrawingDocketWorkspace({
                 </div>
               </div>
               <div className="category-filter">
-                <div className="category-tabs" role="group" aria-label="Drawing categories">
+                <div className="category-tabs" role="group" aria-label="Drawing Categories">
                   <button
                     type="button"
                     aria-pressed={category === ''}
@@ -764,7 +764,7 @@ export default function DrawingDocketWorkspace({
             <section className="card" aria-labelledby="docket-pages-title">
               <div className="card-head">
                 <div>
-                  <h2 id="docket-pages-title">Docket pages</h2>
+                  <h2 id="docket-pages-title">Docket Pages</h2>
                   <p className="sub">
                     {visiblePages.length
                       ? visiblePages.length +
@@ -780,7 +780,7 @@ export default function DrawingDocketWorkspace({
                   </p>
                 </div>
                 <label className="docket-project">
-                  Drawing project
+                  Drawing Project
                   <select
                     value={projectId}
                     onChange={(event) => onProjectChange(event.target.value)}
@@ -798,7 +798,7 @@ export default function DrawingDocketWorkspace({
                 <label className="check">
                   <input
                     type="checkbox"
-                    aria-label="Select all visible pages"
+                    aria-label="Select All Visible Pages"
                     checked={
                       visiblePages.length > 0 && selectedPages.length === visiblePages.length
                     }
@@ -812,7 +812,7 @@ export default function DrawingDocketWorkspace({
                   />
                   {selectedPages.length
                     ? selectedPages.length + ' selected'
-                    : 'Select pages to edit'}
+                    : 'Select Pages to Edit'}
                 </label>
                 <div className="group">
                   <button
@@ -838,7 +838,7 @@ export default function DrawingDocketWorkspace({
                     onClick={() => exportPages('extract')}
                   >
                     <FileText className="icon" aria-hidden />{' '}
-                    {pending === 'extract' ? 'Generating…' : 'Extract selected'}
+                    {pending === 'extract' ? 'Generating…' : 'Extract Selected'}
                   </button>
                   {removed.size > 0 && (
                     <button
@@ -860,7 +860,7 @@ export default function DrawingDocketWorkspace({
                       checked={withIndex}
                       onChange={(event) => setWithIndex(event.target.checked)}
                     />{' '}
-                    Index page
+                    Index Page
                   </label>
                   <button
                     type="button"
@@ -868,7 +868,7 @@ export default function DrawingDocketWorkspace({
                     disabled={!canExport}
                     onClick={() => exportPages('queue')}
                   >
-                    Use in upload
+                    Use in Upload
                   </button>
                 </div>
               </div>
@@ -916,14 +916,14 @@ export default function DrawingDocketWorkspace({
                       <input
                         type="checkbox"
                         checked={selected.has(entry.key)}
-                        aria-label={'Select page ' + pageNumbers.get(entry.key)}
+                        aria-label={'Select Page ' + pageNumbers.get(entry.key)}
                         onChange={(event) => togglePage(entry.key, event.target.checked)}
                       />
                     </label>
                     <button
                       type="button"
                       className="thumb"
-                      aria-label={'Open page ' + pageNumbers.get(entry.key)}
+                      aria-label={'Open Page ' + pageNumbers.get(entry.key)}
                       onClick={() => setViewKey(entry.key)}
                     >
                       <PageImage entry={entry} maxSide={320} defer />
@@ -937,7 +937,7 @@ export default function DrawingDocketWorkspace({
                       <Tool
                         icon={ChevronLeft}
                         disabled={index === 0}
-                        label="Move page left"
+                        label="Move Page Left"
                         onClick={() =>
                           reorderPages((visible) =>
                             swap(
@@ -950,19 +950,19 @@ export default function DrawingDocketWorkspace({
                       />
                       <Tool
                         icon={RotateCcw}
-                        label="Rotate page"
+                        label="Rotate Page"
                         onClick={() => rotate([entry.key])}
                       />
                       <Tool
                         icon={Trash2}
                         danger
-                        label="Remove page"
+                        label="Remove Page"
                         onClick={() => removePages([entry.key])}
                       />
                       <Tool
                         icon={ChevronRight}
                         disabled={index === visiblePages.length - 1}
-                        label="Move page right"
+                        label="Move Page Right"
                         onClick={() =>
                           reorderPages((visible) =>
                             swap(
@@ -984,7 +984,7 @@ export default function DrawingDocketWorkspace({
           </div>
           {viewed && (
             <DocketDialog
-              label="Drawing preview"
+              label="Drawing Preview"
               className="viewer"
               onClose={() => setViewKey(null)}
               onKeyDown={(event) => {
@@ -1005,7 +1005,7 @@ export default function DrawingDocketWorkspace({
                     docket page {pageNumbers.get(viewed.key)} of {pages.length}
                   </div>
                 </div>
-                <Tool icon={X} label="Close preview" onClick={() => setViewKey(null)} />
+                <Tool icon={X} label="Close Preview" onClick={() => setViewKey(null)} />
               </div>
               <div className="vbody">
                 <PageImage entry={viewed} maxSide={1400} pdfFallback />
@@ -1045,7 +1045,7 @@ export default function DrawingDocketWorkspace({
                       removePages([viewed.key]);
                     }}
                   >
-                    <Trash2 className="icon" aria-hidden /> Remove from docket
+                    <Trash2 className="icon" aria-hidden /> Remove from Docket
                   </button>
                 </div>
               </div>
@@ -1053,7 +1053,7 @@ export default function DrawingDocketWorkspace({
           )}
           {confirmation && (
             <DocketDialog
-              label={confirmation.revision ? 'Delete revision' : 'Remove drawing'}
+              label={confirmation.revision ? 'Delete Revision' : 'Remove Drawing'}
               onClose={() => setConfirmation(null)}
             >
               <div className="ask">
@@ -1066,14 +1066,14 @@ export default function DrawingDocketWorkspace({
                   {confirmation.revision
                     ? confirmation.revision.name + ' will be removed from this drawing.'
                     : confirmation.drawing.name +
-                      ' and all its versions will be removed from this docket.'}
+                      ' and all its revisions will be removed from this docket.'}
                 </p>
                 <div className="actions">
                   <button type="button" className="btn" onClick={() => setConfirmation(null)}>
                     Cancel
                   </button>
                   <button type="button" className="btn bad" onClick={confirmRemoval}>
-                    {confirmation.revision ? 'Delete version' : 'Remove'}
+                    {confirmation.revision ? 'Delete Revision' : 'Remove'}
                   </button>
                 </div>
               </div>

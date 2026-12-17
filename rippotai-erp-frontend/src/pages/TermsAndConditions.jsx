@@ -11,7 +11,7 @@ import {
 
 const sections = [
   {
-    title: "1. Acceptance of Terms",
+    title: "1. Acceptance of terms",
     content: (
       <>
         <p>
@@ -49,7 +49,7 @@ const sections = [
   },
 
   {
-    title: "3. User Accounts",
+    title: "3. User accounts",
     content: (
       <>
         <p>
@@ -73,7 +73,7 @@ const sections = [
   },
 
   {
-    title: "4. Organization Accounts and Access",
+    title: "4. Organization accounts and access",
     content: (
       <>
         <p>
@@ -96,7 +96,7 @@ const sections = [
   },
 
   {
-    title: "5. Acceptable Use",
+    title: "5. Acceptable use",
     content: (
       <>
         <p>You agree not to:</p>
@@ -128,7 +128,7 @@ const sections = [
   },
 
   {
-    title: "6. User Content and Business Data",
+    title: "6. User content and business data",
     content: (
       <>
         <p>
@@ -153,7 +153,7 @@ const sections = [
   },
 
   {
-    title: "7. Third-Party Integrations",
+    title: "7. Third-party integrations",
     content: (
       <>
         <p>
@@ -200,7 +200,7 @@ const sections = [
   },
 
   {
-    title: "9. Intellectual Property",
+    title: "9. Intellectual property",
     content: (
       <>
         <p>
@@ -211,7 +211,7 @@ const sections = [
         </p>
 
         <p>
-          These Terms do not transfer ownership of INOS intellectual property to
+          These terms do not transfer ownership of INOS intellectual property to
           you.
         </p>
       </>
@@ -219,7 +219,7 @@ const sections = [
   },
 
   {
-    title: "10. Availability and Service Changes",
+    title: "10. Availability and service changes",
     content: (
       <>
         <p>
@@ -275,7 +275,7 @@ const sections = [
   },
 
   {
-    title: "13. Limitation of Liability",
+    title: "13. Limitation of liability",
     content: (
       <>
         <p>
@@ -286,7 +286,7 @@ const sections = [
         </p>
 
         <p>
-          Nothing in these Terms excludes or limits liability that cannot
+          Nothing in these terms excludes or limits liability that cannot
           legally be excluded or limited under applicable law.
         </p>
       </>
@@ -294,7 +294,7 @@ const sections = [
   },
 
   {
-    title: "14. Suspension or Termination",
+    title: "14. Suspension or termination",
     content: (
       <>
         <p>
@@ -316,7 +316,7 @@ const sections = [
     content: (
       <>
         <p>
-          Your use of INOS is also governed by our Privacy Policy, which
+          Your use of INOS is also governed by our privacy policy, which
           explains how information is collected, used, stored, and protected.
         </p>
 
@@ -335,11 +335,11 @@ const sections = [
   },
 
   {
-    title: "16. Changes to These Terms",
+    title: "16. Changes to these terms",
     content: (
       <>
         <p>
-          We may update these Terms from time to time to reflect changes to
+          We may update these terms from time to time to reflect changes to
           INOS, legal requirements, or our business practices.
         </p>
 
@@ -353,7 +353,7 @@ const sections = [
   },
 
   {
-    title: "17. Governing Law",
+    title: "17. Governing law",
     content: (
       <>
         <p>
@@ -371,7 +371,7 @@ const sections = [
     content: (
       <>
         <p>
-          If you have questions about these Terms or the INOS platform, please
+          If you have questions about these terms or the INOS platform, please
           contact us.
         </p>
 
@@ -379,7 +379,7 @@ const sections = [
           <Mail className="h-5 w-5 text-[#1F453B]" />
 
           <div>
-            <p className="font-medium text-slate-900">INOS Support</p>
+            <p className="font-medium text-slate-900">INOS support</p>
 
             <a
               href="mailto:support@rippotaiarchitecture.com"
@@ -410,7 +410,7 @@ export default function TermsAndConditions() {
                 INOS
               </div>
 
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] normal-case tracking-wider text-slate-400">
                 Terms & Conditions
               </div>
             </div>
@@ -432,7 +432,7 @@ export default function TermsAndConditions() {
           <div className="max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1F453B]/10 bg-[#1F453B]/5 px-3 py-1.5 text-xs font-medium text-[#1F453B]">
               <UserCheck className="h-3.5 w-3.5" />
-              Service terms
+              Service Terms
             </div>
 
             <h1 className="text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl">

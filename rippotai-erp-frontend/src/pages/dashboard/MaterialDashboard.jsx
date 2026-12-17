@@ -288,36 +288,36 @@ const MOCK_ACTIVITY = [
   {
     id: 1,
     type: "INWARD",
-    title: "GRN received",
-    description: "120 boxes of 600x600 Porcelain Tile received",
+    title: "GRN Received",
+    description: "120 boxes of 600x600 porcelain tile received",
     time: "10 min ago",
   },
   {
     id: 2,
     type: "REQUEST",
-    title: "Material request submitted",
-    description: "Villa Residence requested 14 materials",
+    title: "Material Request Submitted",
+    description: "Villa residence requested 14 materials",
     time: "35 min ago",
   },
   {
     id: 3,
     type: "PO",
-    title: "Purchase order confirmed",
+    title: "Purchase Order Confirmed",
     description: "PO-2026-141 confirmed with Kajaria",
     time: "1 hr ago",
   },
   {
     id: 4,
     type: "OUTWARD",
-    title: "Material issued",
-    description: "48 Angle Valves issued to Villa Residence",
+    title: "Material Issued",
+    description: "48 Angle valves issued to villa residence",
     time: "1 hr ago",
   },
   {
     id: 5,
     type: "ALERT",
-    title: "Low stock alert",
-    description: "Concealed Cistern has fallen below minimum stock",
+    title: "Low Stock Alert",
+    description: "Concealed cistern has fallen below minimum stock",
     time: "2 hrs ago",
   },
 ];
@@ -325,7 +325,7 @@ const MOCK_ACTIVITY = [
 const MOCK_DEADLINES = [
   {
     id: 1,
-    title: "GRN verification",
+    title: "GRN Verification",
     project: "Main Warehouse",
     date: "31 Aug",
     days: "Today",
@@ -333,7 +333,7 @@ const MOCK_DEADLINES = [
   },
   {
     id: 2,
-    title: "Material delivery",
+    title: "Material Delivery",
     project: "Villa Residence",
     date: "01 Sep",
     days: "Tomorrow",
@@ -341,7 +341,7 @@ const MOCK_DEADLINES = [
   },
   {
     id: 3,
-    title: "Material delivery",
+    title: "Material Delivery",
     project: "Farmhouse",
     date: "01 Sep",
     days: "Tomorrow",
@@ -349,7 +349,7 @@ const MOCK_DEADLINES = [
   },
   {
     id: 4,
-    title: "PO approval",
+    title: "PO Approval",
     project: "Corporate Office",
     date: "03 Sep",
     days: "3 days",
@@ -434,7 +434,7 @@ function StatCard({
     >
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-[12px] font-semibold text-[#7A8788] uppercase tracking-[0.08em]">
+          <div className="text-[12px] font-semibold text-[#7A8788] normal-case tracking-[0.08em]">
             {label}
           </div>
 
@@ -677,23 +677,23 @@ export default function MaterialsDashboard() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b border-[#E8EDEB]">
-                  <th className="text-left py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#7A8788]">
+                  <th className="text-left py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#7A8788]">
                     Category
                   </th>
 
-                  <th className="text-right py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#7A8788]">
+                  <th className="text-right py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#7A8788]">
                     Items
                   </th>
 
-                  <th className="text-right py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#7A8788]">
+                  <th className="text-right py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#7A8788]">
                     Stock
                   </th>
 
-                  <th className="text-right py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#7A8788]">
+                  <th className="text-right py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#7A8788]">
                     Value
                   </th>
 
-                  <th className="text-right py-2.5 text-[10px] uppercase tracking-[0.12em] text-[#7A8788]">
+                  <th className="text-right py-2.5 text-[10px] normal-case tracking-[0.12em] text-[#7A8788]">
                     Low Stock
                   </th>
                 </tr>
@@ -857,19 +857,19 @@ export default function MaterialsDashboard() {
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="border-b border-[#E8EDEB]">
-                  <th className="text-left py-2 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-left py-2 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Request
                   </th>
 
-                  <th className="text-left py-2 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-left py-2 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Project
                   </th>
 
-                  <th className="text-center py-2 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-center py-2 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Priority
                   </th>
 
-                  <th className="text-center py-2 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-center py-2 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Status
                   </th>
                 </tr>
@@ -951,23 +951,23 @@ export default function MaterialsDashboard() {
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="border-b border-[#E8EDEB]">
-                  <th className="text-left py-2.5 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-left py-2.5 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     PO
                   </th>
 
-                  <th className="text-left py-2.5 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-left py-2.5 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Vendor
                   </th>
 
-                  <th className="text-left py-2.5 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-left py-2.5 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Project
                   </th>
 
-                  <th className="text-right py-2.5 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-right py-2.5 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Amount
                   </th>
 
-                  <th className="text-center py-2.5 text-[10px] uppercase tracking-[0.1em] text-[#7A8788]">
+                  <th className="text-center py-2.5 text-[10px] normal-case tracking-[0.1em] text-[#7A8788]">
                     Status
                   </th>
                 </tr>
@@ -1041,7 +1041,7 @@ export default function MaterialsDashboard() {
               </div>
 
               <div className="text-[11px] text-[#8A9697]">
-                units · ₹2.86 Cr value
+                units · ₹2.86 cr value
               </div>
             </div>
 
@@ -1059,13 +1059,13 @@ export default function MaterialsDashboard() {
               </div>
 
               <div className="text-[11px] text-[#8A9697]">
-                units · ₹1.39 Cr value
+                units · ₹1.39 cr value
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-[#E8EDEB]">
               <span className="text-[11px] text-[#8A9697]">
-                Warehouse utilization
+                Warehouse Utilization
               </span>
 
               <span className="text-[12px] font-bold text-[#1F453B]">76%</span>

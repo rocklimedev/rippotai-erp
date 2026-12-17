@@ -98,7 +98,7 @@ const getItemName = (requirement) =>
   requirement?.material?.name ||
   requirement?.material?.materialName ||
   requirement?.material?.material_name ||
-  'Untitled Material';
+  'Untitled material';
 
 const getCategory = (requirement) =>
   requirement?.category || requirement?.material?.category || '—';
@@ -312,7 +312,7 @@ function MaterialRequirementRow({ requirement, onView, onEdit }) {
 
         {/* REQUIREMENT DATE */}
         <div className="hidden min-w-[105px] shrink-0 text-right sm:block">
-          <div className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+          <div className="text-[10px] normal-case tracking-[0.1em] text-muted-foreground">
             Required by
           </div>
 
@@ -327,7 +327,7 @@ function MaterialRequirementRow({ requirement, onView, onEdit }) {
             size="sm"
             className="h-8 px-2"
             onClick={() => onView(requirement)}
-            title="View requirement"
+            title="View Requirement"
           >
             <Eye className="h-[13px] w-[13px]" />
 
@@ -340,7 +340,7 @@ function MaterialRequirementRow({ requirement, onView, onEdit }) {
             size="sm"
             className="h-8 px-2"
             onClick={() => onEdit(requirement)}
-            title="Edit requirement"
+            title="Edit Requirement"
           >
             <Edit3 className="h-[13px] w-[13px]" />
 
@@ -358,7 +358,7 @@ function MaterialRequirementRow({ requirement, onView, onEdit }) {
                   `/procurement/estimates?material_requirement_id=${encodeURIComponent(requirementId)}`,
                 )
               }
-              title="Estimate requirement"
+              title="Estimate Requirement"
             >
               <Calculator className="h-[13px] w-[13px]" />
 
@@ -473,7 +473,7 @@ function MaterialProjectCard({
                 variant="ghost"
                 size="icon"
                 className="shrink-0 text-[#1F453B] hover:bg-[#E7F1EA] hover:text-[#1F453B] sm:hidden"
-                title="View all material requirements"
+                title="View All Material Requirements"
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -522,7 +522,7 @@ function MaterialProjectCard({
             <span
               className={cn('font-semibold', pending > 0 ? 'text-[#A34D27]' : 'text-[#2F6B3F]')}
             >
-              {pending > 0 ? `${pending} pending` : 'All requirements completed'}
+              {pending > 0 ? `${pending} pending` : 'All Requirements Completed'}
             </span>
           </div>
         </CollapsibleContent>
@@ -974,7 +974,7 @@ export default function MaterialRequirementList() {
 
           <Button type="button" className={BRAND} onClick={handleCreate}>
             <Plus className="h-[14px] w-[14px]" />
-            New requirement
+            New Requirement
           </Button>
         </div>
       }
@@ -987,7 +987,7 @@ export default function MaterialRequirementList() {
         <Card className="p-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
             <div className="max-w-xl flex-1 space-y-1.5">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <Label className="text-[11px] font-semibold normal-case tracking-[0.14em] text-muted-foreground">
                 Project
               </Label>
 
@@ -997,7 +997,7 @@ export default function MaterialRequirementList() {
                 </SelectTrigger>
 
                 <SelectContent>
-                  <SelectItem value={ALL_PROJECTS}>All projects</SelectItem>
+                  <SelectItem value={ALL_PROJECTS}>All Projects</SelectItem>
 
                   {projects.map((project) => {
                     const projectId = getProjectId(project);
@@ -1069,16 +1069,16 @@ export default function MaterialRequirementList() {
               checked={showCompleted}
               onCheckedChange={(checked) => setShowCompleted(Boolean(checked))}
             />
-            Show completed
+            Show Completed
           </label>
 
           <div className="ml-auto flex items-center gap-1">
             <Button type="button" variant="outline" size="sm" onClick={expandAll}>
-              Expand all
+              Expand All
             </Button>
 
             <Button type="button" variant="outline" size="sm" onClick={collapseAll}>
-              Collapse all
+              Collapse All
             </Button>
           </div>
         </div>
@@ -1169,7 +1169,7 @@ export default function MaterialRequirementList() {
 
                   <Button type="button" className={cn(BRAND, 'mt-4')} onClick={handleCreate}>
                     <Plus className="h-[14px] w-[14px]" />
-                    New requirement
+                    New Requirement
                   </Button>
                 </CardContent>
               </Card>
@@ -1199,7 +1199,7 @@ export default function MaterialRequirementList() {
                 <AlertTriangle className="h-4 w-4 text-[#B04D26]" />
 
                 <span className="text-sm font-semibold text-[#7D3C22]">
-                  Material requirements need attention
+                  Material Requirements Need Attention
                 </span>
               </div>
             </CardHeader>

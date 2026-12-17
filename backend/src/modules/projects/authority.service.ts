@@ -255,12 +255,12 @@ export class AuthorityService {
           description:
             'Deals of ₹50 lakh or more in negotiation or contract — usually need the founder in the room.',
           group: 'commercial',
-          link: '/crm/pipeline',
+          link: '/projects/pipeline',
         },
         `SELECT x.id, COALESCE(x.deal_name, x.name) title, CONCAT_WS(' · ', x.company, IF(x.stage = 'nego', 'Negotiation', 'Contract'), x.owner) sub,
                 x.amount amount, x.expected_close date
            FROM leads x WHERE x.stage IN ('nego', 'contract') AND x.amount >= 5000000 ORDER BY x.amount DESC`,
-        () => `/crm/pipeline`,
+        () => `/projects/pipeline`,
         () => 'info',
       ),
     ]);

@@ -2,7 +2,7 @@
 // (document_snapshots: the main row + its child rows). Opened in a new tab
 // from "Open vN ↗" in the version history.
 import { useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Card, EmptyState, Page, PageHeader, prettyStatus } from '@/components/inos';
 import { useLazyGetDocRevisionQuery } from '@/api/doc-flow/doc-flow.api';
 import {
@@ -19,6 +19,7 @@ import {
   SHEET_COLUMNS,
 } from '@/components/procurement-sheet/columns';
 import { customValuesOf, itemSheet, sheetsOf } from '@/components/procurement-sheet/sheets';
+import ProcurementImage from '@/components/procurement-sheet/ProcurementImage';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import '@/components/record-context/record-context.css';
 
@@ -111,6 +112,7 @@ function procurementItemKey(item) {
     procurementItemKeys.map((key) => {
       if (key === 'customValues') return values;
       const value = item[key];
+      if (key === 'imageUrl') return value?.split('?')[0] || null;
       if (key === 'isTotalAreaManual') return Boolean(Number(value));
       if (value == null || value === '') return null;
       if (/Area$|^(serialNo|quantity|price|amount)$/.test(key)) return Number(value);
@@ -160,7 +162,7 @@ function ProcurementItems({ snapshot, comparison }) {
       {categories.length ? (
         <Tabs defaultValue={categories[0]} className="min-w-0">
           <div className="overflow-x-auto p-1">
-            <TabsList aria-label="Material procurement categories">
+            <TabsList aria-label="Material Procurement Categories">
               {categories.map((name) => (
                 <TabsTrigger key={name} value={name}>
                   {name}
@@ -192,7 +194,7 @@ function ProcurementItems({ snapshot, comparison }) {
                           <tr key={item.id}>
                             {columns.map((key) => (
                               <td key={key}>
-                                {show(
+                                {key === 'imageUrl' ? <ProcurementImage src={item.imageUrl} label={`row ${item.serialNo}`} /> : show(
                                   key === 'material'
                                     ? (item.materialMaster?.name ?? item.materialId)
                                     : key.startsWith('custom-')
@@ -219,8 +221,7 @@ function ProcurementItems({ snapshot, comparison }) {
 
 export default function SnapshotView() {
   const { type, snapshotId } = useParams();
-  const [params] = useSearchParams();
-  const versionTerm = type === 'drawing' || params.get('label') === 'revision' ? 'Revision' : 'Version';
+  const versionTerm = 'Revision';
   const [load, { data, isLoading, isError, error }] = useLazyGetDocRevisionQuery();
   useEffect(() => {
     load({ type, snapshotId });
@@ -237,9 +238,9 @@ export default function SnapshotView() {
         crumbs={[
           { label: meta.label, to: meta.list },
           ...(current ? [{ label: code || meta.label, to: current }] : []),
-          { label: `v${data?.version ?? ''}` },
+          { label: `Rev ${data?.version ?? ''}` },
         ]}
-        title={`${code || meta.label} · v${data?.version ?? '…'}`}
+        title={`${code || meta.label} · Rev ${data?.version ?? '…'}`}
         info={[
           type === 'procurement-sheet' ? 'Item changes (read-only)' : 'Saved copy (read-only)',
           ctx?.project ? `Project: ${projectLabel(ctx.project)}` : null,

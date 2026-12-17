@@ -77,7 +77,7 @@ export default function RfiDetailPage() {
   if (error || !rfi) {
     return (
       <div className="bg-page min-h-full p-6">
-        <PageHeader title="RFI not found" backTo="/site-ops/rfis" />
+        <PageHeader title="RFI Not Found" backTo="/site-ops/rfis" />
       </div>
     );
   }
@@ -109,7 +109,7 @@ export default function RfiDetailPage() {
               <dd className="font-medium text-[var(--ink-green)]">{rfi.raisedBy}</dd>
             </div>
             <div>
-              <dt className="text-[var(--muted)]">Routed to team</dt>
+              <dt className="text-[var(--muted)]">Routed to Team</dt>
               <dd className="font-medium text-[var(--ink-green)]">#{rfi.routedToTeamId}</dd>
             </div>
             <div>
@@ -137,7 +137,7 @@ export default function RfiDetailPage() {
             <div className="bc-card p-6 space-y-4">
               <h3 className="font-semibold text-[var(--ink-green)]">Respond</h3>
               <div className="space-y-2">
-                <Label>Your name</Label>
+                <Label>Your Name</Label>
                 <Input
                   className="bc-input"
                   value={respondedBy}
@@ -153,14 +153,14 @@ export default function RfiDetailPage() {
                 />
               </div>
               <Button className="bc-btn-primary" onClick={handleRespond} disabled={responding}>
-                {responding ? 'Submitting…' : 'Submit response'}
+                {responding ? 'Submitting…' : 'Submit Response'}
               </Button>
             </div>
 
             <div className="bc-card p-6 space-y-4">
               <h3 className="font-semibold text-[var(--ink-green)]">Reroute</h3>
               <div className="space-y-2">
-                <Label>New team ID</Label>
+                <Label>New Team ID</Label>
                 <Input
                   type="number"
                   className="bc-input"

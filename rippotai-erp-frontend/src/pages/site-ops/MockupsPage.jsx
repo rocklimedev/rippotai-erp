@@ -85,7 +85,7 @@ const STATUS_CONFIG = {
     icon: XCircle,
   },
   UNDER_REVIEW: {
-    label: 'Under review',
+    label: 'Under Review',
     className: 'bg-orange-50 text-orange-700 border-orange-200',
     icon: RotateCcw,
   },
@@ -146,7 +146,7 @@ function EmptyState({ onCreate }) {
           <ImageIcon className="h-7 w-7 text-muted-foreground" />
         </div>
 
-        <h3 className="text-lg font-semibold">No mockups found</h3>
+        <h3 className="text-lg font-semibold">No Mockups Found</h3>
 
         <p className="mt-1 max-w-md text-sm text-muted-foreground">
           Create a mockup proposal for a finish or construction detail that needs approval before
@@ -330,29 +330,29 @@ function MockupDetailsDialog({ mockup, open, onOpenChange }) {
 
           <div className="space-y-5">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Finish Type
+              <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                Finish type
               </p>
               <p className="mt-1 text-sm">{mockup.finishType || '—'}</p>
             </div>
 
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
                 Location
               </p>
               <p className="mt-1 text-sm">{mockup.location || '—'}</p>
             </div>
 
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Proposed By
+              <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                Proposed by
               </p>
               <p className="mt-1 text-sm">{mockup.proposedBy || '—'}</p>
             </div>
 
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Proposed At
+              <p className="text-xs font-medium normal-case tracking-wide text-muted-foreground">
+                Proposed at
               </p>
               <p className="mt-1 text-sm">
                 {mockup.proposedAt ? new Date(mockup.proposedAt).toLocaleString() : '—'}
@@ -371,7 +371,7 @@ function MockupDetailsDialog({ mockup, open, onOpenChange }) {
 
         {mockup.reviewNotes && (
           <div className="rounded-lg border bg-muted/40 p-4">
-            <p className="text-sm font-medium">Review Notes</p>
+            <p className="text-sm font-medium">Review notes</p>
 
             <p className="mt-2 text-sm text-muted-foreground">{mockup.reviewNotes}</p>
           </div>
@@ -449,7 +449,7 @@ function ReviewDialog({ mockup, open, onOpenChange, onSubmit, loading }) {
                 <SelectItem value="UNDER_REVIEW">
                   <span className="flex items-center gap-2">
                     <RotateCcw className="h-4 w-4 text-orange-600" />
-                    Keep under review
+                    Keep Under Review
                   </span>
                 </SelectItem>
 
@@ -576,7 +576,7 @@ function ProposeMockupDialog({
             <ProjectPicker
               value={form.projectId}
               onChange={(v) => update('projectId', v)}
-              placeholder="Select a project"
+              placeholder="Select a Project"
               projects={projects}
               invalid={tried && !form.projectId}
             />
@@ -591,7 +591,7 @@ function ProposeMockupDialog({
             <Input
               value={form.name}
               onChange={(e) => update('name', e.target.value)}
-              placeholder="e.g. Living room flooring mockup - Option B"
+              placeholder="e.g. Living room flooring mockup - option B"
             />
           </div>
 
@@ -601,7 +601,7 @@ function ProposeMockupDialog({
             <Input
               value={form.finishType}
               onChange={(e) => update('finishType', e.target.value)}
-              placeholder="Flooring, Paint, Cladding..."
+              placeholder="Flooring, paint, cladding..."
             />
           </div>
 
@@ -611,12 +611,12 @@ function ProposeMockupDialog({
             <Input
               value={form.location}
               onChange={(e) => update('location', e.target.value)}
-              placeholder="Living Room / Lobby / Site..."
+              placeholder="Living room / lobby / site..."
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium">Proposed By</label>
+            <label className="mb-2 block text-sm font-medium">Proposed by</label>
 
             <Input
               value={form.proposedBy}
@@ -848,7 +848,7 @@ export default function MockupsPage() {
                 <SelectItem value="ALL">All Statuses</SelectItem>
                 <SelectItem value="PROPOSED">Proposed</SelectItem>
                 <SelectItem value="APPROVED">Approved</SelectItem>
-                <SelectItem value="UNDER_REVIEW">Under review</SelectItem>
+                <SelectItem value="UNDER_REVIEW">Under Review</SelectItem>
                 <SelectItem value="REJECTED">Rejected</SelectItem>
               </SelectContent>
             </Select>

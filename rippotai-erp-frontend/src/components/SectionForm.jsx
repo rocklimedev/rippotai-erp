@@ -59,7 +59,7 @@ export function SectionForm({
           value={projectId}
           onChange={(e) => onProjectChange(e.target.value)}
         >
-          <option value="">Select Project</option>
+          <option value="">Select project</option>
           {projects?.map((project) => (
             <option key={project.id} value={project.id}>
               {project.name}
@@ -188,7 +188,7 @@ export function SectionForm({
           </div>
 
           <div className="mt-4 text-xs text-[var(--text-3)]">
-            Draft autosaved locally • {filledCount} field
+            Draft Autosaved Locally • {filledCount} field
             {filledCount !== 1 ? 's' : ''} completed
           </div>
         </Card>

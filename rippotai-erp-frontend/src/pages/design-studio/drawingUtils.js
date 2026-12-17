@@ -46,9 +46,9 @@ export const PHASES = [
   { value: '04_PLANNING', label: 'Planning' },
   { value: '05_DESIGN', label: 'Design' },
   { value: '06_TENDER', label: 'Tender' },
-  { value: '07_WORKING', label: 'Working drawings' },
+  { value: '07_WORKING', label: 'Working Drawings' },
   { value: '08_EXECUTION', label: 'Execution' },
-  { value: '09_HANDOVER', label: 'Handover / as-built' },
+  { value: '09_HANDOVER', label: 'Handover / as-Built' },
 ];
 export const phaseLabel = (code) => PHASES.find((p) => p.value === code)?.label || code || '—';
 

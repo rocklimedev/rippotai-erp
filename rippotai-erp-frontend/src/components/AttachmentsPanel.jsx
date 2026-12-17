@@ -20,7 +20,7 @@ export function AttachmentsPanel({ attachments, onAddFiles, onRemove, onRemarkCh
           className="h-9 px-4 rounded-lg bg-[#1F453B] text-white text-[13px] font-semibold cursor-pointer inline-flex items-center gap-1.5"
           data-testid="reki-upload-input-label"
         >
-          <Upload size={14} /> Upload files
+          <Upload size={14} /> Upload Files
           <input
             type="file"
             multiple
@@ -79,7 +79,7 @@ export function AttachmentsPanel({ attachments, onAddFiles, onRemove, onRemarkCh
                     {(a.size / 1024).toFixed(1)} KB · {a.mime || '—'}
                   </div>
                   <input
-                    placeholder="Remark (optional) — e.g. 'North wall damp patch'"
+                    placeholder="Remark (optional) — e.g. 'north wall damp patch'"
                     value={a.remark}
                     onChange={(e) => onRemarkChange(i, e.target.value)}
                     className="w-full h-9 px-2 rounded-md border border-[#DDD8CE] bg-[#FAF8F5] text-[13px]"

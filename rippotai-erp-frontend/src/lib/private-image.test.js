@@ -1,6 +1,25 @@
 import test from "node:test";
+import { setImmediate } from "node:timers";
 import assert from "node:assert/strict";
 import { acquirePrivateImage } from "./private-image.js";
+import { API_URL } from "./config.js";
+
+test("procurement previews use the API with the original signed query, including NAS images", async () => {
+  for (const prefix of ["procurement-", "procurement-nas-", "snags-"]) {
+    const key = `private-${prefix}00000000-0000-4000-8000-000000000000.png`;
+    const query = "?expires=1234567890&signature=sample";
+    const src = `https://media.example.com/${key}${query}`;
+    const lease = acquirePrivateImage(src, async (url, options) => {
+      assert.equal(url, prefix === "snags-" ? src : `${API_URL}/cdn/private/${key}${query}`);
+      assert.equal(options.credentials, "omit");
+      return new Response("test image");
+    });
+    await lease.promise;
+    lease.release();
+  }
+  // Allow deferred object URL disposal before the next test instruments it.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
 
 test("shares measuring/visible downloads, limits concurrency, and releases blobs", async () => {
   const originalCreate = URL.createObjectURL;

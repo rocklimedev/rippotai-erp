@@ -17,7 +17,7 @@ import { GateCondition } from './models/gate-condition.model';
 import { ProjectGate } from './models/project-gate.model';
 import { GateTransitionLog } from './models/gate-transition-log.model';
 import { Project } from '@/modules/projects/models/projects.model';
-import { ActivityAction } from '../../common/enums';
+import { ActivityAction, ProjectStatus } from '../../common/enums';
 import { GateStatus } from '@/common/enums/gates.enum';
 import { GateTransitionAction } from '@/common/enums/gates.enum';
 import {
@@ -88,7 +88,8 @@ export class GateEngineService {
   // those modules can invalidate precisely; the TTL below is only a safety
   // net in case an invalidation call is ever missed somewhere upstream.
   private static readonly READINESS_TTL_SECONDS = 15;
-  private static readonly CATALOGUE_VERSION_KEY = 'gate:version:document-catalogue';
+  private static readonly CATALOGUE_VERSION_KEY =
+    'gate:version:document-catalogue';
 
   constructor(
     @InjectModel(GateDefinition)
@@ -195,7 +196,9 @@ export class GateEngineService {
     try {
       await this.redis.incr(GateEngineService.CATALOGUE_VERSION_KEY);
     } catch (error) {
-      this.logger.warn(`Failed to invalidate gate readiness for the document catalogue: ${error}`);
+      this.logger.warn(
+        `Failed to invalidate gate readiness for the document catalogue: ${error}`,
+      );
     }
   }
 
@@ -440,7 +443,9 @@ export class GateEngineService {
     const results = await this.evaluateConditions(projectId, gate.conditions);
 
     const requiredResults = results.filter((r) => !r.optional);
-    const optionalResults = results.filter((r) => r.optional && r.meta?.applicable !== false);
+    const optionalResults = results.filter(
+      (r) => r.optional && r.meta?.applicable !== false,
+    );
 
     const requiredConditionsPassed =
       gate.conditions.length > 0 && requiredResults.every((r) => r.passed);
@@ -527,7 +532,9 @@ export class GateEngineService {
     const results = await this.evaluateConditions(projectId, conditions);
 
     const requiredResults = results.filter((r) => !r.optional);
-    const optionalResults = results.filter((r) => r.optional && r.meta?.applicable !== false);
+    const optionalResults = results.filter(
+      (r) => r.optional && r.meta?.applicable !== false,
+    );
 
     const requiredConditionsPassed =
       conditions.length > 0 && requiredResults.every((r) => r.passed);
@@ -682,6 +689,7 @@ export class GateEngineService {
       // Keep projects.current_phase / progress_pct in sync for the rest of the ERP.
       const project = await this.projectModel.findByPk(projectId, {
         transaction: tx,
+        lock: tx.LOCK.UPDATE,
       });
       const updates: Record<string, any> = {
         progress_pct: Math.max(
@@ -691,8 +699,12 @@ export class GateEngineService {
       };
       if (gate.opensPhaseId) {
         const phase = await gate.$get('opensPhase', { transaction: tx });
-        if (phase && !(phase as any).isParallel)
-          updates.current_phase = (phase as any).code;
+        if (phase && !phase.isParallel) {
+          updates.current_phase = phase.code;
+          if (project!.status === ProjectStatus.LEAD && phase.sortOrder > 1) {
+            updates.status = ProjectStatus.ACTIVE;
+          }
+        }
       }
       await project!.update(updates, { transaction: tx });
 

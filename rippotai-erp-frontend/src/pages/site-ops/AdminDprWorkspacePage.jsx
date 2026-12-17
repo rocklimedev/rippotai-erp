@@ -89,7 +89,7 @@ export default function AdminDprWorkspacePage() {
   const change = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
   const projectOptions = (
     <>
-      <option value="">{kind === 'reports' ? 'Select project' : 'No project'}</option>
+      <option value="">{kind === 'reports' ? 'Select Project' : 'No Project'}</option>
       {projects.map((project) => (
         <option key={project.id} value={project.id}>
           {project.name}
@@ -131,16 +131,16 @@ export default function AdminDprWorkspacePage() {
       <PageHeader
         crumbs={[
           { label: 'Site Operations' },
-          { label: 'DPR records', to: '/site-operations/admin-dpr' },
+          { label: 'DPR Records', to: '/site-operations/admin-dpr' },
           { label: 'Workspace' },
         ]}
         icon={<ClipboardList size={22} />}
-        title="Admin DPR workspace"
+        title="Admin DPR Workspace"
         subtitle="Record project progress and admin coordination, then save the complete DPR to records."
         actions={
           <div className="dpr-actions">
             <Button icon={Archive} onClick={() => navigate('/site-operations/admin-dpr')}>
-              DPR records
+              DPR Records
             </Button>
             <Button
               variant="primary"
@@ -168,8 +168,8 @@ export default function AdminDprWorkspacePage() {
               setForm(null);
             }}
             options={[
-              { value: 'reports', label: 'Project progress', icon: HardHat },
-              { value: 'logs', label: 'Admin coordination', icon: ClipboardList },
+              { value: 'reports', label: 'Project Progress', icon: HardHat },
+              { value: 'logs', label: 'Admin Coordination', icon: ClipboardList },
             ]}
           />
           <Button
@@ -184,18 +184,18 @@ export default function AdminDprWorkspacePage() {
               })
             }
           >
-            Add entry
+            Add Entry
           </Button>
         </div>
         <div className="dpr-filters">
-          <Field label="From date">
+          <Field label="From Date">
             <TextInput
               type="date"
               value={filters.from_date}
               onChange={(e) => updateFilter('from_date', e.target.value)}
             />
           </Field>
-          <Field label="To date">
+          <Field label="To Date">
             <TextInput
               type="date"
               min={filters.from_date}
@@ -229,7 +229,7 @@ export default function AdminDprWorkspacePage() {
       {form && (
         <Card
           className="dpr-editor"
-          title={form.id ? 'Edit entry' : 'New entry'}
+          title={form.id ? 'Edit Entry' : 'New Entry'}
           subtitle={
             kind === 'reports'
               ? 'Record site progress, materials and upcoming work.'
@@ -294,7 +294,7 @@ export default function AdminDprWorkspacePage() {
             </div>
             <div className="dpr-form-footer">
               <Button type="submit" variant="primary" icon={Save} loading={saving.isLoading}>
-                Save entry
+                Save Entry
               </Button>
               <Button onClick={() => setForm(null)}>Cancel</Button>
             </div>
@@ -305,7 +305,7 @@ export default function AdminDprWorkspacePage() {
         className="dpr-entries"
         flush
         subtitle="Review daily activity and keep your report up to date."
-        title={kind === 'reports' ? 'Project progress entries' : 'Admin coordination entries'}
+        title={kind === 'reports' ? 'Project Progress Entries' : 'Admin Coordination Entries'}
       >
         {isFetching ? (
           <div className="dpr-feedback" role="status">
@@ -318,7 +318,7 @@ export default function AdminDprWorkspacePage() {
         ) : !data?.data?.length ? (
           <EmptyState
             icon={kind === 'reports' ? HardHat : ClipboardList}
-            title="No entries for this period"
+            title="No Entries for This Period"
             text="Choose another date range or add an entry to start your daily progress report."
           />
         ) : (
@@ -332,7 +332,7 @@ export default function AdminDprWorkspacePage() {
                   {fields.map(([key, label]) => (
                     <th key={key}>{label}</th>
                   ))}
-                  <th>Video links</th>
+                  <th>Video Links</th>
                   <th>Actions</th>
                 </tr>
               </thead>

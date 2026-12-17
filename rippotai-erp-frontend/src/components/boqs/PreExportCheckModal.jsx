@@ -38,7 +38,7 @@ function PdfThumbPreview({ boqId, variant }) {
             style={{ margin: '0 auto 8px', color: 'var(--text-3)' }}
             aria-hidden
           />
-          Preview unavailable
+          Preview Unavailable
         </div>
       ) : src && !isFetching ? (
         <img
@@ -51,7 +51,7 @@ function PdfThumbPreview({ boqId, variant }) {
           <Loader2 size={13} className="inline animate-spin mr-1.5" /> Rendering preview…
         </div>
       )}
-      <div className="inos-hint">Page 1 preview</div>
+      <div className="inos-hint">Page 1 Preview</div>
     </div>
   );
 }
@@ -69,7 +69,7 @@ export function PreExportChecklistModal({
     <Dialog open={!!variant} onOpenChange={(v) => !v && onClose()}>
       <DialogContent data-testid="pre-export-checklist-modal" className="sm:max-w-[820px]">
         <DialogHeader>
-          <DialogTitle>Before you export — {variantLabel(variant).toLowerCase()} PDF</DialogTitle>
+          <DialogTitle>Before You Export — {variantLabel(variant).toLowerCase()} PDF</DialogTitle>
           <DialogDescription>
             Check what goes into this PDF. Every category and visible item is included.
           </DialogDescription>
@@ -115,7 +115,7 @@ export function PreExportChecklistModal({
               data-testid="pre-export-thumbnail"
             >
               {preview}
-              <div className="inos-hint">Page 1 preview</div>
+              <div className="inos-hint">Page 1 Preview</div>
             </div>
           ) : (
             <PdfThumbPreview boqId={boqId} variant={variant} />
@@ -131,7 +131,7 @@ export function PreExportChecklistModal({
             onClick={() => onConfirm(variant)}
             data-testid="pre-export-confirm"
           >
-            Confirm & download
+            Confirm & Download
           </Button>
         </DialogFooter>
       </DialogContent>

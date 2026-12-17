@@ -36,7 +36,7 @@ export const ProjActive = () => {
 export const ProjOnTime = () => {
   const { data: s } = useGetProjectsSummaryQuery();
   return (
-    <WidgetShell title="On-Time">
+    <WidgetShell title="On-time">
       <Stat value={s ? (s.on_time ?? 0) : "…"} />
     </WidgetShell>
   );
@@ -46,7 +46,7 @@ export const ProjAtRisk = () => {
   const { data: s } = useGetProjectsSummaryQuery();
   const v = s?.at_risk ?? 0;
   return (
-    <WidgetShell title="At-Risk">
+    <WidgetShell title="At-risk">
       <Stat value={s ? v : "…"} />
     </WidgetShell>
   );
@@ -197,7 +197,7 @@ export const ProjTimelineVariance = () => {
           );
         })}
         {items.length === 0 && (
-          <div className="text-[12px] text-[#B5C4B6]">No data</div>
+          <div className="text-[12px] text-[#B5C4B6]">No Data</div>
         )}
       </div>
     </WidgetShell>
@@ -240,7 +240,7 @@ export const ProjProjectWiseProgress = () => {
     >
       <div className="overflow-y-auto h-full">
         <table className="w-full text-[15px]">
-          <thead className="text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
+          <thead className="text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C] border-b border-[#D8E0DA]">
             <tr>
               <th className="text-left py-1.5">Project</th>
               <th className="text-left">Client</th>
@@ -294,7 +294,7 @@ export const ProjProjectWiseProgress = () => {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={6} className="text-center text-[#B5C4B6] py-4">
-                  No projects
+                  No Projects
                 </td>
               </tr>
             )}
@@ -315,7 +315,7 @@ export const ProjUpcomingMilestones4 = () => {
       <div className="flex flex-col divide-y divide-[#D8E0DA] h-full overflow-y-auto">
         {!isLoading && items.length === 0 && (
           <div className="text-[12px] text-[#B5C4B6] py-6 text-center">
-            No upcoming milestones
+            No Upcoming Milestones
           </div>
         )}
         {items.map((m) => (

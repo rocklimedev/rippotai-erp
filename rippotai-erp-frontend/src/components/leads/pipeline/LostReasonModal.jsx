@@ -29,7 +29,7 @@ export default function LostReasonModal({ deal, open, onCancel, onConfirm, busy 
       open={open}
       onOpenChange={(o) => !o && onCancel()}
       size="sm"
-      title="Mark deal as lost"
+      title="Mark Deal as Lost"
       description={deal ? `${deal.title} moves to Closed Lost.` : undefined}
       testId="lost-modal"
       footer={
@@ -38,7 +38,7 @@ export default function LostReasonModal({ deal, open, onCancel, onConfirm, busy 
             Cancel
           </Button>
           <Button variant="danger" onClick={() => onConfirm(text)} loading={busy}>
-            Mark lost
+            Mark Lost
           </Button>
         </>
       }

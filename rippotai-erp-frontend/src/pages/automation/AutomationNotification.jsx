@@ -86,7 +86,7 @@ export default function AutomationNotifications() {
               </div>
 
               <div>
-                <p className="font-semibold text-slate-800">In-App</p>
+                <p className="font-semibold text-slate-800">In-app</p>
                 <p className="text-xs text-slate-400">
                   INOS notification center
                 </p>
@@ -138,16 +138,16 @@ export default function AutomationNotifications() {
             <table className="w-full min-w-[700px]">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-left">
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Role
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    In-App
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
+                    In-app
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Email
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Zoho Cliq
                   </th>
                 </tr>
@@ -219,16 +219,16 @@ export default function AutomationNotifications() {
             <table className="w-full min-w-[700px]">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70">
-                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-left text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Event
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    In-App
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
+                    In-app
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Email
                   </th>
-                  <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-4 text-center text-xs font-semibold normal-case tracking-wide text-slate-500">
                     Cliq
                   </th>
                 </tr>

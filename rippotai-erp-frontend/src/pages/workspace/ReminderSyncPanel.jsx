@@ -142,7 +142,7 @@ export default function ReminderSyncPanel({ kind }) {
       {data && (
         <p role="status">
           {data.synced} mirrored · {data.pending} pending · {data.failed} failed
-          · {data.uncertain} need review · Last run:{" "}
+          · {data.uncertain} need review · last run:{" "}
           {data.last_sync ? new Date(data.last_sync).toLocaleString() : "Never"}
         </p>
       )}
@@ -153,7 +153,7 @@ export default function ReminderSyncPanel({ kind }) {
           if (!projects.isUninitialized) projects.refetch();
           if (!calendars.isUninitialized) calendars.refetch();
           if (!zohoUsers.isUninitialized) zohoUsers.refetch();
-        }}>Refresh connection</Button>
+        }}>Refresh Connection</Button>
       </p>
       {!canManage && <p>You need permission to update {kind === "tasks" ? "tasks" : "calendar events"} to manage your Zoho sync.</p>}
       {data?.settings?.last_error && (
@@ -171,7 +171,7 @@ export default function ReminderSyncPanel({ kind }) {
               <p key={index} role="alert">
                 {errorMessage(query.error)}{" "}
                 <Button onClick={query.refetch}>
-                  Retry loading destinations
+                  Retry Loading Destinations
                 </Button>
               </p>
             ),
@@ -191,7 +191,7 @@ export default function ReminderSyncPanel({ kind }) {
           <p>No personal calendars found in this account.</p>
         )}
         <Button onClick={connect} disabled={busy || authorizing.isFetching}>
-          {data?.connected ? "Reconnect Zoho permissions" : "Connect Zoho"}
+          {data?.connected ? "Reconnect Zoho Permissions" : "Connect Zoho"}
         </Button>
         <form
           onSubmit={submit}
@@ -230,8 +230,8 @@ export default function ReminderSyncPanel({ kind }) {
                 >
                   <option value="">
                     {key === "portal_id"
-                      ? "Select your Zoho portal"
-                      : "Select your Zoho project"}
+                      ? "Select Your Zoho Portal"
+                      : "Select Your Zoho Project"}
                   </option>
                   {form[key] &&
                     !(
@@ -315,12 +315,12 @@ export default function ReminderSyncPanel({ kind }) {
               disabled={busy || isLoading || isError}
               onChange={(e) => setDraft({ ...form, enabled: e.target.checked })}
             />{" "}
-            Automatic sync
+            Automatic Sync
           </label>
           {kind === "tasks" && <label>
             <input type="checkbox" checked={Boolean(form.include_undated_tasks)} disabled={busy || isLoading || isError}
               onChange={(e) => setDraft({ ...form, include_undated_tasks: e.target.checked })} />{" "}
-            Include tasks without a due date
+            Include Tasks Without a Due Date
           </label>}
           <Button
             type="submit"
@@ -337,7 +337,7 @@ export default function ReminderSyncPanel({ kind }) {
                 ))
             }
           >
-            Save settings
+            Save Settings
           </Button>
         </form>
         <p>
@@ -350,19 +350,19 @@ export default function ReminderSyncPanel({ kind }) {
             if (result.success) toast.success(`Synced: ${result.created} created, ${result.updated} updated, ${result.deleted} removed`);
             else toast.warning(`Sync needs attention: ${result.failed} failed, ${result.uncertain} need review`);
           } catch (e) { toast.error(errorMessage(e)); }
-        }}>Sync now</Button>{" "}
+        }}>Sync Now</Button>{" "}
         <Button disabled={busy || !data?.connected || !data?.failed || !!draft} onClick={async () => {
           try {
             const result = await sync({ kind, retry_failed: true }).unwrap();
             if (result.success) toast.success("Failed records retried");
             else toast.warning("Some records still need attention");
           } catch (e) { toast.error(errorMessage(e)); }
-        }}>Retry failed</Button>
+        }}>Retry Failed</Button>
         {!!draft && <p>Save your settings before syncing.</p>}
       </div>
       {data?.errors?.length > 0 && (
         <details>
-          <summary>Records needing attention ({data.errors.length})</summary>
+          <summary>Records Needing Attention ({data.errors.length})</summary>
           {data.errors.map((item) => (
             <div key={item.local_id} style={{ marginTop: 12 }}>
               <Link
@@ -394,7 +394,7 @@ export default function ReminderSyncPanel({ kind }) {
                     and paste its ID to prevent a duplicate.
                   </p>
                   <input
-                    aria-label="Existing Zoho reminder ID"
+                    aria-label="Existing Zoho Reminder ID"
                     required
                     value={remoteIds[item.local_id] || ""}
                     onChange={(e) =>
@@ -405,7 +405,7 @@ export default function ReminderSyncPanel({ kind }) {
                     }
                   />{" "}
                   <Button type="submit" disabled={busy}>
-                    Link existing reminder
+                    Link Existing Reminder
                   </Button>
                 </form>
               )}

@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/AppLayout';
 
 import AppDashboard from '@/components/dashboard/AppDashboard';
-import BoardView from '@/pages/leads/BoardView';
+import LocationRedirect from '../LocationRedirect';
 
 import SiteRecceList from '@/pages/site-recce/SiteRecceList';
 import ProjectBriefList from '@/pages/brief/ProjectBriefList';
@@ -75,7 +75,8 @@ export const crmRoutes = [
 
       {
         path: 'pipeline',
-        element: <BoardView />,
+        restrictable: false,
+        element: <LocationRedirect to="/projects/pipeline" />,
       },
 
       {

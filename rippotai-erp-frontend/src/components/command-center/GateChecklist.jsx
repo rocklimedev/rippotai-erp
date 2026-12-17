@@ -101,7 +101,7 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
                           act(tick, { ticked: !condition.passed, remarks }, condition.conditionId)
                         }
                       >
-                        {condition.passed ? 'Remove confirmation for' : 'Confirm'}{' '}
+                        {condition.passed ? 'Remove Confirmation for' : 'Confirm'}{' '}
                         {condition.label.replace(/^Approved:\s*/i, '')}
                       </Button>
                     ))}
@@ -148,7 +148,7 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
                       })
                     }
                   >
-                    Clear gate
+                    Clear Gate
                   </Button>
                 )}
                 {canReopen && (
@@ -158,7 +158,7 @@ export default function GateChecklist({ projectId, gate, onFlash }) {
                     disabled={busy || !remarks.trim()}
                     onClick={() => act(reopen, { remarks: remarks.trim() })}
                   >
-                    Reopen and relock downstream gates
+                    Reopen and Relock Downstream Gates
                   </Button>
                 )}
                 {!canSignOff && !canReopen && (

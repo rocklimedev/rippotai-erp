@@ -660,7 +660,7 @@ export function SiteRekiForm() {
   useEffect(() => {
     if (!isSiteRecceError) return;
 
-    toast.error('Failed to load Site Recce.');
+    toast.error('Failed to load site recce.');
 
     navigate('/crm/recce/all');
   }, [isSiteRecceError, navigate]);
@@ -892,7 +892,7 @@ export function SiteRekiForm() {
               onClick={addFloor}
               className="mt-4 text-[var(--brand)] hover:underline"
             >
-              Add your first floor
+              Add Your First Floor
             </button>
           </div>
         ) : (
@@ -918,7 +918,7 @@ export function SiteRekiForm() {
                     type="number"
                     value={floor.approx_area_sqft || ''}
                     onChange={(e) => updateFloor(floorIndex, 'approx_area_sqft', e.target.value)}
-                    placeholder="Area (sqft)"
+                    placeholder="Area (Sqft)"
                     className="bc-input w-40"
                   />
 
@@ -1243,7 +1243,7 @@ export function SiteRekiForm() {
               onClick={addLayout}
               className="mt-4 text-[var(--brand)] hover:underline"
             >
-              Add first layout
+              Add First Layout
             </button>
           </div>
         ) : (
@@ -1374,7 +1374,7 @@ export function SiteRekiForm() {
     if (section.type === 'documents') {
       return (
         <div className="py-12 text-center text-[var(--text-3)]">
-          Additional Documents section coming soon...
+          Additional documents section coming soon...
         </div>
       );
     }
@@ -1388,7 +1388,7 @@ export function SiteRekiForm() {
 
   const handleSubmit = async () => {
     if (!cleanLinks(values.video_links).every(validLink)) {
-      toast.error('Check the video links in Existing Site Layout.');
+      toast.error('Check the video links in existing site layout.');
       return;
     }
     if (!projectId) {
@@ -1418,7 +1418,7 @@ export function SiteRekiForm() {
           ...payload,
         }).unwrap();
 
-        toast.success('Site Recce updated successfully.');
+        toast.success('Site recce updated successfully.');
 
         draftStorage.removeItem(draftKey);
 
@@ -1433,7 +1433,7 @@ export function SiteRekiForm() {
 
       const recce = await createSiteRecce(payload).unwrap();
 
-      toast.success('Site Recce created successfully.');
+      toast.success('Site recce created successfully.');
 
       draftStorage.removeItem(draftKey);
 
@@ -1460,14 +1460,14 @@ export function SiteRekiForm() {
   if (isEditMode && (isLoadingSiteRecce || isFetchingSiteRecce || checkingApproval)) {
     return (
       <Page width="form">
-        <EmptyState icon={Loader2} title="Loading site recce…" />
+        <EmptyState icon={Loader2} title="Loading Site recce…" />
       </Page>
     );
   }
   if (isEditMode && (approvalError || !review)) {
     return (
       <Page width="form">
-        <EmptyState title="Could not verify Site Recce approval status" />
+        <EmptyState title="Could Not Verify Site Recce Approval Status" />
       </Page>
     );
   }
@@ -1481,7 +1481,7 @@ export function SiteRekiForm() {
 
   return (
     <SiteRecceSectionForm
-      title={isEditMode ? 'Edit site recce' : 'Site recce'}
+      title={isEditMode ? 'Edit Site Recce' : 'Site Recce'}
       // subtitle={
       //   <>
       //     {isEditMode
@@ -1495,7 +1495,7 @@ export function SiteRekiForm() {
         { label: 'Forms' },
         { label: isEditMode ? 'Edit site recce' : 'Site recce' },
       ]}
-      submitLabel={isEditMode ? 'Update site recce' : 'Save site recce'}
+      submitLabel={isEditMode ? 'Update Site Recce' : 'Save Site Recce'}
       onSaveDraft={handleSaveDraft}
       sections={sections}
       values={values}

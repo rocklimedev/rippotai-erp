@@ -36,8 +36,8 @@ export default function DeleteMaterialProcurement({ procurement, onDeleted, icon
         <Button
           variant={iconOnly ? 'ghost' : 'destructive'}
           size={iconOnly ? 'icon' : 'default'}
-          title="Delete material procurement"
-          aria-label="Delete material procurement"
+          title="Delete Material Procurement"
+          aria-label="Delete Material Procurement"
           disabled={isLoading}
           onClick={() => setOpen(true)}
         >
@@ -46,7 +46,7 @@ export default function DeleteMaterialProcurement({ procurement, onDeleted, icon
         </Button>
       ) : (
         <DestructiveActionMenu
-          label="Delete material procurement"
+          label="Delete Material Procurement"
           onSelect={() => setOpen(true)}
           disabled={isLoading}
         />
@@ -61,7 +61,7 @@ export default function DeleteMaterialProcurement({ procurement, onDeleted, icon
           <AlertDialogHeader>
             <AlertDialogTitle>Delete material procurement?</AlertDialogTitle>
             <AlertDialogDescription>
-              {procurement.procurementNo || 'This procurement sheet'} and all its items will be
+              {procurement.procurementNo || 'This Procurement Sheet'} and all its items will be
               permanently deleted. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

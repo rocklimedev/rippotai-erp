@@ -17,8 +17,8 @@ export function projectDownloadName({ project, document, date, version, source =
   const dateOnly = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
   const day = dateOnly || dateFormat.format(Number.isNaN(parsed.getTime()) ? new Date() : parsed);
   const label =
-    typeof version === 'string' || typeof version === 'number' ? String(version).trim() : 'V1';
-  const revision = /^v?\d+$/i.test(label) ? `V${label.replace(/^v/i, '')}` : label;
+    typeof version === 'string' || typeof version === 'number' ? String(version).trim() : 'Rev 1';
+  const revision = /^v?\d+$/i.test(label) ? `Rev ${label.replace(/^v/i, '')}` : label;
   const name =
     extension && document?.toLowerCase().endsWith(extension.toLowerCase())
       ? document.slice(0, -extension.length)
@@ -28,7 +28,7 @@ export function projectDownloadName({ project, document, date, version, source =
       segment(project || '', 'INOS', 52),
       segment(name || '', 'Document', 52),
       day,
-      segment(revision, 'V1', 20),
+      segment(revision, 'Rev 1', 20),
     ].join('_') + extension
   );
 }

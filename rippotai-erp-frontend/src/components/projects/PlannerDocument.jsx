@@ -187,7 +187,7 @@ const PlannerDocument = forwardRef(function PlannerDocument(
           { label: 'Rows', value: String(total) },
           { label: 'Completed', value: String(counts.completed || 0) },
           { label: 'Late', value: String(counts.late || 0) },
-          { label: 'Due / pending', value: String((counts.due || 0) + (counts.pending || 0)) },
+          { label: 'Due / Pending', value: String((counts.due || 0) + (counts.pending || 0)) },
         ]}
       />,
     ],
@@ -198,10 +198,10 @@ const PlannerDocument = forwardRef(function PlannerDocument(
       variant="word"
       className="wd-pl"
       docType="Project Planner"
-      footerLabel="PROJECT PLANNER"
+      footerLabel="Project Planner"
       title={project.name}
       wordCover={{
-        title: 'PROJECT PLANNER',
+        title: 'Project Planner',
         subtitle: sheet,
         className: 'wd-cover--stacked',
         rowsTop: 240,

@@ -28,14 +28,14 @@ const sections = [
         </p>
         <p>
           By using INOS, you acknowledge that you have read and understood this
-          Privacy Policy.
+          privacy policy.
         </p>
       </>
     ),
   },
 
   {
-    title: "2. Information We Collect",
+    title: "2. Information we collect",
     content: (
       <>
         <p>
@@ -70,7 +70,7 @@ const sections = [
   },
 
   {
-    title: "3. Google Services and OAuth Data",
+    title: "3. Google Services and OAuth data",
     content: (
       <>
         <p>
@@ -113,7 +113,7 @@ const sections = [
   },
 
   {
-    title: "4. How We Use Information",
+    title: "4. How we use information",
     content: (
       <>
         <p>We may use collected information to:</p>
@@ -142,7 +142,7 @@ const sections = [
   },
 
   {
-    title: "5. Google User Data",
+    title: "5. Google User data",
     content: (
       <>
         <p>
@@ -167,7 +167,7 @@ const sections = [
   },
 
   {
-    title: "6. Data Sharing",
+    title: "6. Data sharing",
     content: (
       <>
         <p>We do not sell or rent personal information to third parties.</p>
@@ -195,7 +195,7 @@ const sections = [
   },
 
   {
-    title: "7. Data Storage and Security",
+    title: "7. Data storage and security",
     content: (
       <>
         <p>
@@ -220,7 +220,7 @@ const sections = [
   },
 
   {
-    title: "8. Data Retention",
+    title: "8. Data retention",
     content: (
       <>
         <p>
@@ -281,7 +281,7 @@ const sections = [
   },
 
   {
-    title: "11. Your Rights",
+    title: "11. Your rights",
     content: (
       <>
         <p>
@@ -300,7 +300,7 @@ const sections = [
   },
 
   {
-    title: "12. Children's Privacy",
+    title: "12. Children's privacy",
     content: (
       <>
         <p>
@@ -317,7 +317,7 @@ const sections = [
   },
 
   {
-    title: "13. Changes to This Privacy Policy",
+    title: "13. Changes to this privacy policy",
     content: (
       <>
         <p>
@@ -339,7 +339,7 @@ const sections = [
     content: (
       <>
         <p>
-          If you have questions about this Privacy Policy, data practices, or
+          If you have questions about this privacy policy, data practices, or
           your information, please contact us.
         </p>
 
@@ -375,7 +375,7 @@ export default function PrivacyPolicy() {
               <div className="text-lg font-semibold tracking-tight text-[#1F453B]">
                 INOS
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] normal-case tracking-wider text-slate-400">
                 Privacy & Security
               </div>
             </div>
@@ -397,7 +397,7 @@ export default function PrivacyPolicy() {
           <div className="max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1F453B]/10 bg-[#1F453B]/5 px-3 py-1.5 text-xs font-medium text-[#1F453B]">
               <Lock className="h-3.5 w-3.5" />
-              Your privacy matters
+              Your Privacy Matters
             </div>
 
             <h1 className="text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl">

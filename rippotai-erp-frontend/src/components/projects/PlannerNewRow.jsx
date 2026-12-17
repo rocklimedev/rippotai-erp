@@ -121,7 +121,7 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
   return (
     <tr className="planner-new-row">
       <td>
-        <Plus size={15} aria-label="New row" />
+        <Plus size={15} aria-label="New Row" />
       </td>
       <td>
         {isProc ? (
@@ -131,7 +131,7 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
               value={type}
               onChange={(e) => setType(e.target.value)}
               disabled={busy}
-              aria-label="Row type"
+              aria-label="Row Type"
             >
               <option value="LABOUR">{cols.a}</option>
               <option value="MATERIAL">{cols.b}</option>
@@ -158,8 +158,8 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
             {selectedPhase === NEW_PHASE && (
               <Input
                 form={formId}
-                aria-label="New phase"
-                placeholder="New phase name"
+                aria-label="New Phase"
+                placeholder="New Phase Name"
                 required
                 value={newPhase}
                 disabled={busy}
@@ -187,14 +187,14 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
           onChange={setFloorId}
           disabled={busy}
           form={formId}
-          label="New row area"
+          label="New Row Area"
         />
       </td>
       <td>
         <Input
           form={formId}
           type="date"
-          aria-label="Start date"
+          aria-label="Start Date"
           value={start}
           disabled={busy}
           onChange={(e) => setStart(e.target.value)}
@@ -204,7 +204,7 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
         <Input
           form={formId}
           type="date"
-          aria-label="End date"
+          aria-label="End Date"
           min={start || undefined}
           value={date}
           disabled={busy}
@@ -231,7 +231,7 @@ export function PlannerNewRow({ overview, view, refresh, floors, initialFloor })
             icon={Plus}
             disabled={busy || !name.trim()}
           >
-            {busy ? 'Adding…' : 'Add row'}
+            {busy ? 'Adding…' : 'Add Row'}
           </Button>
         </form>
       </td>

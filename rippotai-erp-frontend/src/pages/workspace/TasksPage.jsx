@@ -42,8 +42,8 @@ import { fmtDate, daysFromToday, useProjectsList, useUsersList, Loading, Meta } 
 
 const VIEW_TABS = [
   { value: 'board', label: 'Board', to: '/tasks' },
-  { value: 'mine', label: 'My tasks', to: '/tasks/mine' },
-  { value: 'all', label: 'All tasks', to: '/tasks/all' },
+  { value: 'mine', label: 'My Tasks', to: '/tasks/mine' },
+  { value: 'all', label: 'All Tasks', to: '/tasks/all' },
   { value: 'crucial', label: 'Crucial Work', to: '/tasks/crucial-work' },
   { value: 'overdue', label: 'Overdue', to: '/tasks/overdue' },
   { value: 'blocked', label: 'Blocked', to: '/tasks/blocked' },
@@ -51,7 +51,7 @@ const VIEW_TABS = [
 ];
 
 function DueLabel({ task }) {
-  if (!task.due_date) return <Meta>No due date</Meta>;
+  if (!task.due_date) return <Meta>No Due Date</Meta>;
   const d = daysFromToday(task.due_date);
   const done = task.status === 'completed';
   const text =
@@ -194,7 +194,7 @@ function Board({ tasks, onOpen, onMove }) {
                   borderRadius: 'var(--r-md)',
                 }}
               >
-                Drop tasks here
+                Drop Tasks Here
               </div>
             )}
           </div>
@@ -235,7 +235,7 @@ function TaskTable({ tasks, onOpen, onToggle }) {
                     e.stopPropagation();
                     onToggle(t);
                   }}
-                  title={done ? 'Mark as not done' : 'Mark as done'}
+                  title={done ? 'Mark as Not Done' : 'Mark as Done'}
                 >
                   {done ? (
                     <CheckCircle2 size={18} color="var(--ok-dot)" />
@@ -258,7 +258,7 @@ function TaskTable({ tasks, onOpen, onToggle }) {
                       </Pill>
                     )}
                   </div>
-                  <Meta>{t.project?.name || 'No project'}</Meta>
+                  <Meta>{t.project?.name || 'No Project'}</Meta>
                 </td>
                 <td>
                   {t.assignee ? (
@@ -428,7 +428,7 @@ export default function TasksPage({ view = 'board' }) {
               onClick={() => navigate('/tasks/new')}
               data-testid="new-task"
             >
-              New task
+              New Task
             </Button>
           </>
         }
@@ -441,7 +441,7 @@ export default function TasksPage({ view = 'board' }) {
           icon={<ListTodo size={16} />}
           onClick={() => navigate(mine ? '/tasks/mine' : '/tasks/all')}
         />
-        <StatTile label="Due today" value={stats.today} icon={<Clock size={16} />} tone="warn" />
+        <StatTile label="Due Today" value={stats.today} icon={<Clock size={16} />} tone="warn" />
         <StatTile
           label="Overdue"
           value={stats.overdue}
@@ -459,7 +459,7 @@ export default function TasksPage({ view = 'board' }) {
           active={view === 'blocked'}
         />
         <StatTile
-          label="Done this week"
+          label="Done This Week"
           value={stats.done7}
           icon={<CheckCircle2 size={16} />}
           tone="ok"
@@ -475,7 +475,7 @@ export default function TasksPage({ view = 'board' }) {
       />
 
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search tasks" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Tasks" />
         <SelectInput
           value={project}
           onChange={(e) => setProject(e.target.value)}
@@ -551,7 +551,7 @@ export default function TasksPage({ view = 'board' }) {
         <Card>
           <EmptyState
             icon={ListTodo}
-            title="Couldn't load tasks"
+            title="Couldn't Load Tasks"
             action={<Button onClick={refetch}>Retry</Button>}
           />
         </Card>
@@ -561,7 +561,7 @@ export default function TasksPage({ view = 'board' }) {
             icon={filtersOn ? ListTodo : CalendarClock}
             title={
               filtersOn
-                ? 'No tasks match these filters'
+                ? 'No Tasks Match These Filters'
                 : view === 'overdue'
                   ? 'Nothing overdue'
                   : view === 'blocked'
@@ -576,7 +576,7 @@ export default function TasksPage({ view = 'board' }) {
             action={
               !filtersOn && (
                 <Button variant="primary" icon={Plus} onClick={() => navigate('/tasks/new')}>
-                  New task
+                  New Task
                 </Button>
               )
             }

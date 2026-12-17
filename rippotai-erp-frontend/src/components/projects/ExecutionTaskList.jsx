@@ -10,7 +10,7 @@ const fmt = (d) =>
 const tidy = (s) =>
   String(s || '')
     .toLowerCase()
-    .replace(/\b[a-z]/g, (c) => c.toUpperCase())
+    .replace(/^[a-z]/, (c) => c.toUpperCase())
     .replace(/\bAnd\b/g, 'and');
 const real = (s) => (s && String(s).trim().toUpperCase() !== 'NULL' ? s : '');
 
@@ -26,15 +26,15 @@ export default function ExecutionTaskList({ overview, projectId }) {
   if (!tasks.length)
     return (
       <p className="cc-muted" style={{ margin: '4px 0 12px' }}>
-        No execution work in the Build planner yet.{' '}
-        {projectId && <Link to={`/projects/planner/create?projectId=${projectId}&view=Build`}>Plan the work</Link>}
+        No execution work in the build planner yet.{' '}
+        {projectId && <Link to={`/projects/planner/create?projectId=${projectId}&view=Build`}>Plan the Work</Link>}
       </p>
     );
   const counts = tasks.reduce((m, t) => ({ ...m, [STATE[t.st.key].label]: (m[STATE[t.st.key].label] || 0) + 1 }), {});
   return (
     <div className="pdb-exec" data-testid="execution-tasks">
       <div className="pdb-exec__head">
-        <span>Execution work · from the Build planner</span>
+        <span>Execution work · from the build planner</span>
         <span className="cc-muted">
           {['Completed', 'Late', 'Upcoming']
             .filter((k) => counts[k])
@@ -65,7 +65,7 @@ export default function ExecutionTaskList({ overview, projectId }) {
                 <td className="pdb-exec__dates">
                   {t.planned_start_date || t.planned_end_date
                     ? `${fmt(t.planned_start_date) || '—'} – ${fmt(t.planned_end_date) || '—'}`
-                    : 'No dates'}
+                    : 'No Dates'}
                 </td>
                 <td>
                   <span className="pdb-exec__state">

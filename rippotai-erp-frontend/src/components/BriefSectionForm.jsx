@@ -136,7 +136,7 @@ export function BriefSectionForm({
         >
           <input
             type="file"
-            aria-label="Upload reference images"
+            aria-label="Upload Reference Images"
             accept="image/jpeg,image/png,image/webp,image/gif"
             multiple
             disabled={uploadingReferences || isSubmitting}
@@ -167,7 +167,7 @@ export function BriefSectionForm({
                 <TextInput
                   aria-label={`Reference image ${index + 1} name`}
                   value={image.title || ''}
-                  placeholder="Image name"
+                  placeholder="Image Name"
                   maxLength={255}
                   onChange={(event) =>
                     set(
@@ -234,7 +234,7 @@ export function BriefSectionForm({
                                     <span aria-hidden="true">{pointIndex + 1}.</span>
                                     <TextInput
                                       value={point}
-                                      placeholder="Enter requirement"
+                                      placeholder="Enter Requirement"
                                       aria-label={`Space ${idx + 1} requirement ${pointIndex + 1}`}
                                       onChange={(event) =>
                                         updateTableRow(
@@ -272,7 +272,7 @@ export function BriefSectionForm({
                                   updateTableRow(field.key, idx, col.key, `${row[col.key] ?? ''}\n`)
                                 }
                               >
-                                Add requirement
+                                Add Requirement
                               </AddRowButton>
                             </div>
                           ) : col.type === 'select' ? (
@@ -310,7 +310,7 @@ export function BriefSectionForm({
                       <td className="actions">
                         <IconButton
                           danger
-                          label="Remove row"
+                          label="Remove Row"
                           onClick={() => removeTableRow(field.key, idx)}
                         >
                           <Trash2 />
@@ -322,7 +322,7 @@ export function BriefSectionForm({
               </table>
             </div>
           )}
-          <AddRowButton onClick={addRow}>{field.addLabel || 'Add row'}</AddRowButton>
+          <AddRowButton onClick={addRow}>{field.addLabel || 'Add Row'}</AddRowButton>
         </Field>
       );
     }
@@ -350,7 +350,7 @@ export function BriefSectionForm({
                     key={idx}
                     title={label}
                     onRemove={() => removeTableRow(field.key, idx)}
-                    removeLabel="Remove restriction"
+                    removeLabel="Remove Restriction"
                   >
                     <TextArea
                       rows={2}
@@ -368,7 +368,7 @@ export function BriefSectionForm({
             value=""
             disabled={availableOptions.length === 0}
             placeholder={
-              availableOptions.length ? '+ Add a restriction…' : 'All restriction types added'
+              availableOptions.length ? '+ Add a restriction…' : 'All Restriction Types Added'
             }
             onChange={(e) => {
               const type = e.target.value;
@@ -559,7 +559,7 @@ export function BriefSectionForm({
   return (
     <DocFormLayout
       crumbs={
-        crumbs || [{ label: 'CRM', to: '/crm' }, { label: 'Forms' }, { label: 'Project brief' }]
+        crumbs || [{ label: 'CRM', to: '/crm' }, { label: 'Forms' }, { label: 'Project Brief' }]
       }
       title={title}
       subtitle={subtitle}

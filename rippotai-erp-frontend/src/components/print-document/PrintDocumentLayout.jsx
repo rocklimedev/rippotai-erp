@@ -398,13 +398,13 @@ const PrintDocumentLayout = forwardRef(function PrintDocumentLayout(
     { label: 'Site', value: site },
     { label: 'Reference', value: reference },
     { label: 'Date', value: date },
-    { label: 'Version', value: has(version) ? `Version ${version}` : '' },
+    { label: 'Revision', value: has(version) ? `Revision ${version}` : '' },
     { label: 'Prepared by', value: preparedBy || 'Rippotai Architecture' },
   ];
 
   const coverPages = noCover ? 0 : 1;
   const totalPages = (pages?.length || 0) + coverPages + (closing ? 1 : 0);
-  const headMeta = [reference, date, has(version) ? `v${version}` : ''].filter(has).join(' · ');
+  const headMeta = [reference, date, has(version) ? `Rev ${version}` : ''].filter(has).join(' · ');
   const footLine = companyLine(company);
   const blockClass = (b) =>
     `pd-block ${b.tight ? 'pd-block--tight' : ''} ${b.sectionEnd ? 'pd-block--end' : ''}`;

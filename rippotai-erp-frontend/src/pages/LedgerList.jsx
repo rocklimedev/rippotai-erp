@@ -158,7 +158,7 @@ const transactions = [
     reference: "JV-2026-0911",
     accountCode: "4001",
     account: "Project Revenue",
-    description: "Progress billing - Phase 02",
+    description: "Progress billing - phase 02",
     project: "DLF Residence",
     debit: 0,
     credit: 450000,
@@ -259,7 +259,7 @@ const transactions = [
 ];
 
 const journalTypes = [
-  { value: "all", label: "All journals" },
+  { value: "all", label: "All Journals" },
   { value: "JV", label: "Journal Voucher" },
   { value: "PV", label: "Payment Voucher" },
   { value: "RV", label: "Receipt Voucher" },
@@ -305,7 +305,7 @@ function StatCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <p className="text-xs font-medium text-slate-500 normal-case tracking-wider">
               {title}
             </p>
 
@@ -402,7 +402,7 @@ function EmptyState() {
         <BookOpen className="h-6 w-6 text-slate-400" />
       </div>
       <h3 className="text-sm font-semibold text-slate-800">
-        No ledger entries found
+        No Ledger Entries Found
       </h3>
       <p className="mt-1 text-xs text-slate-500">
         Try changing your filters or search criteria.
@@ -584,11 +584,11 @@ export default function LedgerList() {
                   <DropdownMenuContent align="end">
                     {[
                       "Today",
-                      "This Week",
-                      "This Month",
-                      "Last Month",
-                      "This Quarter",
-                      "This Financial Year",
+                      "This week",
+                      "This month",
+                      "Last month",
+                      "This quarter",
+                      "This financial year",
                     ].map((item) => (
                       <DropdownMenuItem
                         key={item}
@@ -716,7 +716,7 @@ export default function LedgerList() {
                   className="text-xs text-slate-500"
                   onClick={() => setActiveTab("accounts")}
                 >
-                  View all
+                  View All
                   <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </div>
@@ -727,19 +727,19 @@ export default function LedgerList() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-y border-slate-100 bg-slate-50/70">
-                      <th className="text-left px-5 py-3 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                      <th className="text-left px-5 py-3 text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                         Account
                       </th>
-                      <th className="text-right px-5 py-3 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                      <th className="text-right px-5 py-3 text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                         Opening
                       </th>
-                      <th className="text-right px-5 py-3 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                      <th className="text-right px-5 py-3 text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                         Debit
                       </th>
-                      <th className="text-right px-5 py-3 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                      <th className="text-right px-5 py-3 text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                         Credit
                       </th>
-                      <th className="text-right px-5 py-3 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                      <th className="text-right px-5 py-3 text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                         Closing
                       </th>
                     </tr>
@@ -815,7 +815,7 @@ export default function LedgerList() {
                     <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">Trial Balance</p>
+                    <p className="text-sm font-medium">Trial balance</p>
                     <p className="text-xs text-slate-400">
                       Debits and credits balanced
                     </p>
@@ -833,7 +833,7 @@ export default function LedgerList() {
                     <Clock3 className="h-4.5 w-4.5 text-amber-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">Bank Reconciliation</p>
+                    <p className="text-sm font-medium">Bank reconciliation</p>
                     <p className="text-xs text-slate-400">
                       14 items require review
                     </p>
@@ -851,7 +851,7 @@ export default function LedgerList() {
                     <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">Unposted Journals</p>
+                    <p className="text-sm font-medium">Unposted journals</p>
                     <p className="text-xs text-slate-400">
                       No pending journals
                     </p>
@@ -866,7 +866,7 @@ export default function LedgerList() {
               <div className="border-t border-slate-100 pt-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-slate-500">
-                    Reconciliation completion
+                    Reconciliation Completion
                   </span>
                   <span className="text-xs font-semibold">86%</span>
                 </div>
@@ -952,35 +952,35 @@ export default function LedgerList() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-slate-50/70 border-b border-slate-100">
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Date
                           </th>
 
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Journal
                           </th>
 
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Account
                           </th>
 
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400 min-w-[300px]">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400 min-w-[300px]">
                             Description
                           </th>
 
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Project
                           </th>
 
-                          <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Debit
                           </th>
 
-                          <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Credit
                           </th>
 
-                          <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                          <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider font-semibold text-slate-400">
                             Status
                           </th>
 
@@ -1094,7 +1094,7 @@ export default function LedgerList() {
                         <tr className="bg-slate-50/80">
                           <td
                             colSpan={5}
-                            className="px-5 py-4 text-right text-xs font-semibold text-slate-500 uppercase"
+                            className="px-5 py-4 text-right text-xs font-semibold text-slate-500 normal-case"
                           >
                             Filtered Total
                           </td>
@@ -1169,25 +1169,25 @@ export default function LedgerList() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-100">
-                      <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider text-slate-400">
                         Code
                       </th>
-                      <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider text-slate-400">
                         Account
                       </th>
-                      <th className="px-5 py-3 text-left text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-left text-[11px] normal-case tracking-wider text-slate-400">
                         Type
                       </th>
-                      <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider text-slate-400">
                         Opening
                       </th>
-                      <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider text-slate-400">
                         Debit
                       </th>
-                      <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider text-slate-400">
                         Credit
                       </th>
-                      <th className="px-5 py-3 text-right text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-5 py-3 text-right text-[11px] normal-case tracking-wider text-slate-400">
                         Closing
                       </th>
                     </tr>
@@ -1480,8 +1480,8 @@ export default function LedgerList() {
                 <div className="rounded-2xl border border-slate-200 p-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-slate-400 uppercase tracking-wider">
-                        Entry Value
+                      <p className="text-xs text-slate-400 normal-case tracking-wider">
+                        Entry value
                       </p>
 
                       <p className="text-2xl font-semibold mt-1">
@@ -1523,7 +1523,7 @@ export default function LedgerList() {
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-400">Account Code</p>
+                    <p className="text-xs text-slate-400">Account code</p>
                     <p className="text-sm font-medium mt-1">
                       {selectedTransaction.accountCode}
                     </p>
@@ -1545,7 +1545,7 @@ export default function LedgerList() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-wider">
+                  <p className="text-xs text-slate-400 normal-case tracking-wider">
                     Description
                   </p>
 
@@ -1556,8 +1556,8 @@ export default function LedgerList() {
 
                 <div className="rounded-2xl border border-slate-200 overflow-hidden">
                   <div className="px-4 py-3 bg-slate-50 border-b">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Accounting Impact
+                    <p className="text-xs font-semibold normal-case tracking-wider text-slate-500">
+                      Accounting impact
                     </p>
                   </div>
 
@@ -1625,14 +1625,14 @@ export default function LedgerList() {
               <div className="mt-8 space-y-5">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-400">Opening Balance</p>
+                    <p className="text-xs text-slate-400">Opening balance</p>
                     <p className="text-lg font-semibold mt-1">
                       {formatCurrency(selectedAccount.opening)}
                     </p>
                   </div>
 
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-400">Closing Balance</p>
+                    <p className="text-xs text-slate-400">Closing balance</p>
                     <p className="text-lg font-semibold mt-1">
                       {formatCurrency(selectedAccount.closing)}
                     </p>
@@ -1642,14 +1642,14 @@ export default function LedgerList() {
                 <div className="border rounded-2xl overflow-hidden">
                   <div className="grid grid-cols-2">
                     <div className="p-4 border-r">
-                      <p className="text-xs text-slate-400">Total Debit</p>
+                      <p className="text-xs text-slate-400">Total debit</p>
                       <p className="text-lg font-semibold mt-1">
                         {formatCurrency(selectedAccount.debit)}
                       </p>
                     </div>
 
                     <div className="p-4">
-                      <p className="text-xs text-slate-400">Total Credit</p>
+                      <p className="text-xs text-slate-400">Total credit</p>
                       <p className="text-lg font-semibold mt-1">
                         {formatCurrency(selectedAccount.credit)}
                       </p>
@@ -1662,7 +1662,7 @@ export default function LedgerList() {
                     <h3 className="text-sm font-semibold">Recent Activity</h3>
 
                     <button className="text-xs font-medium text-emerald-700">
-                      View ledger
+                      View Ledger
                     </button>
                   </div>
 

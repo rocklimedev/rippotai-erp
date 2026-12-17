@@ -45,20 +45,20 @@ export default function BoqVersions() {
             onClick={() => nav(`/boq/${id}`)}
             className="text-[12.5px] text-[#6B7B7C] hover:text-[#333333] flex items-center gap-1 mb-2"
           >
-            <ArrowLeft size={14} /> Back to editor
+            <ArrowLeft size={14} /> Back to Editor
           </button>
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1">Versions</div>
-          <h1 className="text-[32px] font-bold tracking-tight text-[#333333]">Version History</h1>
+          <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1">Revisions</div>
+          <h1 className="text-[32px] font-bold tracking-tight text-[#333333]">Revision History</h1>
         </div>
       </div>
 
       <section className="bc-card p-0 overflow-hidden">
         <table className="w-full text-left">
           <thead>
-            <tr className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
-              <th className="px-4 py-3 font-semibold">Version</th>
+            <tr className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] bg-[#EAEEF0] border-b border-[#B5C4B6]">
+              <th className="px-4 py-3 font-semibold">Revision</th>
               <th className="px-3 py-3 font-semibold">Status</th>
-              <th className="px-3 py-3 font-semibold">Created By</th>
+              <th className="px-3 py-3 font-semibold">Created by</th>
               <th className="px-3 py-3 font-semibold">Created</th>
               <th className="px-3 py-3 font-semibold">Change Note</th>
               <th className="px-3 py-3 font-semibold text-right">Final Total</th>
@@ -82,7 +82,7 @@ export default function BoqVersions() {
             {!isVersionsLoading && isVersionsError && (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-[13px] text-[#6B7B7C]">
-                  Couldn't load version history.
+                  Couldn't load revision history.
                 </td>
               </tr>
             )}
@@ -90,7 +90,7 @@ export default function BoqVersions() {
             {!isVersionsLoading && !isVersionsError && versions.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-[13px] text-[#6B7B7C]">
-                  No versions yet.
+                  No revisions yet.
                 </td>
               </tr>
             )}
@@ -103,17 +103,17 @@ export default function BoqVersions() {
                   data-testid={`version-row-${v.version}`}
                 >
                   <td className="px-4 py-3 font-semibold text-[#333333] flex items-center gap-2">
-                    <GitBranch size={13} /> v{v.version}
+                    <GitBranch size={13} /> Rev {v.version}
                     {v.id === current?.id && (
-                      <span className="text-[9px] uppercase tracking-widest bg-[#EAEEF0] text-[#333333] px-1.5 py-0.5 rounded">
+                      <span className="text-[9px] normal-case tracking-widest bg-[#EAEEF0] text-[#333333] px-1.5 py-0.5 rounded">
                         Current
                       </span>
                     )}
                     {v.id === id && v.id !== current?.id && (
-                      <span className="text-[10px] text-[#6B7B7C]">Open version</span>
+                      <span className="text-[10px] text-[#6B7B7C]">Open Revision</span>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-[12.5px] text-[#6B7B7C] capitalize">
+                  <td className="px-3 py-3 text-[12.5px] text-[#6B7B7C] normal-case">
                     {v.status?.replace('_', ' ')}
                   </td>
                   <td className="px-3 py-3 text-[12.5px] text-[#6B7B7C]">
@@ -147,18 +147,18 @@ export default function BoqVersions() {
 
       <section className="bc-card p-6">
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="text-[13px] font-semibold text-[#333333]">Compare an earlier version to the current version</div>
+          <div className="text-[13px] font-semibold text-[#333333]">Compare an earlier revision to the current revision</div>
           <select
             className="bc-input max-w-xs"
             value={selected?.id ?? ''}
             onChange={(e) => setCompareId(e.target.value)}
             data-testid="compare-version-select"
           >
-            <option value="">Select a version</option>
+            <option value="">Select a revision</option>
             {earlier
               .map((v) => (
                 <option key={v.id} value={v.id}>
-                  {v.version} — {formatINR(v.final_total || 0)}
+                  Rev {v.version} — {formatINR(v.final_total || 0)}
                 </option>
               ))}
           </select>
@@ -176,7 +176,7 @@ export default function BoqVersions() {
           <div className="mt-6 space-y-4" data-testid="diff-result">
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[#EAEEF0] border border-[#B5C4B6]">
-                <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+                <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                   {comparison.a.version}
                 </div>
                 <div className="text-[16px] font-bold text-[#333333]">
@@ -184,7 +184,7 @@ export default function BoqVersions() {
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-[#EAEEF0] border border-[#B5C4B6]">
-                <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+                <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                   {comparison.b.version}
                 </div>
                 <div className="text-[16px] font-bold text-[#333333]">
@@ -194,7 +194,7 @@ export default function BoqVersions() {
               <div
                 className={`p-3 rounded-xl border ${comparison.delta >= 0 ? 'bg-[#EAEEF0] border-[#EAEEF0]' : 'bg-[#EAEEF0] border-[#EAEEF0]'}`}
               >
-                <div className="text-[10.5px] uppercase tracking-widest text-[#B5C4B6]">
+                <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
                   Δ Delta
                 </div>
                 <div
@@ -207,7 +207,7 @@ export default function BoqVersions() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
+                <div className="text-[11px] normal-case tracking-widest text-[#333333] mb-2">
                   Added ({comparison.added.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">
@@ -219,7 +219,7 @@ export default function BoqVersions() {
                 </ul>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
+                <div className="text-[11px] normal-case tracking-widest text-[#333333] mb-2">
                   Removed ({comparison.removed.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">
@@ -231,7 +231,7 @@ export default function BoqVersions() {
                 </ul>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-widest text-[#333333] mb-2">
+                <div className="text-[11px] normal-case tracking-widest text-[#333333] mb-2">
                   Updated ({comparison.updated.length})
                 </div>
                 <ul className="text-[12px] space-y-1 max-h-[280px] overflow-y-auto">

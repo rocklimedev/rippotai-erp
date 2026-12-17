@@ -208,16 +208,16 @@ function CreatePhaseModal({ onClose, onCreated }) {
   return (
     <AdminModal
       as="form"
-      title="Create new phase"
+      title="Create New Phase"
       subtitle="Save a reusable phase to the library and add it to this plan."
       icon={Plus}
       onClose={onClose}
       onSubmit={submit}
       busy={isLoading}
-      footer={<ModalActions onCancel={onClose} submitting={isLoading} submitLabel="Create phase" />}
+      footer={<ModalActions onCancel={onClose} submitting={isLoading} submitLabel="Create Phase" />}
     >
       <div className="inos-form-grid">
-        <Field label="Phase name" htmlFor="poa-new-phase-title" required full>
+        <Field label="Phase Name" htmlFor="poa-new-phase-title" required full>
           <TextInput id="poa-new-phase-title" name="title" maxLength={255} required />
         </Field>
       </div>
@@ -370,7 +370,7 @@ export function PlanOfActionForm() {
     if (isEditMode && planError) {
       console.error('Failed to load Plan of Action:', planError);
 
-      toast.error('Failed to load Plan of Action.');
+      toast.error('Failed to load plan of action.');
     }
   }, [isEditMode, planError]);
 
@@ -543,7 +543,7 @@ export function PlanOfActionForm() {
       <>
         <div className="inos-form-grid">
           <Field
-            label="Find a phase"
+            label="Find a Phase"
             hint="Search the phase library by code, title or description."
           >
             <label className="inos-search" style={{ maxWidth: 'none' }}>
@@ -553,14 +553,14 @@ export function PlanOfActionForm() {
                 className="inos-input"
                 value={phaseSearch}
                 onChange={(e) => setPhaseSearch(e.target.value)}
-                placeholder="e.g. P3 or Civil"
-                aria-label="Search phases"
+                placeholder="e.g. P3 or civil"
+                aria-label="Search Phases"
               />
             </label>
           </Field>
 
           <Field
-            label="Add phase"
+            label="Add Phase"
             hint={`${selectedPhases.length} selected · ${availablePhases.length} available`}
           >
             <SelectInput
@@ -601,7 +601,7 @@ export function PlanOfActionForm() {
         {hasPermission(user, 'projects-phases', 'create') && (
           <div className="mt-3">
             <Button type="button" variant="secondary" icon={Plus} disabled={isSubmitting} onClick={() => setCreatingPhase(true)}>
-              Create new phase
+              Create New Phase
             </Button>
           </div>
         )}
@@ -618,7 +618,7 @@ export function PlanOfActionForm() {
         {selectedPhases.length === 0 ? (
           <EmptyRows
             icon={ListOrdered}
-            title="No phases selected yet"
+            title="No Phases Selected Yet"
             text="Pick phases from the library above. You can reorder them and set durations after adding."
           />
         ) : (
@@ -638,18 +638,18 @@ export function PlanOfActionForm() {
                   undefined
                 }
                 onRemove={() => removePhase(phase.project_phase_id)}
-                removeLabel="Remove phase"
+                removeLabel="Remove Phase"
                 actions={
                   <>
                     <IconButton
-                      label="Move up"
+                      label="Move Up"
                       disabled={index === 0}
                       onClick={() => movePhase(index, 'up')}
                     >
                       <ChevronUp />
                     </IconButton>
                     <IconButton
-                      label="Move down"
+                      label="Move Down"
                       disabled={index === selectedPhases.length - 1}
                       onClick={() => movePhase(index, 'down')}
                     >
@@ -665,7 +665,7 @@ export function PlanOfActionForm() {
                 )}
 
                 <div className="inos-form-grid">
-                  <Field label="Minimum duration" hint="Days">
+                  <Field label="Minimum Duration" hint="Days">
                     <TextInput
                       type="number"
                       min="0"
@@ -682,7 +682,7 @@ export function PlanOfActionForm() {
                     />
                   </Field>
 
-                  <Field label="Maximum duration" hint="Days">
+                  <Field label="Maximum Duration" hint="Days">
                     <TextInput
                       type="number"
                       min="0"
@@ -699,7 +699,7 @@ export function PlanOfActionForm() {
                     />
                   </Field>
 
-                  <Field label="Parallel work note" optional>
+                  <Field label="Parallel Work Note" optional>
                     <TextInput
                       value={phase.parallel_work_note}
                       onChange={(e) => updatePhase(index, 'parallel_work_note', e.target.value)}
@@ -707,7 +707,7 @@ export function PlanOfActionForm() {
                     />
                   </Field>
 
-                  <Field label="Inclusion note" optional>
+                  <Field label="Inclusion Note" optional>
                     <TextInput
                       value={phase.inclusion_note}
                       onChange={(e) => updatePhase(index, 'inclusion_note', e.target.value)}
@@ -799,7 +799,7 @@ export function PlanOfActionForm() {
         change_note: termsChangeNote || undefined,
       }).unwrap();
 
-      toast.success(`Saved as v${(editingTermsTemplate.current_version || 1) + 1}`);
+      toast.success(`Saved as Rev ${(editingTermsTemplate.current_version || 1) + 1}`);
       setEditingTermsTemplate(null);
       await refetchTermsTemplates();
     } catch {
@@ -846,7 +846,7 @@ export function PlanOfActionForm() {
         {/* Create panel */}
         {termsCreateOpen && (
           <RowCard
-            title="New terms template"
+            title="New Terms Template"
             actions={
               <IconButton
                 label="Close"
@@ -860,7 +860,7 @@ export function PlanOfActionForm() {
             }
           >
             <div className="inos-form-grid">
-              <Field label="Template name" required>
+              <Field label="Template Name" required>
                 <TextInput
                   placeholder="e.g. Standard residential terms"
                   value={termsCreateForm.name}
@@ -876,12 +876,12 @@ export function PlanOfActionForm() {
                   <option value="GLOBAL">Global</option>
                   <option value="PROJECT">Projects</option>
                   <option value="CLIENT">Clients</option>
-                  <option value="BOQ">Bill of Quantities</option>
+                  <option value="BOQ">Bill of quantities</option>
                   <option value="ESTIMATE">Estimates</option>
                 </SelectInput>
               </Field>
 
-              <Field label="Terms content" required full hint="Write one term per line.">
+              <Field label="Terms Content" required full hint="Write one term per line.">
                 {termsEditor(
                   termsCreateForm.content_html,
                   (v) =>
@@ -913,7 +913,7 @@ Any variation in scope shall be treated as extra work.`,
                 onClick={handleCreateTermsTemplate}
                 disabled={isCreatingTerms}
               >
-                {isCreatingTerms ? 'Creating…' : 'Create template'}
+                {isCreatingTerms ? 'Creating…' : 'Create Template'}
               </Button>
             </div>
           </RowCard>
@@ -923,7 +923,7 @@ Any variation in scope shall be treated as extra work.`,
         {editingTermsTemplate && (
           <RowCard
             title={`Edit “${editingTermsTemplate.name}”`}
-            meta={`Saving creates v${(editingTermsTemplate.current_version || 1) + 1}`}
+            meta={`Saving creates Rev ${(editingTermsTemplate.current_version || 1) + 1}`}
             actions={
               <IconButton label="Close" onClick={() => setEditingTermsTemplate(null)}>
                 <X />
@@ -931,7 +931,7 @@ Any variation in scope shall be treated as extra work.`,
             }
           >
             <p className="inos-hint" style={{ margin: 0 }}>
-              Documents that already used an earlier version keep their original text.
+              Documents that already used an earlier revision keep their original text.
             </p>
 
             <Field label="Content" required>
@@ -944,7 +944,7 @@ Any variation in scope shall be treated as extra work.`,
               )}
             </Field>
 
-            <Field label="Change note" optional hint="Describe what changed, for version history.">
+            <Field label="Change Note" optional hint="Describe what changed, for revision history.">
               <TextInput
                 placeholder="e.g. Updated payment terms clause"
                 value={termsChangeNote}
@@ -961,7 +961,7 @@ Any variation in scope shall be treated as extra work.`,
                 onClick={handleSaveTermsContent}
                 disabled={isSavingTermsContent}
               >
-                {isSavingTermsContent ? 'Saving…' : 'Save as new version'}
+                {isSavingTermsContent ? 'Saving…' : 'Save as New Revision'}
               </Button>
             </div>
           </RowCard>
@@ -971,7 +971,7 @@ Any variation in scope shall be treated as extra work.`,
         {termsTemplates.length === 0 && !termsCreateOpen ? (
           <EmptyRows
             icon={FileText}
-            title="No terms templates yet"
+            title="No Terms Templates Yet"
             text="Create a template once and reuse it across plans."
             action={
               <Button
@@ -990,7 +990,7 @@ Any variation in scope shall be treated as extra work.`,
           <div
             className="inos-choices"
             role="radiogroup"
-            aria-label="Terms template"
+            aria-label="Terms Template"
             style={{ gridTemplateColumns: '1fr' }}
           >
             {termsTemplates.map((template) => {
@@ -1036,13 +1036,13 @@ Any variation in scope shall be treated as extra work.`,
                         {template.name}
                       </span>
                       <span className="inos-hint" style={{ fontWeight: 500 }}>
-                        {prettyStatus(template.scope)} · v{template.current_version}
+                        {prettyStatus(template.scope)} · Rev {template.current_version}
                       </span>
                     </span>
                   </button>
 
                   <IconButton
-                    label="Edit content"
+                    label="Edit Content"
                     onClick={() => {
                       setTermsCreateOpen(false);
                       openEditTermsContent(template);
@@ -1119,7 +1119,7 @@ Any variation in scope shall be treated as extra work.`,
     if (invalidPhase) {
       console.error('Invalid phase:', invalidPhase);
 
-      return toast.error('One or more selected phases have an invalid Project Phase ID.');
+      return toast.error('One or more selected phases have an invalid project phase ID.');
     }
 
     const overview = values.Overview || {};
@@ -1218,7 +1218,7 @@ Any variation in scope shall be treated as extra work.`,
           ...payload,
         }).unwrap();
 
-        toast.success('Plan of Action updated successfully.');
+        toast.success('Plan of action updated successfully.');
       } else {
         /* ==================================================
            CREATE
@@ -1226,7 +1226,7 @@ Any variation in scope shall be treated as extra work.`,
 
         plan = await createPlanOfAction(payload).unwrap();
 
-        toast.success('Plan of Action created successfully.');
+        toast.success('Plan of action created successfully.');
       }
 
       /* ======================================================
@@ -1267,7 +1267,7 @@ Any variation in scope shall be treated as extra work.`,
   if (isEditMode && (isLoadingPlan || isFetchingPlan)) {
     return (
       <Page width="form">
-        <EmptyState icon={Loader2} title="Loading plan of action…" />
+        <EmptyState icon={Loader2} title="Loading Plan of action…" />
       </Page>
     );
   }
@@ -1281,7 +1281,7 @@ Any variation in scope shall be treated as extra work.`,
       <Page width="form">
         <EmptyState
           icon={AlertCircle}
-          title="Failed to load plan of action"
+          title="Failed to Load Plan of Action"
           text="It may have been deleted, or the connection dropped."
           action={
             <Button onClick={() => navigate('/crm/plan-of-action/all')}>
@@ -1329,7 +1329,7 @@ Any variation in scope shall be treated as extra work.`,
             setEditingTermsTemplate(null);
           }}
         >
-          New template
+          New Template
         </Button>
       ),
     },
@@ -1346,7 +1346,7 @@ Any variation in scope shall be treated as extra work.`,
 
   return (
     <PlanOfActionSectionForm
-      title={isEditMode ? 'Edit plan of action' : 'Plan of action'}
+      title={isEditMode ? 'Edit Plan of Action' : 'Plan of Action'}
       subtitle={
         <>
           {isEditMode
@@ -1362,7 +1362,7 @@ Any variation in scope shall be treated as extra work.`,
       ]}
       sectionMeta={sectionMeta}
       onSaveDraft={handleSaveDraft}
-      submitLabel={isEditMode ? 'Update plan of action' : 'Save plan of action'}
+      submitLabel={isEditMode ? 'Update Plan of Action' : 'Save Plan of Action'}
       sections={POA_SECTIONS}
       values={values}
       onFieldChange={handleFieldChange}

@@ -46,7 +46,7 @@ export const DealCardBody = forwardRef(function DealCardBody(
             type="button"
             className="crm-card__edit"
             aria-label={`Edit ${deal.title}`}
-            title="Edit deal"
+            title="Edit Deal"
             data-testid="deal-edit"
             onPointerDown={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
@@ -72,7 +72,7 @@ export const DealCardBody = forwardRef(function DealCardBody(
       )}
 
       <div className="crm-card__row">
-        <span className="crm-card__value">{deal.amount ? formatINR(deal.amount) : 'No value'}</span>
+        <span className="crm-card__value">{deal.amount ? formatINR(deal.amount) : 'No Value'}</span>
         <span title={deal.owner || 'Unassigned'} style={{ display: 'inline-flex' }}>
           <Avatar name={deal.owner || '?'} size={24} />
         </span>
@@ -80,12 +80,12 @@ export const DealCardBody = forwardRef(function DealCardBody(
 
       <div className="crm-card__meta">
         {deal.expectedClose && (
-          <span className={`crm-meta-item ${closeLate ? 'is-late' : ''}`} title="Expected close">
+          <span className={`crm-meta-item ${closeLate ? 'is-late' : ''}`} title="Expected Close">
             <CalendarClock aria-hidden />
             {shortDate(deal.expectedClose)}
           </span>
         )}
-        <span className="crm-meta-item" title="Days in this stage">
+        <span className="crm-meta-item" title="Days in This Stage">
           <Clock aria-hidden />
           {deal.daysInStage}d
         </span>
@@ -114,7 +114,7 @@ export const DealCardBody = forwardRef(function DealCardBody(
       </div>
 
       {next && (
-        <div className="crm-card__next" title="Next activity">
+        <div className="crm-card__next" title="Next Activity">
           <ListTodo aria-hidden />
           <span style={nextLate ? { color: 'var(--bad-fg)', fontWeight: 600 } : undefined}>
             {next.dueDate ? `${shortDate(next.dueDate)} · ` : ''}

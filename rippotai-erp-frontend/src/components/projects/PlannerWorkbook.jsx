@@ -119,7 +119,7 @@ export function PlannerWorkbook({
           icon={Trash2}
           disabled={deletingItem || deletingProcurement}
           aria-label={`Remove row ${index + 1}`}
-          title="Remove row"
+          title="Remove Row"
           onClick={() => void remove(item)}
         />
       </td>
@@ -271,7 +271,7 @@ export function PlannerWorkbook({
       >
         <header>
           <strong>RIPPŌTAI</strong>
-          <h2>{`${view.toUpperCase()} — PROJECT PLANNER`}</h2>
+          <h2>{`${view.charAt(0).toUpperCase() + view.slice(1).toLowerCase()} — project planner`}</h2>
           <p>{overview?.project?.name}</p>
         </header>
 
@@ -288,11 +288,11 @@ export function PlannerWorkbook({
               <th>{cols.a}</th>
               <th>{cols.b}</th>
               <th>{cols.c}</th>
-              <th>AREAS</th>
-              <th>START</th>
+              <th>Areas</th>
+              <th>Start</th>
               <th>END</th>
-              <th>STATUS</th>
-              <th>REMARKS</th>
+              <th>Status</th>
+              <th>Remarks</th>
               {showRowActions && (
                 <th className="planner-row-action" scope="col">
                   ROW

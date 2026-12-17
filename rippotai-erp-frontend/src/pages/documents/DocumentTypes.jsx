@@ -260,13 +260,13 @@ const DocumentTypes = ({ drawingCategories = false }) => {
       />
 
       <Toolbar>
-        <SearchInput value={search} onChange={setSearch} placeholder="Search name, code or phase" />
+        <SearchInput value={search} onChange={setSearch} placeholder="Search Name, Code or Phase" />
         <SelectInput
           className="adm-catalogue-phase-filter"
-          aria-label="Project phase"
+          aria-label="Project Phase"
           value={phaseFilter}
           onChange={(event) => setPhaseFilter(event.target.value)}
-          placeholder="All phases"
+          placeholder="All Phases"
           data-testid={drawingCategories ? 'drawing-category-phase-filter' : 'document-type-phase-filter'}
         >
           {phaseOptions.map(([code, name]) => (
@@ -293,7 +293,7 @@ const DocumentTypes = ({ drawingCategories = false }) => {
           <table className="inos-table">
             <thead>
               <tr>
-                <th>{drawingCategories ? 'Category' : 'Document type'}</th>
+                <th>{drawingCategories ? 'Category' : 'Document Type'}</th>
                 <th className="adm-hide-sm">Phase</th>
                 <th>Approval</th>
                 <th>Status</th>
@@ -354,7 +354,7 @@ const DocumentTypes = ({ drawingCategories = false }) => {
                       </td>
                       <td>
                         <Pill tone={item.requiresApproval ? 'info' : 'mute'}>
-                          {item.requiresApproval ? 'Required' : 'Not required'}
+                          {item.requiresApproval ? 'Required' : 'Not Required'}
                         </Pill>
                       </td>
                       <td>
@@ -410,7 +410,7 @@ const DocumentTypes = ({ drawingCategories = false }) => {
           <ModalActions
             onCancel={closeModal}
             submitting={saving}
-            submitLabel={editingId ? 'Save changes' : addLabel}
+            submitLabel={editingId ? 'Save Changes' : addLabel}
           />
         }
       >
@@ -423,19 +423,19 @@ const DocumentTypes = ({ drawingCategories = false }) => {
               value={form.name}
               invalid={!!errors.name}
               onChange={handleChange}
-              placeholder={drawingCategories ? 'e.g. Tender Electrical' : 'e.g. Site recce report'}
+              placeholder={drawingCategories ? 'e.g. Tender electrical' : 'e.g. Site recce report'}
               maxLength={255}
             />
           </Field>
 
-          <Field label="Project phase" required error={errors.projectPhaseId} htmlFor="dt-phase">
+          <Field label="Project Phase" required error={errors.projectPhaseId} htmlFor="dt-phase">
             <SelectInput
               id="dt-phase"
               name="projectPhaseId"
               value={form.projectPhaseId}
               invalid={!!errors.projectPhaseId}
               onChange={handleChange}
-              placeholder={phases.length ? 'Choose a phase' : 'No phases yet'}
+              placeholder={phases.length ? 'Choose a Phase' : 'No Phases Yet'}
             >
               {phases.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -484,7 +484,7 @@ const DocumentTypes = ({ drawingCategories = false }) => {
 
           <div className="span-full">
             <ToggleRow
-              label="Requires approval"
+              label="Requires Approval"
               hint="When enabled, this item must be approved to count as gate evidence."
               checked={form.requiresApproval}
               onChange={(value) => setField('requiresApproval', value)}

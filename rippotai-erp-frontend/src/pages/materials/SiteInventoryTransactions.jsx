@@ -129,17 +129,17 @@ export default function SiteInventoryTransactions() {
 
               <option value="ISSUE">Issue</option>
 
-              <option value="RETURN_FROM_CONTRACTOR">Contractor Return</option>
+              <option value="RETURN_FROM_CONTRACTOR">Contractor return</option>
 
-              <option value="RETURN_TO_VENDOR">Vendor Return</option>
+              <option value="RETURN_TO_VENDOR">Vendor return</option>
 
-              <option value="TRANSFER_IN">Transfer In</option>
+              <option value="TRANSFER_IN">Transfer in</option>
 
-              <option value="TRANSFER_OUT">Transfer Out</option>
+              <option value="TRANSFER_OUT">Transfer out</option>
 
-              <option value="ADJUSTMENT_IN">Adjustment In</option>
+              <option value="ADJUSTMENT_IN">Adjustment in</option>
 
-              <option value="ADJUSTMENT_OUT">Adjustment Out</option>
+              <option value="ADJUSTMENT_OUT">Adjustment out</option>
             </select>
 
             <input

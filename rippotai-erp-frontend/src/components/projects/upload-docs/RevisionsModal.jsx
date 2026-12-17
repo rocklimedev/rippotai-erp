@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Revision history of an uploaded document: every version with its date and a download.
 import { ArrowUpRight } from 'lucide-react';
 import { Button, StatusPill } from '@/components/inos';
@@ -39,7 +40,7 @@ function RevisionRows({ row, currentId, design }) {
     });
   }
   return list.map((v) => {
-    const label = design ? designRevisionLabel(v.version, row.revisionOffset) : v.version;
+    const label = design ? designRevisionLabel(v.version, row.revisionOffset) : formatRevision(v.version);
     return (
       <tr key={v.id}>
         <td style={{ fontWeight: 600 }}>
@@ -47,7 +48,7 @@ function RevisionRows({ row, currentId, design }) {
           {v.current && (
             <span className="pj-muted" style={{ fontWeight: 400 }}>
               {' '}
-              · {design ? 'Latest revision' : 'Current'}
+              · {design ? 'Latest Revision' : 'Current'}
             </span>
           )}
         </td>
@@ -72,7 +73,7 @@ function RevisionRows({ row, currentId, design }) {
   });
 }
 
-export default function RevisionsModal({ row, onClose, versionTerm = 'Version' }) {
+export default function RevisionsModal({ row, onClose, versionTerm = 'Revision' }) {
   return (
     <Modal
       open

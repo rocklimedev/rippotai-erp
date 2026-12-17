@@ -44,7 +44,7 @@ export default function ClientDetail() {
 
   if (isLoading) return <Page><Card><Loading /></Card></Page>;
   if (isError || !data)
-    return <Page><Card><EmptyState icon={Users} title="Client not found" text="It may have been removed." action={<Button onClick={() => navigate("/clients")}>Back to clients</Button>} /></Card></Page>;
+    return <Page><Card><EmptyState icon={Users} title="Client Not Found" text="It may have been removed." action={<Button onClick={() => navigate("/clients")}>Back to clients</Button>} /></Card></Page>;
 
   const c = data.client;
   const remove = async () => {
@@ -69,28 +69,28 @@ export default function ClientDetail() {
         actions={
           <>
             <Button icon={Pencil} onClick={() => navigate(`/clients/${id}/edit`)} data-testid="edit-client">Edit</Button>
-            <Button variant="primary" icon={Plus} onClick={() => navigate(`/projects/new?client_id=${id}`)}>New project</Button>
+            <Button variant="primary" icon={Plus} onClick={() => navigate(`/projects/new?client_id=${id}`)}>New Project</Button>
           </>
         }
       />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)] [&>*]:min-w-0">
         <Card title="Contact">
           <div style={{ display: "grid", gap: 12, fontSize: "var(--fs-body)" }}>
-            <span style={{ display: "flex", gap: 10 }}><Phone size={16} color="var(--text-3)" />{c.phone ? <a href={`tel:${c.phone}`} style={{ color: "var(--text)" }}>{c.phone}</a> : <Meta>No phone</Meta>}</span>
-            <span style={{ display: "flex", gap: 10, minWidth: 0 }}><Mail size={16} color="var(--text-3)" style={{ flexShrink: 0 }} />{c.email ? <a href={`mailto:${c.email}`} style={{ color: "var(--brand)", overflowWrap: "anywhere" }}>{c.email}</a> : <Meta>No email</Meta>}</span>
-            <span style={{ display: "flex", gap: 10 }}><MapPin size={16} color="var(--text-3)" style={{ flexShrink: 0 }} />{c.address || <Meta>No address</Meta>}</span>
+            <span style={{ display: "flex", gap: 10 }}><Phone size={16} color="var(--text-3)" />{c.phone ? <a href={`tel:${c.phone}`} style={{ color: "var(--text)" }}>{c.phone}</a> : <Meta>No Phone</Meta>}</span>
+            <span style={{ display: "flex", gap: 10, minWidth: 0 }}><Mail size={16} color="var(--text-3)" style={{ flexShrink: 0 }} />{c.email ? <a href={`mailto:${c.email}`} style={{ color: "var(--brand)", overflowWrap: "anywhere" }}>{c.email}</a> : <Meta>No Email</Meta>}</span>
+            <span style={{ display: "flex", gap: 10 }}><MapPin size={16} color="var(--text-3)" style={{ flexShrink: 0 }} />{c.address || <Meta>No Address</Meta>}</span>
           </div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 16, paddingTop: 12, display: "grid", gap: 6 }}>
-            <Meta>Client since {fmtDate(c.created_at)}</Meta>
-            <Button size="sm" variant="ghost" icon={Trash2} onClick={remove}>Remove client</Button>
+            <Meta>Client Since {fmtDate(c.created_at)}</Meta>
+            <Button size="sm" variant="ghost" icon={Trash2} onClick={remove}>Remove Client</Button>
           </div>
         </Card>
         <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
           <Stats>
-            <StatTile label="Active projects" value={`${stats.active} / ${data.projects.length}`} icon={<Building2 size={16} />} tone="ok" />
+            <StatTile label="Active Projects" value={`${stats.active} / ${data.projects.length}`} icon={<Building2 size={16} />} tone="ok" />
             {canViewFinancialValues && <>
               <StatTile label="Received" value={inr(stats.paid)} meta={stats.payable ? `of ${inr(stats.payable)} scheduled` : "No schedule yet"} icon={<Wallet size={16} />} tone="info" />
-              <StatTile label="Overdue payments" value={stats.overdue} icon={<Wallet size={16} />} tone={stats.overdue ? "bad" : "ok"} onClick={() => setTab("payments")} />
+              <StatTile label="Overdue Payments" value={stats.overdue} icon={<Wallet size={16} />} tone={stats.overdue ? "bad" : "ok"} onClick={() => setTab("payments")} />
             </>}
           </Stats>
           <Tabs value={tab} onChange={setTab} options={tabs} />
@@ -98,7 +98,7 @@ export default function ClientDetail() {
           {tab === "projects" && (
             <Card flush>
               {!data.projects.length ? (
-                <EmptyState icon={Building2} title="No projects yet" text="Start the first project for this client." action={<Button variant="primary" icon={Plus} onClick={() => navigate(`/projects/new?client_id=${id}`)}>New project</Button>} />
+                <EmptyState icon={Building2} title="No Projects Yet" text="Start the first project for this client." action={<Button variant="primary" icon={Plus} onClick={() => navigate(`/projects/new?client_id=${id}`)}>New project</Button>} />
               ) : (
                 <Table head={["Project", "Phase", "Progress", ...(canViewFinancialValues ? [{ label: "Approved", num: true }] : []), "Completion", "Status"]}>
                   {data.projects.map((p) => (
@@ -117,9 +117,9 @@ export default function ClientDetail() {
           )}
 
           {tab === "payments" && (
-            <Card flush title="Payment milestones" subtitle={`${data.payment_schedules.length} payment schedule${data.payment_schedules.length === 1 ? "" : "s"}`}>
+            <Card flush title="Payment Milestones" subtitle={`${data.payment_schedules.length} payment schedule${data.payment_schedules.length === 1 ? "" : "s"}`}>
               {!data.milestones.length ? (
-                <EmptyState icon={Wallet} title="No payment schedule yet" text="Create a payment schedule in Ledger to track what this client owes." action={<Button onClick={() => navigate("/ledger/forms/payment-schedule")}>Create schedule</Button>} />
+                <EmptyState icon={Wallet} title="No Payment Schedule Yet" text="Create a payment schedule in ledger to track what this client owes." action={<Button onClick={() => navigate("/ledger/forms/payment-schedule")}>Create schedule</Button>} />
               ) : (
                 <Table head={["Milestone", "Project", "Due", ...(canViewFinancialValues ? [{ label: "Amount", num: true }, { label: "Received", num: true }] : []), "Status"]}>
                   {data.milestones.map((m) => {
@@ -143,9 +143,9 @@ export default function ClientDetail() {
           )}
 
           {tab === "documents" && (
-            <Card flush actions={<Link to="/projects/documents/all" style={{ color: "var(--brand)", fontWeight: 600, fontSize: "var(--fs-sm)" }}>All documents</Link>} title="Latest documents">
+            <Card flush actions={<Link to="/projects/documents/all" style={{ color: "var(--brand)", fontWeight: 600, fontSize: "var(--fs-sm)" }}>All documents</Link>} title="Latest Documents">
               {!data.documents.length ? (
-                <EmptyState icon={FileText} title="No documents yet" text="Briefs, drawings, BOQs and agreements for this client's projects appear here." />
+                <EmptyState icon={FileText} title="No Documents Yet" text="Briefs, drawings, BOQs and agreements for this client's projects appear here." />
               ) : (
                 <Table head={["Document", "Project", "Type", "Updated", "Status"]}>
                   {data.documents.map((d) => (
@@ -165,7 +165,7 @@ export default function ClientDetail() {
           {tab === "notes" && (
             <Card title="Notes" actions={<Button size="sm" icon={Plus} onClick={() => setNote({})} data-testid="client-add-note">Add note</Button>}>
               {!data.notes.length ? (
-                <EmptyState icon={StickyNote} title="No notes yet" text="Keep call notes and decisions with the client." />
+                <EmptyState icon={StickyNote} title="No Notes Yet" text="Keep call notes and decisions with the client." />
               ) : (
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-3">
                   {data.notes.map((n) => <NoteCard key={n.id} note={{ ...n, is_shared: true }} onOpen={setNote} />)}

@@ -108,7 +108,7 @@ function LevelSelect({ value, onChange, available, disabled, label, testId }) {
 
 function Legend() {
   return (
-    <div className="rp-legend" aria-label="Access levels">
+    <div className="rp-legend" aria-label="Access Levels">
       {ACCESS_LEVELS.filter((l) => l.key !== 'none').map((l, i) => (
         <div key={l.key} className="rp-legend__item">
           <Pill tone={LEVEL_TONE[l.key]} size="sm">
@@ -323,7 +323,7 @@ export default function RolesPermissions() {
       <style>{CSS}</style>
       <PageHeader
         crumbs={adminCrumbs('Roles & permissions')}
-        title="Roles & permissions"
+        title="Roles & Permissions"
         subtitle="Choose which apps appear on the launcher and set module and document permissions for each role."
         actions={
           canAssign && (
@@ -333,7 +333,7 @@ export default function RolesPermissions() {
               onClick={() => setNewRoleOpen(true)}
               data-testid="new-role-btn"
             >
-              New role
+              New Role
             </Button>
           )
         }
@@ -347,7 +347,7 @@ export default function RolesPermissions() {
           className="adm-sticky adm-roles-sidebar"
         >
           <div className="adm-roles-search">
-            <Field label="Search roles" htmlFor="roles-search">
+            <Field label="Search Roles" htmlFor="roles-search">
               <TextInput
                 id="roles-search"
                 type="search"
@@ -368,7 +368,7 @@ export default function RolesPermissions() {
           ) : roles.length === 0 ? (
             <EmptyState
               icon={ShieldCheck}
-              title="No roles yet"
+              title="No Roles Yet"
               text="Create a role to start granting access."
             />
           ) : (
@@ -410,7 +410,7 @@ export default function RolesPermissions() {
           <Card>
             <EmptyState
               icon={ShieldCheck}
-              title="Select a role"
+              title="Select a Role"
               text="Pick a role on the left to set what it can do."
             />
           </Card>
@@ -440,7 +440,7 @@ export default function RolesPermissions() {
                       onClick={() => openRoleEditor(selectedRole)}
                       data-testid="edit-role-btn"
                     >
-                      Edit role
+                      Edit Role
                     </Button>
                   )}
                   {canAssign && !isProtected && (
@@ -454,7 +454,7 @@ export default function RolesPermissions() {
                         setImportDraft({ target: selectedRole, sourceId: '' });
                       }}
                     >
-                      Import permissions
+                      Import Permissions
                     </Button>
                   )}
                   {canAssign && !isProtected && (
@@ -465,7 +465,7 @@ export default function RolesPermissions() {
                       onClick={() => handleDeleteRole(selectedRole)}
                       data-testid="delete-role-btn"
                     >
-                      Delete role
+                      Delete Role
                     </Button>
                   )}
                 </div>
@@ -477,12 +477,12 @@ export default function RolesPermissions() {
             <Card flush>
               <div
                 className="rp-matrix"
-                aria-label="App access"
+                aria-label="App Access"
                 aria-busy={loadingAccess || undefined}
               >
                 <div className="rp-head">
-                  <span>App / document</span>
-                  <span>Module access level</span>
+                  <span>App / Document</span>
+                  <span>Module Access Level</span>
                 </div>
                 {catalogueApps.map((app) => {
                   const a = accessByApp[app.code];
@@ -524,7 +524,7 @@ export default function RolesPermissions() {
                                 || (isProtected && (user.roleName ?? user.role) !== 'SUPERADMIN')}
                               onChange={(event) => toggleLauncherApp(app, event.target.checked)}
                             />
-                            App access
+                            App Access
                           </label>
                         )}
                         <LevelSelect
@@ -613,8 +613,8 @@ export default function RolesPermissions() {
                                 </div>
                                 {part.key === 'projects.documents' && catalogue.documentTypes?.length > 0 && (
                                   <details className="rp-route-card">
-                                    <summary>Document types</summary>
-                                    <p className="rp-route-hint">Each type inherits the Documents access level unless you set a lower limit.</p>
+                                    <summary>Document Types</summary>
+                                    <p className="rp-route-hint">Each type inherits the documents access level unless you set a lower limit.</p>
                                     {catalogue.documentTypes.map((type) => (
                                       <label className="rp-document-type" key={type.id}>
                                         <span className="rp-name">
@@ -629,7 +629,7 @@ export default function RolesPermissions() {
                                             || (isProtected && (user.roleName ?? user.role) !== 'SUPERADMIN')}
                                           onChange={(event) => changeDocumentType(type, event.target.value)}
                                         >
-                                          <option value="inherit">Inherit Documents access</option>
+                                          <option value="inherit">Inherit documents access</option>
                                           {ACCESS_LEVELS.filter(({ key }) => key !== 'full').map(({ key, label }) => (
                                             <option key={key} value={key}>{label}</option>
                                           ))}
@@ -672,7 +672,7 @@ export default function RolesPermissions() {
                 {catalogue?.apps && frontendRoutes.miscellaneous.length > 0 && (
                   <details className="rp-app px-4 py-3">
                     <summary data-testid="rp-miscellaneous-routes">
-                      <strong>Miscellaneous routes</strong>
+                      <strong>Miscellaneous Routes</strong>
                       {' · '}{plural(frontendRoutes.miscellaneous.length, 'route')}
                     </summary>
                     <FrontendRouteRestrictions
@@ -701,7 +701,7 @@ export default function RolesPermissions() {
         }}
         busy={creatingRole}
         icon={ShieldCheck}
-        title="New role"
+        title="New Role"
         subtitle="Create the role first — then choose its access levels."
         width={460}
         footer={
@@ -709,12 +709,12 @@ export default function RolesPermissions() {
             onCancel={() => setNewRoleOpen(false)}
             submitting={creatingRole}
             submittingLabel="Creating…"
-            submitLabel="Create role"
+            submitLabel="Create Role"
           />
         }
       >
         <Field
-          label="Role name"
+          label="Role Name"
           required
           htmlFor="nr-name"
           error={newRoleError}
@@ -728,7 +728,7 @@ export default function RolesPermissions() {
               setNewRoleName(e.target.value);
               setNewRoleError('');
             }}
-            placeholder="e.g. Site Supervisor"
+            placeholder="e.g. Site supervisor"
           />
         </Field>
       </AdminModal>
@@ -738,13 +738,13 @@ export default function RolesPermissions() {
         onSubmit={importPermissions}
         onClose={() => setImportDraft(null)}
         busy={busyKey === 'import'}
-        title="Import permissions"
+        title="Import Permissions"
         width={460}
         footer={<ModalActions
           onCancel={() => setImportDraft(null)}
           submitting={busyKey === 'import'}
           disabled={!importDraft?.sourceId || Boolean(busyKey)}
-          submitLabel="Replace permissions"
+          submitLabel="Replace Permissions"
           submittingLabel="Importing…"
         />}
       >
@@ -753,7 +753,7 @@ export default function RolesPermissions() {
           {' '}<strong>{humanize(importDraft?.target.name ?? '')}</strong> with those from the source role.
           You can edit access after importing.
         </p>
-        <Field label="Source role" required htmlFor="permission-import-source">
+        <Field label="Source Role" required htmlFor="permission-import-source">
           <select
             id="permission-import-source"
             className="inos-select"
@@ -778,17 +778,17 @@ export default function RolesPermissions() {
         onClose={() => setRoleDraft(null)}
         busy={updatingRole}
         icon={Pencil}
-        title="Edit role"
+        title="Edit Role"
         width={460}
         footer={
           <ModalActions
             onCancel={() => setRoleDraft(null)}
             submitting={updatingRole}
-            submitLabel="Save changes"
+            submitLabel="Save Changes"
           />
         }
       >
-        <Field label="Role name" required htmlFor="edit-role-name">
+        <Field label="Role Name" required htmlFor="edit-role-name">
           <TextInput
             id="edit-role-name"
             autoFocus
@@ -823,7 +823,7 @@ const CSS = `
 .rp-legend { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .rp-legend__item { display: grid; gap: 6px; align-content: start; font-size: 13px; color: var(--text-2); line-height: 1.45; }
 .rp-legend__item .inos-pill { justify-self: start; }
-.rp-head { display: flex; justify-content: space-between; padding: 12px 20px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.rp-head { display: flex; justify-content: space-between; padding: 12px 20px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--muted); border-bottom: 1px solid var(--line); }
 .rp-app + .rp-app { border-top: 1px solid var(--line); }
 .rp-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; }
 .rp-row--part { padding-left: 52px; background: var(--sage-50, #f6f8f7); border-top: 1px solid var(--line); }

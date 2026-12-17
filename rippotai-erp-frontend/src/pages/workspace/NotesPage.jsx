@@ -59,7 +59,7 @@ export function NoteEditor({ note, defaults = {}, onClose }) {
 
   return (
     <Modal
-      title={editing ? "Edit note" : "New note"}
+      title={editing ? "Edit Note" : "New Note"}
       subtitle="Notes are visible to the team unless you make them private."
       onClose={() => onClose(false)}
       size="lg"
@@ -67,7 +67,7 @@ export function NoteEditor({ note, defaults = {}, onClose }) {
       footer={
         <>
           <Button variant="ghost" onClick={() => onClose(false)}>Cancel</Button>
-          <Button variant="primary" onClick={save} loading={c || u} data-testid="note-save">{editing ? "Save note" : "Add note"}</Button>
+          <Button variant="primary" onClick={save} loading={c || u} data-testid="note-save">{editing ? "Save Note" : "Add Note"}</Button>
         </>
       }
     >
@@ -76,7 +76,7 @@ export function NoteEditor({ note, defaults = {}, onClose }) {
           <TextInput autoFocus value={f.title} onChange={(e) => { setErr(""); set("title")(e); }} placeholder="e.g. Client call — kitchen finishes" invalid={!!err} data-testid="note-title" />
         </Field>
         <Field label="Note" optional>
-          <TextArea rows={7} value={f.body} onChange={set("body")} placeholder="Write freely — decisions, measurements, follow-ups…" data-testid="note-body" />
+          <TextArea rows={7} value={f.body} onChange={set("body")} placeholder="Write Freely — Decisions, Measurements, Follow-ups…" data-testid="note-body" />
         </Field>
         <Field label="Category">
           <ChoiceGroup name="Category" value={f.category} onChange={set("category")} options={NOTE_CATEGORIES} />
@@ -90,10 +90,10 @@ export function NoteEditor({ note, defaults = {}, onClose }) {
         </Field>
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
           <label style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: "var(--fs-body)" }}>
-            <input type="checkbox" checked={f.pinned} onChange={(e) => set("pinned")(e.target.checked)} /> Pin to top
+            <input type="checkbox" checked={f.pinned} onChange={(e) => set("pinned")(e.target.checked)} /> Pin to Top
           </label>
           <label style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: "var(--fs-body)" }}>
-            <input type="checkbox" checked={!f.is_shared} onChange={(e) => set("is_shared")(!e.target.checked)} /> Private (only me)
+            <input type="checkbox" checked={!f.is_shared} onChange={(e) => set("is_shared")(!e.target.checked)} /> Private (Only Me)
           </label>
         </div>
       </form>
@@ -178,7 +178,7 @@ export default function NotesPage() {
         actions={<Button variant="primary" icon={Plus} onClick={() => setEditing({})} data-testid="new-note">New note</Button>}
       />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Search notes" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search Notes" />
         <SelectInput value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: 160 }} aria-label="Category">
           <option value="">All categories</option>
           {NOTE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -194,12 +194,12 @@ export default function NotesPage() {
       {isLoading ? (
         <Card><Loading /></Card>
       ) : isError ? (
-        <Card><EmptyState icon={StickyNote} title="Couldn't load notes" action={<Button onClick={refetch}>Retry</Button>} /></Card>
+        <Card><EmptyState icon={StickyNote} title="Couldn't Load Notes" action={<Button onClick={refetch}>Retry</Button>} /></Card>
       ) : !notes.length ? (
         <Card>
           <EmptyState
             icon={StickyNote}
-            title={q || category || project ? "No notes match" : "No notes yet"}
+            title={q || category || project ? "No Notes Match" : "No Notes Yet"}
             text="Capture a quick thought, a client call or site measurements."
             action={<Button variant="primary" icon={Plus} onClick={() => setEditing({})}>New note</Button>}
           />

@@ -1,5 +1,8 @@
 import { CdnService } from './cdn.service';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
+  FILE_SCOPES,
   cdnBaseUrl,
   privateRoot,
   privateFileKey,
@@ -28,6 +31,25 @@ jest.mock('ssh2-sftp-client', () => ({
   __esModule: true,
   default: jest.fn().mockImplementation(() => mockSftp),
 }));
+
+it('routes every supported private scope to signature verification before the CDN deny rule', () => {
+  const config = readFileSync(
+    resolve(__dirname, '../../../deploy/cdn-private-files.nginx.conf.example'),
+    'utf8',
+  );
+  const location = config.match(/^location ~ "([^"]+)"/m);
+  expect(location).not.toBeNull();
+  const pattern = new RegExp(location![1]);
+  for (const scope of Object.keys(FILE_SCOPES)) {
+    for (const prefix of ['', 'nas-']) {
+      const key = `private-${scope}-${prefix}12345678-1234-1234-1234-123456789abc.png`;
+      expect(pattern.exec('/' + key)?.[1]).toBe(key);
+    }
+  }
+  expect(pattern.test('/private-unknown-12345678-1234-1234-1234-123456789abc.png')).toBe(false);
+  expect(config).toContain('/api/v1/cdn/private/$1$is_args$args');
+  expect(config.indexOf('location ~ ^/private-')).toBeGreaterThan(location!.index!);
+});
 
 describe('Absolute CDN URLs and original remote directory', () => {
   const originalEnv = { ...process.env };

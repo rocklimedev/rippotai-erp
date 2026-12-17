@@ -183,7 +183,7 @@ function ProjectShortlistWorkspace({
     return (
       <div className="bg-page min-h-full">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
-          <Link to="/procurement/vendors/shortlists" className="bc-btn-secondary inline-flex mb-4">All shortlists</Link>
+          <Link to="/procurement/vendors/shortlists" className="bc-btn-secondary inline-flex mb-4">All Shortlists</Link>
           <div className="mb-6">
             <p className="eyebrow mb-1">Procurement</p>
 
@@ -220,7 +220,7 @@ function ProjectShortlistWorkspace({
   return (
     <div className="bg-page min-h-full">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
-        <Link to="/procurement/vendors/shortlists" className="bc-btn-secondary inline-flex mb-4">All shortlists</Link>
+        <Link to="/procurement/vendors/shortlists" className="bc-btn-secondary inline-flex mb-4">All Shortlists</Link>
         {/* =====================================================
             PROJECT SELECTOR
         ====================================================== */}
@@ -298,7 +298,7 @@ function ProjectSelector({
     <div className="w-full">
       <label
         htmlFor="shortlist-project-selector"
-        className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)] mb-1.5"
+        className="block text-xs font-semibold normal-case tracking-wide text-[var(--muted)] mb-1.5"
       >
         Select Project
       </label>
@@ -337,7 +337,7 @@ function ProjectSelector({
                 project.name ||
                 project.project_name ||
                 project.title ||
-                "Untitled Project";
+                "Untitled project";
 
               return (
                 <option key={id} value={id}>

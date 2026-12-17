@@ -27,11 +27,11 @@ const QuotationDocument = forwardRef(function QuotationDocument({ model }, ref) 
             key="kv"
             cols={2}
             items={[
-              { label: 'Vendor name', value: model.vendor.name || ' ', strong: true },
-              { label: 'Project name', value: model.project.name || ' ', strong: true },
-              { label: 'Vendor type', value: model.vendor.type || ' ' },
-              { label: 'Project address', value: model.project.address || ' ' },
-              { label: 'Phone number', value: fmtPhone(model.vendor.phone) || ' ' },
+              { label: 'Vendor Name', value: model.vendor.name || ' ', strong: true },
+              { label: 'Project Name', value: model.project.name || ' ', strong: true },
+              { label: 'Vendor Type', value: model.vendor.type || ' ' },
+              { label: 'Project Address', value: model.project.address || ' ' },
+              { label: 'Phone Number', value: fmtPhone(model.vendor.phone) || ' ' },
               { label: 'Date', value: fmtDate(model.date) || ' ' },
               { label: 'Address', value: model.vendor.address || ' ' },
             ]}
@@ -68,7 +68,7 @@ const QuotationDocument = forwardRef(function QuotationDocument({ model }, ref) 
                 decimals={2}
                 lines={[
                   { label: 'Subtotal', value: subtotal },
-                  { label: 'Grand total', value: model.grandTotal, grand: true },
+                  { label: 'Grand Total', value: model.grandTotal, grand: true },
                 ]}
               />
             ),
@@ -78,7 +78,7 @@ const QuotationDocument = forwardRef(function QuotationDocument({ model }, ref) 
     ];
     if (model.payment?.length)
       out.push({
-        title: 'Payment terms',
+        title: 'Payment Terms',
         unnumbered: true,
         blocks: [
           {
@@ -100,7 +100,7 @@ const QuotationDocument = forwardRef(function QuotationDocument({ model }, ref) 
       });
     out.push(
       {
-        title: 'Terms & conditions',
+        title: 'Terms & Conditions',
         unnumbered: true,
         blocks: [<Terms key="t" items={model.terms} />],
       },

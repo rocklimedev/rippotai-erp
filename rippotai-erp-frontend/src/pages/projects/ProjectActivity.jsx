@@ -109,14 +109,14 @@ export function ProjectActivity() {
             type="date"
             value={filters.date_from}
             onChange={(e) => set('date_from', e.target.value)}
-            aria-label="From date"
+            aria-label="From Date"
             style={{ width: 160 }}
           />
           <TextInput
             type="date"
             value={filters.date_to}
             onChange={(e) => set('date_to', e.target.value)}
-            aria-label="To date"
+            aria-label="To Date"
             style={{ width: 160 }}
           />
           {filtered && (
@@ -142,7 +142,7 @@ export function ProjectActivity() {
           ) : activities.length === 0 ? (
             <EmptyState
               icon={Activity}
-              title={filtered ? 'No activity matches' : 'No activity yet'}
+              title={filtered ? 'No Activity Matches' : 'No Activity Yet'}
               text={
                 filtered
                   ? 'Try widening the date range or clearing filters.'

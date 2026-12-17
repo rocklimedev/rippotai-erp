@@ -82,6 +82,46 @@
   {
     "module": "auth",
     "controller": "AuthController",
+    "handler": "saveShortcutProject",
+    "method": "PATCH",
+    "path": "/auth/me/shortcuts/project",
+    "permission": "shortcuts:update-own",
+    "public": false,
+    "file": "src/modules/auth/auth.controller.ts"
+  },
+  {
+    "module": "auth",
+    "controller": "AuthController",
+    "handler": "saveShortcuts",
+    "method": "PATCH",
+    "path": "/auth/me/shortcuts",
+    "permission": "shortcuts:update-own",
+    "public": false,
+    "file": "src/modules/auth/auth.controller.ts"
+  },
+  {
+    "module": "auth",
+    "controller": "AuthController",
+    "handler": "saveShortcutVisit",
+    "method": "PATCH",
+    "path": "/auth/me/shortcuts/visit",
+    "permission": "shortcuts:update-own",
+    "public": false,
+    "file": "src/modules/auth/auth.controller.ts"
+  },
+  {
+    "module": "auth",
+    "controller": "AuthController",
+    "handler": "shortcuts",
+    "method": "GET",
+    "path": "/auth/me/shortcuts",
+    "permission": "shortcuts:read",
+    "public": false,
+    "file": "src/modules/auth/auth.controller.ts"
+  },
+  {
+    "module": "auth",
+    "controller": "AuthController",
     "handler": "signup",
     "method": "POST",
     "path": "/auth/signup",
@@ -3546,6 +3586,26 @@
     "method": "PATCH",
     "path": "/material-procurement/:id",
     "permission": "material-procurement:update",
+    "public": false,
+    "file": "src/modules/material-procurement/controllers/material-procurement.controller.ts"
+  },
+  {
+    "module": "material-procurement",
+    "controller": "MaterialProcurementController",
+    "handler": "uploadEditImage",
+    "method": "POST",
+    "path": "/material-procurement/:id/images",
+    "permission": "material-procurement:update",
+    "public": false,
+    "file": "src/modules/material-procurement/controllers/material-procurement.controller.ts"
+  },
+  {
+    "module": "material-procurement",
+    "controller": "MaterialProcurementController",
+    "handler": "uploadImage",
+    "method": "POST",
+    "path": "/material-procurement/images",
+    "permission": "material-procurement:create",
     "public": false,
     "file": "src/modules/material-procurement/controllers/material-procurement.controller.ts"
   },

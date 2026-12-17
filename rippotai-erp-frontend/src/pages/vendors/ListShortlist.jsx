@@ -166,7 +166,7 @@ export default function ListShortlist({ projectId, projectName, onOpenShortlist 
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="eyebrow mb-1">Project Shortlists</p>
+          <p className="eyebrow mb-1">Project shortlists</p>
           <h2 className="text-xl font-semibold text-[var(--ink-green)] truncate">
             {projectName || 'Shortlists'}
           </h2>
@@ -237,7 +237,7 @@ export default function ListShortlist({ projectId, projectName, onOpenShortlist 
                       className="bc-btn-secondary"
                       onClick={() => handleDelete(card.data.id, card.type)}
                       disabled={isDeleting || card.data.is_locked}
-                      title={card.data.is_locked ? 'Unlock before deleting' : 'Delete shortlist'}
+                      title={card.data.is_locked ? 'Unlock Before Deleting' : 'Delete Shortlist'}
                     >
                       Delete
                     </button>

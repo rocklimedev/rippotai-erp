@@ -19,9 +19,9 @@ const COLS = [
   { key: 'stage', label: 'Stage', get: (d) => STAGES.findIndex((s) => s.id === d.stage) },
   { key: 'amount', label: 'Value', num: true, get: (d) => d.amount ?? -1 },
   { key: 'owner', label: 'Owner', get: (d) => (d.owner || '').toLowerCase() },
-  { key: 'expectedClose', label: 'Expected close', get: (d) => d.expectedClose || '9999' },
+  { key: 'expectedClose', label: 'Expected Close', get: (d) => d.expectedClose || '9999' },
   { key: 'source', label: 'Source', get: (d) => (d.source || '').toLowerCase() },
-  { key: 'daysInStage', label: 'In stage', num: true, get: (d) => d.daysInStage },
+  { key: 'daysInStage', label: 'In Stage', num: true, get: (d) => d.daysInStage },
   { key: 'createdAt', label: 'Created', get: (d) => d.createdAt || '' },
 ];
 
@@ -106,7 +106,7 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
     return (
       <Card>
         <EmptyState
-          title="No deals match"
+          title="No Deals Match"
           text="Clear the filters or add a new deal."
           action={
             <Button variant="primary" onClick={onCreate}>
@@ -128,7 +128,7 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
             value={bulkStage}
             onChange={(e) => applyStage(e.target.value)}
             placeholder="Move to stage…"
-            aria-label="Move selected to stage"
+            aria-label="Move Selected to Stage"
           >
             {STAGES.map((s) => (
               <option key={s.id} value={s.id}>
@@ -141,7 +141,7 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
             value={bulkOwner}
             onChange={(e) => applyOwner(e.target.value)}
             placeholder="Assign owner…"
-            aria-label="Assign owner"
+            aria-label="Assign Owner"
           >
             {(meta?.owners || []).map((o) => (
               <option key={o.id || o.name} value={o.id || o.name}>
@@ -177,7 +177,7 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
                 <input
                   type="checkbox"
                   checked={allChecked}
-                  aria-label="Select all"
+                  aria-label="Select All"
                   onChange={() =>
                     setSelected(allChecked ? new Set() : new Set(rows.map((r) => r.id)))
                   }
@@ -245,7 +245,7 @@ export default function DealsList({ deals, meta, onOpen, onMove, onCreate, onEdi
                           size="sm"
                           icon={Pencil}
                           aria-label={`Edit ${d.title}`}
-                          title="Edit deal"
+                          title="Edit Deal"
                           data-testid="deal-row-edit"
                           onClick={() => onEdit?.(d)}
                         />

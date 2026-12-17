@@ -161,7 +161,7 @@ export function BudgetSectionForm({
                 id="bsf-project"
                 value={projectId || ''}
                 onChange={(e) => onProjectChange?.(e.target.value)}
-                placeholder="Select project"
+                placeholder="Select Project"
               >
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>

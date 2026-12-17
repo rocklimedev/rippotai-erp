@@ -10,10 +10,10 @@ export const ROLES = [
 
 export const ROLE_LABEL = {
   admin: "Admin",
-  project_manager: "Project Manager",
+  project_manager: "Project manager",
   architect: "Architect",
   estimator: "Estimator",
-  site_supervisor: "Site Supervisor",
+  site_supervisor: "Site supervisor",
   client: "Client",
   member: "Member",
 };

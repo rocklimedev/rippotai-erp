@@ -3,29 +3,34 @@ export const SHEET_COLUMNS = {
   area: 'Area',
   location: 'Location',
   material: 'Material',
+  imageUrl: 'Image',
   brand: 'Brand',
   wallArea: 'Wall (Sq.ft)',
   floorArea: 'Floor (Sq.ft)',
   ceilingArea: 'Ceiling (Sq.ft)',
-  totalArea: 'Total Area',
+  totalArea: 'Total area',
   quantity: 'Quantity',
   price: 'Price',
   amount: 'Amount',
 };
 
 export const EDIT_COLUMNS = Object.keys(SHEET_COLUMNS);
-export const RECORD_COLUMNS = [
-  ...EDIT_COLUMNS.slice(0, 5), 'name', 'code', ...EDIT_COLUMNS.slice(5),
-];
+export const RECORD_COLUMNS = [...EDIT_COLUMNS.slice(0, 6), 'name', 'code', ...EDIT_COLUMNS.slice(6)];
 
 export const customColumn = (index) => `custom-${index}`;
 export const customColumnIndex = (column) => Number(column.slice('custom-'.length));
 
 export function procurementColumnOrder(sheet, record = false) {
   const customColumns = (sheet?.customFields ?? []).map((_, index) => customColumn(index));
-  const order = [...new Set([...(sheet?.columnOrder ?? []), ...EDIT_COLUMNS, ...customColumns])]
-    .filter((column) => EDIT_COLUMNS.includes(column) || customColumns.includes(column));
+  const order = [...new Set([...(sheet?.columnOrder ?? []), ...EDIT_COLUMNS, ...customColumns])].filter(
+    (column) => EDIT_COLUMNS.includes(column) || customColumns.includes(column),
+  );
 
+  // Older sheets have a saved order without an image column.
+  if (!sheet?.columnOrder?.includes('imageUrl')) {
+    order.splice(order.indexOf('imageUrl'), 1);
+    order.splice(order.indexOf('material') + 1, 0, 'imageUrl');
+  }
   if (record) order.splice(order.indexOf('brand') + 1, 0, 'name', 'code');
   return order;
 }

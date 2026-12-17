@@ -61,7 +61,7 @@ export function quotationSheetModel(q) {
   const t = quotationTotals(items);
   const terms = termsOf(q.terms);
   return {
-    title: "QUOTATION",
+    title: "Quotation",
     date: q.quotation_date || q.created_at,
     number: q.quotation_number,
     version: q.version || 1,

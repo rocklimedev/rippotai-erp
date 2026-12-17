@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // "Version & approval history" timeline on document detail pages, built from
 // document_reviews (decisions + comments), document_snapshots (saved earlier
 // versions) and uploaded file versions (documents / drawings).
@@ -22,8 +23,7 @@ const REVIEW_LABEL = {
 };
 const vLabel = (v) => {
   if (v == null || v === '') return null;
-  const s = String(v);
-  return /^v/i.test(s) ? `v${s.slice(1)}` : /^\d+$/.test(s) ? `v${s}` : s;
+  return formatRevision(v);
 };
 const time = (v) => (v ? new Date(v).getTime() || 0 : 0);
 
@@ -54,10 +54,10 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
     )
       items.push({
         key: 'current',
-        version: `v${cur}`,
+        version: vLabel(cur),
         label:
           type === 'boq'
-            ? 'Open version'
+            ? 'Open revision'
             : ctx.status
               ? prettyStatus(String(ctx.status).toLowerCase())
               : 'Current',
@@ -80,11 +80,11 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
   for (const s of reviews?.revisions ?? [])
     items.push({
       key: `snap:${s.id}`,
-      version: type === 'boq' ? vLabel(cur) : `v${s.version}`,
+      version: type === 'boq' ? vLabel(cur) : vLabel(s.version),
       label: type === 'boq' ? 'Saved copy' : 'Saved',
       at: s.created_at,
       user: s.user_name,
-      note: type === 'boq' ? undefined : `Replaced by v${Number(s.version) + 1}`,
+      note: type === 'boq' ? undefined : `Replaced by Rev ${Number(s.version) + 1}`,
       snapshot: `/projects/records/${type}/snapshot/${s.id}${versionTerm === 'Revision' ? '?label=revision' : ''}`,
     });
 
@@ -92,8 +92,8 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
   if (ctx?.created_at && !files.length)
     items.push({
       key: 'created',
-      version: type === 'boq' ? vLabel(cur) : 'v1',
-      label: 'Draft created',
+      version: type === 'boq' ? vLabel(cur) : 'Rev 1',
+      label: 'Draft Created',
       at: ctx.created_at,
       user: ctx.created_by,
     });
@@ -103,7 +103,7 @@ function buildHistory(type, id, ctx, reviews, extraItems = [], versionTerm) {
 export default function VersionHistory({
   type,
   id,
-  versionTerm = type === 'drawing' ? 'Revision' : 'Version',
+  versionTerm = 'Revision',
   title = `${versionTerm} & approval history`,
   extraItems,
 }) {

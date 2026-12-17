@@ -38,13 +38,13 @@ function Column({ col, onOpen, onQuickAdd, onEdit, onTag }) {
           </button>
         </div>
         <div className="crm-col__meta">
-          <span>{col.leads.length === 1 ? '1 deal' : `${col.leads.length} deals`}</span>
+          <span>{col.leads.length === 1 ? '1 Deal' : `${col.leads.length} deals`}</span>
           <b>{formatINR(col.leads.reduce((a, d) => a + (d.amount || 0), 0))}</b>
         </div>
       </header>
       <div className="crm-col__body">
         {col.leads.length === 0 ? (
-          <div className="crm-col__empty">{isOver ? 'Drop here' : 'No deals in this stage'}</div>
+          <div className="crm-col__empty">{isOver ? 'Drop Here' : 'No Deals in This Stage'}</div>
         ) : (
           col.leads.map((deal) => (
             <DealCard key={deal.id} deal={deal} onOpen={onOpen} onEdit={onEdit} onTag={onTag} />

@@ -88,7 +88,7 @@ const DeliveryChallanDocument = forwardRef(function DeliveryChallanDocument(
                 sub: fmtPhone(ven.contact_number),
               },
               { label: 'Project', value: proj.name || ' ' },
-              { label: 'Site address', value: dc.site_address || proj.site_location || ' ' },
+              { label: 'Site Address', value: dc.site_address || proj.site_location || ' ' },
             ]}
           />,
         ],
@@ -99,7 +99,7 @@ const DeliveryChallanDocument = forwardRef(function DeliveryChallanDocument(
         rows: { cols, template, items: rows },
       },
       {
-        title: 'Remarks & signatures',
+        title: 'Remarks & Signatures',
         unnumbered: true,
         blocks: [
           <SignOff
@@ -144,7 +144,7 @@ const DeliveryChallanDocument = forwardRef(function DeliveryChallanDocument(
       ref={ref}
       className={`${COMMERCE_CLASS} pd-doc--compact`}
       docType="Delivery Challan"
-      title={proj.name || 'Delivery challan'}
+      title={proj.name || 'Delivery Challan'}
       reference={dc.challan_number}
       date={fmtDate(dc.challan_date, { short: true })}
       sections={sections}

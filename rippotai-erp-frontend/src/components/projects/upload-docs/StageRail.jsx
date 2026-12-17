@@ -4,7 +4,7 @@ import './pre-design.css';
 /** Connected sequence of the Pre Design steps. `compact` drops the labels (list rows on narrow screens). */
 export function StageRail({ steps, compact = false }) {
   return (
-    <ol className={`pd-rail${compact ? ' pd-rail--compact' : ''}`} aria-label="Pre Design progress">
+    <ol className={`pd-rail${compact ? ' pd-rail--compact' : ''}`} aria-label="Pre Design Progress">
       {steps.map((s, i) => (
         <li
           key={s.key}

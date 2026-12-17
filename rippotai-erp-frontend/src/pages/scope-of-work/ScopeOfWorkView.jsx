@@ -24,13 +24,13 @@ export function ScopeOfWorkView() {
 
   const crumbs = [
     { label: 'CRM', to: '/crm' },
-    { label: 'Scopes of work', to: '/crm/scope-of-work/all' },
+    { label: 'Scopes of Work', to: '/crm/scope-of-work/all' },
     { label: 'Scope' },
   ];
 
   const remove = async () => {
     if (!(await appConfirm('This permanently removes the scope of work.', {
-      title: 'Delete scope of work?', confirmLabel: 'Delete scope of work', tone: 'danger',
+      title: 'Delete scope of work?', confirmLabel: 'Delete Scope of Work', tone: 'danger',
     }))) return;
     try {
       await deleteScopeOfWork(id).unwrap();
@@ -44,17 +44,17 @@ export function ScopeOfWorkView() {
   if (isFetching && !sow)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Scope of work" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Scope of Work" subtitle="Loading…" />
       </Page>
     );
   if (isError || !sow)
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Scope of work" />
+        <PageHeader crumbs={crumbs} title="Scope of Work" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Scope of work not found"
+            title="Scope of Work Not Found"
             text="It may have been deleted, or you don't have access to it."
           />
         </div>
@@ -71,7 +71,7 @@ export function ScopeOfWorkView() {
         title={projectName}
         actions={
           <>
-            <DestructiveActionMenu label="Delete scope of work" onSelect={remove} disabled={deleting} />
+            <DestructiveActionMenu label="Delete Scope of Work" onSelect={remove} disabled={deleting} />
             <Button
               variant="secondary"
               icon={Edit3}

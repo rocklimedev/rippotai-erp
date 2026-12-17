@@ -93,10 +93,10 @@ const QuotationComparisonDocument = forwardRef(function QuotationComparisonDocum
             items={[
               { label: 'Project', value: q0.project_name, strong: true },
               { label: 'Client', value: q0.client_name },
-              { label: 'Work category', value: q0.work_category || q0.business_type },
-              { label: 'Quotations compared', value: String(quotes.length) },
+              { label: 'Work Category', value: q0.work_category || q0.business_type },
+              { label: 'Quotations Compared', value: String(quotes.length) },
               {
-                label: 'Lowest total',
+                label: 'Lowest Total',
                 value: lowest ? `${lowest.vendor_name} · ${rs(lowest.subtotals?.total)}` : '',
                 wide: true,
               },
@@ -105,7 +105,7 @@ const QuotationComparisonDocument = forwardRef(function QuotationComparisonDocum
         ],
       },
       {
-        title: 'Totals by vendor',
+        title: 'Totals by Vendor',
         rows: {
           cols,
           template,
@@ -138,9 +138,9 @@ const QuotationComparisonDocument = forwardRef(function QuotationComparisonDocum
           })),
         },
       },
-      { title: 'Line item rates', blocks: lines.length ? lineTables : [] },
+      { title: 'Line Item Rates', blocks: lines.length ? lineTables : [] },
       {
-        title: 'Commercial terms',
+        title: 'Commercial Terms',
         blocks: [
           <KV
             key="terms"

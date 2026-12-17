@@ -143,7 +143,7 @@ export default function MaterialEstimateList() {
               />
             </label>
             <label className="text-[13px] font-semibold text-[#333333]">
-              Unit rate (₹)
+              Unit Rate (₹)
               <Input
                 type="number"
                 min="0"
@@ -221,7 +221,7 @@ export default function MaterialEstimateList() {
                               disabled={busy}
                               className="p-1.5 rounded hover:bg-[#EAEEF0]"
                               title="Approve"
-                              aria-label="Approve estimate"
+                              aria-label="Approve Estimate"
                             >
                               <Check size={15} />
                             </button>
@@ -230,7 +230,7 @@ export default function MaterialEstimateList() {
                               disabled={busy}
                               className="p-1.5 rounded hover:bg-[#EAEEF0]"
                               title="Reject"
-                              aria-label="Reject estimate"
+                              aria-label="Reject Estimate"
                             >
                               <X size={15} />
                             </button>
@@ -265,7 +265,7 @@ export default function MaterialEstimateList() {
                   <td colSpan={6} className="text-center text-[#B5C4B6] py-8">
                     {requirementId
                       ? "No estimate for this requirement yet."
-                      : "Choose a requirement from the Requirements list."}
+                      : "Choose a requirement from the requirements list."}
                   </td>
                 </tr>
               )}

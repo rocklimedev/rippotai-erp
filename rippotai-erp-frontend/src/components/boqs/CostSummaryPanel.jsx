@@ -60,7 +60,7 @@ function MiscellaneousList({ boq, disabled, onLockedEdit, onAddMisc, onUpdateMis
   return (
     <div className="mt-4 pt-4 border-t border-[#B5C4B6]">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">Miscellaneous</span>
+        <span className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">Miscellaneous</span>
         <button
           onClick={startAdd}
           className="text-[11.5px] font-semibold text-[#1F453B] hover:underline flex items-center gap-1"
@@ -216,7 +216,7 @@ export function CostSummaryPanel({
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div className="lg:col-span-2 bc-card p-6">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6]">Notes & Terms</div>
+          <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6]">Notes & Terms</div>
 
           <div className="flex items-center gap-2">
             <select
@@ -252,7 +252,7 @@ export function CostSummaryPanel({
             <span className="flex items-center gap-1 text-[#6B7B7C]">
               <FileText size={12} />
               From <span className="font-semibold">{currentTemplateName}</span>
-              {boq.terms_template_version != null && ` · v${boq.terms_template_version}`}
+              {boq.terms_template_version != null && ` · Rev ${boq.terms_template_version}`}
             </span>
           ) : (
             <span className="flex items-center gap-1 text-[#6B7B7C]">
@@ -269,7 +269,7 @@ export function CostSummaryPanel({
               data-testid="terms-update-latest-btn"
             >
               <RefreshCw size={11} />
-              Newer version available — update
+              Newer Revision Available — Update
             </button>
           )}
         </div>
@@ -280,12 +280,12 @@ export function CostSummaryPanel({
           onChange={setTermsText}
           onSave={onSaveTerms}
           disabled={disabled}
-          label="Notes and terms"
+          label="Notes and Terms"
           testid="terms-textarea"
         />
       </div>
       <div className="bc-card p-6" data-testid="project-total-panel">
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-3">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-3">
           Cost Summary
         </div>
         <div className="space-y-2 text-[13px]">
@@ -337,7 +337,7 @@ export function CostSummaryPanel({
         />
 
         <div className="mt-4 pt-4 border-t border-[#B5C4B6] flex items-baseline justify-between">
-          <span className="text-[11.5px] uppercase tracking-widest text-[#B5C4B6]">
+          <span className="text-[11.5px] normal-case tracking-widest text-[#B5C4B6]">
             Total Amount
           </span>
           <span className="text-[34px] font-bold text-[#333333]" data-testid="cost-final-total">

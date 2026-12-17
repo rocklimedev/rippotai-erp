@@ -382,7 +382,7 @@
   font-size: var(--fs-cap);
   font-weight: 650;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-3);
   background: var(--surface-2);
   padding: 9px 10px;

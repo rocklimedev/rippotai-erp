@@ -24,7 +24,7 @@ export default function PrivateImage({ src, alt = '', ...props }) {
   if (!privateFile) return <img {...props} src={src} alt={alt} />;
   if (image?.src === src && image.error) {
     return (
-      <span data-image-error role="img" aria-label={alt || 'Image unavailable'}>
+      <span data-image-error role="img" aria-label={alt || 'Image Unavailable'}>
         Image unavailable. Refresh the report to try again.
       </span>
     );

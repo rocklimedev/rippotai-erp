@@ -4,6 +4,13 @@ import { baseApi } from '../../store/baseApi';
 
 export const materialProcurementApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    uploadProcurementImage: builder.mutation({
+      query: ({ id, file }) => {
+        const body = new FormData();
+        body.append('file', file);
+        return { url: id ? `/material-procurement/${id}/images` : '/material-procurement/images', method: 'POST', body };
+      },
+    }),
     // ============================================================
     // MATERIAL PROCUREMENT
     // ============================================================
@@ -109,6 +116,7 @@ export const materialProcurementApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useUploadProcurementImageMutation,
   useGetMaterialProcurementsQuery,
   useGetMaterialProcurementQuery,
   useCreateMaterialProcurementMutation,

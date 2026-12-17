@@ -94,7 +94,7 @@ export default function ResetPassword() {
                   fontFamily: "Poppins",
                 }}
               >
-                Password reset
+                Password Reset
               </h1>
 
               <p
@@ -115,7 +115,7 @@ export default function ResetPassword() {
                   fontFamily: "Poppins",
                 }}
               >
-                Reset password
+                Reset Password
               </h1>
 
               <p
@@ -131,7 +131,7 @@ export default function ResetPassword() {
                     className="text-[12.5px] font-semibold mb-1 block"
                     style={{ color: TEXT }}
                   >
-                    New password
+                    New Password
                   </label>
 
                   <input
@@ -142,7 +142,7 @@ export default function ResetPassword() {
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-[#DDD8CE] bg-[#FAF8F5] text-[13.5px]"
                     autoComplete="new-password"
-                    placeholder="Enter new password"
+                    placeholder="Enter New Password"
                   />
 
                   <p className="text-[11.5px] mt-1" style={{ color: MUTED }}>
@@ -155,7 +155,7 @@ export default function ResetPassword() {
                     className="text-[12.5px] font-semibold mb-1 block"
                     style={{ color: TEXT }}
                   >
-                    Confirm new password
+                    Confirm New Password
                   </label>
 
                   <input
@@ -166,7 +166,7 @@ export default function ResetPassword() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-[#DDD8CE] bg-[#FAF8F5] text-[13.5px]"
                     autoComplete="new-password"
-                    placeholder="Confirm new password"
+                    placeholder="Confirm New Password"
                   />
                 </div>
 
@@ -179,7 +179,7 @@ export default function ResetPassword() {
                     background: GREEN,
                   }}
                 >
-                  {isLoading ? "Resetting..." : "Reset password"}
+                  {isLoading ? "Resetting..." : "Reset Password"}
                 </button>
               </form>
             </>
@@ -191,7 +191,7 @@ export default function ResetPassword() {
           style={{ color: MUTED }}
         >
           <Link to="/login" className="font-semibold" style={{ color: GREEN }}>
-            Back to sign in
+            Back to Sign in
           </Link>
         </div>
       </div>

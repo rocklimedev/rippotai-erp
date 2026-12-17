@@ -160,7 +160,7 @@ const EMPTY_PROPOSAL = {
 
 function ProposalProgress({ currentStep, onStepChange, fills = {} }) {
   return (
-    <nav className="crmf-stepper" aria-label="Proposal steps">
+    <nav className="crmf-stepper" aria-label="Proposal Steps">
       {WIZARD_STEPS.map((item, index) => {
         const active = currentStep === item.id;
         // Same rule as every form section: green only when every field of the
@@ -238,7 +238,7 @@ function StepFooter({
   return (
     <div className="inos-form-actions">
       <span className="inos-form-actions__note">
-        {saving ? "Saving changes…" : "Changes are saved when you continue"}
+        {saving ? "Saving changes…" : "Changes are Saved When You Continue"}
       </span>
       <div className="inos-form-actions__buttons">
         <Button
@@ -265,7 +265,7 @@ function StepFooter({
 const CRUMBS = [
   { label: "CRM", to: "/crm" },
   { label: "Forms" },
-  { label: "Business proposal" },
+  { label: "Business Proposal" },
 ];
 
 /* ============================================================
@@ -795,7 +795,7 @@ export default function ProposalBuilder({
       await downloadDeckPdf(
         documentElement,
         pdfFileName("Business-Proposal", projectName, 1),
-        { title: `Business Proposal — ${projectName}` },
+        { title: `Business proposal — ${projectName}` },
       );
     } catch (error) {
       console.error("Proposal PDF generation failed:", error);
@@ -826,8 +826,8 @@ export default function ProposalBuilder({
   if (loading) {
     return (
       <Page className="bp-workspace">
-        <PageHeader crumbs={CRUMBS} title="Business proposal" />
-        <EmptyState icon={Loader2} title="Checking project data…" />
+        <PageHeader crumbs={CRUMBS} title="Business Proposal" />
+        <EmptyState icon={Loader2} title="Checking Project data…" />
       </Page>
     );
   }
@@ -841,7 +841,7 @@ export default function ProposalBuilder({
       <Page className="bp-workspace">
         <PageHeader
           crumbs={CRUMBS}
-          title="Business proposal"
+          title="Business Proposal"
           subtitle="Pull the brief, scope, plan, budget and payment schedule into one client-ready proposal PDF."
         />
 
@@ -873,7 +873,7 @@ export default function ProposalBuilder({
     <Page className="bp-workspace">
       <PageHeader
         crumbs={CRUMBS}
-        title={proposal.projectDetail?.projectName || "Business proposal"}
+        title={proposal.projectDetail?.projectName || "Business Proposal"}
         subtitle="Review each part of the proposal, then preview and download the PDF."
         actions={
           <>
@@ -896,9 +896,9 @@ export default function ProposalBuilder({
                 )
               }
             >
-              {savingSnapshot ? "Saving…" : "Save proposal"}
+              {savingSnapshot ? "Saving…" : "Save Proposal"}
             </Button>
-            {recordId && <Link className="bc-btn-secondary" to={`/crm/business-proposal/${recordId}`}>View saved proposal</Link>}
+            {recordId && <Link className="bc-btn-secondary" to={`/crm/business-proposal/${recordId}`}>View Saved Proposal</Link>}
             <Segmented
               value={view}
               onChange={setView}
@@ -1127,7 +1127,7 @@ export default function ProposalBuilder({
                   setStep(6);
                 }}
               >
-                Back to editing
+                Back to Editing
               </Button>
             </div>
           </div>

@@ -274,7 +274,7 @@ export default function DailyReportForm() {
         }));
         toast.error('A report for this date already exists', {
           action: {
-            label: 'Open it',
+            label: 'Open It',
             onClick: () => nav(`${BASE}/${e2.data.existingId}/edit`),
           },
         });
@@ -288,18 +288,18 @@ export default function DailyReportForm() {
 
   const crumbs = [
     { label: 'Site Operations', to: '/site-operations' },
-    { label: 'Daily reports', to: BASE },
+    { label: 'Daily Reports', to: BASE },
     { label: isEdit ? 'Edit' : 'New' },
   ];
 
   if (isEdit && loadError) {
     return (
       <Page width="form">
-        <PageHeader crumbs={crumbs} title="Daily site report" />
+        <PageHeader crumbs={crumbs} title="Daily Site Report" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Report not found"
+            title="Report Not Found"
             text="It may have been deleted."
             action={<Button onClick={() => nav(BASE)}>Back to reports</Button>}
           />
@@ -310,7 +310,7 @@ export default function DailyReportForm() {
   if (isEdit && loadingExisting && !loaded.current) {
     return (
       <Page width="form">
-        <PageHeader crumbs={crumbs} title="Edit daily report" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Edit Daily Report" subtitle="Loading…" />
       </Page>
     );
   }
@@ -364,12 +364,12 @@ export default function DailyReportForm() {
         <Field label="Remarks">
           <TextInput
             value={m.remarks}
-            placeholder={m.direction === 'RECEIVED' ? 'Challan no. / supplier' : 'Where used'}
+            placeholder={m.direction === 'RECEIVED' ? 'Challan no. / supplier' : 'Where Used'}
             onChange={(e) => setRow('materials', i, 'remarks', e.target.value)}
           />
         </Field>
       </div>
-      <RemoveBtn label="Remove material" onClick={() => removeRow('materials', i)} />
+      <RemoveBtn label="Remove Material" onClick={() => removeRow('materials', i)} />
     </div>
   );
 
@@ -377,7 +377,7 @@ export default function DailyReportForm() {
     <Page width="form" className="dsr-page">
       <PageHeader
         crumbs={crumbs}
-        title={isEdit ? 'Edit daily report' : 'New daily report'}
+        title={isEdit ? 'Edit Daily Report' : 'New Daily Report'}
         subtitle={
           isEdit && existing
             ? `${existing.project?.name || 'Project'} · ${fmtDate(existing.reportDate)}`
@@ -400,7 +400,7 @@ export default function DailyReportForm() {
               value={form.projectId}
               disabled={isEdit}
               invalid={!!err('projectId')}
-              placeholder={projects.length ? 'Select a project' : 'Loading projects…'}
+              placeholder={projects.length ? 'Select a Project' : 'Loading projects…'}
               onChange={(e) => set('projectId', e.target.value)}
             >
               {projects.map((p) => (
@@ -411,7 +411,7 @@ export default function DailyReportForm() {
             </SelectInput>
           </Field>
           <Field
-            label="Report date"
+            label="Report Date"
             required
             error={err('reportDate')}
             hint={project?.site_location || undefined}
@@ -432,7 +432,7 @@ export default function DailyReportForm() {
               options={WEATHER}
             />
           </Field>
-          <Field label="Site condition" full>
+          <Field label="Site Condition" full>
             <Chips
               name="Site condition"
               value={form.siteCondition}
@@ -440,7 +440,7 @@ export default function DailyReportForm() {
               options={SITE_CONDITIONS}
             />
           </Field>
-          <Field label="Weather / site notes" optional full>
+          <Field label="Weather / Site Notes" optional full>
             <TextInput
               value={form.weatherNotes}
               placeholder="e.g. Rain from 2 pm, basement pumped out"
@@ -469,7 +469,7 @@ export default function DailyReportForm() {
                 <Field label="Trade" error={err(`manpower.${i}.trade`)}>
                   <SelectInput
                     value={m.trade}
-                    placeholder="Select trade"
+                    placeholder="Select Trade"
                     invalid={!!err(`manpower.${i}.trade`)}
                     onChange={(e) => setRow('manpower', i, 'trade', e.target.value)}
                   >
@@ -480,7 +480,7 @@ export default function DailyReportForm() {
                     ))}
                   </SelectInput>
                 </Field>
-                <Field label="Contractor / agency">
+                <Field label="Contractor / Agency">
                   <TextInput
                     value={m.contractorName}
                     placeholder="e.g. Sharma Electricals"
@@ -497,7 +497,7 @@ export default function DailyReportForm() {
                     onChange={(e) => setRow('manpower', i, 'headcount', e.target.value)}
                   />
                 </Field>
-                <RemoveBtn label="Remove trade" onClick={() => removeRow('manpower', i)} />
+                <RemoveBtn label="Remove Trade" onClick={() => removeRow('manpower', i)} />
               </div>
             ))}
             {err('manpower') && <span className="inos-error">{err('manpower')}</span>}
@@ -508,10 +508,10 @@ export default function DailyReportForm() {
               icon={Plus}
               onClick={() => addRow('manpower', blankManpower())}
             >
-              Add trade
+              Add Trade
             </Button>
             <div className="dsr-total">
-              <span>Total on site</span>
+              <span>Total on Site</span>
               <strong>{manpowerTotal}</strong>
             </div>
           </div>
@@ -520,7 +520,7 @@ export default function DailyReportForm() {
         {/* 3 ---------------------------------------------------- work done */}
         <FormSection
           step={3}
-          title="Work done today"
+          title="Work Done Today"
           description="One row per activity. Progress is cumulative % complete."
           columns={1}
         >
@@ -537,7 +537,7 @@ export default function DailyReportForm() {
                     />
                   </Field>
                 </div>
-                <Field label="Location / area">
+                <Field label="Location / Area">
                   <TextInput
                     value={w.location}
                     placeholder="e.g. First floor, bedroom 2"
@@ -556,7 +556,7 @@ export default function DailyReportForm() {
                     onChange={(e) => setRow('workItems', i, 'progress', e.target.value)}
                   />
                 </Field>
-                <RemoveBtn label="Remove activity" onClick={() => removeRow('workItems', i)} />
+                <RemoveBtn label="Remove Activity" onClick={() => removeRow('workItems', i)} />
               </div>
             ))}
             {err('workItems') && <span className="inos-error">{err('workItems')}</span>}
@@ -567,14 +567,14 @@ export default function DailyReportForm() {
               icon={Plus}
               onClick={() => addRow('workItems', blankWork())}
             >
-              Add activity
+              Add Activity
             </Button>
           </div>
           <Field label="Summary" optional hint="A line or two for the client, if needed.">
             <TextArea
               rows={3}
               value={form.workCompleted}
-              placeholder="Overall summary of the day"
+              placeholder="Overall Summary of the Day"
               onChange={(e) => set('workCompleted', e.target.value)}
             />
           </Field>
@@ -583,7 +583,7 @@ export default function DailyReportForm() {
         {/* 4 ---------------------------------------------------- materials + equipment */}
         <FormSection
           step={4}
-          title="Materials & equipment"
+          title="Materials & Equipment"
           description="What arrived on site and what was used. Pick from the material list where possible."
           columns={1}
         >
@@ -602,7 +602,7 @@ export default function DailyReportForm() {
               icon={ArrowDownToLine}
               onClick={() => addRow('materials', blankMaterial('RECEIVED'))}
             >
-              Add received
+              Add Received
             </Button>
             <p className="dsr-sub">Used / consumed</p>
             {used.map(materialRow)}
@@ -613,7 +613,7 @@ export default function DailyReportForm() {
               icon={ArrowUpFromLine}
               onClick={() => addRow('materials', blankMaterial('USED'))}
             >
-              Add used
+              Add Used
             </Button>
             <p className="dsr-sub">Equipment on site</p>
             {form.equipment.map((q, i) => (
@@ -636,7 +636,7 @@ export default function DailyReportForm() {
                     onChange={(e) => setRow('equipment', i, 'count', e.target.value)}
                   />
                 </Field>
-                <Field label="Hours used">
+                <Field label="Hours Used">
                   <TextInput
                     type="number"
                     inputMode="decimal"
@@ -646,7 +646,7 @@ export default function DailyReportForm() {
                     onChange={(e) => setRow('equipment', i, 'hours', e.target.value)}
                   />
                 </Field>
-                <RemoveBtn label="Remove equipment" onClick={() => removeRow('equipment', i)} />
+                <RemoveBtn label="Remove Equipment" onClick={() => removeRow('equipment', i)} />
               </div>
             ))}
             <Button
@@ -656,7 +656,7 @@ export default function DailyReportForm() {
               icon={Plus}
               onClick={() => addRow('equipment', blankEquipment())}
             >
-              Add equipment
+              Add Equipment
             </Button>
           </div>
         </FormSection>
@@ -664,7 +664,7 @@ export default function DailyReportForm() {
         {/* 5 ---------------------------------------------------- issues + safety */}
         <FormSection
           step={5}
-          title="Issues, delays & safety"
+          title="Issues, Delays & Safety"
           description="Anything that held up work or needs a decision. Flag what needs attention."
           columns={1}
         >
@@ -687,13 +687,13 @@ export default function DailyReportForm() {
                   <Field label="Description" error={err(`issueItems.${i}.description`)}>
                     <TextInput
                       value={it.description}
-                      placeholder="What happened and what is needed"
+                      placeholder="What Happened and What is Needed"
                       invalid={!!err(`issueItems.${i}.description`)}
                       onChange={(e) => setRow('issueItems', i, 'description', e.target.value)}
                     />
                   </Field>
                 </div>
-                <RemoveBtn label="Remove issue" onClick={() => removeRow('issueItems', i)} />
+                <RemoveBtn label="Remove Issue" onClick={() => removeRow('issueItems', i)} />
                 <div className="dsr-issue-foot">
                   <Chips
                     name="Impact"
@@ -707,7 +707,7 @@ export default function DailyReportForm() {
                   <Toggle
                     checked={it.needsAttention}
                     onChange={(v) => setRow('issueItems', i, 'needsAttention', v)}
-                    label="Needs attention"
+                    label="Needs Attention"
                   />
                 </div>
               </div>
@@ -722,17 +722,17 @@ export default function DailyReportForm() {
               icon={Plus}
               onClick={() => addRow('issueItems', blankIssue())}
             >
-              Add issue
+              Add Issue
             </Button>
           </div>
           <Toggle
             checked={form.safetyIncident}
             onChange={(v) => set('safetyIncident', v)}
-            label="Safety incident today"
+            label="Safety Incident Today"
             hint="Injury, near miss or unsafe condition"
           />
           <Field
-            label={form.safetyIncident ? 'Incident details' : 'Safety notes'}
+            label={form.safetyIncident ? 'Incident Details' : 'Safety Notes'}
             required={form.safetyIncident}
             optional={!form.safetyIncident}
             error={err('safetyNotes')}
@@ -763,7 +763,7 @@ export default function DailyReportForm() {
                     size="sm"
                     variant="ghost"
                     icon={Trash2}
-                    aria-label="Remove photo"
+                    aria-label="Remove Photo"
                     onClick={() => removeRow('photos', i)}
                   />
                 </div>
@@ -778,7 +778,7 @@ export default function DailyReportForm() {
             ))}
             <label className="dsr-drop">
               {uploading ? <Loader2 className="animate-spin" size={22} /> : <Camera size={22} />}
-              {uploading ? `Uploading ${uploading}…` : 'Add photos'}
+              {uploading ? `Uploading ${uploading}…` : 'Add Photos'}
               <small>Camera or gallery · JPG / PNG</small>
               <input
                 ref={fileRef}
@@ -796,7 +796,7 @@ export default function DailyReportForm() {
         {/* 7 ---------------------------------------------------- tomorrow */}
         <FormSection
           step={7}
-          title="Tomorrow's plan"
+          title="Tomorrow's Plan"
           description="Work planned for the next day, and anything that must arrive first."
           columns={1}
         >
@@ -820,7 +820,7 @@ export default function DailyReportForm() {
           <Toggle
             checked={form.shareWithClient}
             onChange={(v) => set('shareWithClient', v)}
-            label="Share with client"
+            label="Share with Client"
             hint={
               form.shareWithClient
                 ? 'Marked as shared when you submit.'
@@ -845,7 +845,7 @@ export default function DailyReportForm() {
                 disabled={!!saving}
                 onClick={() => save('DRAFT')}
               >
-                Save draft
+                Save Draft
               </Button>
             )}
             <Button
@@ -854,7 +854,7 @@ export default function DailyReportForm() {
               loading={saving === 'SUBMITTED'}
               disabled={!!saving}
             >
-              {wasSubmitted ? 'Save changes' : 'Submit report'}
+              {wasSubmitted ? 'Save Changes' : 'Submit Report'}
             </Button>
           </div>
         </div>

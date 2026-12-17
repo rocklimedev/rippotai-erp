@@ -207,7 +207,7 @@ export function ItemRow({
           {item.notes ? (
             <RichText value={item.notes} />
           ) : (
-            <span className="text-[#B5C4B6]">Add notes</span>
+            <span className="text-[#B5C4B6]">Add Notes</span>
           )}
         </button>
       </td>
@@ -274,7 +274,7 @@ export function ItemRow({
                 hover:bg-[#EAEEF0]
                 hover:text-[#333333]
               "
-              title="Add unit"
+              title="Add Unit"
               data-testid={`item-add-unit-${item.id}`}
             >
               <Plus size={12} />
@@ -306,7 +306,7 @@ export function ItemRow({
       {/* RATE */}
 
       {isL ? (
-        <td className="boq-cell text-[#B5C4B6] italic text-right w-[100px]">Lump sum</td>
+        <td className="boq-cell text-[#B5C4B6] italic text-right w-[100px]">Lump Sum</td>
       ) : (
         <EditableCell
           value={item.rate}

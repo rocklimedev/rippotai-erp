@@ -44,7 +44,7 @@ function DocumentSection({ title, rows, fields }) {
                 {fields.map(([key, label]) => (
                   <th key={key}>{label}</th>
                 ))}
-                <th>Video links</th>
+                <th>Video Links</th>
               </tr>
             </thead>
             <tbody>
@@ -62,7 +62,9 @@ function DocumentSection({ title, rows, fields }) {
                       {(key === 'project' ? row.project?.name : row[key]) || '—'}
                     </td>
                   ))}
-                  <td><VideoLinks links={row.video_links} /></td>
+                  <td>
+                    <VideoLinks links={row.video_links} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -88,7 +90,7 @@ export default function AdminDprDetailPage() {
     return (
       <Page>
         <PageHeader
-          title="DPR unavailable"
+          title="DPR Unavailable"
           actions={
             <Button onClick={() => navigate('/site-operations/admin-dpr')}>Back to records</Button>
           }
@@ -108,7 +110,7 @@ export default function AdminDprDetailPage() {
               document={data}
               onDeleted={() => navigate('/site-operations/admin-dpr')}
             />
-            <Button onClick={() => navigate('/site-operations/admin-dpr')}>Back to records</Button>
+            <Button onClick={() => navigate('/site-operations/admin-dpr')}>Back to Records</Button>
             <Button
               variant="primary"
               loading={exporting.isLoading}
@@ -120,27 +122,15 @@ export default function AdminDprDetailPage() {
                 }
               }}
             >
-              Download complete Excel
+              Download Complete Excel
             </Button>
           </div>
         }
       />
       <RecordContext type="admin-dpr" id={id} />
-      <Card>
-        <p>
-          <strong>Projects:</strong> {data.project_names?.join(', ') || 'All projects / no entries'}
-        </p>
-        <p>
-          <strong>Period:</strong> {data.from_date || 'All dates'}
-          {data.to_date && data.to_date !== data.from_date ? ` to ${data.to_date}` : ''}
-        </p>
-        <p>
-          This document contains the saved progress and coordination records. Its Excel download
-          retains the complete workbook as saved.
-        </p>
-      </Card>
-      <DocumentSection title="Project progress" rows={data.reports || []} fields={reportFields} />
-      <DocumentSection title="Admin coordination" rows={data.logs || []} fields={logFields} />
+
+      <DocumentSection title="Project Progress" rows={data.reports || []} fields={reportFields} />
+      <DocumentSection title="Admin Coordination" rows={data.logs || []} fields={logFields} />
       <VersionHistory type="admin-dpr" id={id} />
     </Page>
   );

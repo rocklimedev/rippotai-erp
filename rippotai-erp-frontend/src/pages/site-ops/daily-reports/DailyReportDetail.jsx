@@ -85,25 +85,25 @@ export default function DailyReportDetail() {
 
   const crumbs = [
     { label: 'Site Operations', to: '/site-operations' },
-    { label: 'Daily reports', to: BASE },
+    { label: 'Daily Reports', to: BASE },
     { label: 'Report' },
   ];
 
   if (isFetching && !r) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Daily site report" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Daily Site Report" subtitle="Loading…" />
       </Page>
     );
   }
   if (isError || !r) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Daily site report" />
+        <PageHeader crumbs={crumbs} title="Daily Site Report" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Report not found"
+            title="Report Not Found"
             text="It may have been deleted."
             action={<Button onClick={() => nav(BASE)}>Back to reports</Button>}
           />
@@ -129,7 +129,7 @@ export default function DailyReportDetail() {
       await new Promise((res) => setTimeout(res, 60));
     await waitForPages(docRef.current);
     download(pdfFileName('Daily-Site-Report', project.name, 1, r.reportDate), {
-      title: `Daily Site Report — ${project.name || ''} — ${fmtDate(r.reportDate)}`,
+      title: `Daily site report — ${project.name || ''} — ${fmtDate(r.reportDate)}`,
       label: 'daily site report',
     });
   };
@@ -170,7 +170,7 @@ export default function DailyReportDetail() {
             <DeleteDailyReport report={r} onDeleted={() => nav(BASE)} />
             {!r.isShared && r.status === 'SUBMITTED' && (
               <Button variant="secondary" icon={Share2} onClick={doShare} loading={sharing}>
-                Share with client
+                Share with Client
               </Button>
             )}
             <Button variant="secondary" icon={Pencil} onClick={() => nav(`${BASE}/${r.id}/edit`)}>
@@ -197,7 +197,7 @@ export default function DailyReportDetail() {
         onChange={setTab}
         options={[
           { value: 'report', label: 'Report', icon: ClipboardList },
-          { value: 'pdf', label: 'PDF preview', icon: FileText },
+          { value: 'pdf', label: 'PDF Preview', icon: FileText },
         ]}
       />
 
@@ -208,7 +208,7 @@ export default function DailyReportDetail() {
       ) : (
         <>
           <Stats>
-            <StatTile label="Workers on site" value={total} icon={<Users />} />
+            <StatTile label="Workers on Site" value={total} icon={<Users />} />
             <StatTile
               label="Activities"
               value={(r.workItems || []).length}
@@ -226,7 +226,7 @@ export default function DailyReportDetail() {
 
           <div className="dsr-detail">
             <div className="dsr-detail__main">
-              <Card title="Work done today">
+              <Card title="Work Done Today">
                 <ListRows
                   empty="No activities recorded."
                   rows={(r.workItems || []).map((w) => ({
@@ -248,7 +248,7 @@ export default function DailyReportDetail() {
                 )}
               </Card>
 
-              <Card title="Issues & delays">
+              <Card title="Issues & Delays">
                 <ListRows
                   empty={r.issues || 'No issues reported.'}
                   rows={issues.map((it) => ({
@@ -256,7 +256,7 @@ export default function DailyReportDetail() {
                     sub: `${issueTypeLabel(it.type)} · ${impactLabel(it.impact)} impact`,
                     right: it.needsAttention ? (
                       <Pill tone="bad" size="sm">
-                        Needs attention
+                        Needs Attention
                       </Pill>
                     ) : (
                       <Pill tone={impactTone(it.impact)} size="sm">
@@ -307,7 +307,7 @@ export default function DailyReportDetail() {
                 )}
               </Card>
 
-              <Card title="Tomorrow's plan">
+              <Card title="Tomorrow's Plan">
                 {r.nextDayPlan ? (
                   <p className="dsr-text">{r.nextDayPlan}</p>
                 ) : (
@@ -343,7 +343,7 @@ export default function DailyReportDetail() {
                     {r.weatherCondition ? weatherLabel(r.weatherCondition) : '—'}
                     {r.weatherNotes ? <div className="dsr-list__sub">{r.weatherNotes}</div> : null}
                   </dd>
-                  <dt>Site condition</dt>
+                  <dt>Site Condition</dt>
                   <dd>{r.siteCondition ? siteConditionLabel(r.siteCondition) : '—'}</dd>
                   <dt>
                     <span className="dsr-meta">
@@ -384,9 +384,9 @@ export default function DailyReportDetail() {
 
               <Card title="Safety">
                 {r.safetyIncident ? (
-                  <Pill tone="bad">Incident reported</Pill>
+                  <Pill tone="bad">Incident Reported</Pill>
                 ) : (
-                  <Pill tone="ok">No incidents</Pill>
+                  <Pill tone="ok">No Incidents</Pill>
                 )}
                 {r.safetyNotes && (
                   <p className="dsr-text" style={{ marginTop: 10 }}>

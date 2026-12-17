@@ -460,42 +460,42 @@ export default function SingleProjectMaterialRequirements() {
                 <thead className="bg-[#F4F6F7]">
                   <tr>
                     {/* MATERIAL */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Material
                     </th>
 
                     {/* CATEGORY */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Category
                     </th>
 
                     {/* SELECTION */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Selection
                     </th>
 
                     {/* STYLE */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Style
                     </th>
 
                     {/* REQUIRED BY */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
-                      Required By
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
+                      Required by
                     </th>
 
                     {/* STATUS */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Status
                     </th>
 
                     {/* UPDATED */}
-                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="whitespace-nowrap px-3 py-3 text-left text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Updated
                     </th>
 
                     {/* ACTIONS */}
-                    <th className="w-[110px] px-3 py-3 text-right text-[11px] uppercase tracking-[0.14em] text-[#6B7B7C]">
+                    <th className="w-[110px] px-3 py-3 text-right text-[11px] normal-case tracking-[0.14em] text-[#6B7B7C]">
                       Actions
                     </th>
                   </tr>

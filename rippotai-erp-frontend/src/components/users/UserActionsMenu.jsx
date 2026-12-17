@@ -19,12 +19,12 @@ export default function UserActionsMenu({
 }) {
   return (
     <RowMenu
-      label="User actions"
+      label="User Actions"
       icon={MoreHorizontal}
       busy={saving}
       items={[
         {
-          label: 'Edit user',
+          label: 'Edit User',
           icon: Pencil,
           onClick: onEdit,
           disabled: isSelf,
@@ -55,7 +55,7 @@ export default function UserActionsMenu({
         },
         'sep',
         {
-          label: 'Delete user',
+          label: 'Delete User',
           icon: Trash2,
           onClick: onDelete,
           danger: true,

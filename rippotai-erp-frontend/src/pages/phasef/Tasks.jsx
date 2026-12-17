@@ -40,7 +40,7 @@ const getTaskTitle = (task) =>
   task?.task_name ??
   task?.taskName ??
   task?.name ??
-  "Untitled Task";
+  "Untitled task";
 
 const getTaskStatus = (task) =>
   String(
@@ -157,7 +157,7 @@ const TaskCard = ({ task, onStatus, updating }) => {
     <Card>
       <div className="flex items-start gap-2 flex-wrap">
         <span
-          className={`text-[10.5px] px-2 py-0.5 rounded-full font-semibold uppercase ${
+          className={`text-[10.5px] px-2 py-0.5 rounded-full font-semibold normal-case ${
             PRIORITY_COLOURS[priority] || PRIORITY_COLOURS.medium
           }`}
         >
@@ -287,7 +287,7 @@ const ProjectSelector = ({
             onChange={(event) => onProjectChange(event.target.value)}
           >
             <option value="">
-              {portalId ? "Select project" : "Select portal first"}
+              {portalId ? "Select Project" : "Select Portal First"}
             </option>
 
             {projects.map((project) => (
@@ -787,7 +787,7 @@ export function TaskNew() {
                 onChange={(event) => setProjectId(event.target.value)}
               >
                 <option value="">
-                  {portalId ? "Select project" : "Select portal first"}
+                  {portalId ? "Select Project" : "Select Portal First"}
                 </option>
 
                 {projects.map((project) => (
@@ -812,7 +812,7 @@ export function TaskNew() {
               required
               value={form.title}
               onChange={(event) => updateField("title", event.target.value)}
-              placeholder="Enter task title"
+              placeholder="Enter Task Title"
             />
           </div>
 
@@ -847,7 +847,7 @@ export function TaskNew() {
 
               <Input
                 type="text"
-                placeholder="Zoho user ID or email"
+                placeholder="Zoho User ID or Email"
                 value={form.assignee_id}
                 onChange={(event) =>
                   updateField("assignee_id", event.target.value)
@@ -857,7 +857,7 @@ export function TaskNew() {
 
             <div>
               <label className="text-[13px] font-semibold text-[#333333] mb-1 block">
-                Assignee name
+                Assignee Name
               </label>
 
               <Input
@@ -865,7 +865,7 @@ export function TaskNew() {
                 onChange={(event) =>
                   updateField("assignee_name", event.target.value)
                 }
-                placeholder="Assignee name"
+                placeholder="Assignee Name"
               />
             </div>
           </div>
@@ -905,8 +905,8 @@ export function TaskNew() {
                 value={form.status}
                 onChange={(event) => updateField("status", event.target.value)}
               >
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Progress</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
                 <option value="blocked">Blocked</option>
                 <option value="completed">Completed</option>
               </select>
@@ -920,7 +920,7 @@ export function TaskNew() {
           <div className="grid md:grid-cols-2 gap-3">
             <div>
               <label className="text-[13px] font-semibold text-[#333333] mb-1 block">
-                Due date
+                Due Date
               </label>
 
               <Input

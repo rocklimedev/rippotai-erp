@@ -152,7 +152,7 @@ export default function RecordComments({ type, id }) {
                 size="sm"
                 variant="ghost"
                 icon={X}
-                aria-label="Close comments"
+                aria-label="Close Comments"
                 onClick={close}
               />
             </header>
@@ -160,7 +160,7 @@ export default function RecordComments({ type, id }) {
               ref={feed}
               className="record-comments__feed"
               role="region"
-              aria-label="Comment threads"
+              aria-label="Comment Threads"
               tabIndex={0}
             >
               {isError && (
@@ -195,7 +195,7 @@ export default function RecordComments({ type, id }) {
                             }
                           >
                             {expanded
-                              ? 'Hide replies'
+                              ? 'Hide Replies'
                               : `View ${thread.length} ${thread.length === 1 ? 'reply' : 'replies'}`}
                           </button>
                         )}
@@ -228,7 +228,7 @@ export default function RecordComments({ type, id }) {
                     size="sm"
                     variant="ghost"
                     icon={X}
-                    aria-label="Cancel reply"
+                    aria-label="Cancel Reply"
                     onClick={() => selectReply(null)}
                   />
                 </div>
@@ -237,7 +237,7 @@ export default function RecordComments({ type, id }) {
                 <textarea
                   ref={input}
                   className="inos-textarea"
-                  aria-label={replyTo ? 'Write a reply' : 'Add a comment'}
+                  aria-label={replyTo ? 'Write a Reply' : 'Add a Comment'}
                   placeholder={replyTo ? 'Write a reply…' : 'Add a comment…'}
                   rows={2}
                   maxLength={4000}
@@ -253,7 +253,7 @@ export default function RecordComments({ type, id }) {
                   size="sm"
                   variant="primary"
                   icon={Send}
-                  aria-label={replyTo ? 'Post reply' : 'Post comment'}
+                  aria-label={replyTo ? 'Post Reply' : 'Post Comment'}
                   disabled={posting || !draft.trim()}
                 />
               </div>

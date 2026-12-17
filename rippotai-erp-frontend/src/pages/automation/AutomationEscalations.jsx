@@ -56,7 +56,7 @@ export default function AutomationEscalations() {
           value={status}
           onChange={setStatus}
           options={[
-            { value: "ACTIVE", label: "Needs action" },
+            { value: "ACTIVE", label: "Needs Action" },
             { value: "RESOLVED", label: "Resolved" },
             { value: "ALL", label: "All" },
           ]}
@@ -65,11 +65,11 @@ export default function AutomationEscalations() {
 
       <Card flush title={`${shown.length} ${shown.length === 1 ? "escalation" : "escalations"}`}>
         {isError ? (
-          <EmptyState icon={AlertTriangle} title="Couldn't load escalations" action={<Button onClick={refetch}>Retry</Button>} />
+          <EmptyState icon={AlertTriangle} title="Couldn't Load Escalations" action={<Button onClick={refetch}>Retry</Button>} />
         ) : isLoading ? (
           <div style={{ padding: 24, color: "var(--text-3)" }}>Loading…</div>
         ) : !shown.length ? (
-          <EmptyState icon={CheckCircle2} title={status === "ACTIVE" ? "Nothing needs attention" : "No escalations"} />
+          <EmptyState icon={CheckCircle2} title={status === "ACTIVE" ? "Nothing Needs Attention" : "No Escalations"} />
         ) : (
           <div className="inos-table-wrap">
             <table className="inos-table">
@@ -96,7 +96,7 @@ export default function AutomationEscalations() {
                             {e.rule}
                           </button>
                         ) : (
-                          "Rule deleted"
+                          "Rule Deleted"
                         )}
                         {" · opened "}
                         {fmtWhen(e.openedAt, { time: false })}

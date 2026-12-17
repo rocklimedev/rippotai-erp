@@ -179,7 +179,7 @@ export function Totals({
           value: -Math.abs(Number(discount)),
         },
         has(gst) && Number(gst) !== 0 && { label: gstLabel, value: gst },
-        has(total) && { label: 'Grand total', value: total, grand: true },
+        has(total) && { label: 'Grand Total', value: total, grand: true },
       ].filter(Boolean);
   const fmt = (v) => {
     if (typeof v !== 'number' && !/^-?\d+(\.\d+)?$/.test(String(v))) return v;

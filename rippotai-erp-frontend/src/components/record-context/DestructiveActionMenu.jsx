@@ -21,8 +21,8 @@ export default function DestructiveActionMenu({
           variant="ghost"
           size="sm"
           icon={MoreHorizontal}
-          aria-label="More actions"
-          title="More actions"
+          aria-label="More Actions"
+          title="More Actions"
           data-testid={triggerTestId}
           disabled={disabled}
         />

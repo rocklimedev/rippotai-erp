@@ -13,9 +13,9 @@ import SiteInventoryDocList from "@/pages/doc-lists/SiteInventoryDocList";
 const num = (n) => Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const stockState = (r) => {
   const bal = Number(r.balance);
-  if (bal <= 0) return { tone: "bad", label: "Out of stock" };
+  if (bal <= 0) return { tone: "bad", label: "Out of Stock" };
   if (Number(r.received) > 0 && bal / Number(r.received) < 0.15) return { tone: "warn", label: "Low" };
-  return { tone: "ok", label: "In stock" };
+  return { tone: "ok", label: "In Stock" };
 };
 const TYPE_TONE = { RECEIPT: "ok", ISSUE: "info", RETURN_TO_VENDOR: "peach", RETURN_FROM_CONTRACTOR: "lilac", ADJUSTMENT_IN: "mute", ADJUSTMENT_OUT: "mute", TRANSFER_IN: "lilac", TRANSFER_OUT: "lilac" };
 const pretty = (s) => String(s || "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase());
@@ -92,31 +92,31 @@ function InventoryRegister({ tab: initialTab = "stock" }) {
     <Page>
       <PageHeader
         crumbs={[{ label: "Inventory", to: "/inventory" }, { label: tab === "stock" ? "Site inventory" : "Movements" }]}
-        title={tab === "stock" ? "Site inventory" : "Inventory movements"}
+        title={tab === "stock" ? "Site Inventory" : "Inventory Movements"}
         subtitle="Material received at site, issued to trades and what's left — per project."
         actions={<Button variant="primary" icon={Plus} onClick={record} data-testid="record-txn">Record movement</Button>}
       />
       <Stats>
-        <StatTile label="Stock lines" value={totals.lines} icon={<Boxes size={16} />} onClick={() => { setTab("stock"); setState(""); }} />
-        <StatTile label="Low stock" value={totals.low} icon={<AlertTriangle size={16} />} tone="warn" onClick={() => { setTab("stock"); setState("warn"); }} active={state === "warn"} />
-        <StatTile label="Out of stock" value={totals.out} icon={<PackageX size={16} />} tone="bad" onClick={() => { setTab("stock"); setState("bad"); }} active={state === "bad"} />
+        <StatTile label="Stock Lines" value={totals.lines} icon={<Boxes size={16} />} onClick={() => { setTab("stock"); setState(""); }} />
+        <StatTile label="Low Stock" value={totals.low} icon={<AlertTriangle size={16} />} tone="warn" onClick={() => { setTab("stock"); setState("warn"); }} active={state === "warn"} />
+        <StatTile label="Out of Stock" value={totals.out} icon={<PackageX size={16} />} tone="bad" onClick={() => { setTab("stock"); setState("bad"); }} active={state === "bad"} />
         <StatTile label="Receipts" value={totals.receipts} icon={<ArrowDownToLine size={16} />} tone="ok" onClick={() => setTab("moves")} />
         <StatTile label="Issues" value={totals.issues} icon={<ArrowUpFromLine size={16} />} tone="info" onClick={() => setTab("moves")} />
       </Stats>
       <Tabs value={tab} onChange={(v) => { setTab(v); navigate(v === "stock" ? `/inventory/site-inventory/all?${sp}` : `/inventory/site-inventory/transactions?${sp}`, { replace: true }); }} options={[{ value: "stock", label: "Stock", count: stock.length }, { value: "moves", label: "Movements", count: moves.length }]} />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder={tab === "stock" ? "Search material, code or category" : "Search material, trade, remarks"} />
+        <SearchInput value={q} onChange={setQ} placeholder={tab === "stock" ? "Search Material, Code or Category" : "Search Material, Trade, Remarks"} />
         <Select value={project || "all-projects"} onValueChange={(value) => setParam("project_id", value === "all-projects" ? "" : value)}>
           <SelectTrigger className="w-[240px] max-w-full bg-[var(--surface)] border-[var(--line-strong)] text-[var(--text)]" aria-label="Project">
-            <SelectValue placeholder="All projects" />
+            <SelectValue placeholder="All Projects" />
           </SelectTrigger>
           <SelectContent position="popper" sideOffset={4} collisionPadding={12} className="z-[100] max-h-[min(320px,var(--radix-select-content-available-height))] max-w-[calc(100vw-24px)] bg-[var(--surface)] text-[var(--text)]">
-            <SelectItem value="all-projects">All projects</SelectItem>
+            <SelectItem value="all-projects">All Projects</SelectItem>
             {projectOptions.map((p) => <SelectItem key={p.id} value={p.id} className="whitespace-normal break-words">{p.name}</SelectItem>)}
           </SelectContent>
         </Select>
         {tab === "stock" && (
-          <SelectInput value={state} onChange={(e) => setState(e.target.value)} style={{ width: 160 }} aria-label="Stock status">
+          <SelectInput value={state} onChange={(e) => setState(e.target.value)} style={{ width: 160 }} aria-label="Stock Status">
             <option value="">Any status</option><option value="ok">In stock</option><option value="warn">Low</option><option value="bad">Out of stock</option>
           </SelectInput>
         )}
@@ -127,15 +127,15 @@ function InventoryRegister({ tab: initialTab = "stock" }) {
       {isLoading ? (
         <Card><Loading /></Card>
       ) : isError ? (
-        <Card><EmptyState icon={Boxes} title="Couldn't load inventory" action={<Button onClick={refetch}>Retry</Button>} /></Card>
+        <Card><EmptyState icon={Boxes} title="Couldn't Load Inventory" action={<Button onClick={refetch}>Retry</Button>} /></Card>
       ) : tab === "stock" ? (
         <Card flush>
           {!stock.length ? (
-            <EmptyState icon={Boxes} title={q || state ? "No materials match" : "No stock recorded yet"} text="Receive material against a delivery challan or record opening stock to start the ledger." action={<Button variant="primary" icon={Plus} onClick={record}>Record movement</Button>} />
+            <EmptyState icon={Boxes} title={q || state ? "No Materials Match" : "No Stock Recorded Yet"} text="Receive material against a delivery challan or record opening stock to start the ledger." action={<Button variant="primary" icon={Plus} onClick={record}>Record movement</Button>} />
           ) : (
             <div className="inos-table-wrap">
               <table className="inos-table">
-                <thead><tr><th>Material</th>{!project && <th>Project</th>}<th className="num">Received</th><th className="num">Issued</th><th className="num">Balance</th><th>Used</th><th>Last movement</th><th>Status</th></tr></thead>
+                <thead><tr><th>Material</th>{!project && <th>Project</th>}<th className="num">Received</th><th className="num">Issued</th><th className="num">Balance</th><th>Used</th><th>Last Movement</th><th>Status</th></tr></thead>
                 <tbody>
                   {stock.map((r) => {
                     const st = stockState(r);
@@ -162,7 +162,7 @@ function InventoryRegister({ tab: initialTab = "stock" }) {
       ) : (
         <Card flush>
           {!moves.length ? (
-            <EmptyState icon={ArrowDownToLine} title="No movements match" text="Clear the search or pick another project." />
+            <EmptyState icon={ArrowDownToLine} title="No Movements Match" text="Clear the search or pick another project." />
           ) : (
             <div className="inos-table-wrap">
               <table className="inos-table">

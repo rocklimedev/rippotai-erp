@@ -78,7 +78,7 @@ export function estimateSheetModel(estimate, termsHtml, company = {}) {
         value: additional,
       },
     num(estimate.design_amount) > 0 && {
-      label: 'Design fee',
+      label: 'Design Fee',
       detail: 'Design fee',
       value: num(estimate.design_amount),
     },

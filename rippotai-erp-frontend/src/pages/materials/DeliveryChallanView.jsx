@@ -1,3 +1,4 @@
+import { Page, PageHeader, EmptyState, Button as PageButton } from '@/components/inos';
 import { useMemo, useRef, useState } from 'react';
 import PrintPdfPreview from '@/components/print-document/PrintPdfPreview';
 import { usePrintPdf } from '@/hooks/use-print-pdf';
@@ -9,7 +10,6 @@ import { useGetVendorByIdQuery } from '../../api/vendors/vendor.api';
 import { useGetPurchaseOrderQuery } from '../../api/procuerment/purchase-order.api';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   Download,
   Edit3,
   CheckCircle2,
@@ -19,15 +19,12 @@ import {
   Truck,
   Package,
   History,
-  MoreHorizontal,
   ShieldCheck,
   FileText,
   CalendarDays,
   MapPin,
   User,
   ClipboardCheck,
-  ChevronRight,
-  X,
   Check,
   RefreshCcw,
 } from 'lucide-react';
@@ -46,7 +43,6 @@ import {
  * shadcn/ui
  */
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -65,13 +61,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+
 import { Separator } from '@/components/ui/separator';
 
 export default function DeliveryChallanView() {
@@ -96,7 +86,6 @@ export default function DeliveryChallanView() {
   const {
     currentData: response,
     isLoading,
-    isFetching,
     isError,
     error,
   } = useGetDeliveryChallanQuery(id, {
@@ -123,23 +112,35 @@ export default function DeliveryChallanView() {
     return response;
   }, [response]);
 
-  const items = challan?.items || [];
+  const items = useMemo(() => challan?.items || [], [challan?.items]);
 
   // Linked records for the printed challan (project, supplier, PO number).
   const documentRef = useRef(null);
-  const { currentData: projectRes, isFetching: fetchingProject } = useGetProjectByIdQuery(challan?.project_id, {
-    skip: !challan?.project_id,
-  });
-  const { currentData: vendorRes, isFetching: fetchingVendor } = useGetVendorByIdQuery(challan?.vendor_id, {
-    skip: !challan?.vendor_id,
-  });
-  const { currentData: poRes, isFetching: fetchingPurchaseOrder } = useGetPurchaseOrderQuery(challan?.purchase_order_id, {
-    skip: !challan?.purchase_order_id,
-  });
+  const { currentData: projectRes, isFetching: fetchingProject } = useGetProjectByIdQuery(
+    challan?.project_id,
+    {
+      skip: !challan?.project_id,
+    },
+  );
+  const { currentData: vendorRes, isFetching: fetchingVendor } = useGetVendorByIdQuery(
+    challan?.vendor_id,
+    {
+      skip: !challan?.vendor_id,
+    },
+  );
+  const { currentData: poRes, isFetching: fetchingPurchaseOrder } = useGetPurchaseOrderQuery(
+    challan?.purchase_order_id,
+    {
+      skip: !challan?.purchase_order_id,
+    },
+  );
   const unwrap = (r) => (r?.data && !Array.isArray(r.data) ? r.data : r);
-  const waitingForLinks = (!projectRes && fetchingProject) || (!vendorRes && fetchingVendor) || (!poRes && fetchingPurchaseOrder);
+  const waitingForLinks =
+    (!projectRes && fetchingProject) ||
+    (!vendorRes && fetchingVendor) ||
+    (!poRes && fetchingPurchaseOrder);
   const pdfSource = useMemo(
-    () => challan && !waitingForLinks ? { challan, projectRes, vendorRes, poRes } : null,
+    () => (challan && !waitingForLinks ? { challan, projectRes, vendorRes, poRes } : null),
     [challan, projectRes, vendorRes, poRes, waitingForLinks],
   );
   const pdf = usePrintPdf(
@@ -164,22 +165,6 @@ export default function DeliveryChallanView() {
     if (parts.length !== 3) return value;
 
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  };
-
-  const formatDateTime = (value) => {
-    if (!value) return '—';
-
-    try {
-      return new Date(value).toLocaleString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return value;
-    }
   };
 
   /**
@@ -256,7 +241,7 @@ export default function DeliveryChallanView() {
     },
 
     IN_TRANSIT: {
-      label: 'In transit',
+      label: 'In Transit',
       icon: Truck,
       className: 'border-amber-200 bg-amber-50 text-amber-700',
     },
@@ -375,485 +360,374 @@ export default function DeliveryChallanView() {
       toast.error(err?.data?.message || 'Failed to complete delivery challan');
     }
   };
-
-  /**
-   * -------------------------------------------------------------
-   * LOADING
-   * -------------------------------------------------------------
-   */
-
-  if (isLoading) {
+  const listPath = '/procurement/delivery-challans';
+  const title = challan?.challan_number || 'Delivery challan';
+  const crumbs = [
+    { label: 'Procurement', to: '/procurement' },
+    { label: 'Delivery Challans', to: listPath },
+    { label: title },
+  ];
+  if (isLoading || isError || !challan) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <Truck size={32} className="animate-pulse text-[#1F453B]" />
-
-          <span>Loading delivery challan...</span>
-        </div>
-      </div>
+      <Page>
+        <PageHeader crumbs={crumbs} title={title} subtitle={isLoading ? 'Loading…' : undefined} />
+        {!isLoading && (
+          <div className="inos-card">
+            <EmptyState
+              icon={Truck}
+              title="Delivery Challan Not Found"
+              text={error?.data?.message || 'The delivery challan could not be loaded.'}
+              action={
+                <PageButton variant="primary" onClick={() => nav(listPath)}>
+                  Back to delivery challans
+                </PageButton>
+              }
+            />
+          </div>
+        )}
+      </Page>
     );
   }
 
-  /**
-   * -------------------------------------------------------------
-   * ERROR
-   * -------------------------------------------------------------
-   */
-
-  if (isError || !challan) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Card className="max-w-md w-full">
-          <CardContent className="py-10 text-center">
-            <XCircle size={36} className="mx-auto text-red-500 mb-3" />
-
-            <h2 className="font-semibold text-lg">Delivery Challan not found</h2>
-
-            <p className="text-sm text-muted-foreground mt-1">
-              {error?.data?.message || 'The delivery challan could not be loaded.'}
-            </p>
-
-            <Button
-              variant="outline"
-              className="mt-5"
-              onClick={() => nav('/procurement/delivery-challans')}
-            >
-              <ArrowLeft size={16} />
-              Back to Delivery Challans
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
+  const busy = updateState.isLoading || completeState.isLoading;
+  const vendor = unwrap(vendorRes) || challan.vendor;
+  const purchaseOrder = unwrap(poRes) || challan.purchase_order;
   return (
-    <div className="min-h-screen bg-[#F6F8F7]">
-      {/* ==========================================================
-          HEADER
-      =========================================================== */}
-      <div className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
-        <div className="max-w-[1500px] mx-auto px-5 py-3">
-          <div className="flex items-center justify-between gap-4">
-            {/* Left */}
-            <div className="flex items-center gap-3 min-w-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => nav('/procurement/delivery-challans')}
-              >
-                <ArrowLeft size={18} />
-              </Button>
+    <Page>
+      <PageHeader
+        crumbs={crumbs}
+        title={title}
+        info={recordInfo || formatDate(challan.challan_date)}
+        actions={
+          <>
+            <Badge variant="outline" className={currentStatus.className}>
+              <StatusIcon size={14} /> Receiving: {currentStatus.label}
+            </Badge>
+            <PageButton
+              variant="secondary"
+              icon={RefreshCcw}
+              disabled={busy}
+              onClick={openStatusDialog}
+            >
+              Status
+            </PageButton>
+            <PageButton
+              variant="secondary"
+              icon={Edit3}
+              disabled={busy}
+              onClick={() => nav(listPath + '/' + id + '/edit')}
+            >
+              Edit
+            </PageButton>
+            <PageButton
+              variant="soft"
+              icon={CheckCircle2}
+              disabled={busy}
+              onClick={() => {
+                if (hasOutstandingItems && challan.status !== 'PARTIALLY_ACCEPTED') {
+                  toast.info('This challan still has outstanding quantities.');
+                  return;
+                }
+                setCompleteDialogOpen(true);
+              }}
+            >
+              Complete Challan
+            </PageButton>
+            <PageButton
+              variant="primary"
+              icon={Download}
+              disabled={!pdf.url}
+              onClick={pdf.download}
+            >
+              Download PDF
+            </PageButton>
+          </>
+        }
+      />
+      <RecordContext type="delivery-challan" id={id} />
+      {/* Status alert */}
+      {challan.status === 'PARTIALLY_ACCEPTED' && (
+        <Card className="border-amber-200 bg-amber-50/60">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle size={20} className="text-amber-600 mt-0.5" />
 
-              <div className="h-9 w-9 rounded-lg bg-[#E8EFEB] flex items-center justify-center">
-                <Truck size={18} className="text-[#1F453B]" />
-              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-amber-900">Delivery partially accepted</p>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-semibold text-[#1F453B] truncate">
-                    {challan.challan_number}
-                  </h1>
-
-                  <Badge variant="outline" className={`gap-1.5 ${currentStatus.className}`}>
-                    <StatusIcon size={13} />
-                    Receiving: {currentStatus.label}
-                  </Badge>
-                </div>
-
-                <p className="text-[13px] text-muted-foreground">
-                  {recordInfo || `Delivery Challan · ${formatDate(challan.challan_date)}`}
+                <p className="text-sm text-amber-800 mt-1">
+                  Some quantities are still short, damaged, rejected, or otherwise not fully
+                  accepted.
                 </p>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      )}
+      <PrintPdfPreview pdf={pdf} title="Delivery Challan">
+        <DeliveryChallanDocument
+          ref={documentRef}
+          challan={challan}
+          project={unwrap(projectRes)}
+          vendor={unwrap(vendorRes)}
+          purchaseOrder={unwrap(poRes)}
+        />
+      </PrintPdfPreview>
+      <section className="space-y-4 min-w-0" aria-label="Receiving Details">
+        {/* SUMMARY */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Receipt Summary</CardTitle>
+          </CardHeader>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              {isFetching && (
-                <RefreshCcw size={15} className="animate-spin text-muted-foreground" />
-              )}
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+              <SummaryBox label="Items" value={items.length} />
 
-              <Button variant="outline" onClick={pdf.download} disabled={!pdf.url}>
-                <Download size={16} />
-                Download PDF
-              </Button>
+              <SummaryBox label="Total Qty" value={number(summary.ordered)} />
 
-              <Button
-                variant="outline"
-                onClick={() => nav(`/procurement/delivery-challans/${id}/edit`)}
-              >
-                <Edit3 size={16} />
-                Edit
-              </Button>
+              <SummaryBox label="Accepted" value={number(summary.accepted)} success />
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <MoreHorizontal size={18} />
-                  </Button>
-                </DropdownMenuTrigger>
+              <SummaryBox
+                label="Shortage"
+                value={number(summary.shortage)}
+                warning={summary.shortage > 0}
+              />
 
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={openStatusDialog}>
-                    <RefreshCcw size={15} />
-                    Update Status
-                  </DropdownMenuItem>
+              <SummaryBox
+                label="Damaged"
+                value={number(summary.damaged)}
+                danger={summary.damaged > 0}
+              />
 
-                  <DropdownMenuItem
-                    onClick={() => {
-                      if (!hasOutstandingItems) {
-                        setCompleteDialogOpen(true);
-                      } else {
-                        toast.info('This challan still has outstanding quantities.');
-                      }
-                    }}
-                  >
-                    <CheckCircle2 size={15} />
-                    Complete Challan
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem onClick={() => toast.info('History is available below.')}>
-                    <History size={15} />
-                    View History
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <SummaryBox
+                label="Rejected"
+                value={number(summary.rejected)}
+                danger={summary.rejected > 0}
+              />
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* ==========================================================
-          BODY
-      =========================================================== */}
-      <div className="max-w-[1500px] mx-auto px-5 py-6">
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-6">
-          {/* ======================================================
-              LEFT DOCUMENT AREA
-          ======================================================= */}
-          <div className="space-y-5">
-            <RecordContext type="delivery-challan" id={id} />
-            {/* Status alert */}
-            {challan.status === 'PARTIALLY_ACCEPTED' && (
-              <Card className="border-amber-200 bg-amber-50/60">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <AlertCircle size={20} className="text-amber-600 mt-0.5" />
+            <Separator />
 
-                    <div className="flex-1">
-                      <p className="font-semibold text-amber-900">Delivery partially accepted</p>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Gate Pass</span>
 
-                      <p className="text-sm text-amber-800 mt-1">
-                        Some quantities are still short, damaged, rejected, or otherwise not fully
-                        accepted.
-                      </p>
-                    </div>
+              {challan.gate_pass_received ? (
+                <Badge className="bg-emerald-600 hover:bg-emerald-600">
+                  <Check size={13} />
+                  Received
+                </Badge>
+              ) : (
+                <Badge variant="outline">Pending</Badge>
+              )}
+            </div>
 
-                    <Button
-                      size="sm"
-                      onClick={() => setCompleteDialogOpen(true)}
-                      className="bg-[#1F453B] hover:bg-[#16372F]"
-                    >
-                      Complete
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Material Check</span>
 
-            {/* ====================================================
-                A4 DOCUMENT PREVIEW
-            ===================================================== */}
-            <Card className="border-[#1F453B]/10 overflow-hidden">
-              <CardHeader className="border-b bg-white flex flex-row items-center justify-between">
+              {challan.material_checked ? (
+                <Badge className="bg-emerald-600 hover:bg-emerald-600">
+                  <Check size={13} />
+                  Checked
+                </Badge>
+              ) : (
+                <Badge variant="outline">Pending</Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Material Receipt Details</CardTitle>
+
+                <CardDescription>Quantity Acceptance and Discrepancies</CardDescription>
+              </div>
+
+              <Badge variant="outline">
+                {items.length} {items.length === 1 ? 'Item' : 'Items'}
+              </Badge>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[#F4F6F7]">
+                  <tr>
+                    <th className="text-left px-4 py-3">Material</th>
+
+                    <th className="text-right px-4 py-3">Challan Qty</th>
+
+                    <th className="text-right px-4 py-3">Accepted</th>
+
+                    <th className="text-right px-4 py-3">Shortage</th>
+
+                    <th className="text-right px-4 py-3">Damaged</th>
+
+                    <th className="text-right px-4 py-3">Rejected</th>
+
+                    <th className="text-left px-4 py-3">Condition</th>
+
+                    <th className="text-right px-4 py-3">History</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={item.id} className="border-t hover:bg-[#F8FAF9]">
+                      <td className="px-4 py-3">
+                        <div className="font-medium">
+                          {item.description || item.material?.name || '—'}
+                        </div>
+
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          {item.material?.material_code || ''}
+                          {item.brand ? ` · ${item.brand}` : ''}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3 text-right">{number(item.quantity)}</td>
+
+                      <td className="px-4 py-3 text-right text-emerald-700 font-medium">
+                        {number(item.accepted_quantity)}
+                      </td>
+
+                      <td className="px-4 py-3 text-right">
+                        {Number(item.shortage_quantity) > 0 ? (
+                          <span className="text-amber-700 font-medium">
+                            {number(item.shortage_quantity)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 text-right">
+                        {Number(item.damaged_quantity) > 0 ? (
+                          <span className="text-red-700 font-medium">
+                            {number(item.damaged_quantity)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 text-right">
+                        {Number(item.rejected_quantity) > 0 ? (
+                          <span className="text-red-700 font-medium">
+                            {number(item.rejected_quantity)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <Badge
+                          variant="outline"
+                          className={
+                            item.condition_status === 'GOOD'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              : 'border-amber-200 bg-amber-50 text-amber-700'
+                          }
+                        >
+                          {item.condition_status || '—'}
+                        </Badge>
+                      </td>
+
+                      <td className="px-4 py-3 text-right">
+                        <Button variant="ghost" size="sm" onClick={() => openItemHistory(item)}>
+                          <History size={15} />
+                          History
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {/* CHALLAN INFO */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Challan Information</CardTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+              <InfoRow icon={FileText} label="Challan No" value={challan.challan_number} />
+
+              <InfoRow
+                icon={CalendarDays}
+                label="Challan Date"
+                value={formatDate(challan.challan_date)}
+              />
+
+              <InfoRow icon={MapPin} label="Site Address" value={challan.site_address || '—'} />
+
+              <InfoRow
+                icon={Package}
+                label="Purchase Order"
+                value={
+                  purchaseOrder?.po_number ||
+                  (challan.purchase_order_id ? `${challan.purchase_order_id.slice(0, 8)}...` : '—')
+                }
+              />
+
+              <InfoRow
+                icon={User}
+                label="Vendor"
+                value={
+                  vendor?.company_name ||
+                  vendor?.name ||
+                  (challan.vendor_id ? `${challan.vendor_id.slice(0, 8)}...` : '—')
+                }
+              />
+            </CardContent>
+          </Card>
+
+          {/* CHECKLIST */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Receiving Checklist</CardTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-3">
+              <CheckRow checked={challan.gate_pass_received} label="Gate Pass Received" />
+
+              <CheckRow checked={challan.material_checked} label="Material Checked" />
+
+              <CheckRow checked={summary.shortage === 0} label="No Shortage" />
+
+              <CheckRow checked={summary.damaged === 0} label="No Damaged Quantity" />
+
+              <CheckRow checked={summary.rejected === 0} label="No Rejected Quantity" />
+            </CardContent>
+          </Card>
+
+          {/* HISTORY */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base">Delivery Challan</CardTitle>
+                  <CardTitle className="text-base">History</CardTitle>
 
-                  <CardDescription>A4 document preview</CardDescription>
+                  <CardDescription>Challan Activity</CardDescription>
                 </div>
 
-                <Button variant="outline" size="sm" onClick={pdf.download} disabled={!pdf.url}>
-                  <Download size={15} />
-                  Download
-                </Button>
-              </CardHeader>
+                <History size={18} className="text-muted-foreground" />
+              </div>
+            </CardHeader>
 
-              <CardContent className="p-6 bg-[#EEF1F0]">
-                <PrintPdfPreview pdf={pdf} title="Delivery Challan">
-                  <DeliveryChallanDocument
-                    ref={documentRef}
-                    challan={challan}
-                    project={unwrap(projectRes)}
-                    vendor={unwrap(vendorRes)}
-                    purchaseOrder={unwrap(poRes)}
-                  />
-                </PrintPdfPreview>
-              </CardContent>
-            </Card>
-
-            {/* ====================================================
-                ITEM DETAILS
-            ===================================================== */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-base">Material Receipt Details</CardTitle>
-
-                    <CardDescription>Quantity acceptance and discrepancies</CardDescription>
-                  </div>
-
-                  <Badge variant="outline">
-                    {items.length} {items.length === 1 ? 'Item' : 'Items'}
-                  </Badge>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-[#F4F6F7]">
-                      <tr>
-                        <th className="text-left px-4 py-3">Material</th>
-
-                        <th className="text-right px-4 py-3">Challan Qty</th>
-
-                        <th className="text-right px-4 py-3">Accepted</th>
-
-                        <th className="text-right px-4 py-3">Shortage</th>
-
-                        <th className="text-right px-4 py-3">Damaged</th>
-
-                        <th className="text-right px-4 py-3">Rejected</th>
-
-                        <th className="text-left px-4 py-3">Condition</th>
-
-                        <th className="text-right px-4 py-3">History</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {items.map((item) => (
-                        <tr key={item.id} className="border-t hover:bg-[#F8FAF9]">
-                          <td className="px-4 py-3">
-                            <div className="font-medium">
-                              {item.description || item.material?.name || '—'}
-                            </div>
-
-                            <div className="text-xs text-muted-foreground mt-0.5">
-                              {item.material?.material_code || ''}
-                              {item.brand ? ` · ${item.brand}` : ''}
-                            </div>
-                          </td>
-
-                          <td className="px-4 py-3 text-right">{number(item.quantity)}</td>
-
-                          <td className="px-4 py-3 text-right text-emerald-700 font-medium">
-                            {number(item.accepted_quantity)}
-                          </td>
-
-                          <td className="px-4 py-3 text-right">
-                            {Number(item.shortage_quantity) > 0 ? (
-                              <span className="text-amber-700 font-medium">
-                                {number(item.shortage_quantity)}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-
-                          <td className="px-4 py-3 text-right">
-                            {Number(item.damaged_quantity) > 0 ? (
-                              <span className="text-red-700 font-medium">
-                                {number(item.damaged_quantity)}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-
-                          <td className="px-4 py-3 text-right">
-                            {Number(item.rejected_quantity) > 0 ? (
-                              <span className="text-red-700 font-medium">
-                                {number(item.rejected_quantity)}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-
-                          <td className="px-4 py-3">
-                            <Badge
-                              variant="outline"
-                              className={
-                                item.condition_status === 'GOOD'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                  : 'border-amber-200 bg-amber-50 text-amber-700'
-                              }
-                            >
-                              {item.condition_status || '—'}
-                            </Badge>
-                          </td>
-
-                          <td className="px-4 py-3 text-right">
-                            <Button variant="ghost" size="sm" onClick={() => openItemHistory(item)}>
-                              <History size={15} />
-                              History
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-            <VersionHistory type="delivery-challan" id={id} />
-          </div>
-
-          {/* ======================================================
-              RIGHT SIDEBAR
-          ======================================================= */}
-          <div className="space-y-5">
-            {/* SUMMARY */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Receipt Summary</CardTitle>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <SummaryBox label="Items" value={items.length} />
-
-                  <SummaryBox label="Total Qty" value={number(summary.ordered)} />
-
-                  <SummaryBox label="Accepted" value={number(summary.accepted)} success />
-
-                  <SummaryBox
-                    label="Shortage"
-                    value={number(summary.shortage)}
-                    warning={summary.shortage > 0}
-                  />
-
-                  <SummaryBox
-                    label="Damaged"
-                    value={number(summary.damaged)}
-                    danger={summary.damaged > 0}
-                  />
-
-                  <SummaryBox
-                    label="Rejected"
-                    value={number(summary.rejected)}
-                    danger={summary.rejected > 0}
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Gate Pass</span>
-
-                  {challan.gate_pass_received ? (
-                    <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                      <Check size={13} />
-                      Received
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline">Pending</Badge>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Material Check</span>
-
-                  {challan.material_checked ? (
-                    <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                      <Check size={13} />
-                      Checked
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline">Pending</Badge>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* CHALLAN INFO */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Challan Information</CardTitle>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <InfoRow icon={FileText} label="Challan No" value={challan.challan_number} />
-
-                <InfoRow
-                  icon={CalendarDays}
-                  label="Challan Date"
-                  value={formatDate(challan.challan_date)}
-                />
-
-                <InfoRow icon={MapPin} label="Site Address" value={challan.site_address || '—'} />
-
-                <InfoRow
-                  icon={Package}
-                  label="Purchase Order"
-                  value={
-                    challan.purchase_order_id ? `${challan.purchase_order_id.slice(0, 8)}...` : '—'
-                  }
-                />
-
-                <InfoRow
-                  icon={User}
-                  label="Vendor"
-                  value={challan.vendor_id ? `${challan.vendor_id.slice(0, 8)}...` : '—'}
-                />
-              </CardContent>
-            </Card>
-
-            {/* CHECKLIST */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Receiving Checklist</CardTitle>
-              </CardHeader>
-
-              <CardContent className="space-y-3">
-                <CheckRow checked={challan.gate_pass_received} label="Gate pass received" />
-
-                <CheckRow checked={challan.material_checked} label="Material checked" />
-
-                <CheckRow checked={summary.shortage === 0} label="No shortage" />
-
-                <CheckRow checked={summary.damaged === 0} label="No damaged quantity" />
-
-                <CheckRow checked={summary.rejected === 0} label="No rejected quantity" />
-              </CardContent>
-            </Card>
-
-            {/* HISTORY */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-base">History</CardTitle>
-
-                    <CardDescription>Challan activity</CardDescription>
-                  </div>
-
-                  <History size={18} className="text-muted-foreground" />
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                <HistoryTimeline challan={challan} />
-              </CardContent>
-            </Card>
-          </div>
+            <CardContent>
+              <HistoryTimeline challan={challan} />
+            </CardContent>
+          </Card>
         </div>
-      </div>
-
+      </section>
       {/* ==========================================================
           STATUS DIALOG
       =========================================================== */}
@@ -873,7 +747,7 @@ export default function DeliveryChallanView() {
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
+                  <SelectValue placeholder="Select Status" />
                 </SelectTrigger>
 
                 <SelectContent>
@@ -1078,7 +952,8 @@ export default function DeliveryChallanView() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+      <VersionHistory type="delivery-challan" id={id} />
+    </Page>
   );
 }
 
@@ -1233,7 +1108,7 @@ function HistoryTimeline({ challan }) {
 
   if (!events.length) {
     events.push({
-      title: 'No history available',
+      title: 'No History Available',
       description: 'No activity history has been recorded yet.',
       date: '—',
       icon: History,

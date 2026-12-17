@@ -138,7 +138,7 @@ export default function ProposalReadinessCheck({
         <div className="flex items-center gap-3 text-[var(--muted)]">
           <Loader2 className="h-5 w-5 animate-spin" />
 
-          <span>Checking project readiness…</span>
+          <span>Checking Project readiness…</span>
         </div>
       </div>
     );
@@ -173,7 +173,7 @@ export default function ProposalReadinessCheck({
 
           <span className="text-sm text-[var(--muted)]">/</span>
 
-          <span className="text-sm text-[var(--muted)]">Project readiness</span>
+          <span className="text-sm text-[var(--muted)]">Project Readiness</span>
         </div>
 
         <h1 className="mt-2 text-2xl font-semibold text-[var(--foreground)]">
@@ -214,7 +214,7 @@ export default function ProposalReadinessCheck({
             disabled={projectsLoading || projectsFetching}
             className="h-11 w-full appearance-none rounded-lg border border-[var(--stroke)] bg-white px-3 pr-10 text-sm outline-none transition focus:border-[var(--ink-green)] focus:ring-2 focus:ring-[var(--ink-green)]/10 disabled:cursor-not-allowed disabled:bg-[var(--mist-soft)]"
           >
-            <option value="">{projectsLoading ? 'Loading projects…' : 'Select a project'}</option>
+            <option value="">{projectsLoading ? 'Loading projects…' : 'Select a Project'}</option>
 
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
@@ -245,7 +245,7 @@ export default function ProposalReadinessCheck({
             <AlertIcon />
 
             <div>
-              <h2 className="text-sm font-semibold text-amber-900">Select a project to continue</h2>
+              <h2 className="text-sm font-semibold text-amber-900">Select a Project to Continue</h2>
 
               <p className="mt-1 text-sm leading-6 text-amber-800">
                 Select a project above. We will then check whether its project data, scope, plan,
@@ -326,7 +326,7 @@ export default function ProposalReadinessCheck({
 
                 <div>
                   <h2 className="text-sm font-semibold text-amber-900">
-                    Complete the missing project information
+                    Complete the Missing Project Information
                   </h2>
 
                   <p className="mt-1 text-sm leading-6 text-amber-800">
@@ -349,7 +349,7 @@ export default function ProposalReadinessCheck({
 
                 <div>
                   <h2 className="text-sm font-semibold text-green-900">
-                    Project is ready for proposal creation
+                    Project is Ready for Proposal Creation
                   </h2>
 
                   <p className="mt-1 text-sm text-green-800">

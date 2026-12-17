@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useRefill } from '@/components/doc-list/useRefill';
 import { PrefillNotice } from '@/components/PrefillNotice';
 import CreateMaterialForm from '@/components/CreateMaterialForm';
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '@/components/projects/_projects-ui';
 import ProcurementColumns from '@/components/procurement-sheet/ProcurementColumns';
+import ProcurementImage from '@/components/procurement-sheet/ProcurementImage';
 import {
   customColumn,
   customColumnIndex,
@@ -37,6 +38,7 @@ import { toast } from 'sonner';
 
 import {
   useCreateMaterialProcurementMutation,
+  useUploadProcurementImageMutation,
   useGetMaterialProcurementQuery,
   useSubmitMaterialProcurementMutation,
   useUpdateMaterialProcurementMutation,
@@ -58,6 +60,8 @@ import '@/components/procurement-sheet/procurement-sheet.css';
 // ============================================================
 
 const createEmptyItem = (serialNo = 1, sheetName = '') => ({
+  rowKey: crypto.randomUUID(),
+  imageUrl: '',
   serialNo,
   sheetName,
 
@@ -127,6 +131,37 @@ const calculateItem = (item) => {
 // ============================================================
 
 export default function CreateMaterialProcurementSheet() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  const editId = id || params.get('id');
+  const { currentData: response, isFetching, error } = useGetMaterialProcurementQuery(editId, {
+    skip: !editId,
+    refetchOnMountOrArgChange: true,
+  });
+  if (editId && isFetching && !response) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Procurement"
+          title="Edit Material Procurement"
+          description="Loading procurement sheet..."
+        />
+
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            Loading procurement sheet...
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+
+  if (editId && (error || !response)) return <p role="alert">Unable to load procurement sheet.</p>;
+  return <ProcurementEditor key={editId || 'new'} editId={editId} existing={response?.data ?? response} />;
+}
+
+function ProcurementEditor({editId, existing}) {
   const canCreateMaterial = usePermission('materials', 'create');
   const [createMaterialRow, setCreateMaterialRow] = useState(null);
   const [createdMaterials, setCreatedMaterials] = useState([]);
@@ -139,10 +174,21 @@ export default function CreateMaterialProcurementSheet() {
 
   const projectIdFromUrl = searchParams.get('projectId') || searchParams.get('project_id');
 
-  const { id: routeId } = useParams();
-  const editId = routeId || searchParams.get('id');
-
   const isEdit = Boolean(editId);
+  const [uploadImage, imageUpload] = useUploadProcurementImageMutation();
+  const attachImage = async (rowKey, file) => {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)
+      return toast.error('Choose a JPEG, PNG or WebP image up to 5 MB.');
+    try {
+      const result = await uploadImage({ id: editId, file }).unwrap();
+      const imageUrl = result?.url || result?.data?.url;
+      if (!imageUrl) throw new Error('Image unavailable');
+      setItems((current) => current.map((item) => item.rowKey === rowKey ? { ...item, imageUrl } : item));
+    } catch {
+      toast.error('Image upload failed. Please try again.');
+    }
+  };
 
   // ============================================================
   // PROJECTS
@@ -157,17 +203,6 @@ export default function CreateMaterialProcurementSheet() {
   const { data: materialsResponse, isLoading: materialsLoading } = useGetMaterialsQuery({
     isActive: true,
   });
-
-  // ============================================================
-  // EXISTING PROCUREMENT
-  // ============================================================
-
-  const { data: existingResponse, isLoading: existingLoading } = useGetMaterialProcurementQuery(
-    editId,
-    {
-      skip: !editId,
-    },
-  );
 
   // ============================================================
   // MUTATIONS
@@ -204,7 +239,7 @@ export default function CreateMaterialProcurementSheet() {
   // EXISTING
   // ============================================================
 
-  const existing = existingResponse?.data ?? existingResponse;
+
   // Submitted sheets stay editable: save keeps their status, no second submit.
   const alreadySubmitted = isEdit && !!existing?.status && existing.status !== 'DRAFT';
 
@@ -212,7 +247,7 @@ export default function CreateMaterialProcurementSheet() {
   // STATE
   // ============================================================
 
-  const [projectId, setProjectId] = useState(projectIdFromUrl || '');
+  const [projectId, setProjectId] = useState(existing?.projectId || projectIdFromUrl || '');
   useRefill({
     type: 'procurement-sheet',
     label: 'Procurement Sheet',
@@ -221,58 +256,16 @@ export default function CreateMaterialProcurementSheet() {
     editPath: (id) => `/procurement/material-procurement/${id}/edit`,
   });
 
-  const [remarks, setRemarks] = useState('');
+  const [remarks, setRemarks] = useState(existing?.remarks || '');
 
-  const [items, setItems] = useState([]);
-  const [sheets, setSheets] = useState(() => freshSheets());
-  const [activeSheet, setActiveSheet] = useState(
-    () => searchParams.get('sheet') || freshSheets()[0].name,
-  );
-  const [sheetDialog, setSheetDialog] = useState(() =>
-    searchParams.get('newSheet') ? { mode: 'new', name: '' } : null,
-  );
-  const procurementValues = useMemo(() => ({ items }), [items]);
-  const setProcurementValues = useCallback(
-    (updater) => setItems((current) => updater({ items: current }).items),
-    [],
-  );
-  const prefill = useSharedProjectData(
-    projectId,
-    'procurement',
-    procurementValues,
-    setProcurementValues,
-    !isEdit && !materialsLoading,
-    materials,
-  );
-
-  const [initialized, setInitialized] = useState(false);
-
-  // ============================================================
-  // INITIALIZE EDIT DATA
-  // ============================================================
-
-  useEffect(() => {
-    if (!isEdit || !existing || initialized) {
-      return;
-    }
-
-    setProjectId(existing.projectId || '');
-
-    setRemarks(existing.remarks || '');
-
-    const existingItems = existing.items || [];
-    const savedSheets = sheetsOf(existing);
-    setSheets(savedSheets);
-    const wanted = searchParams.get('sheet');
-    setActiveSheet(savedSheets.some((sh) => sh.name === wanted) ? wanted : savedSheets[0]?.name);
-
-    setItems(
-      existingItems.length
-        ? existingItems.map((item, index) =>
-            calculateItem({
+  const [sheets, setSheets] = useState(() => existing ? sheetsOf(existing) : freshSheets());
+  const [items, setItems] = useState(() => (existing?.items || []).map((item,index) =>
+    calculateItem({
               serialNo: item.serialNo || index + 1,
+              rowKey: item.id || crypto.randomUUID(),
+              imageUrl: item.imageUrl || '',
 
-              sheetName: itemSheet(item, savedSheets),
+              sheetName: itemSheet(item, sheets),
 
               area: item.area || '',
 
@@ -295,15 +288,31 @@ export default function CreateMaterialProcurementSheet() {
               price: item.price ?? '',
 
               amount: item.amount ?? '',
-            }),
-          )
-        : [],
-    );
+            })
+  ));
+  const [activeSheet, setActiveSheet] = useState(() => {
+    const wanted = searchParams.get('sheet');
+    return sheets.some((sh) => sh.name === wanted) ? wanted : sheets[0]?.name;
+  });
+  const [sheetDialog, setSheetDialog] = useState(() =>
+    searchParams.get('newSheet') ? { mode: 'new', name: '' } : null,
+  );
+  const procurementValues = useMemo(() => ({ items }), [items]);
+  const setProcurementValues = useCallback(
+    (updater) => setItems((current) => updater({ items: current }).items.map((item) =>
+      item.rowKey ? item : { ...item, rowKey: crypto.randomUUID() },
+    )),
+    [],
+  );
+  const prefill = useSharedProjectData(
+    projectId,
+    'procurement',
+    procurementValues,
+    setProcurementValues,
+    !isEdit && !materialsLoading,
+    materials,
+  );
 
-    setInitialized(true);
-  }, [existing, initialized, isEdit, searchParams]);
-
-  // ============================================================
   // SHEETS (material types)
   // ============================================================
 
@@ -440,6 +449,7 @@ export default function CreateMaterialProcurementSheet() {
           !(
             sheetOfRow(item) === activeName &&
             !item.materialId &&
+            !item.imageUrl &&
             !item.area.trim() &&
             !item.location.trim()
           ),
@@ -542,6 +552,7 @@ export default function CreateMaterialProcurementSheet() {
 
         materialId: item.materialId,
         brand: item.brand?.trim() || undefined,
+        imageUrl: item.imageUrl || undefined,
         customValues: item.customValues,
 
         sheetName: sheetOfRow(item),
@@ -579,7 +590,7 @@ export default function CreateMaterialProcurementSheet() {
     }
 
     const validItems = items.filter(
-      (item) => item.materialId || item.area.trim() || item.location.trim(),
+      (item) => item.materialId || item.imageUrl || item.area.trim() || item.location.trim(),
     );
 
     if (!validItems.length) {
@@ -690,29 +701,7 @@ export default function CreateMaterialProcurementSheet() {
   // BUSY
   // ============================================================
 
-  const busy = creating || updating || submitting || existingLoading || materialsLoading;
-
-  // ============================================================
-  // LOADING EDIT
-  // ============================================================
-
-  if (isEdit && existingLoading) {
-    return (
-      <div className="space-y-6">
-        <PageHeader
-          eyebrow="Procurement"
-          title="Edit Material Procurement"
-          description="Loading procurement sheet..."
-        />
-
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            Loading procurement sheet...
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const busy = creating || updating || submitting || materialsLoading || imageUpload.isLoading;
 
   // ============================================================
   // RENDER
@@ -720,6 +709,7 @@ export default function CreateMaterialProcurementSheet() {
 
   return (
     <div className="space-y-6 pb-10">
+      {imageUpload.isLoading && <p role="status">Uploading material image…</p>}
       <PageHeader
         eyebrow="Procurement"
         title={isEdit ? 'Edit Material Procurement' : 'Create Material Procurement'}
@@ -749,7 +739,7 @@ export default function CreateMaterialProcurementSheet() {
         <div className="flex gap-2">
           <Button variant="outline" disabled={busy} onClick={handleSave}>
             <Save className="mr-2 h-4 w-4" />
-            {creating || updating ? 'Saving...' : alreadySubmitted ? 'Save changes' : 'Save Draft'}
+            {creating || updating ? 'Saving...' : alreadySubmitted ? 'Save changes' : 'Save draft'}
           </Button>
 
           {!alreadySubmitted && (
@@ -802,7 +792,7 @@ export default function CreateMaterialProcurementSheet() {
               id="remarks"
               value={remarks}
               disabled={busy}
-              placeholder="Optional remarks"
+              placeholder="Optional Remarks"
               onChange={(event) => setRemarks(event.target.value)}
             />
           </div>
@@ -829,12 +819,12 @@ export default function CreateMaterialProcurementSheet() {
             disabled={busy}
           >
             <Layers className="mr-2 h-4 w-4" />
-            Add category
+            Add Category
           </Button>
         </CardHeader>
 
         <CardContent>
-          <div className="mps-tabs" role="tablist" aria-label="Procurement categories">
+          <div className="mps-tabs" role="tablist" aria-label="Procurement Categories">
             {sheets.map((sheet) => {
               const stat = sheetStats[sheet.name] || { count: 0, amount: 0 };
               return (
@@ -873,7 +863,7 @@ export default function CreateMaterialProcurementSheet() {
                   disabled={busy || materialsLoading}
                 >
                   <PackagePlus className="mr-2 h-4 w-4" />
-                  Add default materials
+                  Add Default Materials
                 </Button>
               )}
               <Button
@@ -883,7 +873,7 @@ export default function CreateMaterialProcurementSheet() {
                 disabled={busy || customFields.length >= 20}
               >
                 <Plus className="mr-2 h-4 w-4" />
-                Add custom field
+                Add Custom Field
               </Button>
               <Button
                 variant="outline"
@@ -904,12 +894,12 @@ export default function CreateMaterialProcurementSheet() {
                 disabled={busy || sheets.length === 1}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete sheet
+                Delete Sheet
               </Button>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border" role="region" aria-label="Material rows" tabIndex={0}>
+          <div className="overflow-x-auto rounded-lg border" role="region" aria-label="Material Rows" tabIndex={0}>
             <table className="w-full min-w-[1450px] border-collapse text-sm">
               <thead>
                 <tr className="border-b bg-muted/50">
@@ -937,6 +927,7 @@ export default function CreateMaterialProcurementSheet() {
                     <th className="min-w-[150px] px-3 py-3 text-left font-medium">Location</th>
 
                     <th className="min-w-[260px] px-3 py-3 text-left font-medium">Material *</th>
+                    <th className="min-w-[130px] px-3 py-3 text-left font-medium">Image</th>
 
                     <th className="min-w-[150px] px-3 py-3 text-left font-medium">Brand</th>
 
@@ -967,13 +958,13 @@ export default function CreateMaterialProcurementSheet() {
                 {visibleRows.length === 0 && (
                   <tr>
                     <td
-                      colSpan={13 + customFields.length}
+                      colSpan={columnOrder.length + 1}
                       className="px-3 py-10 text-center text-muted-foreground"
                     >
-                      No materials in {activeName} yet.{' '}
+                      No Materials in {activeName} yet.{' '}
                       {currentSheet?.type || sheetTypeMaterials.length > 0
-                        ? 'Use “Add default materials” or “Add Material”.'
-                        : 'Use “Add Material”.'}
+                        ? 'Use “add default materials” or “add material”.'
+                        : 'Use “add material”.'}
                     </td>
                   </tr>
                 )}
@@ -981,7 +972,7 @@ export default function CreateMaterialProcurementSheet() {
                   const selectedMaterial = materialsById[item.materialId];
 
                   return (
-                    <tr key={`material-${index}`} className="border-b last:border-b-0">
+                    <tr key={item.rowKey} className="border-b last:border-b-0">
                       <ProcurementColumns
                         order={columnOrder}
                         standard={EDIT_COLUMNS}
@@ -1055,7 +1046,7 @@ export default function CreateMaterialProcurementSheet() {
                                 : item.description || 'Select material'}
                             </option>
                             {canCreateMaterial && (
-                              <option value="create-material">+ Create Material</option>
+                              <option value="create-material">+ Create material</option>
                             )}
 
                             {[
@@ -1090,11 +1081,16 @@ export default function CreateMaterialProcurementSheet() {
 
                               {selectedMaterial.unit?.name
                                 ? selectedMaterial.unit.name
-                                : 'Unit not specified'}
+                                : 'Unit Not Specified'}
                             </div>
                           )}
                         </td>
 
+                        <td className="px-2 py-2">
+                          <ProcurementImage src={item.imageUrl} label={`row ${rowIndex + 1}`}
+                            disabled={busy} onUpload={(file) => attachImage(item.rowKey, file)}
+                            onRemove={() => updateItem(index, 'imageUrl', '')} />
+                        </td>
                         <td className="px-2 py-2">
                           <Input
                             aria-label={`Brand for row ${rowIndex + 1}`}
@@ -1229,7 +1225,7 @@ export default function CreateMaterialProcurementSheet() {
                   <td colSpan={totalsStart} className="px-3 py-4 text-right">
                     <span className="inline-flex items-center gap-2">
                       <Calculator className="h-4 w-4" />
-                      Totals · all sheets
+                      Totals · All Sheets
                     </span>
                   </td>
 
@@ -1258,7 +1254,7 @@ export default function CreateMaterialProcurementSheet() {
 
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
             <p id="procurement-total-area-hint" className="text-xs text-muted-foreground">
-              Enter a Total Area manually or leave it blank to use Wall, Floor and Ceiling combined.
+              Enter a total area manually or leave it blank to use wall, floor and ceiling combined.
             </p>
 
             <Button variant="outline" onClick={addItem} disabled={busy}>
@@ -1285,7 +1281,7 @@ export default function CreateMaterialProcurementSheet() {
         <Button variant="outline" disabled={busy} onClick={handleSave}>
           <Save className="mr-2 h-4 w-4" />
 
-          {creating || updating ? 'Saving...' : alreadySubmitted ? 'Save changes' : 'Save Draft'}
+          {creating || updating ? 'Saving...' : alreadySubmitted ? 'Save changes' : 'Save draft'}
         </Button>
 
         {!alreadySubmitted && (
@@ -1313,7 +1309,7 @@ export default function CreateMaterialProcurementSheet() {
           onClose={() => setSheetDialog(null)}
           title={
             sheetDialog.mode === 'new'
-              ? 'Add procurement category'
+              ? 'Add Procurement Category'
               : sheetDialog.mode === 'rename'
                 ? 'Rename sheet'
                 : customFieldDialog
@@ -1331,12 +1327,12 @@ export default function CreateMaterialProcurementSheet() {
               {sheetDialog.mode === 'delete' ? (
                 <Button variant="destructive" onClick={deleteSheet}>
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete sheet
+                  Delete Sheet
                 </Button>
               ) : (
                 <Button onClick={saveSheetDialog}>
                   {sheetDialog.mode === 'new'
-                    ? 'Add category'
+                    ? 'Add Category'
                     : customFieldDialog
                       ? movingField
                         ? 'Move field'
@@ -1357,7 +1353,7 @@ export default function CreateMaterialProcurementSheet() {
           ) : (
             <div className="space-y-2">
               <Label htmlFor="sheet-name">
-                {customFieldDialog ? 'Field name' : 'Category name'}
+                {customFieldDialog ? 'Field Name' : 'Category Name'}
               </Label>
               <Input
                 id="sheet-name"

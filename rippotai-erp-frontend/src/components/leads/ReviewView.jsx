@@ -85,7 +85,7 @@ export default function ReviewView({ onOpenLead }) {
       >
         <div className="bc-card p-5 flex flex-col gap-2">
           <div className="text-[16px] font-semibold text-[var(--ink-green)] mb-1.5">
-            Stuck Leads (&gt;7 days)
+            Stuck leads (&gt;7 days)
           </div>
           <div
             className="grid gap-2.5 px-0.5 pb-2 border-b border-[var(--stroke)]"

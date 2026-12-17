@@ -35,7 +35,7 @@ const STATUS_OPTIONS = [
 
 const STATUS_LABELS = {
   draft: "Draft",
-  in_progress: "In Progress",
+  in_progress: "In progress",
   submitted: "Submitted",
   approved: "Approved",
   rejected: "Rejected",
@@ -343,8 +343,8 @@ const BudgetEstimateList = ({ projectId }) => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Total Estimates
+          <p className="text-xs font-medium normal-case tracking-wide text-gray-500">
+            Total estimates
           </p>
 
           <p className="mt-1 text-2xl font-semibold text-gray-900">
@@ -353,7 +353,7 @@ const BudgetEstimateList = ({ projectId }) => {
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <p className="text-xs font-medium normal-case tracking-wide text-gray-500">
             Approved
           </p>
 
@@ -366,7 +366,7 @@ const BudgetEstimateList = ({ projectId }) => {
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <p className="text-xs font-medium normal-case tracking-wide text-gray-500">
             Draft
           </p>
 
@@ -385,31 +385,31 @@ const BudgetEstimateList = ({ projectId }) => {
           <table className="w-full min-w-[1100px]">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Estimate
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Project
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Client
                 </th>
 
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Date
                 </th>
 
-                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-right text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Total
                 </th>
 
-                <th className="px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-center text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Status
                 </th>
 
-                <th className="px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 text-center text-xs font-semibold normal-case tracking-wide text-gray-500">
                   Actions
                 </th>
               </tr>

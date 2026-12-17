@@ -43,13 +43,13 @@ export function purchaseOrderSheetData(po, project, company) {
   );
 
   return {
-    title: 'PURCHASE ORDER',
+    title: 'Purchase Order',
     subtitle: 'MATERIAL',
     company,
     meta: [
       { label: 'PO ID:', value: po.po_number },
       { label: 'Date:', value: sheetDate(po.po_date) },
-      { label: 'Target delivery:', value: sheetDate(po.target_delivery_date) },
+      { label: 'Target Delivery:', value: sheetDate(po.target_delivery_date) },
     ],
     band: ['VENDOR', 'SHIP TO'],
     left: [
@@ -95,18 +95,18 @@ export function purchaseOrderSheetData(po, project, company) {
       total,
     },
     notes: [
-      { label: 'AGAINST', value: source },
-      { label: 'DELIVERY NOTES', value: po.notes },
+      { label: 'Against', value: source },
+      { label: 'Delivery Notes', value: po.notes },
     ],
     terms: [...PO_STANDARD_TERMS, ...termsList(po.terms_and_conditions)],
     sign: {
       left: {
-        title: 'FOR RIPPOTAI',
+        title: 'For RIPPOTAI',
         caption: 'Authorised Signatory',
         name: approved ? personName(po.approver || po.approved_by_user || po.approved_by) : '',
         date: approved && po.approved_at ? sheetDate(po.approved_at) : '',
       },
-      right: { title: 'VENDOR ACKNOWLEDGEMENT', caption: 'Signature & Stamp' },
+      right: { title: 'Vendor Acknowledgement', caption: 'Signature & Stamp' },
     },
   };
 }

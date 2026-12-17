@@ -1,4 +1,4 @@
-import React from "react";
+import { siteVisitPath } from "@/lib/site-visit-path";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { WidgetShell, RowList } from "../common/hooks";
 import { useGetSiteOpsDashboardQuery } from "@/api/procuerment/site-ops.api";
@@ -11,8 +11,9 @@ import { useGetSiteOpsDashboardQuery } from "@/api/procuerment/site-ops.api";
 
 const BASE = "/site-operations";
 // carry the dashboard's project filter into the pages the widgets open
+const dashboardProject = () => new URLSearchParams(window.location.search).get("project");
 const pq = () => {
-  const p = new URLSearchParams(window.location.search).get("project");
+  const p = dashboardProject();
   return p ? `?project=${encodeURIComponent(p)}` : "";
 };
 const POLL = { pollingInterval: 60000, refetchOnFocus: true, refetchOnMountOrArgChange: true };
@@ -85,7 +86,7 @@ export const SiteOpsHandoffBlocked = () => {
 export const SiteOpsTodayVisits = () => {
   const s = useDash()?.stats;
   return (
-    <WidgetShell title="Today's Site Visits" href={`${BASE}/visit-assignments${pq()}`}>
+    <WidgetShell title="Today's Site Visits" href={siteVisitPath(dashboardProject())}>
       <BigNumber value={s?.today_visits} caption="scheduled / logged visits" />
     </WidgetShell>
   );
@@ -121,7 +122,7 @@ export const SiteOpsPendingMockups = () => {
 export const SiteOpsTotalReports = () => {
   const s = useDash()?.stats;
   return (
-    <WidgetShell title="Site Reports (30 days)" href={`${BASE}/daily-reports${pq()}`}>
+    <WidgetShell title="Site Reports (30 Days)" href={`${BASE}/daily-reports${pq()}`}>
       <BigNumber
         value={s?.total_reports}
         caption={s ? (s.reports_with_issues ? `${s.reports_with_issues} with issues` : "no issues reported") : null}
@@ -162,7 +163,7 @@ export const SiteOpsRecentVisits = () => {
   }));
   return (
     <WidgetShell title="Site Visits">
-      <RowList rows={rows} onClick={() => nav(`${BASE}/visit-assignments${pq()}`)} empty="No site visits scheduled or logged" />
+      <RowList rows={rows} onClick={() => nav(siteVisitPath(dashboardProject()))} empty="No site visits scheduled or logged" />
     </WidgetShell>
   );
 };

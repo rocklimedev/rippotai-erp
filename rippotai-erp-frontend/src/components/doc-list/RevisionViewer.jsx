@@ -92,7 +92,7 @@ export default function RevisionViewer({
   onClose,
   onRestored,
   canRestore = true,
-  versionTerm = 'Version',
+  versionTerm = 'Revision',
 }) {
   const { data, isLoading, isError } = useGetDocRevisionQuery({ type, snapshotId: revision.id });
   const [restore, { isLoading: restoring }] = useRestoreDocRevisionMutation();
@@ -104,14 +104,14 @@ export default function RevisionViewer({
   const doRestore = async () => {
     if (
       !(await appConfirm(
-        `Restore v${revision.version} of ${name || 'this document'}? The current ${term} is kept in the history.`,
+        `Restore Rev ${revision.version} of ${name || 'this document'}? The current ${term} is kept in the history.`,
       ))
     )
       return;
     try {
       await restore({ type, id, snapshotId: revision.id }).unwrap();
       toast.success(
-        `v${revision.version} restored — it is now the current ${term} and can be edited.`,
+        `Rev ${revision.version} restored — it is now the current ${term} and can be edited.`,
       );
       onRestored?.();
     } catch (e) {
@@ -132,7 +132,7 @@ export default function RevisionViewer({
         <div className="rv-head">
           <div>
             <h2>
-              <History aria-hidden /> {name || 'Document'} · v{revision.version}
+              <History aria-hidden /> {name || 'Document'} · Rev {revision.version}
             </h2>
             <p>
               Saved {fmtDateTime(revision.created_at)}
@@ -148,7 +148,7 @@ export default function RevisionViewer({
               onClick={doRestore}
               data-testid="revision-restore"
             >
-              Restore this {term}
+              Restore This {term}
             </Button>}
             <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
               <X size={16} aria-hidden />

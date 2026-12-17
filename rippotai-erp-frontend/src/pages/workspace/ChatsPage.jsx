@@ -15,7 +15,7 @@ export default function ChatsPage() {
       <Card>
         <EmptyState
           icon={MessageSquare}
-          title={cliqConnected ? "Your chats open in the side panel" : "Connect Zoho Cliq to chat"}
+          title={cliqConnected ? "Your Chats Open in the Side Panel" : "Connect Zoho Cliq to Chat"}
           text={
             cliqConnected
               ? "Channels, direct messages and file sharing stay available on every page from the chat icon in the header."
@@ -24,7 +24,7 @@ export default function ChatsPage() {
           action={
             <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
               {cliqConnected ? (
-                <Button variant="primary" icon={MessageSquare} onClick={openChat} data-testid="open-chat">Open chat</Button>
+                <Button variant="primary" icon={MessageSquare} onClick={openChat} data-testid="open-chat">Open Chat</Button>
               ) : (
                 <Button variant="primary" icon={PlugZap} onClick={() => navigate("/settings/connectors")} data-testid="connect-cliq">Connect Zoho Cliq</Button>
               )}
@@ -32,13 +32,13 @@ export default function ChatsPage() {
           }
         />
         <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
-          <Pill tone={cliqConnected ? "ok" : "warn"}>{cliqConnected ? "Cliq connected" : "Cliq not connected"}</Pill>
+          <Pill tone={cliqConnected ? "ok" : "warn"}>{cliqConnected ? "Cliq Connected" : "Cliq Not Connected"}</Pill>
         </div>
       </Card>
       <Card title="Meanwhile" subtitle="Keep decisions where the work is.">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Button icon={StickyNote} onClick={() => navigate("/tasks/notes")}>Write a note</Button>
-          <Button icon={ListTodo} onClick={() => navigate("/tasks/new")}>Assign a task</Button>
+          <Button icon={StickyNote} onClick={() => navigate("/tasks/notes")}>Write a Note</Button>
+          <Button icon={ListTodo} onClick={() => navigate("/tasks/new")}>Assign a Task</Button>
         </div>
       </Card>
     </Page>

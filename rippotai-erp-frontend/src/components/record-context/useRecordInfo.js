@@ -1,3 +1,4 @@
+import { formatRevision } from '@/lib/format-revision';
 // Info line under a document's page title: "Aurum Offices · BOQ-2026-105"
 import { useGetRecordContextQuery } from '@/api/doc-flow/record-context.api';
 import { useGetDocReviewsQuery } from '@/api/doc-flow/doc-flow.api';
@@ -19,11 +20,9 @@ export const currentVersion = (ctx, reviews) => {
   return n || 1;
 };
 
-/** "v3", or the file's own label for uploads ("V2", "R1"). */
 export function versionLabel(ctx, reviews) {
   const file = ctx?.files?.find((f) => f.current)?.version;
-  if (file != null && file !== '') return /^\d+$/.test(String(file)) ? `v${file}` : String(file);
-  return `v${currentVersion(ctx, reviews)}`;
+  return formatRevision(file || currentVersion(ctx, reviews));
 }
 
 /** Line under a document's title: "Kapoor Farmhouse · BOQ-024" (project name and document code only). */

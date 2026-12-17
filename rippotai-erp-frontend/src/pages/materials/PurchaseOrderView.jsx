@@ -158,14 +158,14 @@ export default function PurchaseOrderView() {
 
   const crumbs = [
     { label: 'Procurement', to: '/procurement' },
-    { label: 'Purchase orders', to: '/procurement/purchase-orders' },
+    { label: 'Purchase Orders', to: '/procurement/purchase-orders' },
     { label: po?.po_number || 'Purchase order' },
   ];
 
   if (isLoading) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Purchase order" subtitle="Loading…" />
+        <PageHeader crumbs={crumbs} title="Purchase Order" subtitle="Loading…" />
       </Page>
     );
   }
@@ -173,11 +173,11 @@ export default function PurchaseOrderView() {
   if (isError || !po) {
     return (
       <Page>
-        <PageHeader crumbs={crumbs} title="Purchase order" />
+        <PageHeader crumbs={crumbs} title="Purchase Order" />
         <div className="inos-card">
           <EmptyState
             icon={FileText}
-            title="Purchase order not found"
+            title="Purchase Order Not Found"
             text="It may have been deleted or is not available."
             action={
               <Button variant="primary" onClick={() => nav('/procurement/purchase-orders')}>
@@ -213,7 +213,7 @@ export default function PurchaseOrderView() {
       <PageHeader
         info={recordInfo}
         crumbs={crumbs}
-        title={po.po_number || 'Purchase order'}
+        title={po.po_number || 'Purchase Order'}
         actions={
           <>
             {canCancel && (
@@ -298,8 +298,8 @@ export default function PurchaseOrderView() {
               autoFocus
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Reason for rejection"
-              aria-label="Reason for rejection"
+              placeholder="Reason for Rejection"
+              aria-label="Reason for Rejection"
             />
           )}
           <DialogFooter className="gap-2">

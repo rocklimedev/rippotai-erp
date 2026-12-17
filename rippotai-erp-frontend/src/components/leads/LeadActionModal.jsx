@@ -131,7 +131,7 @@ export default function LeadActionModal({ modal, onClose }) {
           {isProposed && (
             <>
               <Field
-                label="Quoted amount"
+                label="Quoted Amount"
                 required
                 htmlFor="lead-quote"
                 error={error && !amount.trim() ? error : undefined}
@@ -172,7 +172,7 @@ export default function LeadActionModal({ modal, onClose }) {
               rows={3}
               placeholder={
                 isProposed
-                  ? 'Scope covered by this quote, exclusions, validity…'
+                  ? 'Scope Covered by This Quote, Exclusions, validity…'
                   : 'e.g. Called back, client wants a site visit next week'
               }
               disabled={isSaving}

@@ -107,7 +107,7 @@ export default function VendorRateComparison() {
             </Button>
           </p>
         ) : (
-          'Loading vendor trades…'
+          'Loading Vendor trades…'
         )}
       </Page>
     );
@@ -515,10 +515,10 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
     <>
       {availableTrades.length > 0 && (
         <SelectInput
-          aria-label="Add existing trade"
+          aria-label="Add Existing Trade"
           value=""
           onChange={(e) => addTrade(e.target.value)}
-          placeholder="Add existing trade"
+          placeholder="Add Existing Trade"
           style={{ width: 220 }}
         >
           {availableTrades.map((record) => (
@@ -597,7 +597,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
     <>
       <div className="vc-quote-labels vc-quote-row has-scope" aria-hidden="true">
         <span>No.</span>
-        <span>Item details</span>
+        <span>Item Details</span>
         <span>Unit</span>
         <span>Qty</span>
         <span>Rate</span>
@@ -638,7 +638,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
               )}
               {Array.from(unitOptions, (unit) => (
                 <option key={unit} value={unit}>
-                  {unit === LUMP_SUM_UNIT ? 'Lump sum' : unit}
+                  {unit === LUMP_SUM_UNIT ? 'Lump Sum' : unit}
                 </option>
               ))}
             </SelectInput>
@@ -664,7 +664,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
           <button
             type="button"
             className="vc-remove-item"
-            aria-label={'Remove item ' + (index + 1)}
+            aria-label={'Remove Item ' + (index + 1)}
             onClick={() => removeSharedItem(item.id)}
           >
             ×
@@ -672,7 +672,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         </div>
       ))}
       <div className="vc-add-item-row">
-        <Button size="sm" variant="ghost" icon={Plus} onClick={addSharedItem}>Add item</Button>
+        <Button size="sm" variant="ghost" icon={Plus} onClick={addSharedItem}>Add Item</Button>
       </div>
     </>
   );
@@ -684,7 +684,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         titleAction={canRename && (
           <Popover open={renameOpen} onOpenChange={setRenameOpen}>
             <PopoverTrigger asChild>
-              <Button size="sm" variant="ghost" icon={Pencil} aria-label="Rename sheet" title="Rename sheet" />
+              <Button size="sm" variant="ghost" icon={Pencil} aria-label="Rename Sheet" title="Rename Sheet" />
             </PopoverTrigger>
             <PopoverContent align="start">
               <form onSubmit={(event) => {
@@ -695,10 +695,10 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                   setRenameOpen(false);
                 }
               }}>
-                <Field label="Sheet name" required htmlFor="comparison-title">
+                <Field label="Sheet Name" required htmlFor="comparison-title">
                   <TextInput id="comparison-title" name="title" defaultValue={title} required maxLength={255} />
                 </Field>
-                <Button size="sm" type="submit">Apply name</Button>
+                <Button size="sm" type="submit">Apply Name</Button>
               </form>
             </PopoverContent>
           </Popover>
@@ -720,7 +720,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                     return next;
                   }, { replace: true });
                 }}
-                placeholder="Select project"
+                placeholder="Select Project"
               >
                 {list(projects.data).map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
               </SelectInput>
@@ -730,10 +730,10 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
               </Pill>
             )}
             <Pill tone="mute" dot={false}>
-              v{revision}
+              Rev {revision}
             </Pill>
             <Pill tone={dirty ? 'warn' : initialSheet ? 'ok' : 'info'}>
-              {dirty ? 'Unsaved changes' : initialSheet ? 'Saved' : 'New comparison'}
+              {dirty ? 'Unsaved Changes' : initialSheet ? 'Saved' : 'New comparison'}
             </Pill>
           </span>
         }
@@ -758,7 +758,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
             </Button>
             {estimateVendors.length > 0 && (
               <details className="vc-menu" data-testid="vendor-estimate-menu">
-                <summary>Vendor estimate</summary>
+                <summary>Vendor Estimate</summary>
                 <div className="vc-menu-content">
                   {estimateVendors.map((vendor) => (
                     <Button
@@ -784,7 +784,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
               }
               onClick={() => save()}
             >
-              {saving ? 'Saving…' : 'Save comparison'}
+              {saving ? 'Saving…' : 'Save Comparison'}
             </Button>
             {initialSheet && (
               <DeleteRateComparison sheet={initialSheet} onDeleted={() => navigate(basePath)} />
@@ -812,19 +812,19 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         options={[
           { value: 'overview', label: 'Overview' },
           { value: 'comparison', label: 'Sheet' },
-          { value: 'history', label: 'Version History' },
+          { value: 'history', label: 'Revision History' },
         ]}
       />
       {workspaceTab === 'overview' && (
-        <Card title="Comparison summary" flush>
+        <Card title="Comparison Summary" flush>
           <div role="tabpanel" aria-label="Overview">
             <div className="inos-table-wrap">
-              <table className="inos-table vc-overview-table" aria-label="Finalised vendor summary">
+              <table className="inos-table vc-overview-table" aria-label="Finalised Vendor Summary">
                 <thead>
                   <tr>
-                    <th scope="col">S.No</th>
+                    <th scope="col">S.no</th>
                     <th scope="col">Trade</th>
-                    <th scope="col">Finalised vendor</th>
+                    <th scope="col">Finalised Vendor</th>
                     <th scope="col" className="text-right">
                       Amount
                     </th>
@@ -866,7 +866,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                 <tfoot>
                   <tr className="vc-total">
                     <th scope="row" colSpan={3}>
-                      Total finalised amount
+                      Total Finalised Amount
                     </th>
                     <td className="text-right">{money(total)}</td>
                   </tr>
@@ -877,7 +877,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
               <p className="inos-hint">
                 {pendingCount} {pendingCount === 1 ? 'trade' : 'trades'} pending selection
               </p>
-              <Field label="Comparison notes" htmlFor="vc-overview-notes">
+              <Field label="Comparison Notes" htmlFor="vc-overview-notes">
                 <TextArea
                   id="vc-overview-notes"
                   rows={3}
@@ -902,7 +902,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                 <div className="vc-menu-content">
                   {tradeActions}
                   {!availableTrades.length && !canCreateTrade && (
-                    <span>No trades available to add</span>
+                    <span>No Trades Available to Add</span>
                   )}
                 </div>
               </details>
@@ -917,13 +917,13 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
             )}
             <TextInput
               type="search"
-              aria-label="Search trades"
+              aria-label="Search Trades"
               placeholder="Search trades…"
               value={tradeSearch}
               onChange={(event) => setTradeSearch(event.target.value)}
             />
             <div className="vc-trade-controls">
-              <div className="vc-filters" aria-label="Filter trades" role="group">
+              <div className="vc-filters" aria-label="Filter Trades" role="group">
                 {[
                   ['all', `All ${trades.length}`],
                   ['pending', `Pending ${pendingCount}`],
@@ -944,7 +944,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                   <button
                     type="button"
                     className="vc-arrow"
-                    aria-label="Scroll left"
+                    aria-label="Scroll Left"
                     onClick={() => quoteBoard.current?.scrollBy({ left: -360 })}
                   >
                     <ChevronLeft size={18} aria-hidden="true" />
@@ -952,13 +952,13 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                   <button
                     type="button"
                     className="vc-arrow"
-                    aria-label="Scroll right"
+                    aria-label="Scroll Right"
                     onClick={() => quoteBoard.current?.scrollBy({ left: 360 })}
                   >
                     <ChevronRight size={18} aria-hidden="true" />
                   </button>
                   <button type="button" className="vc-add-vendor" onClick={addVendor}>
-                    <Plus size={16} aria-hidden="true" /> Add vendor
+                    <Plus size={16} aria-hidden="true" /> Add Vendor
                   </button>
                 </div>
               )}
@@ -974,7 +974,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                     aria-current={trade.id === activeId ? 'true' : undefined}
                     onClick={() => openTrade(trade.id)}
                   >
-                    {trade.name || 'Unnamed trade'}
+                    {trade.name || 'Unnamed Trade'}
                   </button>
                 ))}
               </div>
@@ -987,7 +987,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
           </Card>
           <div className="vc-main">
             {!active && (
-              <Card title="No trades in this sheet">
+              <Card title="No Trades in This Sheet">
                 <p className="inos-hint">
                   Add an existing trade or create a new trade to start comparing vendors.
                 </p>
@@ -1007,7 +1007,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                   ref={quoteBoard}
                   className="vc-quote-board"
                   role="region"
-                  aria-label="Vendor quotes"
+                  aria-label="Vendor Quotes"
                   tabIndex={0}
                   onTransitionEnd={(event) => {
                     if (
@@ -1021,7 +1021,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                   {!orderedVendors.length && (
                     <section className="vc-quote is-expanded">
                       <header className="vc-quote-header">
-                        <strong>Item scope</strong>
+                        <strong>Item Scope</strong>
                         <p>Add a vendor to enter rates for these items.</p>
                       </header>
                       <div className="vc-quote-body">{renderScope()}</div>
@@ -1090,7 +1090,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 <button
                                   type="button"
                                   className="vc-quote-edit"
-                                  aria-label={'Edit vendor ' + (position + 1)}
+                                  aria-label={'Edit Vendor ' + (position + 1)}
                                   title={'Edit ' + vendor.name}
                                 >
                                   <Pencil size={13} aria-hidden="true" />
@@ -1102,7 +1102,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 className="vc-quote-editor"
                                 aria-label={'Edit vendor ' + (position + 1) + ' details'}
                               >
-                                <Field label="Vendor name">
+                                <Field label="Vendor Name">
                                   <TextInput
                                     aria-label={'Vendor ' + (position + 1) + ' name'}
                                     value={vendor.name}
@@ -1111,11 +1111,11 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                     }
                                   />
                                 </Field>
-                                <Field label="Directory vendor">
+                                <Field label="Directory Vendor">
                                   <SelectInput
-                                    aria-label={'Select vendor ' + (position + 1)}
+                                    aria-label={'Select Vendor ' + (position + 1)}
                                     value={vendor.custom ? '' : vendor.id}
-                                    placeholder="Select directory vendor"
+                                    placeholder="Select Directory Vendor"
                                     onChange={(event) => selectVendor(vendor, event.target.value)}
                                   >
                                     {!vendor.custom &&
@@ -1136,7 +1136,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                       ))}
                                   </SelectInput>
                                 </Field>
-                                <Field label="Vendor notes">
+                                <Field label="Vendor Notes">
                                   <TextArea
                                     aria-label={'Vendor ' + (position + 1) + ' notes'}
                                     rows={2}
@@ -1155,7 +1155,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                         editTrade(active.id, { finalised_vendor_id: '' })
                                       }
                                     >
-                                      Clear finalisation
+                                      Clear Finalisation
                                     </Button>
                                   )}
                                   <Button
@@ -1163,7 +1163,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                     className="vc-danger"
                                     onClick={() => removeVendor(vendor)}
                                   >
-                                    Remove vendor
+                                    Remove Vendor
                                   </Button>
                                 </div>
                               </PopoverContent>
@@ -1175,7 +1175,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                             aria-expanded={expanded}
                             onClick={() => showVendor(expanded ? null : vendor.id)}
                           >
-                            <strong title={vendor.name}>{vendor.name || 'Unnamed vendor'}</strong>
+                            <strong title={vendor.name}>{vendor.name || 'Unnamed Vendor'}</strong>
                             <ChevronRight
                               size={18}
                               className="vc-quote-chevron"
@@ -1183,7 +1183,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                             />
                             <span className="vc-quote-summary">
                               <span className="vc-quote-total">
-                                <span className="vc-quote-kicker">Quoted total</span>
+                                <span className="vc-quote-kicker">Quoted Total</span>
                                 <strong>{hasRates ? money(total) : '—'}</strong>
                               </span>
                               <span className="vc-quote-badges">
@@ -1197,7 +1197,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 )}
                                 {hasRates && !complete && (
                                   <Pill tone="warn" dot={false}>
-                                    Incomplete quote
+                                    Incomplete Quote
                                   </Pill>
                                 )}
                                 {!picked && (!hasRates || complete) && (
@@ -1234,7 +1234,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 event.stopPropagation();
                                 showVendor(vendor.id);
                                 addSharedItem();
-                              }}>Add item</Button>
+                              }}>Add Item</Button>
                             </div>
                           )}
                         </div>
@@ -1259,7 +1259,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 onClick={() => exportEstimate(vendor)}
                                 data-testid="vendor-estimate-export"
                               >
-                                Export estimate
+                                Export Estimate
                               </Button>
                               {!picked && (
                                 <Button
@@ -1268,7 +1268,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                   disabled={saving || quotationPending || !active.items.length}
                                   onClick={() => finaliseVendor(vendor)}
                                 >
-                                  Finalise vendor
+                                  Finalise Vendor
                                 </Button>
                               )}
                             </>
@@ -1284,7 +1284,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                   .focus();
                               }}
                             >
-                              Click to open
+                              Click to Open
                             </button>
                           )}
                         </footer>
@@ -1295,7 +1295,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                     <span aria-hidden="true">
                       <Plus size={18} />
                     </span>
-                    Add vendor
+                    Add Vendor
                   </button>
                 </div>
                 <div className="vc-footer">
@@ -1306,17 +1306,17 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                       className="vc-danger"
                       onClick={() => removeTrade(active)}
                     >
-                      Remove trade
+                      Remove Trade
                     </Button>
                     <Button
                       variant="secondary"
                       disabled={!previousTrade}
                       onClick={() => openTrade(previousTrade.id)}
                     >
-                      Previous trade
+                      Previous Trade
                     </Button>
                     <Button disabled={!nextTrade} onClick={() => openTrade(nextTrade.id)}>
-                      {nextTrade ? `Next trade: ${nextTrade.name} →` : 'Next trade'}
+                      {nextTrade ? `Next trade: ${nextTrade.name} →` : 'Next Trade'}
                     </Button>
                   </div>
                 </div>
@@ -1326,17 +1326,17 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         </div>
       )}
       {workspaceTab === 'history' && (
-        <div role="tabpanel" aria-label="Version History">
+        <div role="tabpanel" aria-label="Revision History">
           {initialSheet ? (
             <VersionHistory
               type="vendor-comparison"
               id={initialSheet.id}
-              title="Version & approval history"
+              title="Revision & Approval History"
             />
           ) : (
-            <Card title="Version & approval history">
+            <Card title="Revision & Approval History">
               <p className="inos-hint">
-                Save this vendor comparison to start its version and approval history.
+                Save this vendor comparison to start its revision and approval history.
               </p>
             </Card>
           )}

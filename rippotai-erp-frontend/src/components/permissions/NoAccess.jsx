@@ -20,11 +20,11 @@ export default function NoAccess({
       <Card>
         <EmptyState
           icon={Lock}
-          title="You don't have access to this"
+          title="You don't Have Access to This"
           text={`Your role doesn't allow you to ${verb} ${what}${need ? ` (needs “${LEVEL_LABEL[need] || need}”)` : ''}. ${help}`}
           action={
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-              <Button onClick={() => navigate(-1)}>Go back</Button>
+              <Button onClick={() => navigate(-1)}>Go Back</Button>
               <Button variant="primary" onClick={() => navigate('/dashboard')}>
                 Home
               </Button>

@@ -51,7 +51,7 @@ export function TermsPreview({ htmlContent, maxPreview = 3 }) {
         >
           {expanded ? (
             <>
-              <ChevronUp aria-hidden /> Show less
+              <ChevronUp aria-hidden /> Show Less
             </>
           ) : (
             <>

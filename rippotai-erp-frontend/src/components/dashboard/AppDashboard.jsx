@@ -246,7 +246,7 @@ function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
         <div className="dash-item__chrome">
           <div
             className="dash-item__bar dash-drag-handle"
-            title="Drag to move"
+            title="Drag to Move"
             data-testid={`widget-handle-${item.key}`}
           >
             <GripVertical aria-hidden />
@@ -258,7 +258,7 @@ function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
               className="dash-item__remove"
               onClick={() => onRemove(item.key)}
               data-testid={`widget-remove-${item.key}`}
-              title="Remove widget"
+              title="Remove Widget"
               aria-label={`Remove ${name}`}
             >
               <X aria-hidden />
@@ -266,7 +266,7 @@ function WidgetFrame({ item, meta, editing, canRemove, onRemove, isNew }) {
           ) : (
             <span
               className="dash-item__lock"
-              title="Required widget — can't be removed"
+              title="Required Widget — can't be Removed"
               data-testid={`widget-locked-${item.key}`}
             >
               <Lock aria-hidden />
@@ -386,7 +386,7 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
       >
         <SheetHeader className="px-5 pt-5 pb-4 text-left space-y-1">
           <SheetTitle className="text-[16px] font-bold" style={{ color: 'var(--text)' }}>
-            Widget library
+            Widget Library
           </SheetTitle>
           <SheetDescription className="text-[12.5px]" style={{ color: 'var(--text-3)' }}>
             {available} of {library.length} {appName} widgets available to add
@@ -470,7 +470,7 @@ function WidgetLibrary({ open, onClose, appName, library, activeKeys, onAdd }) {
           {groups.length === 0 && (
             <EmptyState
               icon={LayoutGrid}
-              title="No widgets match"
+              title="No Widgets Match"
               text="Try a different search or category."
             />
           )}
@@ -835,7 +835,7 @@ export default function AppDashboard({ appKey }) {
                 variant="secondary"
                 icon={RefreshCw}
                 onClick={handleManualRefresh}
-                title="Refresh dashboard data"
+                title="Refresh Dashboard Data"
                 aria-label="Refresh"
                 data-testid={`dashboard-refresh-${appKey}`}
               />
@@ -872,17 +872,17 @@ export default function AppDashboard({ appKey }) {
               <LayoutGrid size={16} />
             </span>
             <div className="min-w-0 flex flex-col">
-              <span className="dash-editbar__title">Customising dashboard</span>
+              <span className="dash-editbar__title">Customising Dashboard</span>
               <span className="dash-editbar__hint">
                 {canArrange
                   ? 'Drag a widget by its handle · resize from the bottom-right corner'
-                  : 'Widen the window to move or resize widgets'}
+                  : 'Widen the Window to Move or Resize Widgets'}
               </span>
             </div>
             {dirty && (
               <span data-testid="dashboard-dirty">
                 <Pill tone="warn" size="sm">
-                  Unsaved changes
+                  Unsaved Changes
                 </Pill>
               </span>
             )}
@@ -895,7 +895,7 @@ export default function AppDashboard({ appKey }) {
               onClick={() => setDrawer(true)}
               data-testid="dashboard-add-widget"
             >
-              Add widget
+              Add Widget
             </Button>
             <Button
               variant="ghost"
@@ -903,7 +903,7 @@ export default function AppDashboard({ appKey }) {
               icon={RotateCcw}
               onClick={restoreDefaultDraft}
               data-testid="dashboard-reset-btn"
-              title="Restore the default layout for this app"
+              title="Restore the Default Layout for This App"
             >
               Reset
             </Button>
@@ -935,7 +935,7 @@ export default function AppDashboard({ appKey }) {
         <div className="inos-card" data-testid="dashboard-error">
           <EmptyState
             icon={AlertTriangle}
-            title="Couldn't load this dashboard"
+            title="Couldn't Load This Dashboard"
             text="Check your connection and try again."
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={refetchDashboard}>
@@ -950,7 +950,7 @@ export default function AppDashboard({ appKey }) {
         <div className="inos-card" data-testid="dashboard-empty">
           <EmptyState
             icon={LayoutGrid}
-            title={editing ? 'No widgets yet' : 'Your dashboard is empty'}
+            title={editing ? 'No Widgets Yet' : 'Your Dashboard is Empty'}
             text={`Add widgets to see your ${appName} data at a glance.`}
             action={
               <div className="flex items-center justify-center gap-2 mt-2">
@@ -962,7 +962,7 @@ export default function AppDashboard({ appKey }) {
                     setDrawer(true);
                   }}
                 >
-                  Add widget
+                  Add Widget
                 </Button>
                 <Button
                   variant="secondary"
@@ -970,7 +970,7 @@ export default function AppDashboard({ appKey }) {
                   onClick={editing ? restoreDefaultDraft : restoreDefaultNow}
                   disabled={resetting}
                 >
-                  {resetting ? 'Restoring…' : 'Restore default layout'}
+                  {resetting ? 'Restoring…' : 'Restore Default Layout'}
                 </Button>
               </div>
             }

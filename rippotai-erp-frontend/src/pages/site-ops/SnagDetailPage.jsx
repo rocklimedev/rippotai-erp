@@ -92,7 +92,7 @@ export default function SnagDetailPage() {
   if (error || !snag) {
     return (
       <div className="bg-page min-h-full p-6">
-        <PageHeader title="Snag not found" backTo="/site-ops/snags" />
+        <PageHeader title="Snag Not Found" backTo="/site-ops/snags" />
       </div>
     );
   }
@@ -100,7 +100,7 @@ export default function SnagDetailPage() {
   return (
     <div className="bg-page min-h-full p-6">
       <PageHeader
-        title="Snag detail"
+        title="Snag Detail"
         description={`Project: ${snag.project?.name || snag.project_id}`}
         backTo="/site-ops/snags"
         actions={
@@ -111,7 +111,7 @@ export default function SnagDetailPage() {
                 Edit
               </Button>
             )}
-            <DestructiveActionMenu label="Delete snag" onSelect={handleDelete} disabled={deleting} />
+            <DestructiveActionMenu label="Delete Snag" onSelect={handleDelete} disabled={deleting} />
           </>
         }
       />

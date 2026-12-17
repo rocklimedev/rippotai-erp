@@ -133,7 +133,7 @@ export default function UploadDocListPage({ docKey, actions }) {
           <>
             {cfg.hasTemplates && (
               <Button variant="secondary" icon={Download} onClick={() => setTemplates(true)}>
-                Download template
+                Download Template
               </Button>
             )}
             {isDrawing && cfg.phaseCode && (

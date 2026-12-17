@@ -181,7 +181,7 @@ const phaseTitle = (name) => {
     .replace(/^\d+\s+/, '')
     .trim();
   if (!raw || raw !== raw.toUpperCase()) return raw || String(name ?? '');
-  return raw.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
+  return raw.toLowerCase().replace(/^\w/, (m) => m.toUpperCase());
 };
 const gateTitle = (code) => sentence(code);
 
@@ -212,7 +212,7 @@ function ErrorRow({ error, onRetry }) {
   return (
     <EmptyState
       icon={CloudOff}
-      title="Couldn't load this data"
+      title="Couldn't Load This Data"
       text={`The server didn't respond as expected${error?.status ? ` (HTTP ${error.status})` : ''}. Try again in a moment.`}
       action={
         onRetry && (
@@ -275,7 +275,7 @@ function Figures({ items }) {
 
 function PhaseStepper({ phases, activeSeq }) {
   return (
-    <div className="cc-stepper" aria-label="Project phase status">
+    <div className="cc-stepper" aria-label="Project Phase Status">
       {phases.map((phase, index) => (
         <span key={phase.id} className="cc-step">
           <span
@@ -299,8 +299,8 @@ function PhaseStepper({ phases, activeSeq }) {
 
 function PhaseLegend() {
   return (
-    <div className="cc-legend" aria-label="Phase status legend">
-      <span className="cc-legend__label">Phase status</span>
+    <div className="cc-legend" aria-label="Phase Status Legend">
+      <span className="cc-legend__label">Phase Status</span>
       {LEGEND.map(([state, label]) => (
         <Pill key={state} tone={STATE_TONE[state]} size="sm">
           {label}
@@ -408,7 +408,7 @@ export function PhaseDetailCard({
                       >
                         {d.evidence.status?.toLowerCase() === 'approved'
                           ? 'View'
-                          : 'View & approve'}
+                          : 'View & Approve'}
                       </Button>
                     )}
                     {d.evidence?.source === 'UPLOAD' && d.evidence.recordId && (
@@ -437,7 +437,7 @@ export function PhaseDetailCard({
                           }}
                           disabled={!d.evidence.actionUrl}
                         >
-                          {d.evidence.recordId ? 'Open record' : 'Create document'}
+                          {d.evidence.recordId ? 'Open Record' : 'Create Document'}
                         </Button>
                       </span>
                     ) : d.status === 'MISSING' ? (
@@ -447,7 +447,7 @@ export function PhaseDetailCard({
                         icon={UploadCloud}
                         title={
                           d.targetType === 'DRAWING'
-                            ? 'Upload drawings for this checklist item'
+                            ? 'Upload Drawings for This Checklist Item'
                             : undefined
                         }
                         onClick={() =>
@@ -465,7 +465,7 @@ export function PhaseDetailCard({
                         }
                       >
                         {d.targetType === 'DRAWING'
-                          ? 'Upload drawing'
+                          ? 'Upload Drawing'
                           : d.evidence?.recordId
                             ? 'Replace upload'
                             : 'Upload'}
@@ -515,12 +515,12 @@ function ProjectExecutionBoard({
     return (
       <EmptyState
         icon={FolderSearch}
-        title="No projects match this view"
+        title="No Projects Match This View"
         text="Try another health filter or clear the search to see the whole portfolio."
         action={
           onClearFilters && (
             <Button size="sm" onClick={onClearFilters}>
-              Clear filters
+              Clear Filters
             </Button>
           )
         }
@@ -552,7 +552,7 @@ function ProjectExecutionBoard({
                   <span style={{ minWidth: 0 }}>
                     <span className="cc-project__name">{row.name}</span>
                     <span className="cc-project__meta">
-                      {row.location || 'Location not set'}
+                      {row.location || 'Location Not Set'}
                       {row.lastActivity ? ` · ${timeAgo(row.lastActivity)}` : ''}
                       {row.daysIdle > 0 ? ` · ${row.daysIdle}d idle` : ''}
                     </span>
@@ -563,7 +563,7 @@ function ProjectExecutionBoard({
                   <span className="cc-project__phase-label">
                     {activePhase
                       ? `Phase ${activePhase.phaseNumber} of ${row.phases.length} · ${row.executionWork?.label || phaseTitle(activePhase.name)}`
-                      : 'Not started'}
+                      : 'Not Started'}
                   </span>
                 </span>
                 <span className="cc-project__pct">
@@ -632,7 +632,7 @@ function ProjectExecutionBoard({
                           }))
                         }
                       >
-                        {selected === phase.id ? 'Hide details' : 'View details'}
+                        {selected === phase.id ? 'Hide Details' : 'View Details'}
                       </Button>
                     </div>
                     {selected === phase.id && (
@@ -674,7 +674,7 @@ function ActionRequired({ onOpen }) {
   return (
     <Card
       flush
-      title="Action required"
+      title="Action Required"
       subtitle="Open mandatory items that are blocking a gate"
       actions={
         !isLoading &&
@@ -702,7 +702,7 @@ function ActionRequired({ onOpen }) {
       {!isLoading && !isError && actions.length === 0 && (
         <EmptyState
           icon={CircleCheck}
-          title="No blockers right now"
+          title="No Blockers Right Now"
           text="Every mandatory item on the open gates is in place."
         />
       )}
@@ -724,7 +724,7 @@ function CommercialPanel({ onOpen, canViewFinancialValues }) {
     <Card
       flush
       title="Commercial"
-      subtitle="BOQ and costing — Phase 5, gate G5"
+      subtitle="BOQ and costing — phase 5, gate G5"
       actions={
         <Button variant="ghost" size="sm" iconRight={ArrowRight} onClick={() => onOpen(ROUTES.boq)}>
           Open BOQ
@@ -739,11 +739,11 @@ function CommercialPanel({ onOpen, canViewFinancialValues }) {
           {canViewFinancialValues && <Figures
             items={[
               {
-                label: 'Total portfolio value',
+                label: 'Total Portfolio Value',
                 value: data.totalValue ? formatINR(data.totalValue) : '—',
               },
               {
-                label: 'Commercially approved (G5)',
+                label: 'Commercially Approved (G5)',
                 value: formatINR(data.approvedValue),
                 tone: 'ok',
               },
@@ -789,7 +789,7 @@ export function UploadDocumentModal({ target, onClose, onUploaded }) {
       >
         <DialogHeader className="cc-upload-modal__head">
           <DialogTitle className="inos-section-title">
-            {isDrawing ? 'Upload drawings' : 'Upload document'}
+            {isDrawing ? 'Upload Drawings' : 'Upload Document'}
           </DialogTitle>
         </DialogHeader>
         <div className="cc-upload-modal__body inos-modal-body">
@@ -815,7 +815,7 @@ export function UploadDocumentModal({ target, onClose, onUploaded }) {
 
 const TABS = [
   { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness },
-  { id: 'actions', label: 'Action required', icon: AlertCircle },
+  { id: 'actions', label: 'Action Required', icon: AlertCircle },
   { id: 'procurement', label: 'Procurement', icon: Package },
   { id: 'commercial', label: 'Commercial', icon: IndianRupee },
 ];
@@ -846,8 +846,8 @@ function TabNav({ active, onChange, counts, showAuthority }) {
 
 const HEALTH_FILTERS = [
   { value: 'all', label: 'All' },
-  { value: 'progress', label: 'On track' },
-  { value: 'gate', label: 'Gate pending' },
+  { value: 'progress', label: 'On Track' },
+  { value: 'gate', label: 'Gate Pending' },
   { value: 'danger', label: 'Attention' },
 ];
 
@@ -1002,11 +1002,11 @@ export default function CommandCenter() {
               {kpiLoading ? 'Refreshing' : 'Rescan'}
             </Button>
             <Button icon={FileText} onClick={() => setEvidenceTarget({})}>
-              Documents & drawings
+              Documents & Drawings
             </Button>
             {user?.permissions?.includes('projects:create') && (
               <Button variant="primary" icon={Plus} onClick={() => navigate('/projects/new')}>
-                New project
+                New Project
               </Button>
             )}
           </>
@@ -1016,7 +1016,7 @@ export default function CommandCenter() {
       {/* KPI STRIP */}
       <Stats>
         <StatTile
-          label="Live projects"
+          label="Live Projects"
           value={kpiValue(kpi.live)}
           meta="Active projects"
           icon={<BriefcaseBusiness />}
@@ -1027,7 +1027,7 @@ export default function CommandCenter() {
           }}
         />
         <StatTile
-          label="Awaiting sign-off"
+          label="Awaiting Sign-Off"
           value={kpiValue(kpi.awaiting)}
           meta="Complete, not yet signed"
           icon={<ShieldCheck />}
@@ -1039,7 +1039,7 @@ export default function CommandCenter() {
           }}
         />
         {canViewFinancialValues && <StatTile
-          label="Portfolio value"
+          label="Portfolio Value"
           value={kpiLoading && kpi.value == null ? '—' : formatINR(kpi.value)}
           meta="Across active projects"
           icon={<IndianRupee />}
@@ -1064,7 +1064,7 @@ export default function CommandCenter() {
         {activeTab === 'portfolio' && (
           <Card
             flush
-            title="Project execution"
+            title="Project Execution"
             subtitle="Open a project to see its phases, evidence and gate sign-offs."
             actions={
               <Button
@@ -1079,7 +1079,7 @@ export default function CommandCenter() {
             footer={<PhaseLegend />}
           >
             <div className="cc-board-toolbar">
-              <SearchInput value={search} onChange={setSearch} placeholder="Search projects" />
+              <SearchInput value={search} onChange={setSearch} placeholder="Search Projects" />
               <Segmented value={healthFilter} onChange={setHealthFilter} options={HEALTH_FILTERS} />
             </div>
 

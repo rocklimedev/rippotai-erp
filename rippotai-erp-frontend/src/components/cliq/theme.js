@@ -20,7 +20,7 @@ export const T = {
 export const AVATAR_PALETTE = ['#1f453b', '#2d5a4a', '#3d6b5c', '#4a7c6b', '#5a8d7c', '#163229'];
 
 export const TAB_LABELS = {
-  pins: 'My Pins',
+  pins: 'My pins',
   chats: 'Chats',
   channels: 'Channels',
   threads: 'Threads',

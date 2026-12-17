@@ -69,7 +69,7 @@
 
 .wo-company .wo-tagline {
   color: var(--wo-green);
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 12px;
   line-height: 14px;
 }
@@ -78,7 +78,7 @@
   font-size: 27px;
   line-height: 29px;
   text-align: right;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wo-green);
   padding-top: 8px;
   font-weight: 700;
@@ -86,7 +86,7 @@
 
 .wo-service {
   text-align: right;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wo-green);
   font-size: 18px;
 }
@@ -118,7 +118,7 @@
 
 .wo-party-titles h2 {
   text-align: center;
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 12px;
   font-weight: 400;
   padding: 4px;
@@ -152,7 +152,7 @@
 }
 
 .wo-field-label {
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .wo-party-row > .wo-empty-field {
@@ -187,7 +187,7 @@
 }
 
 .wo-items-heading > span:nth-child(2) {
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .wo-items-heading > span:nth-child(2),
@@ -231,7 +231,7 @@
 }
 
 .wo-totals span:first-child {
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .wo-totals .wo-grand-total {
@@ -249,7 +249,7 @@
   font-size: 17px;
   line-height: 20px;
   text-align: center;
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 700;
 }
 
@@ -277,7 +277,7 @@
 }
 
 .wo-payment-columns span:not(:last-child) {
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .wo-payment-row > span:nth-child(3) {
@@ -298,7 +298,7 @@
 .wo-terms-heading {
   color: var(--wo-green);
   font-size: 14px;
-  text-transform: uppercase;
+  text-transform: none;
   padding: 4px 2px;
   font-weight: 600;
 }
@@ -370,7 +370,7 @@
 }
 
 .wo-notes h2 {
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 12px;
   color: var(--wo-green);
 }
@@ -382,7 +382,7 @@
 }
 
 .wo-signatures h2 {
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--wo-green);
   font-size: 12px;
   font-weight: 600;

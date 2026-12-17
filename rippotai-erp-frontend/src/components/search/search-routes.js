@@ -8,7 +8,7 @@ export function pathForEntity(hit) {
     project: `/projects/${id}`,
     client: `/clients/${id}`,
     user: `/console/users?userId=${id}`,
-    lead: `/crm/pipeline?deal=${id}`,
+    lead: `/projects/pipeline?deal=${id}`,
     vendor: `/procurement/vendors/${id}`,
     boq: `/ledger/boq/${id}`,
     project_brief: `/crm/brief/${id}`,

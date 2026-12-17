@@ -14,6 +14,7 @@ export const FILE_SCOPES = {
   briefs: 'project-briefs:read',
   reports: 'site-ops-daily-reports:read',
   snags: 'site-ops-snag-lists:read',
+  procurement: 'material-procurement:read',
 } as const;
 export type FileScope = keyof typeof FILE_SCOPES;
 export const FILE_LINK_TTL_SECONDS = 300;

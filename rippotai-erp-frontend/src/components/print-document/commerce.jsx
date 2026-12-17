@@ -289,7 +289,7 @@ export function BankDetails({ company }) {
     <KV
       cols={3}
       items={[
-        { label: 'Account name', value: company.bankAccountName || company.name },
+        { label: 'Account Name', value: company.bankAccountName || company.name },
         { label: 'Bank', value: company.bankName, sub: company.bankBranch },
         { label: 'Account no.', value: company.bankAccountNumber },
         { label: 'IFSC', value: company.bankIfsc },

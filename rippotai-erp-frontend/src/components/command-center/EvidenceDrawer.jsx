@@ -143,7 +143,7 @@ export default function EvidenceDrawer({ target, onClose }) {
           ? approveDrawing(selected.record.id)
           : approveDocument(selected.record.id)
       ).unwrap();
-      toast.success('Approved. Command Center checks are refreshing.');
+      toast.success('Approved. Command center checks are refreshing.');
     } catch (error) {
       toast.error(error?.data?.message || 'Approval failed');
     }
@@ -156,7 +156,7 @@ export default function EvidenceDrawer({ target, onClose }) {
         className="w-full sm:max-w-4xl overflow-y-auto flex flex-col gap-5"
       >
         <SheetHeader className="pr-7">
-          <SheetTitle>{target.name || 'Documents & drawings'}</SheetTitle>
+          <SheetTitle>{target.name || 'Documents & Drawings'}</SheetTitle>
           <SheetDescription>
             {target.projectName ||
               'Browse project uploads, inspect files and approve current evidence.'}
@@ -198,23 +198,23 @@ export default function EvidenceDrawer({ target, onClose }) {
           />
         )}
         {!projectId ? (
-          <EmptyState title="Choose a project" text="Files load only for the selected project." />
+          <EmptyState title="Choose a Project" text="Files load only for the selected project." />
         ) : query.isFetching && !query.currentData ? (
           <p>Loading uploads…</p>
         ) : query.isError ? (
           <EmptyState
-            title="Could not load uploads"
+            title="Could Not Load Uploads"
             text={query.error?.data?.message || 'Check your access or try again.'}
             action={<Button onClick={query.refetch}>Retry</Button>}
           />
         ) : !entries.length ? (
           <EmptyState
-            title="No uploads yet"
+            title="No Uploads Yet"
             text="Upload a file for this project or checklist item to inspect it here."
           />
         ) : (
           <>
-            <Field label={kind === 'DRAWING' ? 'Drawing sheet / revision' : 'Uploaded document'}>
+            <Field label={kind === 'DRAWING' ? 'Drawing Sheet / Revision' : 'Uploaded Document'}>
               <SelectInput
                 value={selected?.key || ''}
                 disabled={approving}

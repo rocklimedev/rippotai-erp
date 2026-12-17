@@ -214,14 +214,14 @@ export default function SiteInventoryTransactionView() {
 
             <Detail label="Trade" value={transaction.trade || "—"} />
 
-            <Detail label="Issued To" value={transaction.issued_to || "—"} />
+            <Detail label="Issued to" value={transaction.issued_to || "—"} />
 
             <Detail
               label="Work Reference"
               value={transaction.work_reference || "—"}
             />
 
-            <Detail label="Created By" value={transaction.created_by || "—"} />
+            <Detail label="Created by" value={transaction.created_by || "—"} />
           </div>
         </div>
       </Card>
@@ -233,7 +233,7 @@ export default function SiteInventoryTransactionView() {
           <div className="p-5 space-y-4">
             {transaction.remarks && (
               <div>
-                <div className="text-[11px] uppercase tracking-wide text-[#7B898A]">
+                <div className="text-[11px] normal-case tracking-wide text-[#7B898A]">
                   Remarks
                 </div>
 
@@ -245,7 +245,7 @@ export default function SiteInventoryTransactionView() {
 
             {transaction.condition_notes && (
               <div>
-                <div className="text-[11px] uppercase tracking-wide text-[#7B898A]">
+                <div className="text-[11px] normal-case tracking-wide text-[#7B898A]">
                   Condition Notes
                 </div>
 
@@ -267,7 +267,7 @@ export default function SiteInventoryTransactionView() {
               Correction Transaction
             </div>
 
-            <div className="text-[13px] mt-1">This transaction reverses:</div>
+            <div className="text-[13px] mt-1">This Transaction Reverses:</div>
 
             <div className="font-mono text-[12px] mt-1">
               {transaction.reversal_of_id}
@@ -275,7 +275,7 @@ export default function SiteInventoryTransactionView() {
 
             {transaction.reversal_reason && (
               <div className="mt-3">
-                <div className="text-[11px] uppercase text-[#8A681D]">
+                <div className="text-[11px] normal-case text-[#8A681D]">
                   Reason
                 </div>
 
@@ -310,7 +310,7 @@ function InfoCard({ label, value }) {
   return (
     <Card>
       <div className="p-5">
-        <div className="text-[11px] uppercase tracking-wide text-[#7B898A]">
+        <div className="text-[11px] normal-case tracking-wide text-[#7B898A]">
           {label}
         </div>
 
@@ -325,7 +325,7 @@ function InfoCard({ label, value }) {
 function Detail({ label, value }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wide text-[#8A9899]">
+      <div className="text-[11px] normal-case tracking-wide text-[#8A9899]">
         {label}
       </div>
 

@@ -20,7 +20,7 @@ const PageShell = ({ title, subtitle, action, children }) => (
   >
     <div className="flex items-start justify-between gap-4 flex-wrap">
       <div>
-        <div className="text-[11px] uppercase tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
+        <div className="text-[11px] normal-case tracking-widest text-[#B5C4B6] mb-1.5 font-semibold">
           Section
         </div>
         <h1
@@ -205,14 +205,14 @@ const RolesPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-[#F4F6F7] sticky top-0">
               <tr>
-                <th className="text-left px-4 py-3 font-semibold uppercase tracking-wider text-[#6B7B7C]">
+                <th className="text-left px-4 py-3 font-semibold normal-case tracking-wider text-[#6B7B7C]">
                   Permission
                 </th>
 
                 {roles.map((role) => (
                   <th
                     key={role.id}
-                    className="px-4 py-3 text-center font-semibold uppercase tracking-wider text-[#6B7B7C]"
+                    className="px-4 py-3 text-center font-semibold normal-case tracking-wider text-[#6B7B7C]"
                   >
                     {role.name.replace(/_/g, " ")}
                   </th>
@@ -383,7 +383,7 @@ const SettingsPage = ({ app }) => {
             className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start py-3 border-b border-[rgba(31,69,59,0.08)] last:border-0"
           >
             <label className="text-[14px] font-semibold text-[#333333]">
-              {k.replace(/_/g, " ").replace(/\b\w/g, (s) => s.toUpperCase())}
+              {k.replace(/_/g, " ").replace(/^\w/, (s) => s.toUpperCase())}
             </label>
             <div className="md:col-span-2">{renderField(k, v)}</div>
           </div>
@@ -414,7 +414,7 @@ const SimpleTable = ({ columns, rows, empty = "No records" }) => {
               {columns.map((c) => (
                 <th
                   key={c.key}
-                  className="text-left px-3 py-3 font-semibold text-[13px] uppercase tracking-[0.14em] text-[#6B7B7C]"
+                  className="text-left px-3 py-3 font-semibold text-[13px] normal-case tracking-[0.14em] text-[#6B7B7C]"
                 >
                   {c.label}
                 </th>
@@ -516,7 +516,7 @@ const ProjectTimelinePage = () => {
               </span>
             ))}
             {!p.milestones?.length && (
-              <span className="text-[12px] text-[#B5C4B6]">No milestones</span>
+              <span className="text-[12px] text-[#B5C4B6]">No Milestones</span>
             )}
           </div>
         </Card>
@@ -600,7 +600,7 @@ const BoqCostPage = () => {
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
-          <div className="text-[12px] uppercase tracking-widest text-[#6B7B7C]">
+          <div className="text-[12px] normal-case tracking-widest text-[#6B7B7C]">
             Total BOQs
           </div>
           <div
@@ -611,7 +611,7 @@ const BoqCostPage = () => {
           </div>
         </Card>
         <Card>
-          <div className="text-[12px] uppercase tracking-widest text-[#6B7B7C]">
+          <div className="text-[12px] normal-case tracking-widest text-[#6B7B7C]">
             Portfolio Value
           </div>
           <div
@@ -622,7 +622,7 @@ const BoqCostPage = () => {
           </div>
         </Card>
         <Card>
-          <div className="text-[12px] uppercase tracking-widest text-[#6B7B7C]">
+          <div className="text-[12px] normal-case tracking-widest text-[#6B7B7C]">
             Approved
           </div>
           <div
@@ -633,7 +633,7 @@ const BoqCostPage = () => {
           </div>
         </Card>
         <Card>
-          <div className="text-[12px] uppercase tracking-widest text-[#6B7B7C]">
+          <div className="text-[12px] normal-case tracking-widest text-[#6B7B7C]">
             Draft
           </div>
           <div
@@ -674,7 +674,7 @@ const BoqVersionsPage = () => {
               to={`/boq/${r.id}`}
               className="text-[#333333] font-mono font-semibold"
             >
-              {r.boq_number || `V${r.version}`}
+              {r.boq_number || `Rev ${r.version}`}
             </Link>
           ),
         },
@@ -755,7 +755,7 @@ const BoqCategoriesPage = () => {
         { key: "code", label: "Code" },
         { key: "name", label: "Category" },
         { key: "usage_count", label: "Used in BOQs" },
-        { key: "item_count", label: "Line items" },
+        { key: "item_count", label: "Line Items" },
         {
           key: "avg_subtotal",
           label: "Avg Subtotal",
@@ -820,8 +820,8 @@ const SLUG_MAP = {
     el: <BoqCostPage />,
   },
   "boq/versions": {
-    title: "Versions",
-    subtitle: "All BOQ versions, latest first",
+    title: "Revisions",
+    subtitle: "All BOQ revisions, latest first",
     el: <BoqVersionsPage />,
   },
   "boq/exports": {

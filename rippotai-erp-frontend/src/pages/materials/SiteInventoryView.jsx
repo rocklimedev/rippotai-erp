@@ -126,7 +126,7 @@ export default function SiteInventoryView() {
   return (
     <Shell
       title={materialName}
-      subtitle={`Material Code: ${materialCode}`}
+      subtitle={`Material code: ${materialCode}`}
       action={
         <button
           onClick={() => nav(-1)}
@@ -144,7 +144,7 @@ export default function SiteInventoryView() {
       <Card>
         <div className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div className="text-[12px] uppercase tracking-wide text-[#8A9899]">
+            <div className="text-[12px] normal-case tracking-wide text-[#8A9899]">
               Material
             </div>
 
@@ -307,7 +307,7 @@ export default function SiteInventoryView() {
               className="text-[12px] font-semibold text-[#1F453B] inline-flex items-center gap-1"
             >
               <History size={14} />
-              View all
+              View All
             </button>
           </div>
 
@@ -316,7 +316,7 @@ export default function SiteInventoryView() {
               onClick={() => setShowHistory(true)}
               className="text-[13px] font-semibold text-[#1F453B]"
             >
-              Load transaction history →
+              Load Transaction History →
             </button>
           ) : (
             <TransactionTable rows={history.slice(0, 10)} />
@@ -331,7 +331,7 @@ function StockCard({ label, value, unit, loading, status }) {
   return (
     <Card>
       <div className="p-5">
-        <div className="text-[12px] uppercase tracking-wide text-[#7B898A]">
+        <div className="text-[12px] normal-case tracking-wide text-[#7B898A]">
           {label}
         </div>
 

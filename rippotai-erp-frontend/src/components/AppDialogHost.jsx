@@ -67,7 +67,7 @@ function AppDialog({ request }) {
           {isPrompt && (
             <Input
               ref={inputRef}
-              aria-label="Your response"
+              aria-label="Your Response"
               aria-describedby={`app-dialog-message-${request.id}`}
               value={value}
               onChange={(event) => setValue(event.target.value)}

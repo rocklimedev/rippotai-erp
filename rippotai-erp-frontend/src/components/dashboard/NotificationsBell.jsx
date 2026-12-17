@@ -86,7 +86,7 @@ export default function NotificationsBell({ side = 'bottom', align = 'end' } = {
     const n = inbox.length;
     const confirmed = await appConfirm(
       `This permanently removes every notification in your inbox, including notifications hidden by your preferences. Your inbox currently contains ${n}.`,
-      { title: 'Clear all notifications?', confirmLabel: 'Clear all', tone: 'danger' },
+      { title: 'Clear all notifications?', confirmLabel: 'Clear All', tone: 'danger' },
     );
     if (!confirmed) return;
 
@@ -173,7 +173,7 @@ export default function NotificationsBell({ side = 'bottom', align = 'end' } = {
                   }
                 }}
               >
-                Mark all read
+                Mark All Read
               </button>
             )}
           </div>
@@ -200,7 +200,7 @@ export default function NotificationsBell({ side = 'bottom', align = 'end' } = {
                 color: '#6B7B7C',
               }}
             >
-              No notifications
+              No Notifications
             </div>
           )}
 
@@ -264,7 +264,7 @@ export default function NotificationsBell({ side = 'bottom', align = 'end' } = {
             <DropdownMenuSeparator />
             <div className="flex items-center justify-between px-3 py-2">
               <span className="text-[12px]" style={{ color: '#6B7B7C' }}>
-                Clearing removes every notification
+                Clearing Removes Every Notification
               </span>
               <DropdownMenuItem
                 data-testid="notifications-clear-all"

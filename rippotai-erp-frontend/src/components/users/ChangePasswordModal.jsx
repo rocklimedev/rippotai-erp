@@ -82,7 +82,7 @@ export default function ChangePasswordModal({ open, onOpenChange }) {
       onClose={handleClose}
       busy={isLoading}
       icon={Lock}
-      title="Change password"
+      title="Change Password"
       subtitle={
         <>
           Keep your account secure.{' '}
@@ -97,13 +97,13 @@ export default function ChangePasswordModal({ open, onOpenChange }) {
           onCancel={handleClose}
           submitting={isLoading}
           submittingLabel="Updating…"
-          submitLabel="Update password"
+          submitLabel="Update Password"
           icon={KeyRound}
         />
       }
     >
       <Field
-        label="Current password"
+        label="Current Password"
         required
         htmlFor="currentPassword"
         error={fieldErrors.currentPassword}
@@ -121,7 +121,7 @@ export default function ChangePasswordModal({ open, onOpenChange }) {
       </Field>
 
       <Field
-        label="New password"
+        label="New Password"
         required
         htmlFor="newPassword"
         error={fieldErrors.newPassword}
@@ -139,7 +139,7 @@ export default function ChangePasswordModal({ open, onOpenChange }) {
       </Field>
 
       <Field
-        label="Confirm new password"
+        label="Confirm New Password"
         required
         htmlFor="confirmPassword"
         error={fieldErrors.confirmPassword}
@@ -168,7 +168,7 @@ export default function ChangePasswordModal({ open, onOpenChange }) {
           icon={showPasswords ? EyeOff : Eye}
           onClick={() => setShowPasswords((prev) => !prev)}
         >
-          {showPasswords ? 'Hide passwords' : 'Show passwords'}
+          {showPasswords ? 'Hide Passwords' : 'Show Passwords'}
         </Button>
       </div>
     </AdminModal>

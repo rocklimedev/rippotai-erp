@@ -78,7 +78,7 @@ export default function RfiCreatePage() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Route to team ID *</Label>
+            <Label>Route to Team ID *</Label>
             <Input
               type="number"
               className="bc-input"
@@ -88,7 +88,7 @@ export default function RfiCreatePage() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Step ID (optional)</Label>
+            <Label>Step ID (Optional)</Label>
             <Input
               type="number"
               className="bc-input"

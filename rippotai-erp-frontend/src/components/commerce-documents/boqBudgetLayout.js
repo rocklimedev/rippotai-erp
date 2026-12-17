@@ -221,10 +221,10 @@ export const BUDGET_CSS = `
 .bb-meta{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
 .bb-project{font-size:14px;line-height:20px;color:#333;}
 .bb-est{width:217px;border-left:1px solid #c8cdcf;padding-left:16px;}
-.bb-est-label{font-size:12px;line-height:16px;color:#8a9194;text-transform:uppercase;}
+.bb-est-label{font-size:12px;line-height:16px;color:#8a9194;text-transform:none;}
 .bb-est-value{font-size:19px;line-height:24px;font-weight:700;color:#333;}
 .bb-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-.bb-table th{height:28px;background:#e5e9ea;color:#6d7578;font-size:10.5px;font-weight:700;text-transform:uppercase;text-align:left;padding:0 6px;vertical-align:middle;}
+.bb-table th{height:28px;background:#e5e9ea;color:#6d7578;font-size:10.5px;font-weight:700;text-transform:none;text-align:left;padding:0 6px;vertical-align:middle;}
 .bb-table td{font-size:12.5px;line-height:14px;color:#333;padding:8px 6px;vertical-align:top;border-bottom:1px solid #dfe3e4;overflow-wrap:anywhere;}
 .bb-table .r{text-align:right;white-space:nowrap;}
 .bb-table td.c{text-align:center;}
@@ -232,7 +232,7 @@ export const BUDGET_CSS = `
 .bb-table tr.bb-sub td{border-bottom:0;padding:12px 6px;color:#1f4d3a;font-weight:700;}
 .bb-rem{display:block;margin-top:2px;font-size:11px;line-height:13px;color:#8a9194;}
 .bb-sum{margin-top:18px;border:1px solid #d3d8da;border-radius:6px;padding:14px 18px 16px;}
-.bb-sum-h{font-size:13px;line-height:16px;font-weight:700;color:#6d7578;text-transform:uppercase;margin-bottom:8px;}
+.bb-sum-h{font-size:13px;line-height:16px;font-weight:700;color:#6d7578;text-transform:none;margin-bottom:8px;}
 .bb-sum-line{display:flex;justify-content:space-between;gap:16px;font-size:13.5px;line-height:19px;padding:2px 0;color:#333;}
 .bb-sum-line span:last-child{white-space:nowrap;}
 .bb-sum-final{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #333;margin-top:10px;padding-top:8px;font-size:19px;line-height:24px;font-weight:700;color:#333;}
