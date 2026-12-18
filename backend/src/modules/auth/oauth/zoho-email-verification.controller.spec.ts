@@ -15,6 +15,9 @@ describe('Zoho staff email verification', () => {
   });
   const key = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key' };
   const verifyZohoAddress = jest.fn().mockResolvedValue(true);
+  const loginWithVerifiedZohoEmail = jest
+    .fn()
+    .mockResolvedValue({ token: 'session' });
   const controller = new ZohoEmailVerificationController(
     new ConfigService({
       FRONTEND_URL: frontend,
@@ -26,16 +29,17 @@ describe('Zoho staff email verification', () => {
     }),
     jwt,
     { verifyZohoAddress } as unknown as EmailVerificationService,
+    { loginWithVerifiedZohoEmail } as any,
   );
 
-  function begin() {
+  function begin(intent?: string) {
     const response = {
       set: jest.fn(),
       cookie: jest.fn(),
       redirect: jest.fn(),
       clearCookie: jest.fn(),
     };
-    controller.start(response as unknown as Response);
+    controller.start(response as unknown as Response, intent);
     const authorization = new URL(response.redirect.mock.calls[0][1]);
     const [cookie, verifier] = response.cookie.mock.calls[0];
     const request = { headers: { cookie: `${cookie}=${verifier}` } } as Request;
@@ -47,18 +51,39 @@ describe('Zoho staff email verification', () => {
     };
   }
 
+  it('hands the session only to the configured frontend and clears the cookie', () => {
+    const response = { set: jest.fn(), clearCookie: jest.fn() };
+    const exchange = (origin: string) =>
+      controller.session(
+        { headers: { origin, cookie: 'inos_zoho_session=abc.def.ghi' } } as Request,
+        response as unknown as Response,
+      );
+    expect(() => exchange('https://other.example.com')).toThrow();
+    expect(response.clearCookie).not.toHaveBeenCalled();
+    expect(exchange(frontend)).toEqual({ token: 'abc.def.ghi' });
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'inos_zoho_session',
+      expect.objectContaining({ path: '/api/v1/auth/zoho-email/session' }),
+    );
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
     verifyZohoAddress.mockClear();
+    loginWithVerifiedZohoEmail.mockClear();
   });
 
   it.each([
-    [true, clientId, 'verified'],
-    [false, clientId, 'failed'],
-    [true, 'different-client', 'failed'],
+    [true, clientId, 'verified', undefined],
+    [true, clientId, 'success', 'login'],
+    [true, clientId, 'denied', 'login'],
+    [false, clientId, 'failed', 'login'],
+    [false, clientId, 'failed', undefined],
+    [true, 'different-client', 'failed', undefined],
   ])(
     'checks the signed Zoho email and audience (%s, %s)',
-    async (verified, audience, result) => {
+    async (verified, audience, result, intent) => {
+      if (result === 'denied') verifyZohoAddress.mockResolvedValueOnce(false);
       const token = jwt.sign(
         { email: 'staff@example.com', email_verified: verified },
         {
@@ -75,7 +100,7 @@ describe('Zoho staff email verification', () => {
         .mockResolvedValueOnce(globalThis.Response.json({ id_token: token }))
         .mockResolvedValueOnce(globalThis.Response.json({ keys: [key] }));
 
-      const { request, response, state } = begin();
+      const { request, response, state } = begin(intent);
       await controller.callback(
         request,
         response as unknown as Response,
@@ -86,9 +111,26 @@ describe('Zoho staff email verification', () => {
 
       expect(response.redirect).toHaveBeenCalledWith(
         303,
-        `${frontend}/verify-email?zoho=${result}`,
+        `${frontend}/${intent || 'verify-email'}?zoho=${result}`,
       );
-      if (result === 'verified')
+      if (result === 'success') {
+        expect(response.cookie).toHaveBeenCalledWith(
+          'inos_zoho_session',
+          'session',
+          expect.objectContaining({ httpOnly: true }),
+        );
+        expect(loginWithVerifiedZohoEmail).toHaveBeenCalledWith(
+          'staff@example.com',
+        );
+      } else if (result === 'denied') {
+        expect(verifyZohoAddress).toHaveBeenCalledWith('staff@example.com');
+        expect(loginWithVerifiedZohoEmail).not.toHaveBeenCalled();
+        expect(response.cookie).not.toHaveBeenCalledWith(
+          'inos_zoho_session',
+          expect.anything(),
+          expect.anything(),
+        );
+      } else if (result === 'verified')
         expect(verifyZohoAddress).toHaveBeenCalledWith('staff@example.com');
       else expect(verifyZohoAddress).not.toHaveBeenCalled();
     },

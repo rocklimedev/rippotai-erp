@@ -282,6 +282,16 @@
   {
     "module": "auth",
     "controller": "ZohoEmailVerificationController",
+    "handler": "session",
+    "method": "POST",
+    "path": "/auth/zoho-email/session",
+    "permission": "auth:login",
+    "public": true,
+    "file": "src/modules/auth/oauth/zoho-email-verification.controller.ts"
+  },
+  {
+    "module": "auth",
+    "controller": "ZohoEmailVerificationController",
     "handler": "start",
     "method": "GET",
     "path": "/auth/zoho-email/start",

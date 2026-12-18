@@ -1,6 +1,8 @@
 import {
   Controller,
   Get,
+  Post,
+  UnauthorizedException,
   Query,
   Req,
   Res,
@@ -18,6 +20,7 @@ import type { Request, Response } from 'express';
 import { Public } from '@/common/decorator/public.decorator';
 import { RequirePermission } from '@/common/decorator/require-permission.decorator';
 import { AuthThrottle } from '@/common/security/auth-throttle.decorator';
+import { AuthService } from '../auth.service';
 import { EmailVerificationService } from '../email-verification.service';
 
 const CALLBACK_PATH = '/api/v1/auth/zoho-email/callback';
@@ -41,6 +44,7 @@ export class ZohoEmailVerificationController {
     private readonly config: ConfigService,
     private readonly jwt: JwtService,
     private readonly emailVerification: EmailVerificationService,
+    private readonly auth: AuthService,
   ) {}
 
   private settings() {
@@ -79,28 +83,48 @@ export class ZohoEmailVerificationController {
     return { clientId, clientSecret, redirectUri, issuer, secure };
   }
 
-  private result(response: Response, status: string) {
-    const frontend = this.config
-      .getOrThrow<string>('FRONTEND_URL')
-      .replace(/\/$/, '');
-    response.redirect(303, `${frontend}/verify-email?zoho=${status}`);
+  private loginFrontend() {
+    const configured = this.config.getOrThrow<string>('FRONTEND_URL');
+    const settings = this.settings();
+    // A loopback callback sets a local cookie, inaccessible to a hosted SPA.
+    if (
+      settings &&
+      !settings.secure &&
+      new URL(configured).hostname !== new URL(settings.redirectUri).hostname
+    ) {
+      const local = new URL(settings.redirectUri);
+      local.port = '5173';
+      return local.origin;
+    }
+    return configured.replace(/\/$/, '');
+  }
+
+  private result(response: Response, status: string, login = false) {
+    const frontend = login
+      ? this.loginFrontend()
+      : this.config.getOrThrow<string>('FRONTEND_URL').replace(/\/$/, '');
+    response.redirect(
+      303,
+      `${frontend}/${login ? 'login' : 'verify-email'}?zoho=${status}`,
+    );
   }
 
   @RequirePermission('auth:verify-email')
   @Public()
   @AuthThrottle()
   @Get('start')
-  start(@Res() response: Response) {
+  start(@Res() response: Response, @Query('intent') intent?: string) {
+    const login = intent === 'login';
     response.set({
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
     });
     const settings = this.settings();
-    if (!settings) return this.result(response, 'unavailable');
+    if (!settings) return this.result(response, 'unavailable', login);
 
     const verifier = randomBytes(32).toString('base64url');
-    const state = digest(`zoho-email:${verifier}`);
-    response.cookie(COOKIE, verifier, {
+    const state = digest(`zoho-${login ? 'login' : 'email'}:${verifier}`);
+    response.cookie(COOKIE, login ? `login.${verifier}` : verifier, {
       httpOnly: true,
       sameSite: 'lax',
       secure: settings.secure,
@@ -137,19 +161,21 @@ export class ZohoEmailVerificationController {
     });
     const settings = this.settings();
     if (!settings) return this.result(response, 'unavailable');
-    const verifier = request.headers.cookie?.match(
-      /(?:^|;\s*)inos_zoho_email=([A-Za-z0-9_-]{43})(?=;|$)/,
-    )?.[1];
+    const cookie = request.headers.cookie?.match(
+      /(?:^|;\s*)inos_zoho_email=(login\.)?([A-Za-z0-9_-]{43})(?=;|$)/,
+    );
+    const login = Boolean(cookie?.[1]);
+    const verifier = cookie?.[2];
     if (
       !verifier ||
       typeof state !== 'string' ||
       !opaque.test(state) ||
       !timingSafeEqual(
         Buffer.from(state),
-        Buffer.from(digest(`zoho-email:${verifier}`)),
+        Buffer.from(digest(`zoho-${login ? 'login' : 'email'}:${verifier}`)),
       )
     ) {
-      return this.result(response, 'failed');
+      return this.result(response, 'failed', login);
     }
     response.clearCookie(COOKIE, {
       httpOnly: true,
@@ -163,7 +189,7 @@ export class ZohoEmailVerificationController {
       !code ||
       code.length > 2048
     ) {
-      return this.result(response, 'failed');
+      return this.result(response, 'failed', login);
     }
     try {
       const token = await fetch(`${settings.issuer}/oauth/v2/token`, {
@@ -179,11 +205,12 @@ export class ZohoEmailVerificationController {
           code,
         }),
       });
-      if (!token.ok) return this.result(response, 'failed');
+      if (!token.ok) return this.result(response, 'failed', login);
       const { id_token: idToken } = (await token.json()) as {
         id_token?: unknown;
       };
-      if (typeof idToken !== 'string') return this.result(response, 'failed');
+      if (typeof idToken !== 'string')
+        return this.result(response, 'failed', login);
 
       const email = await this.verifiedAddress(
         idToken,
@@ -192,10 +219,50 @@ export class ZohoEmailVerificationController {
       );
       const verified =
         email && (await this.emailVerification.verifyZohoAddress(email));
+      if (login) {
+        if (!email) return this.result(response, 'failed', true);
+        if (!verified) return this.result(response, 'denied', true);
+        const session = await this.auth.loginWithVerifiedZohoEmail(email);
+        if (!session) return this.result(response, 'denied', true);
+        const { token } = session;
+        response.cookie('inos_zoho_session', token, {
+          httpOnly: true,
+          secure: settings.secure,
+          sameSite: 'lax',
+          path: '/api/v1/auth/zoho-email/session',
+          maxAge: 60000,
+        });
+        return this.result(response, 'success', true);
+      }
       return this.result(response, verified ? 'verified' : 'failed');
     } catch {
-      return this.result(response, 'failed');
+      return this.result(response, 'failed', login);
     }
+  }
+
+  @RequirePermission('auth:login')
+  @Public()
+  @AuthThrottle()
+  @Post('session')
+  session(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const origin = new URL(this.loginFrontend()).origin;
+    const token = request.headers.cookie?.match(
+      /(?:^|;\s*)inos_zoho_session=([\w.-]+)(?=;|$)/,
+    )?.[1];
+    if (!token || request.headers.origin !== origin) {
+      throw new UnauthorizedException();
+    }
+    response.set('Cache-Control', 'no-store');
+    response.clearCookie('inos_zoho_session', {
+      path: '/api/v1/auth/zoho-email/session',
+      secure: this.settings()?.secure,
+      httpOnly: true,
+      sameSite: 'lax',
+    });
+    return { token };
   }
 
   private async verifiedAddress(
