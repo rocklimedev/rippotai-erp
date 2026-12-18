@@ -47,8 +47,8 @@ it('keeps all route annotations, module catalogue, migration and documentation i
   for (const [file, content] of artefacts(routes))
     expect(readFileSync(file, 'utf8')).toBe(content);
   expect(routes.length).toBeGreaterThan(900);
-  // Includes the independently authenticated expiring-file capability endpoint.
-  expect(routes.filter((r) => r.public)).toHaveLength(20);
+  // Includes the Zoho session exchange. public-routes.spec.ts checks the exact allowlist.
+  expect(routes.filter((r) => r.public)).toHaveLength(21);
   for (const [key, permission] of Object.entries(ACCOUNT_ROUTES)) {
     expect(
       routes.some(
