@@ -32,14 +32,14 @@ describe('Zoho staff email verification', () => {
     { loginWithVerifiedZohoEmail } as any,
   );
 
-  function begin(intent?: string) {
+  function begin(intent?: string, target = controller) {
     const response = {
       set: jest.fn(),
       cookie: jest.fn(),
       redirect: jest.fn(),
       clearCookie: jest.fn(),
     };
-    controller.start(response as unknown as Response, intent);
+    target.start(response as unknown as Response, intent);
     const authorization = new URL(response.redirect.mock.calls[0][1]);
     const [cookie, verifier] = response.cookie.mock.calls[0];
     const request = { headers: { cookie: `${cookie}=${verifier}` } } as Request;
@@ -47,9 +47,31 @@ describe('Zoho staff email verification', () => {
     return {
       request,
       response,
+      authorization,
       state: authorization.searchParams.get('state'),
     };
   }
+
+  it.each([
+    ['production', 'https://erp-api.rippotaiarchitecture.com'],
+    ['development', 'http://localhost:5000'],
+  ])('resolves a local Zoho login callback in %s', (environment, origin) => {
+    const path = '/api/v1/auth/zoho-email/callback';
+    const target = new ZohoEmailVerificationController(
+      new ConfigService({
+        NODE_ENV: environment,
+        ZOHO_EMAIL_CLIENT_ID: clientId,
+        ZOHO_EMAIL_CLIENT_SECRET: 'test-secret',
+        ZOHO_EMAIL_REDIRECT_URI: `http://localhost:5000${path}`,
+      }),
+      jwt,
+      { verifyZohoAddress } as unknown as EmailVerificationService,
+      { loginWithVerifiedZohoEmail } as any,
+    );
+    const { authorization, response } = begin('login', target);
+    expect(authorization.searchParams.get('redirect_uri')).toBe(origin + path);
+    expect(response.cookie.mock.calls[0][2].secure).toBe(environment === 'production');
+  });
 
   it('hands the session only to the configured frontend and clears the cookie', () => {
     const response = { set: jest.fn(), clearCookie: jest.fn() };
