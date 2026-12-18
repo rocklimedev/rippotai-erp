@@ -59,7 +59,33 @@ export class AuthService {
 
   async login(email: string, password: string) {
     await this.loginProtection.assertAllowed(email);
-    const user = await this.userModel.scope('withPassword').findOne({
+    const user = await this.loginUser(email);
+    const valid = await bcrypt.compare(
+      password,
+      user?.password_hash ?? DUMMY_PASSWORD_HASH,
+    );
+    if (!user || !valid) {
+      await this.loginProtection.recordFailure(email);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    return this.createSession(user, email);
+  }
+
+  async loginWithVerifiedZohoEmail(email: string) {
+    const user = await this.loginUser(email);
+    if (
+      !user ||
+      user.is_active !== true ||
+      user.email.toLowerCase() !== email.trim().toLowerCase() ||
+      !hasVerifiedEmail(user)
+    ) {
+      return null;
+    }
+    return this.createSession(user, email);
+  }
+
+  private loginUser(email: string) {
+    return this.userModel.scope('withPassword').findOne({
       where: { email: email.trim().toLowerCase() },
       attributes: [
         'id',
@@ -83,17 +109,9 @@ export class AuthService {
         },
       ],
     });
+  }
 
-    const valid = await bcrypt.compare(
-      password,
-      user?.password_hash ?? DUMMY_PASSWORD_HASH,
-    );
-
-    if (!user || !valid) {
-      await this.loginProtection.recordFailure(email);
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
+  private async createSession(user: User, email: string) {
     if (user.is_active !== true) {
       throw new UnauthorizedException('Account is disabled.');
     }

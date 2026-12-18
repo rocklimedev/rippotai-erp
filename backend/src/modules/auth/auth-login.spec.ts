@@ -27,6 +27,19 @@ describe('Login credential verification', () => {
     return { service, tokens };
   }
 
+  it.each([
+    null,
+    { email: 'staff@example.com', is_active: false },
+    { email: 'other@example.com', is_active: true },
+    { email: 'staff@example.com', is_active: true },
+  ])('denies Zoho login without an active verified match (%j)', async (user) => {
+    const { service, tokens } = setup(user);
+    await expect(
+      service.loginWithVerifiedZohoEmail('staff@example.com'),
+    ).resolves.toBeNull();
+    expect(tokens.create).not.toHaveBeenCalled();
+  });
+
   it('awaits a cost-10 bcrypt comparison before rejecting an unknown email', async () => {
     let finish!: (valid: boolean) => void;
     const comparison = new Promise<boolean>((resolve) => {

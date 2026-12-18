@@ -9,6 +9,7 @@ import {
 import { useUpdateUserMutation } from '../api/users/user.api';
 
 import { useDispatch } from 'react-redux';
+import { API_URL } from '../lib/config';
 import { baseApi } from '../store/baseApi';
 import {
   getSessionToken,
@@ -161,6 +162,19 @@ export function AuthProvider({ children }) {
     return refresh({ throwOnError: true });
   };
 
+  const loginWithZoho = async () => {
+    // The standard API client strips cookies. Only this handoff needs one.
+    const response = await fetch(`${API_URL}/auth/zoho-email/session`, {
+      method: 'POST',
+      credentials: 'include',
+      redirect: 'error',
+    });
+    if (!response.ok) throw new Error('Zoho sign-in failed');
+    const { token } = await response.json();
+    persistSession(token);
+    return refresh({ throwOnError: true });
+  };
+
   /**
    * Signup
    */
@@ -225,6 +239,7 @@ export function AuthProvider({ children }) {
         user,
         ready,
         login,
+        loginWithZoho,
         signup,
         register,
         logout,

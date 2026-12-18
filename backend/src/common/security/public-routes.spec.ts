@@ -14,6 +14,7 @@ const APPROVED_PUBLIC_ROUTES = [
   'GET auth/google/callback',
   'GET auth/microsoft/callback',
   'GET auth/zoho/callback',
+  'POST auth/zoho-email/session',
   'GET auth/zoho-email/start',
   'GET auth/zoho-email/callback',
   'GET health/live',

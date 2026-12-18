@@ -122,7 +122,8 @@ export function persistIdentity(user, storage = sessionStorage) {
 export function persistSession(token, user, storage = sessionStorage) {
   storage.setItem('bc_token', token);
   storage.setItem('bc_activity', String(Date.now()));
-  persistIdentity(user, storage);
+  if (user) persistIdentity(user, storage);
+  else storage.removeItem('bc_user');
 }
 
 export function getSessionToken(storage = sessionStorage, now = Date.now()) {
