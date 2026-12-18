@@ -52,9 +52,18 @@ export class ZohoEmailVerificationController {
     const clientSecret = this.config
       .get<string>('ZOHO_EMAIL_CLIENT_SECRET')
       ?.trim();
-    const redirectUri = this.config
+    const configuredRedirect = this.config
       .get<string>('ZOHO_EMAIL_REDIRECT_URI')
       ?.trim();
+    const production = this.config.get<string>('NODE_ENV') === 'production';
+    const redirectUri =
+      production &&
+      (!configuredRedirect ||
+        ['localhost', '127.0.0.1', '[::1]'].includes(
+          new URL(configuredRedirect).hostname,
+        ))
+        ? `https://erp-api.rippotaiarchitecture.com${CALLBACK_PATH}`
+        : configuredRedirect;
     const issuer =
       this.config.get<string>('ZOHO_EMAIL_ACCOUNTS_URL')?.trim() ||
       'https://accounts.zoho.com';
