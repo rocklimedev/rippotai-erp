@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -12,23 +11,17 @@ import {
 
 const sections = [
   {
-    title: "1. Introduction",
+    title: "1. Who operates INOS",
     content: (
       <>
         <p>
-          This Privacy Policy explains how INOS ("INOS", "we", "us", or "our")
-          collects, uses, stores, protects, and processes information when you
-          use the INOS platform and its related services.
+          Rippotai Architecture operates INOS, our internal ERP for architecture and construction
+          projects. This policy covers staff who use the workspace and people whose information
+          appears in project records, including clients, vendors and people recorded on site.
         </p>
         <p>
-          INOS is an integrated business operations platform designed to help
-          organizations manage projects, clients, procurement, documents, tasks,
-          calendars, workflows, and other operational activities from a
-          centralized workspace.
-        </p>
-        <p>
-          By using INOS, you acknowledge that you have read and understood this
-          privacy policy.
+          Project teams use INOS to manage client briefs, site surveys, drawings, approvals,
+          purchasing, tasks and progress reports. Administrators assign access by role.
         </p>
       </>
     ),
@@ -39,75 +32,92 @@ const sections = [
     content: (
       <>
         <p>
-          We collect information necessary to provide and improve the services
-          offered through INOS.
+          We collect information necessary to provide and improve the services offered through INOS.
         </p>
 
         <h3>Account Information</h3>
         <p>
-          Depending on how you use INOS, this may include your name, email
-          address, organization information, role, authentication information,
-          and other information provided when creating or managing an account.
+          Depending on how you use INOS, this may include your name, email address, organization
+          information, role, authentication information, and other information provided when
+          creating or managing an account.
         </p>
 
         <h3>Business and Operational Information</h3>
         <p>
-          Information entered into INOS may include project information,
-          clients, vendors, procurement records, documents, tasks, notes,
-          schedules, and other business information that you or your
-          organization choose to store in the platform.
+          Information entered into INOS may include project information, clients, vendors,
+          procurement records, documents, tasks, notes, schedules, and other business information
+          that you or your organization choose to store in the platform.
         </p>
 
         <h3>Technical Information</h3>
         <p>
-          We may collect technical information such as browser type, device
-          information, IP address, application activity, error logs, and
-          information required to maintain the security and reliability of the
-          platform.
+          We may collect technical information such as browser type, device information, IP address,
+          application activity, error logs, and information required to maintain the security and
+          reliability of the platform.
         </p>
       </>
     ),
   },
 
   {
-    title: "3. Google Services and OAuth data",
+    title: "3. Google authorization and YouTube API Services",
     content: (
       <>
         <p>
-          INOS allows users to optionally connect supported Google services,
-          including Google Calendar and Google Tasks, through Google's OAuth
-          authorization system.
+          The company channel owner authorizes the shared YouTube connection through Google OAuth.
+          INOS requests read-only YouTube access (youtube.readonly) to check the authorized channel
+          ID and display its name, and upload access (youtube.upload) to send selected videos.
+          Settings users can check the connection without uploading a file.
         </p>
-
         <p>
-          INOS only requests access to Google services after the user explicitly
-          chooses to connect their Google account and grants the requested
-          permissions.
+          The backend uses a refresh token to obtain short-lived access tokens. Staff do not enter a
+          Google password or connect a personal account to upload. The YouTube connection does not
+          request access to Gmail, Drive, Calendar or Tasks.
         </p>
-
-        <h3>Google Calendar</h3>
+        <h3>What leaves the workspace</h3>
         <p>
-          When authorized by the user, INOS may access calendar information
-          necessary to display, create, update, or manage calendar events
-          through the INOS platform.
+          Staff need both report access and the YouTube upload permission. They select a clip in a
+          Daily Site Report, Admin DPR report or Admin DPR log, review the channel, set a title and
+          audience, and confirm the upload. After the record saves, even as a draft, INOS sends the
+          recording, title, audience choice and private visibility setting to YouTube. The recording
+          can contain faces, voices, addresses or details of a client’s property.
         </p>
-
-        <h3>Google Tasks</h3>
         <p>
-          When authorized by the user, INOS may access task information
-          necessary to display, create, update, or manage Google Tasks through
-          the INOS platform.
+          INOS checks that the authorized channel matches the configured company channel before
+          sending the clip. Pasting a link, attaching photos or entering a Site Recce or Client
+          Brief reference does not send a video file to YouTube.
         </p>
-
-        <h3>OAuth Credentials</h3>
+        <h3>What we store</h3>
         <p>
-          When a user connects a Google account, Google may provide INOS with
-          OAuth credentials, including access and refresh tokens. These
-          credentials are stored securely and are used only to maintain the
-          authorized connection and perform actions permitted by the user.
+          The server temporarily stores the selected file during transfer and attempts to remove it
+          when the request ends. YouTube hosts the video. INOS adds the watch link to the report and
+          records the channel ID, file fingerprint, report type and ID, uploader ID, time and
+          returned video ID to trace uploads and prevent duplicates.
         </p>
-
-        <p>INOS does not request or store your Google password.</p>
+        <h3>Who can watch</h3>
+        <p>
+          People who receive a report or an export may see its links. YouTube checks access to
+          private videos separately. The embedded player can contact Google when it loads, even
+          before playback. Google may receive the viewer’s IP address, browser information and
+          referring site, and use cookies or similar technologies under the{" "}
+          <a className="underline" href="https://policies.google.com/privacy">
+            Google Privacy Policy
+          </a>
+          .
+        </p>
+        <h3>Other Google connections</h3>
+        <p>
+          Where separately enabled and authorized, calendar and task integrations can read and
+          update events and tasks. They use their own authorization. Our use and transfer of
+          information from Google APIs is subject to the{" "}
+          <a
+            className="underline"
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+          >
+            Google API Services User Data Policy
+          </a>
+          , including its Limited Use requirements.
+        </p>
       </>
     ),
   },
@@ -125,18 +135,13 @@ const sections = [
           <li>Synchronize connected third-party services.</li>
           <li>Display calendar and task information requested by users.</li>
           <li>Improve application functionality and reliability.</li>
-          <li>
-            Detect and prevent security incidents and unauthorized access.
-          </li>
+          <li>Detect and prevent security incidents and unauthorized access.</li>
           <li>Provide technical support.</li>
           <li>Communicate important service-related information.</li>
           <li>Comply with applicable legal obligations.</li>
         </ul>
 
-        <p>
-          We do not use Google Calendar or Google Tasks data for advertising
-          purposes.
-        </p>
+        <p>We do not use Google account or YouTube data for advertising purposes.</p>
       </>
     ),
   },
@@ -146,21 +151,20 @@ const sections = [
     content: (
       <>
         <p>
-          INOS's use of information received from Google APIs is limited to
-          providing and improving features that are directly related to the
-          functionality requested by the user.
+          INOS's use of information received from Google APIs is limited to providing and improving
+          features that are directly related to the functionality requested by the user.
         </p>
 
         <p>We do not sell Google user data to third parties.</p>
 
         <p>
-          We do not use Google user data for advertising, behavioral profiling,
-          or unrelated marketing purposes.
+          We do not use Google user data for advertising, behavioral profiling, or unrelated
+          marketing purposes.
         </p>
 
         <p>
-          Access to Google data is limited to the permissions granted by the
-          user through Google's OAuth consent process.
+          Access to Google data is limited to the permissions granted by the user through Google's
+          OAuth consent process.
         </p>
       </>
     ),
@@ -173,22 +177,19 @@ const sections = [
         <p>We do not sell or rent personal information to third parties.</p>
 
         <p>
-          Information may be shared with trusted service providers where
-          necessary to operate INOS, such as infrastructure, hosting,
-          authentication, security, database, monitoring, or communication
-          providers.
+          Information may be shared with trusted service providers where necessary to operate INOS,
+          such as infrastructure, hosting, authentication, security, database, monitoring, or
+          communication providers.
         </p>
 
         <p>
-          Service providers are expected to process information only for the
-          purposes for which they are engaged and to maintain appropriate
-          security controls.
+          Service providers are expected to process information only for the purposes for which they
+          are engaged and to maintain appropriate security controls.
         </p>
 
         <p>
-          Information may also be disclosed where required by law, legal
-          process, court order, or to protect the rights, safety, and security
-          of INOS, our users, or others.
+          Information may also be disclosed where required by law, legal process, court order, or to
+          protect the rights, safety, and security of INOS, our users, or others.
         </p>
       </>
     ),
@@ -199,21 +200,18 @@ const sections = [
     content: (
       <>
         <p>
-          We use reasonable technical and organizational measures to protect
-          information against unauthorized access, alteration, disclosure, or
-          destruction.
+          We use reasonable technical and organizational measures to protect information against
+          unauthorized access, alteration, disclosure, or destruction.
         </p>
 
         <p>
-          Security measures may include authentication controls, access
-          controls, encrypted connections, secure token handling, database
-          security, logging, and monitoring.
+          Security measures may include authentication controls, access controls, encrypted
+          connections, secure token handling, database security, logging, and monitoring.
         </p>
 
         <p>
-          No internet-based service can guarantee absolute security. Users
-          should also take reasonable steps to protect their account credentials
-          and devices.
+          No internet-based service can guarantee absolute security. Users should also take
+          reasonable steps to protect their account credentials and devices.
         </p>
       </>
     ),
@@ -224,39 +222,44 @@ const sections = [
     content: (
       <>
         <p>
-          We retain information for as long as reasonably necessary to provide
-          the services, maintain business records, comply with legal
-          obligations, resolve disputes, and enforce agreements.
+          We retain information for as long as reasonably necessary to provide the services,
+          maintain business records, comply with legal obligations, resolve disputes, and enforce
+          agreements.
         </p>
 
         <p>
-          When a user disconnects a third-party service, INOS will stop using
-          the associated authorization credentials for that service, subject to
-          any information that must be retained for legitimate operational or
-          legal purposes.
+          When a user disconnects a third-party service, INOS will stop using the associated
+          authorization credentials for that service, subject to any information that must be
+          retained for legitimate operational or legal purposes.
         </p>
       </>
     ),
   },
 
   {
-    title: "9. Disconnecting Google Services",
+    title: "9. Revoking access and requesting deletion",
     content: (
       <>
         <p>
-          Users can disconnect their Google account from INOS through the
-          application's integration or connector settings where this
-          functionality is available.
+          The channel owner can revoke INOS access in{" "}
+          <a className="underline" href="https://myaccount.google.com/permissions">
+            Google Account permissions
+          </a>
+          . The server administrator can remove the shared credentials. An ERP administrator can
+          remove upload permission from a staff role without disconnecting the company channel.
         </p>
-
         <p>
-          Disconnecting Google prevents INOS from continuing to access Google
-          services using the connection.
+          Revoking access or removing a report link does not delete a video from YouTube. The
+          channel owner can remove it in YouTube Studio. Removing a video from YouTube can leave a
+          link and upload record in INOS.
         </p>
-
         <p>
-          Users may also revoke INOS's access from their Google Account's
-          third-party application settings.
+          To request removal of footage, report links or stored data, email{" "}
+          <a className="underline" href="mailto:privacy@rippotaiarchitecture.com">
+            privacy@rippotaiarchitecture.com
+          </a>
+          . Include the report or video ID if known, or the site and recording date. Please do not
+          send passwords or access tokens.
         </p>
       </>
     ),
@@ -267,14 +270,14 @@ const sections = [
     content: (
       <>
         <p>
-          INOS may use cookies, local storage, session technologies, and similar
-          mechanisms where necessary for authentication, security, preferences,
-          application functionality, and performance.
+          INOS may use cookies, local storage, session technologies, and similar mechanisms where
+          necessary for authentication, security, preferences, application functionality, and
+          performance.
         </p>
 
         <p>
-          These technologies help us maintain authenticated sessions and provide
-          a reliable user experience.
+          These technologies help us maintain authenticated sessions and provide a reliable user
+          experience.
         </p>
       </>
     ),
@@ -285,16 +288,12 @@ const sections = [
     content: (
       <>
         <p>
-          Depending on applicable law, users may have rights relating to their
-          personal information, including the right to request access,
-          correction, deletion, or information about how their data is
-          processed.
+          Depending on applicable law, users may have rights relating to their personal information,
+          including the right to request access, correction, deletion, or information about how
+          their data is processed.
         </p>
 
-        <p>
-          Requests may be submitted using the contact information provided
-          below.
-        </p>
+        <p>Requests may be submitted using the contact information provided below.</p>
       </>
     ),
   },
@@ -304,13 +303,12 @@ const sections = [
     content: (
       <>
         <p>
-          INOS is intended for business and organizational use and is not
-          directed toward children.
+          INOS is intended for business and organizational use and is not directed toward children.
         </p>
 
         <p>
-          We do not knowingly collect personal information from children in
-          violation of applicable law.
+          We do not knowingly collect personal information from children in violation of applicable
+          law.
         </p>
       </>
     ),
@@ -321,14 +319,13 @@ const sections = [
     content: (
       <>
         <p>
-          We may update this Privacy Policy from time to time to reflect changes
-          to our services, technology, legal requirements, or business
-          practices.
+          We may update this Privacy Policy from time to time to reflect changes to our services,
+          technology, legal requirements, or business practices.
         </p>
 
         <p>
-          When changes are made, the updated policy will be published on this
-          page with an updated effective date.
+          When changes are made, the updated policy will be published on this page with an updated
+          effective date.
         </p>
       </>
     ),
@@ -339,8 +336,8 @@ const sections = [
     content: (
       <>
         <p>
-          If you have questions about this privacy policy, data practices, or
-          your information, please contact us.
+          If you have questions about this privacy policy, data practices, or your information,
+          please contact us.
         </p>
 
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -363,18 +360,17 @@ const sections = [
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-slate-800">
+      <title>Privacy Policy | INOS · Rippotai ERP</title>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/about" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1F453B]">
               <ShieldCheck className="h-5 w-5 text-white" />
             </div>
 
             <div>
-              <div className="text-lg font-semibold tracking-tight text-[#1F453B]">
-                INOS
-              </div>
+              <div className="text-lg font-semibold tracking-tight text-[#1F453B]">INOS</div>
               <div className="text-[11px] normal-case tracking-wider text-slate-400">
                 Privacy & Security
               </div>
@@ -382,11 +378,11 @@ export default function PrivacyPolicy() {
           </Link>
 
           <Link
-            to="/"
+            to="/about"
             className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-[#1F453B]"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to INOS
+            About INOS
           </Link>
         </div>
       </header>
@@ -405,22 +401,19 @@ export default function PrivacyPolicy() {
             </h1>
 
             <p className="mt-5 text-lg leading-8 text-slate-600">
-              This policy explains how INOS handles information when you use our
-              business operations platform and connect third-party services such
-              as Google Calendar and Google Tasks.
+              This policy explains how INOS handles information when you use our business operations
+              platform and connect third-party services such as YouTube for private site videos.
             </p>
 
             <p className="mt-6 text-sm text-slate-500">
-              Effective date: September 9, 2026
+              Effective date: September 9, 2026 · Updated December 21, 2026
             </p>
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <ShieldCheck className="h-5 w-5 text-[#1F453B]" />
-              <p className="mt-3 font-semibold text-slate-900">
-                Secure by design
-              </p>
+              <p className="mt-3 font-semibold text-slate-900">Secure by design</p>
               <p className="mt-1 text-sm leading-6 text-slate-500">
                 We use reasonable safeguards to protect application data.
               </p>
@@ -428,9 +421,7 @@ export default function PrivacyPolicy() {
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <Database className="h-5 w-5 text-[#1F453B]" />
-              <p className="mt-3 font-semibold text-slate-900">
-                Responsible data use
-              </p>
+              <p className="mt-3 font-semibold text-slate-900">Responsible data use</p>
               <p className="mt-1 text-sm leading-6 text-slate-500">
                 Data is used to provide the functionality requested by users.
               </p>
@@ -438,11 +429,9 @@ export default function PrivacyPolicy() {
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <CalendarDays className="h-5 w-5 text-[#1F453B]" />
-              <p className="mt-3 font-semibold text-slate-900">
-                OAuth controlled
-              </p>
+              <p className="mt-3 font-semibold text-slate-900">OAuth controlled</p>
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Third-party access is granted by the user through OAuth.
+                The channel owner authorizes YouTube access.
               </p>
             </div>
           </div>
@@ -456,9 +445,8 @@ export default function PrivacyPolicy() {
             <div className="flex gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1F453B]" />
               <p className="text-sm leading-6 text-slate-600">
-                INOS only accesses connected third-party services after you
-                explicitly authorize the connection. You can disconnect
-                supported integrations from INOS at any time.
+                Account owners authorize access to connected services. The company administrator
+                manages the shared YouTube connection.
               </p>
             </div>
           </div>
@@ -482,17 +470,14 @@ export default function PrivacyPolicy() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {new Date().getFullYear()} Rippotai Architecture. All rights
-            reserved.
-          </p>
+          <p>© {new Date().getFullYear()} Rippotai Architecture. All rights reserved.</p>
 
           <div className="flex gap-5">
-            <Link to="/privacy-policy" className="font-medium text-[#1F453B]">
+            <Link reloadDocument to="/privacy-policy" className="font-medium text-[#1F453B]">
               Privacy Policy
             </Link>
 
-            <Link to="/terms-and-conditions" className="hover:text-[#1F453B]">
+            <Link reloadDocument to="/terms-and-conditions" className="hover:text-[#1F453B]">
               Terms & Conditions
             </Link>
           </div>

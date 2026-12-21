@@ -1,9 +1,30 @@
-import { cleanLinks, validLink } from '@/lib/video-links';
+import { cleanLinks, validLink, youtubeEmbedUrl } from '@/lib/video-links';
 
-export function VideoLinks({ links }) {
+export function VideoLinks({ links, embed = false }) {
   return cleanLinks(links)
     .filter(validLink)
-    .map((link, index) => (
+    .map((link, index) => {
+      const src = embed && youtubeEmbedUrl(link);
+      if (src) return (
+        <figure key={src + index} className="my-3 w-full min-w-[240px] max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <iframe
+            className="block aspect-video min-h-[200px] w-full bg-black print:hidden"
+            src={src}
+            title={`Site video ${index + 1} on YouTube`}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+          <figcaption className="whitespace-normal px-3 py-2 text-xs leading-5 text-slate-600">
+            <a href={link} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline">
+              Open video {index + 1} on YouTube
+            </a>
+            <p>For private videos, sign in with a Google account that has access.</p>
+          </figcaption>
+        </figure>
+      );
+      return (
       <a
         key={index}
         href={link}
@@ -17,10 +38,11 @@ export function VideoLinks({ links }) {
       >
         Watch Video {index + 1}
       </a>
-    ));
+      );
+    });
 }
 
-export function VideoLinksField({ links, onChange }) {
+export function VideoLinksField({ links, onChange, embed = false }) {
   const invalid = cleanLinks(links).some((link) => !validLink(link));
   return (
     <div style={{ gridColumn: '1 / -1', marginBlock: 12 }}>
@@ -43,7 +65,7 @@ export function VideoLinksField({ links, onChange }) {
       {invalid && (
         <p role="alert">Enter a full https:// or http:// link on each line.</p>
       )}
-      <VideoLinks links={links} />
+      <VideoLinks links={links} embed={embed} />
     </div>
   );
 }

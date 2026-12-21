@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signInDestination } from '@/lib/sign-in-destination';
 import { API_URL } from '@/lib/config';
@@ -192,6 +192,11 @@ export default function Login() {
               Verify your email
             </Link>
           </p>
+          <nav aria-label="Public information" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-600 underline">
+            <a href="/about">About INOS</a>
+            <a href="/privacy-policy">Privacy Policy</a>
+            <a href="/terms-and-conditions">Terms and Conditions</a>
+          </nav>
         </div>
       </section>
     </main>

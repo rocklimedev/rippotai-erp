@@ -142,6 +142,9 @@ export class DailySiteReport extends Model<DailySiteReport> {
   @Column({ type: DataType.TEXT, allowNull: true })
   safetyNotes: string | null;
 
+  @Column(jsonArray('video_links'))
+  declare video_links: string[];
+
   @Column(jsonArray('photos'))
   photos: PhotoLine[];
 

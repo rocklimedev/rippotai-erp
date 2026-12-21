@@ -1,3 +1,4 @@
+import { SiteVideoController } from './site-video.controller';
 import { AdminDprExportService } from './admin-dpr-export.service';
 import { SnagList, SnagListRevision } from './models/snag-list.model';
 import { SnagListService } from './snag-list.service';
@@ -110,6 +111,7 @@ import { QualityController } from './quality.controller';
     ]),
   ],
   controllers: [
+    SiteVideoController,
     AdminDailyReportController,
     AdminDprDocumentController,
     AdminDailyLogController,

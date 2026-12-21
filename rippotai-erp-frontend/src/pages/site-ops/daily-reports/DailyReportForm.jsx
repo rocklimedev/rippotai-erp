@@ -1,3 +1,4 @@
+import { SiteVideoField } from '@/components/SiteVideoField';
 // Daily site report — create / edit. Full page, 8 numbered sections, sticky Save draft / Submit bar.
 // Payload is built by payloadFromForm() in ./reportModel.js to match the backend DTO exactly.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -144,6 +145,7 @@ export default function DailyReportForm() {
     }),
   );
   const [errors, setErrors] = useState({});
+  const video = useRef(null);
   const [saving, setSaving] = useState(null); // "DRAFT" | "SUBMITTED"
   const [uploading, setUploading] = useState(0);
   const loaded = useRef(false);
@@ -257,12 +259,15 @@ export default function DailyReportForm() {
       toast.error('Wait for photos to finish uploading');
       return;
     }
+    if (saving || !video.current?.ready()) return;
+    const selected = video.current;
     setSaving(status);
     try {
       const body = payloadFromForm(form, status, { includeProject: !isEdit });
       const res = isEdit
         ? await updateReport({ id, ...body }).unwrap()
         : await createReport(body).unwrap();
+      await selected.transfer(res.id);
       toast.success(status === 'SUBMITTED' ? 'Report submitted' : 'Draft saved');
       nav(`${BASE}/${res.id}`);
     } catch (e2) {
@@ -754,6 +759,7 @@ export default function DailyReportForm() {
           description="Progress photos with a short caption. Several at once is fine."
           columns={1}
         >
+          <SiteVideoField ref={video} kind="daily" links={existing?.video_links} busy={!!saving} />
           <div className="dsr-photos">
             {form.photos.map((p, i) => (
               <div className="dsr-photo" key={p.key}>
