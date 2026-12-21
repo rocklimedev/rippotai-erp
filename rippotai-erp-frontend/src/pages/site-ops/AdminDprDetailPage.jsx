@@ -44,7 +44,7 @@ function DocumentSection({ title, rows, fields }) {
                 {fields.map(([key, label]) => (
                   <th key={key}>{label}</th>
                 ))}
-                <th>Video Links</th>
+                <th>Site Videos</th>
               </tr>
             </thead>
             <tbody>
@@ -63,7 +63,7 @@ function DocumentSection({ title, rows, fields }) {
                     </td>
                   ))}
                   <td>
-                    <VideoLinks links={row.video_links} />
+                    <VideoLinks embed links={row.video_links} />
                   </td>
                 </tr>
               ))}

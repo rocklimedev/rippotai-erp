@@ -1,7 +1,8 @@
 import { cleanLinks, validLink } from '@/lib/video-links';
 import { VideoLinks, VideoLinksField } from '@/components/VideoLinks';
 import { appConfirm } from '@/lib/app-dialog';
-import { useState } from 'react';
+import { SiteVideoField } from '@/components/SiteVideoField';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Archive, ClipboardList, HardHat, Plus, Save, Pencil, Trash2, Info } from 'lucide-react';
@@ -71,6 +72,8 @@ export default function AdminDprWorkspacePage() {
   const projects = Array.isArray(projectData)
     ? projectData
     : projectData?.data || projectData?.items || [];
+  const video = useRef(null);
+  const [transferring, setTransferring] = useState(false);
   const [save, saving] = useSaveAdminDprMutation();
   const [remove, removing] = useDeleteAdminDprMutation();
   const [archive, archiving] = useCreateAdminDprDocumentMutation();
@@ -114,7 +117,11 @@ export default function AdminDprWorkspacePage() {
     body.project_id = form.project_id || null;
     for (const [key] of fields) body[key] = form[key] || (key === 'due_date' ? null : '');
     try {
-      await save(body).unwrap();
+      if (transferring || saving.isLoading || !video.current?.ready()) return;
+      const selected = video.current;
+      const saved = await save(body).unwrap();
+      setTransferring(true);
+      try { await selected.transfer(saved.id); } finally { setTransferring(false); }
       setForm(null);
       toast.success('Entry saved');
     } catch (err) {
@@ -290,10 +297,11 @@ export default function AdminDprWorkspacePage() {
                   )}
                 </Field>
               ))}
-              <VideoLinksField links={form.video_links} onChange={(links) => change('video_links', links)} />
+              <SiteVideoField key={kind + form.id} ref={video} kind={kind} busy={saving.isLoading || transferring} />
+              <VideoLinksField embed links={form.video_links} onChange={(links) => change('video_links', links)} />
             </div>
             <div className="dpr-form-footer">
-              <Button type="submit" variant="primary" icon={Save} loading={saving.isLoading}>
+              <Button type="submit" variant="primary" icon={Save} loading={saving.isLoading || transferring}>
                 Save Entry
               </Button>
               <Button onClick={() => setForm(null)}>Cancel</Button>
@@ -332,7 +340,7 @@ export default function AdminDprWorkspacePage() {
                   {fields.map(([key, label]) => (
                     <th key={key}>{label}</th>
                   ))}
-                  <th>Video Links</th>
+                  <th>Site Videos</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -349,7 +357,7 @@ export default function AdminDprWorkspacePage() {
                         {row[key] || '—'}
                       </td>
                     ))}
-                    <td><VideoLinks links={row.video_links} /></td>
+                    <td><VideoLinks embed links={row.video_links} /></td>
                     <td>
                       <Button size="sm" icon={Pencil} onClick={() => setForm(row)}>
                         Edit

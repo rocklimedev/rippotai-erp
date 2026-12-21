@@ -177,6 +177,10 @@ export function buildDailyReportSections(r) {
       ],
     },
     {
+      title: 'Site Videos',
+      blocks: (r.video_links || []).map((value) => ({ text: { label: 'Private YouTube link', value } })),
+    },
+    {
       title: 'Site Photos',
       blocks: (r.photos || []).length
         ? [

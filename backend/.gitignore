@@ -4,3 +4,5 @@ dist
 /generated/document-pdf/
 .envnode_modules
 dist
+
+.env.youtube.local

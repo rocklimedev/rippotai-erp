@@ -7681,6 +7681,76 @@
   },
   {
     "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "channel",
+    "method": "GET",
+    "path": "/site-videos/daily/channel",
+    "permission": "site-ops-daily-reports:upload",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "daily",
+    "method": "POST",
+    "path": "/site-videos/daily/:id",
+    "permission": "site-ops-daily-reports:upload",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "logChannel",
+    "method": "GET",
+    "path": "/site-videos/logs/channel",
+    "permission": "dpr-admin-logs:update",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "logs",
+    "method": "POST",
+    "path": "/site-videos/logs/:id",
+    "permission": "dpr-admin-logs:update",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "reportChannel",
+    "method": "GET",
+    "path": "/site-videos/reports/channel",
+    "permission": "dpr-admin-reports:update",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "reports",
+    "method": "POST",
+    "path": "/site-videos/reports/:id",
+    "permission": "dpr-admin-reports:update",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
+    "controller": "SiteVideoController",
+    "handler": "status",
+    "method": "GET",
+    "path": "/site-videos/status",
+    "permission": "settings:read",
+    "public": false,
+    "file": "src/modules/site-operations/site-video.controller.ts"
+  },
+  {
+    "module": "site-operations",
     "controller": "SiteVisitController",
     "handler": "checkIn",
     "method": "POST",

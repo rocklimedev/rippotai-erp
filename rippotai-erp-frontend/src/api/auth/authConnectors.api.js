@@ -2,6 +2,10 @@ import { baseApi } from '../../store/baseApi';
 
 export const authConnectorsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    googleInternalStatus: builder.query({
+      query: () => '/site-videos/status',
+      keepUnusedDataFor: 0,
+    }),
     // ============================================================
     // GOOGLE
     // ============================================================
@@ -161,6 +165,7 @@ export const {
   // -------------------------
   useLazyGoogleAuthorizeUrlQuery,
   useGoogleStatusQuery,
+  useGoogleInternalStatusQuery,
   useGoogleDisconnectMutation,
 
   // -------------------------

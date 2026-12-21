@@ -287,6 +287,12 @@ export const ACCESS_CATALOGUE: AccessApp[] = [
         'site-ops-daily-reports',
         'site-ops',
       ]),
+      part(
+        'build.youtube',
+        'YouTube video uploads',
+        ['youtube'],
+        'Allow private video uploads from Daily Site Reports and Admin DPR. Requires access to the relevant report.',
+      ),
       doc('build.admin-dpr', 'Admin DPR', [
         'dpr-admin-documents',
         'dpr-admin-logs',

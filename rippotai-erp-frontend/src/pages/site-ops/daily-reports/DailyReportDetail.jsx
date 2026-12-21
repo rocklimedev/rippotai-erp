@@ -1,3 +1,4 @@
+import { VideoLinks } from '@/components/VideoLinks';
 // Daily site report — read view + A4 PDF (print kit). Tabs: Report | PDF preview.
 import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
@@ -290,6 +291,7 @@ export default function DailyReportDetail() {
                 />
               </Card>
 
+              {!!r.video_links?.length && <Card title="Site videos"><VideoLinks embed links={r.video_links} /></Card>}
               <Card title="Photos">
                 {(r.photos || []).length ? (
                   <div className="dsr-photos">

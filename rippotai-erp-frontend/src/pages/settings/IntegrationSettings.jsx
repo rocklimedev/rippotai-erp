@@ -15,9 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 import {
-  useLazyGoogleAuthorizeUrlQuery,
-  useGoogleStatusQuery,
-  useGoogleDisconnectMutation,
+  useGoogleInternalStatusQuery,
   useLazyMicrosoftAuthorizeUrlQuery,
   useMicrosoftStatusQuery,
   useMicrosoftDisconnectMutation,
@@ -233,7 +231,7 @@ export default function IntegrationSettings() {
   /* Status                                                              */
   /* ------------------------------------------------------------------ */
 
-  const google = useGoogleStatusQuery();
+  const google = useGoogleInternalStatusQuery(undefined, { refetchOnMountOrArgChange: true });
   const microsoft = useMicrosoftStatusQuery();
   const zoho = useZohoStatusQuery();
   const nas = useNasStatusQuery(undefined, { refetchOnMountOrArgChange: true });
@@ -241,7 +239,7 @@ export default function IntegrationSettings() {
   /* ------------------------------------------------------------------ */
   /* Authorization                                                       */
   /*                                                                      */
-  /* All three providers follow the same shape: an authenticated RTK      */
+  /* Both providers follow the same shape: an authenticated RTK      */
   /* Query call (sends the JWT via the Authorization header) returns an   */
   /* { authorizationUrl }, and only THEN do we navigate the browser to    */
   /* that URL. A raw window.location.assign() straight to our own        */
@@ -249,7 +247,6 @@ export default function IntegrationSettings() {
   /* header and would 401 — that was the bug in the old Microsoft flow.   */
   /* ------------------------------------------------------------------ */
 
-  const [getGoogleAuthorizeUrl] = useLazyGoogleAuthorizeUrlQuery();
 
   const [getMicrosoftAuthorizeUrl] = useLazyMicrosoftAuthorizeUrlQuery();
 
@@ -259,7 +256,6 @@ export default function IntegrationSettings() {
   /* Disconnect                                                          */
   /* ------------------------------------------------------------------ */
 
-  const [disconnectGoogle, googleDisconnecting] = useGoogleDisconnectMutation();
 
   const [disconnectMicrosoft, microsoftDisconnecting] = useMicrosoftDisconnectMutation();
 
@@ -274,10 +270,6 @@ export default function IntegrationSettings() {
       let result;
 
       switch (provider) {
-        case 'google':
-          result = await getGoogleAuthorizeUrl(undefined).unwrap();
-          break;
-
         case 'microsoft':
           result = await getMicrosoftAuthorizeUrl(undefined).unwrap();
           break;
@@ -344,6 +336,7 @@ export default function IntegrationSettings() {
 
   const connectedCount =
     providers.filter((provider) => !!provider.status.data?.connected).length +
+    (google.data?.connected && !google.isError ? 1 : 0) +
     (nas.data?.connected && !nas.isError ? 1 : 0);
 
   /* ------------------------------------------------------------------ */
@@ -358,7 +351,7 @@ export default function IntegrationSettings() {
         </div>
 
         <p className="shrink-0 pl-4 text-[13px] text-[#9AA6A3]">
-          {connectedCount} of {providers.length + 1} connected
+          {connectedCount} of {providers.length + 2} connected
         </p>
       </div>
 
@@ -381,6 +374,7 @@ export default function IntegrationSettings() {
       </Dialog>
       <div className="space-y-4">
         <NasConnector status={nas} />
+        <GoogleConnector status={google} />
         {providers.map(({ key, status, onConnect, onDisconnect, disconnectState, ...rest }) => (
           <IntegrationCard
             key={key}
@@ -393,5 +387,43 @@ export default function IntegrationSettings() {
         ))}
       </div>
     </div>
+  );
+}
+
+function GoogleConnector({ status }) {
+  const { data, isFetching, isError, refetch } = status;
+  const connected = data?.connected && !isError && !isFetching;
+  const label = isFetching ? 'Checking…' : isError ? 'Status unavailable' : {
+    connected: 'Connected',
+    not_configured: 'Configuration required',
+    channel_mismatch: 'Channel mismatch',
+    unavailable: 'Unavailable',
+  }[data?.status] || 'Unchecked';
+  return (
+    <section aria-label="Google connector" className="rounded-2xl border border-[#E4EAE7] bg-white">
+      <div className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF]">
+            <GoogleLogo size={22} />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-[15px] font-medium text-[#22302D]">Google</h3>
+              <span role="status" className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${connected ? 'bg-[#EAF3EE] text-[#3F6D5F]' : 'bg-[#F3F5F4] text-[#6B7B7C]'}`}>
+                {label}
+              </span>
+            </div>
+            <p className="mt-1 text-[13.5px] text-[#6B7B7C]">Upload selected site videos privately to the company YouTube channel.</p>
+            {connected && <p className="mt-1 break-words text-[13px]">{data.title} · {data.channel}</p>}
+          </div>
+        </div>
+        <Button type="button" variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()} className="shrink-0">
+          <RefreshCw className={`mr-2 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+          {isFetching ? 'Checking Status' : 'Check Connection'}
+        </Button>
+      </div>
+      <Separator className="bg-[#EEF2F0]" />
+      <p className="px-6 py-3.5 text-[13px] text-[#6B7B7C]">Internal connector managed by your server administrator.</p>
+    </section>
   );
 }

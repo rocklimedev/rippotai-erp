@@ -173,7 +173,9 @@ export async function buildDailyReportWorkbook(template, report) {
     if (String(row.getCell(2).value || "").startsWith("7.  PHOTOS")) photosRow = n;
   });
   let r = photosRow + 1;
-  for (const [i, p] of (report.photos || []).entries()) {
+  const videos = (report.video_links || []).map((url) => ({ url, caption: "Site video (private YouTube)" }));
+  if (videos.length) ws.getCell(photosRow, 2).value = "7.  PHOTOS AND VIDEOS";
+  for (const [i, p] of [...(report.photos || []), ...videos].entries()) {
     copyRowStyle(ws, 9, r, 7);
     ws.mergeCells(r, 2, r, 7);
     ws.getCell(r, 2).value = { text: `${i + 1}.  ${p.caption || p.filename || "Photo"}`, hyperlink: p.url };
@@ -236,4 +238,3 @@ export async function downloadDailyReportWorkbook(report, filename) {
   ]);
   downloadXlsx(await buildDailyReportWorkbook(templateUrl, report), `${filename}.xlsx`);
 }
-
