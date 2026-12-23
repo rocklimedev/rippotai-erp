@@ -50,7 +50,8 @@ export class DocumentSnapshotInterceptor implements NestInterceptor {
                 hit.doc.key === 'procurement-sheet' &&
                 Array.isArray(result?.items)
               ) {
-                const saved = result.toJSON();
+                const saved =
+                  typeof result.toJSON === 'function' ? result.toJSON() : result;
                 captured.data.procurement_after = {
                   sheets: saved.sheets,
                   items: saved.items.map(({ materialMaster, ...item }) => ({

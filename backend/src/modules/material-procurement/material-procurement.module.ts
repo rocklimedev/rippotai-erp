@@ -1,3 +1,4 @@
+import { ProcurementSheetSetting } from './models/procurement-sheet-setting.model';
 import { Module } from '@nestjs/common';
 import { CdnModule } from '../cdn/cdn.module';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -97,6 +98,7 @@ import { VendorTradeController } from './controllers/vendor-trade.controller';
       // Material Procurement
       MaterialProcurement,
       MaterialProcurementItem,
+      ProcurementSheetSetting,
 
       // Inventory
       InventoryTransaction,

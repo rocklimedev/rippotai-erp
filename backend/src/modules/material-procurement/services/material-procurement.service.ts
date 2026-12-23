@@ -1,3 +1,5 @@
+import { ProcurementSheetSetting } from '../models/procurement-sheet-setting.model';
+import { Op, Transaction } from 'sequelize';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { fileScope, privateFileKey } from '../../cdn/file-access';
 
@@ -36,6 +38,25 @@ export class MaterialProcurementService {
   ) {}
 
   // ============================================================
+  // Only write changed tabs so editing rows cannot overwrite another tab's layout.
+  private async saveSheetSettings(
+    procurementId: string,
+    dto: UpdateMaterialProcurementDto,
+    transaction: Transaction,
+  ) {
+    const names = dto.sheets?.map((sheet) => sheet.name);
+    if (names) {
+      await ProcurementSheetSetting.destroy({
+        where: { procurementId, sheetName: { [Op.notIn]: names } },
+        transaction,
+      });
+    }
+    for (const { sheetName, hiddenFields } of dto.sheetSettings ?? []) {
+      if (names && !names.includes(sheetName)) throw new BadRequestException('Unknown sheet');
+      await ProcurementSheetSetting.upsert({ procurementId, sheetName, hiddenFields }, { transaction });
+    }
+  }
+
   // CREATE
   // ============================================================
 
@@ -56,6 +77,8 @@ export class MaterialProcurementService {
           transaction,
         },
       );
+
+      await this.saveSheetSettings(procurement.id, dto, transaction);
 
       if (dto.items?.length) {
         const items = dto.items.map((item) =>
@@ -122,6 +145,7 @@ export class MaterialProcurementService {
   async findOne(id: string, transaction?: any) {
     const procurement = await this.procurementModel.findByPk(id, {
       include: [
+        { model: ProcurementSheetSetting, as: 'sheetSettings', separate: true },
         {
           model: MaterialProcurementItem,
           as: 'items',
@@ -172,7 +196,8 @@ export class MaterialProcurementService {
         throw new NotFoundException(`Material procurement ${id} not found`);
       }
 
-      const { items, projectId, ...headerData } = dto;
+      const { items, projectId, sheetSettings, ...headerData } = dto;
+      await this.saveSheetSettings(id, { sheets: dto.sheets, sheetSettings }, transaction);
 
       await procurement.update(
         {
@@ -279,7 +304,7 @@ export class MaterialProcurementService {
       // MATERIAL MASTER
       // --------------------------------------------------------
 
-      materialId: item.materialId,
+      materialId: item.materialId ?? null,
       brand: item.brand?.trim() || null,
       imageUrl: item.imageUrl || null,
 

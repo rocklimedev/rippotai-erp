@@ -1,3 +1,5 @@
+import { usePermission } from '@/hooks/use-permission';
+import SheetSettings from '@/components/procurement-sheet/SheetSettings';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Modal } from '@/components/projects/_projects-ui';
@@ -8,6 +10,7 @@ import { addProcurementImage } from '@/components/procurement-sheet/excel-image'
 import {
   customColumnIndex,
   procurementColumnOrder,
+  sheetFields,
   RECORD_COLUMNS,
 } from '@/components/procurement-sheet/columns';
 import '@/components/procurement-sheet/procurement-sheet.css';
@@ -96,6 +99,7 @@ const resolveItem = (item) => {
 export default function MaterialProcurementSheetView() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const canConfigure = usePermission('material-procurement', 'update');
   const recordInfo = useRecordInfo('procurement-sheet', id);
 
   const {
@@ -171,7 +175,7 @@ export default function MaterialProcurementSheetView() {
   const activeSheetDefinition = sheets.find((sheet) => sheet.name === activeName);
   const customFields = activeSheetDefinition?.customFields ?? [];
   const columnOrder = procurementColumnOrder(activeSheetDefinition, true);
-  const totalsStart = columnOrder.indexOf('totalArea');
+  const { visible, totalsStart } = sheetFields(activeSheetDefinition, columnOrder);
   const sheetStats = Object.fromEntries(
     sheets.map((sheet) => [sheet.name, { count: 0, amount: 0 }]),
   );
@@ -191,7 +195,7 @@ export default function MaterialProcurementSheetView() {
     const num = (v) => (v === null || v === undefined || v === '' ? undefined : Number(v));
     return {
       serialNo: index + 1,
-      materialId: item.materialId || item.materialMaster?.id,
+      materialId: item.materialId || item.materialMaster?.id || null,
       brand: item.brand || undefined,
       imageUrl: item.imageUrl || undefined,
       customValues: customValuesOf(item),
@@ -228,6 +232,12 @@ export default function MaterialProcurementSheetView() {
           customFields: sheet.customFields,
           columnOrder: sheet.columnOrder,
         })),
+        ...(rename && {
+          sheetSettings: [{
+            sheetName: rename.to,
+            hiddenFields: nextSheets.find((sheet) => sheet.name === rename.to)?.hiddenFields ?? [],
+          }],
+        }),
         ...(rename || remove ? { items: nextItems } : {}),
       }).unwrap();
       return true;
@@ -559,6 +569,17 @@ export default function MaterialProcurementSheetView() {
                   {formatCurrency(sheetAmount)}
                 </span>
               </div>
+              {canConfigure && activeSheetDefinition && (
+                <SheetSettings
+                  key={activeName}
+                  sheet={activeSheetDefinition}
+                  order={columnOrder}
+                  onApply={(hiddenFields) => updateMaterialProcurement({
+                    id: procurement.id,
+                    sheetSettings: [{ sheetName: activeName, hiddenFields }],
+                  }).unwrap()}
+                />
+              )}
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" asChild>
@@ -609,7 +630,7 @@ export default function MaterialProcurementSheetView() {
               <thead>
                 {/* Title row (like Excel merged title) */}
                 <tr className="mps-table__title">
-                  <th colSpan={columnOrder.length} className="mps-c">
+                  <th colSpan={visible.length} className="mps-c">
                     Material Procurement List – {activeName}
                   </th>
                 </tr>
@@ -617,7 +638,7 @@ export default function MaterialProcurementSheetView() {
                 {/* Column headers – classic Excel look */}
                 <tr className="mps-table__head">
                   <ProcurementColumns
-                    order={columnOrder}
+                    order={visible}
                     standard={RECORD_COLUMNS}
                     renderCustom={(fieldIndex) => (
                       <th scope="col" className="mps-c">
@@ -647,7 +668,7 @@ export default function MaterialProcurementSheetView() {
               <tbody>
                 {resolvedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={columnOrder.length} className="mps-c mps-empty">
+                    <td colSpan={visible.length} className="mps-c mps-empty">
                       No Materials in {activeName} yet.
                     </td>
                   </tr>
@@ -658,7 +679,7 @@ export default function MaterialProcurementSheetView() {
                       className={index % 2 === 0 ? 'mps-row' : 'mps-row is-alt'}
                     >
                       <ProcurementColumns
-                        order={columnOrder}
+                        order={visible}
                         standard={RECORD_COLUMNS}
                         renderCustom={(fieldIndex) => (
                           <td className="mps-c">{item.customValues[fieldIndex] || '—'}</td>
@@ -688,10 +709,10 @@ export default function MaterialProcurementSheetView() {
               {/* Totals row – Excel style */}
               <tfoot>
                 <tr className="mps-table__total">
-                  <td colSpan={totalsStart} className="mps-c is-num">
+                  {totalsStart > 0 && (<td colSpan={totalsStart} className="mps-c is-num">
                     Totals · {activeName}
-                  </td>
-                  {columnOrder.slice(totalsStart).map((column) => (
+                  </td>)}
+                  {visible.slice(totalsStart).map((column) => (
                     <td key={column} className="mps-c is-num">
                       {
                         {

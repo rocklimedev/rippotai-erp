@@ -41,3 +41,11 @@ export function placeProcurementColumn(order, column, anchor, side) {
   next.splice(index < 0 ? next.length : index + (side === 'after' ? 1 : 0), 0, column);
   return next;
 }
+
+export function sheetFields(sheet, order) {
+  const hidden = sheet?.hiddenFields ?? [];
+  const visible = order.filter((key) => !hidden.includes(key));
+  if (!visible.length) visible.push(order[0]);
+  const firstTotal = visible.findIndex((field) => ['totalArea', 'quantity', 'amount'].includes(field));
+  return { visible, totalsStart: firstTotal < 0 ? visible.length : firstTotal };
+}
