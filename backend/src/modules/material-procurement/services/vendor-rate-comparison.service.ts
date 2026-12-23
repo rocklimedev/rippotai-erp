@@ -7,6 +7,7 @@ import {
 import { InjectModel } from '@nestjs/sequelize';
 import { Transaction } from 'sequelize';
 import { VendorRateComparison } from '../models/vendor-rate-comparison.model';
+import { Vendor } from '../../vendors/models/vendors.model';
 import { Project } from '../../projects/models/projects.model';
 
 import { SaveVendorRateComparisonDto } from '../dto/vendor-rate-comparison.dto';
@@ -16,6 +17,7 @@ export class VendorRateComparisonService {
   constructor(
     @InjectModel(VendorRateComparison)
     private readonly sheets: typeof VendorRateComparison,
+    @InjectModel(Vendor) private readonly vendors: typeof Vendor,
     @InjectModel(Project) private readonly projects: typeof Project,
   ) {}
 
@@ -47,7 +49,7 @@ export class VendorRateComparisonService {
     };
   }
 
-  private validateSnapshot(dto: SaveVendorRateComparisonDto) {
+  private async validateSnapshot(dto: SaveVendorRateComparisonDto) {
     const s = dto.snapshot;
     const object = (v: any) => v && typeof v === 'object' && !Array.isArray(v);
     const text = (v: any) => typeof v === 'string' && v.trim().length > 0;
@@ -61,6 +63,7 @@ export class VendorRateComparisonService {
       !s.trades.length
     )
       throw new BadRequestException('Add at least one trade to the comparison');
+    const directoryIds = new Set<string>();
     const tradeIds = new Set<string>();
     const tradeNames = new Set<string>();
     for (const trade of s.trades) {
@@ -123,6 +126,9 @@ export class VendorRateComparisonService {
             (typeof vendor.notes !== 'string' || vendor.notes.length > 10000))
         )
           throw new BadRequestException('Invalid trade vendor');
+        if (vendor.custom)
+          throw new BadRequestException('Link each quote to a directory vendor');
+        directoryIds.add(vendor.id);
         vendorIds.add(vendor.id);
         if (
           trade.items !== undefined &&
@@ -185,9 +191,20 @@ export class VendorRateComparisonService {
     }
     if (Buffer.byteLength(JSON.stringify(s)) > 2 * 1024 * 1024)
       throw new BadRequestException('Comparison snapshot is too large');
+    if (directoryIds.size) {
+      const records = await this.vendors.findAll({
+        attributes: ['id'],
+        where: { id: [...directoryIds] },
+      });
+      const found = new Set(records.map((vendor) => vendor.id));
+      if ([...directoryIds].some((id) => !found.has(id)))
+        throw new BadRequestException(
+          'A directory vendor was not found. Relink it before saving.',
+        );
+    }
   }
   async create(dto: SaveVendorRateComparisonDto, userId: string) {
-    this.validateSnapshot(dto);
+    await this.validateSnapshot(dto);
     // Serialize creates on the project row, including when two users save
     // their first comparison at the same time. Historical sheets stay intact.
     return this.sheets.sequelize!.transaction(async (transaction) => {
@@ -227,7 +244,7 @@ export class VendorRateComparisonService {
   }
 
   async update(id: string, dto: SaveVendorRateComparisonDto) {
-    this.validateSnapshot(dto);
+    await this.validateSnapshot(dto);
     const sheet = await this.get(id);
     if (dto.project_id !== sheet.project_id)
       throw new BadRequestException('A saved sheet keeps its original project');

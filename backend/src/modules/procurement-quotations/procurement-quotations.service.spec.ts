@@ -160,3 +160,29 @@ describe('vendor-only comparison quotation lines', () => {
     expect(lines[0].category_name).toBe('Civil');
   });
 });
+
+describe('missing comparison quotations', () => {
+  function fixture(data: object, existing: string[]) {
+    return Object.assign(Object.create(ProcurementQuotationsService.prototype), {
+      comparisons: { findByPk: async () => ({ id: 'sheet', project_id: 'p', snapshot: data }) },
+      quotations: { findAll: async () => existing.map((vendor_id) => ({ vendor_id })) },
+      vendors: { findAll: async ({ where }: { where: { id: string[] } }) => where.id },
+    });
+  }
+
+  it('offers only missing historical finalised vendors', async () => {
+    await expect(fixture(snapshot, ['v1']).missingQuotationVendors('sheet')).resolves.toEqual(['v2']);
+    await expect(fixture(snapshot, ['v1', 'v2']).missingQuotationVendors('sheet')).resolves.toEqual([]);
+  });
+
+  it('groups finalised trades and excludes incomplete quotes and other bidders', async () => {
+    const trade = (id: string, rate: number | null) => ({
+      finalised_vendor_id: id,
+      vendors: [{ id, items: [{ rate }] }, { id: 'other', items: [{ rate: 4 }] }],
+    });
+    const data = { schema_version: 2, trades: [
+      trade('a', 3), trade('a', 5), trade('b', 2), trade('b', null), trade('c', 8),
+    ] };
+    await expect(fixture(data, ['c']).missingQuotationVendors('sheet')).resolves.toEqual(['a']);
+  });
+});

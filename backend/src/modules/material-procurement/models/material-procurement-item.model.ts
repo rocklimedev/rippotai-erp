@@ -15,7 +15,7 @@ import { MaterialMaster } from './material-master.model';
 
 export interface MaterialProcurementItemCreationAttributes {
   procurementId: string;
-  materialId: string;
+  materialId?: string | null;
   serialNo: number;
   brand?: string | null;
   imageUrl?: string | null;
@@ -81,16 +81,16 @@ export class MaterialProcurementItem extends Model<
   @ForeignKey(() => MaterialMaster)
   @Column({
     type: DataType.UUID,
-    allowNull: false,
+    allowNull: true,
   })
-  declare materialId: string;
+  declare materialId: string | null;
 
   @BelongsTo(() => MaterialMaster, {
     foreignKey: 'materialId',
     targetKey: 'id',
     as: 'materialMaster',
   })
-  declare materialMaster: MaterialMaster;
+  declare materialMaster: MaterialMaster | null;
 
   // ============================================================
   // SERIAL NUMBER

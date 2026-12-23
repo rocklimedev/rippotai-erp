@@ -1,5 +1,7 @@
 import {
   ArrayMaxSize,
+  ArrayUnique,
+  Matches,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -62,8 +64,9 @@ export class CreateMaterialProcurementItemDto {
   // MATERIAL MASTER
   // ----------------------------------------------------------
 
+  @IsOptional()
   @IsUUID()
-  materialId: string;
+  materialId?: string | null;
 
   @IsOptional()
   @IsString()
@@ -157,7 +160,29 @@ export class CreateMaterialProcurementItemDto {
 // MATERIAL PROCUREMENT
 // ============================================================
 
+export class ProcurementSheetSettingDto {
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(120)
+  sheetName: string;
+
+  @IsArray()
+  @ArrayUnique()
+  @ArrayMaxSize(35)
+  @IsString({ each: true })
+  @Matches(/^(serialNo|area|location|material|imageUrl|brand|name|code|wallArea|floorArea|ceilingArea|totalArea|quantity|price|amount|custom-(?:[0-9]|1[0-9]))$/, { each: true })
+  hiddenFields: string[];
+}
+
 export class CreateMaterialProcurementDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique((entry) => entry?.sheetName)
+  @ValidateNested({ each: true })
+  @Type(() => ProcurementSheetSettingDto)
+  sheetSettings?: ProcurementSheetSettingDto[];
+
+
   // ----------------------------------------------------------
   // PROJECT
   // ----------------------------------------------------------

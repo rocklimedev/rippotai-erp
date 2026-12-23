@@ -92,6 +92,16 @@ export function itemSheet(item, sheets, materialsById = {}) {
  * material type actually used.
  */
 export function sheetsOf(procurement, materialsById = {}) {
+  const settings = new Map((procurement?.sheetSettings ?? []).map(
+    (row) => [row.sheetName, parse(row.hiddenFields)],
+  ));
+  return recordSheets(procurement, materialsById).map((sheet) => ({
+    ...sheet,
+    hiddenFields: settings.get(sheet.name) ?? [],
+  }));
+}
+
+function recordSheets(procurement, materialsById) {
   const stored = clean(parse(procurement?.sheets));
   const items = procurement?.items || [];
   if (stored.length) {
@@ -111,4 +121,13 @@ export function defaultMaterialsFor(sheet, materials) {
   if (sheet.type) return materials.filter((material) => materialType(material) === sheet.type);
   const category = sheet.name.trim().toLowerCase();
   return materials.filter((material) => material.category?.trim().toLowerCase() === category);
+}
+
+/** Ignore untouched placeholders, but keep meaningful rows without a material. */
+export function hasProcurementRowData(item) {
+  return [
+    item.materialId, item.imageUrl, item.area, item.location, item.brand,
+    item.wallArea, item.floorArea, item.ceilingArea, item.manualTotalArea,
+    item.quantity, item.price, ...(item.customValues ?? []),
+  ].some((value) => String(value ?? '').trim() !== '');
 }

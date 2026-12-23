@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import {
   comparisonTrades,
+  linkComparisonVendor,
   comparisonTradesFromProcurement,
   quoteAmount,
   quoteTotal,
@@ -248,4 +249,18 @@ test('shared comparison rows align old quotes without losing rates or notes', as
   assert.deepEqual(edited.vendors.map(quoteTotal), [350, 390]);
   const removed = withComparisonItems(edited, edited.items.slice(1));
   assert.ok(removed.vendors.every((v) => v.items.length === 2));
+});
+
+test("directory links keep quote data and update finalised custom IDs", () => {
+  const old = { ...vendor, custom: true, slot: 2 };
+  const trade = { vendors: [old], items: old.items, finalised_vendor_id: old.id };
+  const source = { id: "directory-1", name: "Vendor A" };
+  const linked = linkComparisonVendor(trade, source, old);
+  assert.equal(linked.finalised_vendor_id, source.id);
+  assert.deepEqual(linked.vendors[0], { ...vendor, slot: 2, id: source.id });
+  assert.throws(() => linkComparisonVendor(linked, source), /already/);
+  const added = linkComparisonVendor(linked, { id: "second", name: "B" });
+  assert.equal(added.vendors[1].id, "second");
+  assert.equal(added.vendors[1].items[0].rate, null);
+  assert.equal(linkComparisonVendor(linked, { id: "other", name: "C" }, linked.vendors[0]).finalised_vendor_id, "");
 });

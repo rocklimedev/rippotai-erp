@@ -1,3 +1,4 @@
+import SheetSettings from '@/components/procurement-sheet/SheetSettings';
 import { useMemo, useState, useCallback } from 'react';
 import { useRefill } from '@/components/doc-list/useRefill';
 import { PrefillNotice } from '@/components/PrefillNotice';
@@ -25,6 +26,7 @@ import {
   EDIT_COLUMNS,
   placeProcurementColumn,
   procurementColumnOrder,
+  sheetFields,
   SHEET_COLUMNS,
 } from '@/components/procurement-sheet/columns';
 import {
@@ -33,6 +35,7 @@ import {
   freshSheets,
   itemSheet,
   sheetsOf,
+  hasProcurementRowData,
 } from '@/components/procurement-sheet/sheets';
 import { toast } from 'sonner';
 
@@ -330,7 +333,7 @@ function ProcurementEditor({editId, existing}) {
   const activeName = currentSheet?.name;
   const customFields = currentSheet?.customFields ?? [];
   const columnOrder = procurementColumnOrder(currentSheet);
-  const totalsStart = columnOrder.indexOf('totalArea');
+  const { visible, totalsStart } = sheetFields(currentSheet, columnOrder);
   const customFieldDialog = sheetDialog?.mode === 'custom-field';
   const movingField = customFieldDialog && sheetDialog.fieldIndex !== undefined;
 
@@ -404,7 +407,7 @@ function ProcurementEditor({editId, existing}) {
     } else {
       const from = sheetDialog.from;
       setSheets((current) =>
-        current.map((sheet) => (sheet.name === from ? { ...sheet, name } : sheet)),
+        current.map((sheet) => (sheet.name === from ? { ...sheet, name, settingsChanged: true } : sheet)),
       );
       setItems((current) =>
         current.map((item) => (sheetOfRow(item) === from ? { ...item, sheetName: name } : item)),
@@ -445,14 +448,7 @@ function ProcurementEditor({editId, existing}) {
     setItems((current) => [
       // drop untouched blank rows of this sheet before adding the defaults
       ...current.filter(
-        (item) =>
-          !(
-            sheetOfRow(item) === activeName &&
-            !item.materialId &&
-            !item.imageUrl &&
-            !item.area.trim() &&
-            !item.location.trim()
-          ),
+        (item) => sheetOfRow(item) !== activeName || hasProcurementRowData(item),
       ),
       ...fresh.map((m, i) => ({
         ...createEmptyItem(current.length + i + 1, activeName),
@@ -538,6 +534,9 @@ function ProcurementEditor({editId, existing}) {
 
     remarks: remarks.trim() || undefined,
 
+    sheetSettings: sheets
+      .filter((sheet) => sheet.settingsChanged)
+      .map((sheet) => ({ sheetName: sheet.name, hiddenFields: sheet.hiddenFields ?? [] })),
     sheets: sheets.map((sheet) => ({
       name: sheet.name,
       ...(sheet.type ? { type: sheet.type } : {}),
@@ -546,11 +545,11 @@ function ProcurementEditor({editId, existing}) {
     })),
 
     items: items
-      .filter((item) => item.materialId)
+      .filter(hasProcurementRowData)
       .map((item, index) => ({
         serialNo: index + 1,
 
-        materialId: item.materialId,
+        materialId: item.materialId || null,
         brand: item.brand?.trim() || undefined,
         imageUrl: item.imageUrl || undefined,
         customValues: item.customValues,
@@ -589,20 +588,10 @@ function ProcurementEditor({editId, existing}) {
       return false;
     }
 
-    const validItems = items.filter(
-      (item) => item.materialId || item.imageUrl || item.area.trim() || item.location.trim(),
-    );
+    const validItems = items.filter(hasProcurementRowData);
 
     if (!validItems.length) {
-      toast.error('Add at least one material item.');
-
-      return false;
-    }
-
-    const missingMaterial = validItems.find((item) => !item.materialId);
-
-    if (missingMaterial) {
-      toast.error('Please select a material for every item.');
+      toast.error('Enter data in at least one procurement row.');
 
       return false;
     }
@@ -866,6 +855,15 @@ function ProcurementEditor({editId, existing}) {
                   Add Default Materials
                 </Button>
               )}
+              <SheetSettings
+                key={activeName}
+                sheet={currentSheet}
+                order={columnOrder}
+                editing
+                onApply={(hiddenFields) => setSheets((current) => current.map((sheet) =>
+                  sheet.name === activeName ? { ...sheet, hiddenFields, settingsChanged: true } : sheet,
+                ))}
+              />
               <Button
                 variant="outline"
                 size="sm"
@@ -904,7 +902,7 @@ function ProcurementEditor({editId, existing}) {
               <thead>
                 <tr className="border-b bg-muted/50">
                   <ProcurementColumns
-                    order={columnOrder}
+                    order={visible}
                     standard={EDIT_COLUMNS}
                     renderCustom={(fieldIndex) => (
                       <th scope="col" className="min-w-[150px] px-3 py-3 text-left font-medium">
@@ -926,7 +924,7 @@ function ProcurementEditor({editId, existing}) {
 
                     <th className="min-w-[150px] px-3 py-3 text-left font-medium">Location</th>
 
-                    <th className="min-w-[260px] px-3 py-3 text-left font-medium">Material *</th>
+                    <th className="min-w-[260px] px-3 py-3 text-left font-medium">Material</th>
                     <th className="min-w-[130px] px-3 py-3 text-left font-medium">Image</th>
 
                     <th className="min-w-[150px] px-3 py-3 text-left font-medium">Brand</th>
@@ -958,7 +956,7 @@ function ProcurementEditor({editId, existing}) {
                 {visibleRows.length === 0 && (
                   <tr>
                     <td
-                      colSpan={columnOrder.length + 1}
+                      colSpan={visible.length + 1}
                       className="px-3 py-10 text-center text-muted-foreground"
                     >
                       No Materials in {activeName} yet.{' '}
@@ -974,7 +972,7 @@ function ProcurementEditor({editId, existing}) {
                   return (
                     <tr key={item.rowKey} className="border-b last:border-b-0">
                       <ProcurementColumns
-                        order={columnOrder}
+                        order={visible}
                         standard={EDIT_COLUMNS}
                         renderCustom={(fieldIndex) => (
                           <td className="px-2 py-2">
@@ -1043,7 +1041,7 @@ function ProcurementEditor({editId, existing}) {
                             <option value="">
                               {materialsLoading
                                 ? 'Loading materials...'
-                                : item.description || 'Select material'}
+                                : item.description || 'No material (optional)'}
                             </option>
                             {canCreateMaterial && (
                               <option value="create-material">+ Create material</option>
@@ -1222,14 +1220,14 @@ function ProcurementEditor({editId, existing}) {
 
               <tfoot>
                 <tr className="bg-muted/30 font-semibold">
-                  <td colSpan={totalsStart} className="px-3 py-4 text-right">
+                  {totalsStart > 0 && (<td colSpan={totalsStart} className="px-3 py-4 text-right">
                     <span className="inline-flex items-center gap-2">
                       <Calculator className="h-4 w-4" />
                       Totals · All Sheets
                     </span>
-                  </td>
+                  </td>)}
 
-                  {columnOrder.slice(totalsStart).map((column) => (
+                  {visible.slice(totalsStart).map((column) => (
                     <td key={column} className="px-3 py-4">
                       {
                         {

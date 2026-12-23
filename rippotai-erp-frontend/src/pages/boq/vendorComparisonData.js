@@ -135,3 +135,27 @@ export function comparisonTradesFromProcurement(catalogue, procurement) {
   }
   return [...trades.values()];
 }
+
+// Quote data belongs to the trade. Only the identity comes from the directory.
+export function linkComparisonVendor(trade, source, previous) {
+  const id = String(source.id);
+  if (trade.vendors.some((entry) => entry.id === id && entry !== previous))
+    throw new Error("This vendor is already on this trade.");
+  const next = {
+    ...previous,
+    id,
+    name: source.name || source.company_name || source.business_name,
+    slot: previous?.slot ?? Math.max(-1, ...trade.vendors.map((v, i) => v.slot ?? i)) + 1,
+    items: previous?.items ?? trade.items.map((item) => ({ ...item, rate: null })),
+  };
+  delete next.custom;
+  return {
+    ...trade,
+    vendors: previous
+      ? trade.vendors.map((entry) => entry.id === previous.id ? next : entry)
+      : [...trade.vendors, next],
+    finalised_vendor_id: previous && previous.id === trade.finalised_vendor_id
+      ? (previous.custom || previous.id === id ? id : "")
+      : trade.finalised_vendor_id,
+  };
+}

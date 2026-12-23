@@ -1,15 +1,15 @@
 // Global top bar across every app page and Home: Rippotai monogram and wordmark,
-// a wide search field, then approvals, chat, notifications and the user menu.
+// a wide search field, then approvals or submissions, chat, notifications and the user menu.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, LayoutGrid, Menu } from 'lucide-react';
+import { CheckCircle2, Send, LayoutGrid, Menu } from 'lucide-react';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { APP_META, LANDING_ORDER } from '@/config/appNav';
 import { useAccess } from '@/hooks/use-permission';
 import { useAuth } from '@/context/AuthContext';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
-import { canAccessMyApprovals } from '@/lib/permissions';
+import { canAccessMyApprovals, canAccessMySubmissions } from '@/lib/permissions';
 import CommandShellSearch from '../search/CommandShellSearch';
 import NotificationsBell from '../dashboard/NotificationsBell';
 import CliqIcon from '../icons/ChatIcon';
@@ -94,7 +94,7 @@ export function ApprovalsButton() {
   const { user } = useAuth();
   const allowed = canAccessMyApprovals(user);
   const count = useMyApprovalsCount(!allowed);
-  if (!allowed) return null;
+  if (!allowed) return <SubmissionsButton />;
   return (
     <Link
       to="/approvals"
@@ -106,6 +106,24 @@ export function ApprovalsButton() {
       <CheckCircle2 size={19} aria-hidden />
       <span className="inos-topbar__approvals-label">Approvals</span>
       {count > 0 && <span className="inos-topbar__badge">{count > 99 ? '99+' : count}</span>}
+    </Link>
+  );
+}
+
+function SubmissionsButton() {
+  const { user } = useAuth();
+  const allowed = canAccessMySubmissions(user);
+  if (!allowed) return null;
+  return (
+    <Link
+      to="/submissions"
+      className="inos-topbar__tool inos-topbar__approvals"
+      title="My Submissions"
+      aria-label="My Submissions"
+      data-testid="topbar-submissions"
+    >
+      <Send size={19} aria-hidden />
+      <span className="inos-topbar__approvals-label">Submissions</span>
     </Link>
   );
 }

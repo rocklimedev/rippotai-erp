@@ -496,6 +496,47 @@ export class ProcurementQuotationsService {
     return lines;
   }
 
+  private existingComparisonQuote(sheet: VendorRateComparison) {
+    return {
+      project_id: sheet.project_id,
+      [Op.or]: [
+        { comparison_id: sheet.id },
+        { status: { [Op.notIn]: CLOSED } },
+      ],
+    };
+  }
+
+  async missingQuotationVendors(id: string) {
+    const sheet = await this.comparisons.findByPk(id);
+    if (!sheet) throw new NotFoundException('Vendor comparison not found');
+    const snapshot = sheet.snapshot ?? {};
+    const ids: unknown[] = snapshot.schema_version === 2
+      ? (snapshot.trades ?? []).map((trade) => trade.finalised_vendor_id)
+      : Object.values(snapshot.finalised_vendors ?? {});
+    const candidates = [...new Set(ids)].filter((vendorId): vendorId is string => {
+      if (typeof vendorId !== 'string' || !vendorId) return false;
+      try {
+        return linesFromComparison(snapshot, vendorId).length > 0;
+      } catch (error) {
+        if (error instanceof BadRequestException) return false;
+        throw error;
+      }
+    });
+    if (!candidates.length) return [];
+    const existing = await this.quotations.findAll({
+      attributes: ['vendor_id'],
+      where: { ...this.existingComparisonQuote(sheet), vendor_id: candidates },
+    });
+    const quoted = new Set(existing.map((row) => row.vendor_id));
+    const missing = candidates.filter((vendorId) => !quoted.has(vendorId));
+    if (!missing.length) return [];
+    return this.vendors.findAll({
+      attributes: ['id', 'name'],
+      where: { id: missing },
+      order: [['name', 'ASC']],
+    });
+  }
+
   async fromComparison(dto: QuotationFromComparisonDto, userId: string) {
     if (dto.mode === 'create-only') {
       const result = await this.sequelize.transaction(async (transaction) => {
@@ -506,14 +547,7 @@ export class ProcurementQuotationsService {
         if (!sheet) throw new NotFoundException('Vendor comparison not found');
         const items = this.comparisonLines(sheet, dto);
         const existing = await this.quotations.findOne({
-          where: {
-            project_id: sheet.project_id,
-            vendor_id: dto.vendor_id,
-            [Op.or]: [
-              { comparison_id: sheet.id },
-              { status: { [Op.notIn]: CLOSED } },
-            ],
-          },
+          where: { ...this.existingComparisonQuote(sheet), vendor_id: dto.vendor_id },
           order: [['updated_at', 'DESC']],
           transaction,
         });

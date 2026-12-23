@@ -1,3 +1,4 @@
+import { ProcurementSheetSetting } from './procurement-sheet-setting.model';
 import {
   Table,
   Column,
@@ -102,6 +103,9 @@ export class MaterialProcurement extends Model<
     allowNull: true,
   })
   declare remarks: string | null;
+
+  @HasMany(() => ProcurementSheetSetting, 'procurementId')
+  declare sheetSettings?: ProcurementSheetSetting[];
 
   // Material-type sheets and their custom columns, in display order.
   @Column({
