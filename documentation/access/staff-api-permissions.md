@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 1024 routes, 980 staff routes and 382 assignable staff capabilities.
+There are 1025 routes, 981 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -544,6 +544,7 @@ There are 1024 routes, 980 staff routes and 382 assignable staff capabilities.
 | procurement-quotations | `POST /procurement-quotations/from-comparison` | ProcurementQuotationsController.fromComparison | `procurement-quotations:create` | staff |
 | procurement-quotations | `GET /procurement-quotations/:id` | ProcurementQuotationsController.get | `procurement-quotations:read` | staff |
 | procurement-quotations | `GET /procurement-quotations` | ProcurementQuotationsController.list | `procurement-quotations:read` | staff |
+| procurement-quotations | `GET /procurement-quotations/from-comparison/:id/missing` | ProcurementQuotationsController.missing | `procurement-quotations:create` | staff |
 | procurement-quotations | `GET /procurement-quotations/:id/preview` | ProcurementQuotationsController.preview | `procurement-quotations:read` | staff |
 | procurement-quotations | `POST /procurement-quotations/:id/raise-po` | ProcurementQuotationsController.raisePo | `purchase-orders:create` | staff |
 | procurement-quotations | `POST /procurement-quotations/:id/raise-wo` | ProcurementQuotationsController.raiseWo | `work-orders:create` | staff |

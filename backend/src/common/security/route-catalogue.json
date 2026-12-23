@@ -4812,6 +4812,16 @@
   {
     "module": "procurement-quotations",
     "controller": "ProcurementQuotationsController",
+    "handler": "missing",
+    "method": "GET",
+    "path": "/procurement-quotations/from-comparison/:id/missing",
+    "permission": "procurement-quotations:create",
+    "public": false,
+    "file": "src/modules/procurement-quotations/procurement-quotations.controller.ts"
+  },
+  {
+    "module": "procurement-quotations",
+    "controller": "ProcurementQuotationsController",
     "handler": "preview",
     "method": "GET",
     "path": "/procurement-quotations/:id/preview",
