@@ -50,6 +50,12 @@ export class ProcurementQuotationsController {
     return this.service.list({ projectId, vendorId, status });
   }
 
+  @RequirePermission('procurement-quotations:create')
+  @Get('from-comparison/:id/missing')
+  missing(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.missingQuotationVendors(id);
+  }
+
   @RequirePermission('procurement-quotations:read')
   @Get(':id')
   get(@Param('id', ParseUUIDPipe) id: string) {

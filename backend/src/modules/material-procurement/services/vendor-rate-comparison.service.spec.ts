@@ -4,6 +4,7 @@ import { VendorRateComparisonService } from './vendor-rate-comparison.service';
 describe('Independent vendor comparisons', () => {
   let sheets: any;
   let projects: any;
+  let vendors: any;
   let service: VendorRateComparisonService;
   const body = () => ({
     title: ' Finishes ',
@@ -54,8 +55,21 @@ describe('Independent vendor comparisons', () => {
       update: jest.fn(async () => [1]),
     };
     projects = { findByPk: jest.fn(async () => ({ id: 'p1' })) };
-    service = new VendorRateComparisonService(sheets, projects);
+    vendors = {
+      findAll: jest.fn(async ({ where }) => where.id.map((id: string) => ({ id }))),
+    };
+    service = new VendorRateComparisonService(sheets, vendors, projects);
   });
+  it('rejects unlinked and missing vendors before writing a comparison', async () => {
+    const input = body();
+    Object.assign(input.snapshot.trades[0].vendors[0], { custom: true });
+    await expect(service.create(input, 'u')).rejects.toThrow('Link each quote');
+    vendors.findAll.mockResolvedValue([]);
+    await expect(service.update('s1', body())).rejects.toThrow('directory vendor was not found');
+    expect(sheets.create).not.toHaveBeenCalled();
+    expect(sheets.update).not.toHaveBeenCalled();
+  });
+
   it('creates without a BOQ, including lump sums and discounts', async () => {
     expect(await service.create(body(), 'u')).toMatchObject({
       title: 'Finishes',

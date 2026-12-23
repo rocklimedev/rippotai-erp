@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './vendorComparisonWorkspace.css';
-import { ChevronLeft, ChevronRight, Pencil, Plus } from 'lucide-react';
+import ComparisonVendorDialog from './ComparisonVendorDialog';
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -33,7 +34,7 @@ import RecordContext from '@/components/record-context/RecordContext';
 import VersionHistory from '@/components/record-context/VersionHistory';
 import DeleteRateComparison from '@/components/materials/DeleteRateComparison';
 import { usePermission } from '@/hooks/use-permission';
-import { useCreateQuotationFromComparisonMutation } from '@/api/procuerment/procurement-quotation.api';
+import { useCreateQuotationFromComparisonMutation, useGetMissingQuotationVendorsQuery } from '@/api/procuerment/procurement-quotation.api';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { appConfirm, appPrompt } from '@/lib/app-dialog';
 import { projectDownloadName } from '@/lib/download-name';
@@ -42,6 +43,7 @@ import { buildVendorComparisonWorkbook } from './vendorComparisonExcel';
 import { buildVendorEstimateWorkbook } from './vendorEstimateExcel';
 import {
   comparisonTrades,
+  linkComparisonVendor,
   withComparisonItems,
   comparisonTradesFromProcurement,
   tradeNameKey,
@@ -189,7 +191,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
   const [saved, setSaved] = useState(() => JSON.stringify({ title, projectId, notes, trades }));
   const [exporting, setExporting] = useState(false);
   const projects = useGetProjectsQuery();
-  const vendors = useGetVendorsQuery({ status: 'ACTIVE' });
+  const vendors = useGetVendorsQuery({ status: 'active' });
   const { data: units } = useGetUnitsQuery();
   const unitOptions = new Set([
     ...(units?.length ? units.map(({ code }) => code) : UNITS),
@@ -249,23 +251,8 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
     editVendor(vendor.id, {
       items: vendor.items.map((item) => (item.id === id ? { ...item, rate } : item)),
     });
-  const addVendor = () => {
-    const id = uid();
-    const slot = Math.max(-1, ...active.vendors.map((vendor, index) => vendor.slot ?? index)) + 1;
-    editTrade(active.id, {
-      vendors: [
-        ...active.vendors,
-        {
-          id,
-          custom: true,
-          slot,
-          name: 'New vendor',
-          items: active.items.map((item) => ({ ...item, rate: null })),
-        },
-      ],
-    });
-    setVendorSelection({ tradeId: active.id, vendorId: id });
-  };
+  const [vendorDialog, setVendorDialog] = useState(null);
+  const addVendor = () => setVendorDialog({ current: null });
   const validate = (nextTrades = trades) => {
     if (!initialSheet && (!projectId || checkedProjectId !== projectId || checkingProject))
       return 'Select a project and wait for its existing comparison check.';
@@ -298,6 +285,13 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
   };
   const save = async ({ nextTrades = trades, finalisedVendor } = {}) => {
     if (saveInProgress.current) return;
+    for (const trade of nextTrades) {
+      const unlinked = trade.vendors.find((vendor) => vendor.custom);
+      if (unlinked) {
+        toast.error(`Link ${unlinked.name} in ${trade.name} to a directory vendor before saving.`);
+        return;
+      }
+    }
     const error = validate(nextTrades);
     if (error) {
       toast.error(error);
@@ -345,9 +339,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         }
       }
       if (!created && !failed) {
-        if (canCreateQuotation && finalisedVendor?.custom) {
-          toast.info('Vendor finalised. To create a quotation, select and finalise a vendor from the directory.');
-        } else if (canCreateQuotation && finalisedVendor && nextTrades.some((trade) =>
+        if (canCreateQuotation && finalisedVendor && nextTrades.some((trade) =>
           trade.finalised_vendor_id === finalisedVendor.id &&
           !completeQuote(trade.vendors.find((vendor) => vendor.id === finalisedVendor.id)),
         )) {
@@ -425,18 +417,29 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
       toast.error('Could not export the estimate');
     }
   };
-  const estimateVendors = [
-    ...new Map(
-      trades.flatMap((trade) =>
-        trade.vendors
-          .filter((vendor) => vendor.name?.trim() && vendor.items.length)
-          .map((vendor) => [
-            vendor.custom ? `n:${vendor.name.trim().toLowerCase()}` : vendor.id,
-            vendor,
-          ]),
-      ),
-    ).values(),
-  ].sort((a, b) => a.name.localeCompare(b.name));
+  const [estimateOpen, setEstimateOpen] = useState(false);
+  const missing = useGetMissingQuotationVendorsQuery(initialSheet?.id, {
+    skip: !canCreateQuotation || !initialSheet || !estimateOpen || dirty || quotationPending,
+    refetchOnMountOrArgChange: true,
+  });
+  const createMissingQuotation = async (vendor) => {
+    if (saveInProgress.current || dirty || quotationPending) return;
+    setEstimateOpen(false);
+    setQuotationPending(true);
+    try {
+      const quotation = await createQuotation({
+        comparison_id: initialSheet.id,
+        vendor_id: vendor.id,
+        mode: 'create-only',
+      }).unwrap();
+      if (quotation.created) toast.success(`Quotation ${quotation.quotation_number} created`);
+      else toast.info(`A quotation already exists for ${vendor.name}.`);
+    } catch (error) {
+      toast.error([error?.data?.message || 'Could not create quotation'].flat().join('. '));
+    } finally {
+      setQuotationPending(false);
+    }
+  };
   const total = trades.reduce(
     (sum, t) =>
       sum + quoteTotal(t.vendors.find((v) => v.id === t.finalised_vendor_id) || { items: [] }),
@@ -483,23 +486,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
     } catch (error) {
       toast.error([error?.data?.message || 'Could not create trade'].flat().join('. '));
     }
-  };
-  const selectVendor = (current, value) => {
-    const source = directory.find((v) => String(v.id) === value);
-    if (!source || active.vendors.some((v) => v.id === String(source.id))) return;
-    const next = {
-      slot: current.slot,
-      id: String(source.id),
-      name: source.name || source.company_name || source.business_name,
-      notes: current?.notes || '',
-      items: current?.items || active.items.map((item) => ({ ...item, rate: null })),
-    };
-    editTrade(active.id, {
-      vendors: active.vendors.map((v) => (v.id === current.id ? next : v)),
-      finalised_vendor_id:
-        current.id === active.finalised_vendor_id ? '' : active.finalised_vendor_id,
-    });
-    setVendorSelection({ tradeId: active.id, vendorId: next.id });
   };
   const removeTrade = async (trade) => {
     if (
@@ -756,24 +742,36 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
             >
               {exporting ? 'Exporting…' : 'Export Excel'}
             </Button>
-            {estimateVendors.length > 0 && (
-              <details className="vc-menu" data-testid="vendor-estimate-menu">
-                <summary>Vendor Estimate</summary>
-                <div className="vc-menu-content">
-                  {estimateVendors.map((vendor) => (
-                    <Button
-                      key={vendor.id}
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.currentTarget.closest('details')?.removeAttribute('open');
-                        exportEstimate(vendor);
-                      }}
-                    >
-                      {vendor.name}
-                    </Button>
-                  ))}
-                </div>
-              </details>
+            {initialSheet && canCreateQuotation && (
+              <Popover open={estimateOpen} onOpenChange={setEstimateOpen}>
+                <PopoverTrigger asChild>
+                  <Button iconRight={ChevronDown} disabled={saving || quotationPending}
+                    data-testid="vendor-estimate-menu">
+                    Vendor Estimate
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="grid max-h-80 gap-1 overflow-y-auto p-2 text-sm">
+                  {dirty ? (
+                    <p className="p-2">Save the comparison before creating a quotation.</p>
+                  ) : missing.isError ? (
+                    <Button variant="ghost" onClick={() => missing.refetch()}>Retry quotation check</Button>
+                  ) : missing.isFetching || !missing.currentData ? (
+                    <p className="p-2">Checking quotations…</p>
+                  ) : missing.currentData.length ? (
+                    <>
+                      <strong className="px-2 py-1">Create quotation</strong>
+                      {missing.currentData.map((vendor) => (
+                        <Button key={vendor.id} variant="ghost" disabled={quotationPending}
+                          onClick={() => createMissingQuotation(vendor)}>
+                          {vendor.name}
+                        </Button>
+                      ))}
+                    </>
+                  ) : (
+                    <p className="p-2">No finalised vendors need a quotation.</p>
+                  )}
+                </PopoverContent>
+              </Popover>
             )}
             <Button
               disabled={
@@ -1084,7 +1082,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                       >
                         <header className="vc-quote-header">
                           <div className="vc-quote-heading">
-                            <span className="vc-quote-kicker">Vendor {position + 1}</span>
+                            <span className="vc-quote-kicker">Vendor {position + 1}{vendor.custom && ' · Unlinked'}</span>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <button
@@ -1102,40 +1100,9 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
                                 className="vc-quote-editor"
                                 aria-label={'Edit vendor ' + (position + 1) + ' details'}
                               >
-                                <Field label="Vendor Name">
-                                  <TextInput
-                                    aria-label={'Vendor ' + (position + 1) + ' name'}
-                                    value={vendor.name}
-                                    onChange={(event) =>
-                                      editVendor(vendor.id, { name: event.target.value })
-                                    }
-                                  />
-                                </Field>
-                                <Field label="Directory Vendor">
-                                  <SelectInput
-                                    aria-label={'Select Vendor ' + (position + 1)}
-                                    value={vendor.custom ? '' : vendor.id}
-                                    placeholder="Select Directory Vendor"
-                                    onChange={(event) => selectVendor(vendor, event.target.value)}
-                                  >
-                                    {!vendor.custom &&
-                                      !directory.some(
-                                        (entry) => String(entry.id) === vendor.id,
-                                      ) && <option value={vendor.id}>{vendor.name}</option>}
-                                    {directory
-                                      .filter(
-                                        (entry) =>
-                                          !active.vendors.some(
-                                            ({ id }) => id === String(entry.id) && id !== vendor.id,
-                                          ),
-                                      )
-                                      .map((entry) => (
-                                        <option key={entry.id} value={entry.id}>
-                                          {entry.name || entry.company_name || entry.business_name}
-                                        </option>
-                                      ))}
-                                  </SelectInput>
-                                </Field>
+                                <Button onClick={() => setVendorDialog({ current: vendor })}>
+                                  {vendor.custom ? 'Link directory vendor' : 'Change directory vendor'}
+                                </Button>
                                 <Field label="Vendor Notes">
                                   <TextArea
                                     aria-label={'Vendor ' + (position + 1) + ' notes'}
@@ -1341,6 +1308,19 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
             </Card>
           )}
         </div>
+      )}
+      {vendorDialog && active && (
+        <ComparisonVendorDialog
+          trade={active}
+          current={vendorDialog.current}
+          directory={directory}
+          query={vendors}
+          onClose={() => setVendorDialog(null)}
+          onLink={(source) => {
+            editTrade(active.id, linkComparisonVendor(active, source, vendorDialog.current));
+            showVendor(String(source.id));
+          }}
+        />
       )}
     </Page>
   );
