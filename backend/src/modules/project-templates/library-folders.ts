@@ -45,6 +45,7 @@ export function libraryFolder(
   type: Pick<DocumentType, 'code' | 'phaseCode' | 'targetType'>,
 ) {
   if (
+    type.code === 'VENDOR_QUOTATION' ||
     (/^(MAT|EXEC|HANDOVER)_|AGREEMENT|PURCHASE_ORDER|WORK_ORDER|CHALLAN|PROCUREMENT|INVENTORY/.test(
       type.code,
     ) &&

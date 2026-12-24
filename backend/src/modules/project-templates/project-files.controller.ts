@@ -1,3 +1,4 @@
+import { ProcurementQuotationPdfService } from '../procurement-quotations/procurement-quotation-pdf.service';
 import {
   Controller,
   ConflictException,
@@ -58,6 +59,7 @@ export class ProjectFilesController {
     private readonly scopes: ScopeOfWorkPdfService,
     private readonly payments: PaymentSchedulePdfService,
     private readonly plans: PlanOfActionPdfService,
+    private readonly quotations: ProcurementQuotationPdfService,
   ) {}
 
   private assertAccess(user: CurrentUserPayload) {
@@ -238,7 +240,7 @@ export class ProjectFilesController {
           revision: file.revision,
           approved: Boolean(file.approved),
           canDownload: Boolean(file.storageFilename),
-          ...(isBuildFileKind(file.kind)
+          ...(isBuildFileKind(file.kind) || file.kind === 'quotation'
             ? {
                 canQueueNas:
                   projectArchivesEnabled() &&
@@ -320,6 +322,7 @@ export class ProjectFilesController {
         'scope',
         'payment',
         'plan',
+        'quotation',
       ].includes(kind) &&
       !isBuildFileKind(kind)
     ) {
@@ -361,9 +364,12 @@ export class ProjectFilesController {
       kind === 'recce' ||
       kind === 'scope' ||
       kind === 'payment' ||
+      kind === 'quotation' ||
       kind === 'plan'
     ) {
-      const pdf = await generator[kind].export(id, user);
+      const pdf = kind === 'quotation'
+        ? await this.quotations.export(id, Number(file.revision), user)
+        : await generator[kind].export(id, user);
       response.setHeader('Content-Type', 'application/pdf');
       response.setHeader(
         'Content-Disposition',

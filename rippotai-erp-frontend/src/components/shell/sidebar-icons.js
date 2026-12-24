@@ -85,6 +85,10 @@ const ICONS = {
   Workspace: Building2,
   Administration: ShieldHalf,
   Management: Briefcase,
+  Agenda: CalendarCheck,
+  Kanban: KanbanSquare,
+  'Connected Calendar': CalendarRange,
+  'Zoho Tasks': ListTodo,
   Tasks: ListTodo,
   Notes: NotebookPen,
   Calendar: Calendar,
@@ -104,6 +108,7 @@ const ICONS = {
   'Site Recce': MapPin,
   'Scope of Work': ClipboardList,
   'Pre Design': Compass,
+  'Project Documents': FileStack,
   Contract: FileSignature,
   // Design › Project Setup
   'Payment Schedule': CalendarRange,

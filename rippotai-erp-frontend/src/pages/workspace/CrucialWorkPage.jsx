@@ -11,7 +11,7 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
 const registerStatus = (status) => status === "completed" ? "Closed" : status === "todo" ? "Open" : "In Progress";
 const message = (e) => Array.isArray(e?.data?.message) ? e.data.message.join(", ") : e?.data?.message || "Couldn't complete this action";
 
-function ChecklistRow({ task, check, cycle, cycleDate, onDirty }) {
+function ChecklistRow({ taskRoot, task, check, cycle, cycleDate, onDirty }) {
   const [status, setStatus] = useState(check?.check_status || "not_checked");
   const [followUp, setFollowUp] = useState(check?.follow_up || "");
   const [save, { isLoading }] = useSaveCrucialCheckMutation();
@@ -21,7 +21,7 @@ function ChecklistRow({ task, check, cycle, cycleDate, onDirty }) {
   }, [task.id, status, followUp, check, onDirty]);
   return <tr>
     <td>{task.crucial_ref}</td>
-    <td><Link to={`/tasks/${task.id}`}>{task.title}</Link><div>{task.project?.name}</div></td>
+    <td><Link to={`${taskRoot}/${task.id}`}>{task.title}</Link><div>{task.project?.name}</div></td>
     <td><SelectInput aria-label={`Check status for ${task.title}`} value={status} onChange={(e) => setStatus(e.target.value)}>
       <option value="not_checked">Not checked</option><option value="in_progress">In progress</option><option value="checked">Checked</option>
     </SelectInput></td>
@@ -33,7 +33,7 @@ function ChecklistRow({ task, check, cycle, cycleDate, onDirty }) {
   </tr>;
 }
 
-export default function CrucialWorkPage() {
+export default function CrucialWorkPage({ taskRoot = "/tasks" }) {
   const navigate = useNavigate();
   const [projectId, setProjectId] = useState(null);
   const [cycle, setCycle] = useState("weekly");
@@ -53,9 +53,9 @@ export default function CrucialWorkPage() {
   const tasks = data?.tasks || [];
   const checklist = data?.checklist || [];
   return <Page>
-    <PageHeader crumbs={[{ label: "Tasks", to: "/tasks" }, { label: "Crucial Work" }]} title="Crucial Work"
+    <PageHeader crumbs={[{ label: "Tasks", to: taskRoot }, { label: "Crucial Work" }]} title="Crucial Work"
       subtitle="The items that cannot be missed, tracked until closed."
-      actions={<><ZohoSyncControl kind="tasks" /><Button variant="primary" icon={Plus} onClick={() => navigate(`/tasks/new?crucial=1${projectId ? `&project_id=${projectId}` : ""}`)}>New Crucial Task</Button></>} />
+      actions={<><ZohoSyncControl kind="tasks" /><Button variant="primary" icon={Plus} onClick={() => navigate(`${taskRoot}/new?crucial=1${projectId ? `&project_id=${projectId}` : ""}`)}>New Crucial Task</Button></>} />
     <Toolbar>
       <Field label="Project"><ProjectPicker value={projectId} onChange={setProjectId} placeholder="All Projects" /></Field>
       <Field label="Checklist Cycle"><SelectInput value={cycle} onChange={(e) => setCycle(e.target.value)}><option value="daily">Daily</option><option value="weekly">Weekly</option></SelectInput></Field>
@@ -72,12 +72,12 @@ export default function CrucialWorkPage() {
       <Card title="01   Master List — Running Register" subtitle={`${tasks.length} marked tasks · ${tasks.filter(t => t.status === "completed").length} closed`}>
         {!tasks.length ? <EmptyState icon={AlertTriangle} title="No Crucial Tasks Yet" text="Mark existing tasks as crucial work in edit task, or create a crucial task." /> :
           <div className="inos-table-wrap"><table className="inos-table"><thead><tr><th>Ref</th><th>Item</th><th>Why it’s Crucial</th><th>Owner</th><th>Target Date</th><th>Status</th></tr></thead><tbody>
-            {tasks.map(t => <tr key={t.id}><td>{t.crucial_ref}</td><td><Link to={`/tasks/${t.id}`}>{t.title}</Link><div>{t.project?.name}</div></td><td style={{ whiteSpace: "pre-wrap", maxWidth: 300 }}>{t.crucial_reason || "—"}</td><td>{t.assignee?.name || "Unassigned"}</td><td>{t.due_date ? fmtDate(t.due_date) : "—"}</td><td><Pill tone={t.status === "completed" ? "ok" : "warn"}>{registerStatus(t.status)}</Pill></td></tr>)}
+            {tasks.map(t => <tr key={t.id}><td>{t.crucial_ref}</td><td><Link to={`${taskRoot}/${t.id}`}>{t.title}</Link><div>{t.project?.name}</div></td><td style={{ whiteSpace: "pre-wrap", maxWidth: 300 }}>{t.crucial_reason || "—"}</td><td>{t.assignee?.name || "Unassigned"}</td><td>{t.due_date ? fmtDate(t.due_date) : "—"}</td><td><Pill tone={t.status === "completed" ? "ok" : "warn"}>{registerStatus(t.status)}</Pill></td></tr>)}
           </tbody></table></div>}
       </Card>
       <Card title="02   Daily / Weekly Checklist" subtitle="Filled fresh each cycle. Save checks before exporting.">
         {!checklist.length ? <p>No items need attention in this cycle.</p> : <div className="inos-table-wrap"><table className="inos-table"><thead><tr><th>Ref from Part 1</th><th>Item</th><th>Checked today?</th><th>Follow-Up Needed</th><th>Checked by</th></tr></thead><tbody>
-          {checklist.map(t => <ChecklistRow key={`${cycle}:${cycleDate}:${t.id}`} task={t} check={data.checks.find(c => c.task_id === t.id)} cycle={cycle} cycleDate={cycleDate} onDirty={onDirty} />)}
+          {checklist.map(t => <ChecklistRow taskRoot={taskRoot} key={`${cycle}:${cycleDate}:${t.id}`} task={t} check={data.checks.find(c => c.task_id === t.id)} cycle={cycle} cycleDate={cycleDate} onDirty={onDirty} />)}
         </tbody></table></div>}
       </Card>
     </>}

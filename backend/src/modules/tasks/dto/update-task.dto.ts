@@ -15,6 +15,10 @@ import { TaskPriority, TaskStatus } from './create-task.dto';
 export class UpdateTaskDto {
   @IsOptional()
   @IsBoolean()
+  is_architect_site_visit?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   is_crucial?: boolean;
 
   @IsOptional()

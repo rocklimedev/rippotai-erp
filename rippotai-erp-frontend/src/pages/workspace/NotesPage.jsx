@@ -141,7 +141,7 @@ export function NoteCard({ note, onOpen, onPin, onDelete, projectName, clientNam
   );
 }
 
-export default function NotesPage() {
+export default function NotesPage({ taskRoot = "/tasks" }) {
   const [q, setQ] = useState("");
   const [scope, setScope] = useState("all");
   const [category, setCategory] = useState("");
@@ -172,7 +172,7 @@ export default function NotesPage() {
   return (
     <Page>
       <PageHeader
-        crumbs={[{ label: "Tasks", to: "/tasks" }, { label: "Notes" }]}
+        crumbs={[{ label: "Tasks", to: taskRoot }, { label: "Notes" }]}
         title="Notes"
         subtitle="Meeting notes, site measurements and ideas — linked to the project or client they belong to."
         actions={<Button variant="primary" icon={Plus} onClick={() => setEditing({})} data-testid="new-note">New note</Button>}

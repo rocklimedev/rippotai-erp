@@ -93,6 +93,7 @@ export class TasksService {
 
     const task = await this.taskModel.create({
       title: createTaskDto.title,
+      is_architect_site_visit: createTaskDto.is_architect_site_visit ?? false,
       is_crucial: createTaskDto.is_crucial ?? false,
       crucial_reason: createTaskDto.crucial_reason ?? null,
       project_id: createTaskDto.project_id ?? null,

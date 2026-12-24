@@ -56,12 +56,32 @@ export function appLevel(user, app) {
 }
 
 export function canOpenApp(user, app) {
+  if (app === 'agenda') {
+    const sources = agendaSources(user);
+    return (sources.tasks || sources.calendar) && canOpenFrontendRoute(user, '/agenda');
+  }
   if (app === 'automation' && !AUTOMATION_APP_ENABLED) return false;
   if (!GATED_APPS.includes(app)) return true;
   if (Array.isArray(user?.access?.launcherApps)) {
     return user.access.launcherApps.includes(app);
   }
   return appLevel(user, app) !== 'none';
+}
+
+export function agendaSources(user) {
+  const allowed = (app) => canOpenApp(user, app) && canOpenFrontendRoute(user, '/' + app);
+  return {
+    tasks: allowed('tasks') && hasPermission(user, 'tasks', 'read'),
+    calendar: allowed('calendar') && hasPermission(user, 'workspace', 'read'),
+  };
+}
+
+export function canUseAgendaPath(user, path) {
+  if (!canOpenApp(user, 'agenda') || !canOpenFrontendRoute(user, path)) return false;
+  const original = path.slice('/agenda'.length);
+  if (!original.startsWith('/tasks') && !original.startsWith('/calendar')) return true;
+  const app = original.split('/')[1];
+  return agendaSources(user)[app] && canOpenFrontendRoute(user, original);
 }
 
 /** Launcher app owning a URL path (longest APP_META base match). */
@@ -83,6 +103,11 @@ export function appForPath(pathname = '') {
 
 // Document / record routes -> the backend resource they read and write.
 const ROUTE_RESOURCES = [
+  [/^\/design\/project-documents(\/|$)/, 'projects'],
+  [/^\/agenda\/calendar\/connected$/, 'zoho-calendar'],
+  [/^\/agenda\/tasks\/zoho$/, 'zoho-projects'],
+  [/^\/agenda\/tasks\/notes$/, 'notes'],
+  [/^\/agenda\/tasks(\/|$)/, 'tasks'],
   // Flow pages under the Design / Build apps (upload-type documents, Pre Design).
   [/^\/design\/(working|tender)-drawings/, 'drawings'],
   [/^\/design\/(pre-design|contract|design|material-palette)(\/|$)/, 'documents'],
@@ -212,6 +237,7 @@ export function filterMenus(menus = [], app, user, toPath) {
   const allowed = (slug) => {
     if (!slug) return true;
     const destination = toPath(app, slug);
+    if (app === 'agenda' && !canUseAgendaPath(user, destination)) return false;
     if (!canOpenFrontendRoute(user, destination)) return false;
     if (destination === '/approvals') return canAccessMyApprovals(user);
     if (destination === '/settings/my-approvals/estimate-signature')

@@ -36,8 +36,10 @@ export class WorkspaceController {
     @Query('from') from?: string,
     @Query('to') to?: string,
     @Query('mine') mine?: string,
+    @Query('agenda') agenda?: string,
   ) {
     return this.svc.calendarFeed({
+      agenda: agenda === 'board' || agenda === 'calendar' ? agenda : undefined,
       from,
       to,
       mine: mine === '1' || mine === 'true',

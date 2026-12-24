@@ -83,12 +83,9 @@ function PreviewModal({ template, values, project, onClose }) {
 /* ---------- Direct download of a generated template (no preview) ---------- */
 function BackgroundExport({ template, values, project, onDone }) {
   const ref = useRef(null);
-  const started = useRef(false);
   const { download } = usePdfDownload(ref);
   const { Document } = template;
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
     const t = setTimeout(() => {
       Promise.resolve(download(template.fileName(project), template.pdfOptions(project))).finally(
         onDone,
@@ -114,7 +111,7 @@ function downloadStatic(template) {
 }
 
 /* ---------- Panel ---------- */
-export default function ProjectTemplatesPanel({ project }) {
+export default function ProjectTemplatesPanel({ project, inlineTemplateId }) {
   const [overrides, setOverrides] = useState({}); // { [templateId]: { key: value } }
   const [flow, setFlow] = useState(null); // { template, action, stage: "collect" | "preview" | "export" }
 
@@ -136,61 +133,73 @@ export default function ProjectTemplatesPanel({ project }) {
   };
 
   const active = flow?.template;
+  const inline = TEMPLATES.find((t) => t.id === inlineTemplateId);
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
-      <Card
-        flush
-        title="Templates"
-        subtitle="Generate a filled document from this project, or download a ready-made form."
-      >
-        {TEMPLATES.length === 0 ? (
-          <EmptyState
-            icon={FileText}
-            title="No Templates Yet"
-            text="Templates added to the registry will show up here."
-          />
-        ) : (
-          <div className="pj-list">
-            {TEMPLATES.map((t) => (
-              <div className="pj-list-item" key={t.id}>
-                <span className="inos-icon-tile inos-icon-tile--sm">
-                  <FileText aria-hidden />
-                </span>
-                <div className="pj-list-item__main">
-                  <div className="pj-list-item__title">{t.name}</div>
-                  <div className="pj-list-item__sub">{t.description}</div>
+    <div style={inline ? { display: 'contents' } : { display: 'grid', gap: 20 }}>
+      {inline ? (
+        <>
+          <Button variant="primary" size="sm" icon={Sparkles} onClick={() => start(inline, 'generate')}>
+            Generate
+          </Button>
+          <Button variant="secondary" size="sm" icon={Download} onClick={() => start(inline, 'download')}>
+            Download PDF
+          </Button>
+        </>
+      ) : (
+        <Card
+          flush
+          title="Templates"
+          subtitle="Generate a filled document from this project, or download a ready-made form."
+        >
+          {TEMPLATES.length === 0 ? (
+            <EmptyState
+              icon={FileText}
+              title="No Templates Yet"
+              text="Templates added to the registry will show up here."
+            />
+          ) : (
+            <div className="pj-list">
+              {TEMPLATES.map((t) => (
+                <div className="pj-list-item" key={t.id}>
+                  <span className="inos-icon-tile inos-icon-tile--sm">
+                    <FileText aria-hidden />
+                  </span>
+                  <div className="pj-list-item__main">
+                    <div className="pj-list-item__title">{t.name}</div>
+                    <div className="pj-list-item__sub">{t.description}</div>
+                  </div>
+                  <Pill tone={t.type === 'generated' ? 'brand' : 'mute'} size="sm" dot={false}>
+                    {t.type === 'generated' ? 'Auto-filled' : 'Ready PDF'}
+                  </Pill>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Sparkles}
+                    disabled={t.type === 'static'}
+                    title={
+                      t.type === 'static'
+                        ? 'This Template is a Ready-Made PDF'
+                        : 'Preview the Generated Document'
+                    }
+                    onClick={() => start(t, 'generate')}
+                  >
+                    Generate
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={Download}
+                    onClick={() => start(t, 'download')}
+                  >
+                    Download
+                  </Button>
                 </div>
-                <Pill tone={t.type === 'generated' ? 'brand' : 'mute'} size="sm" dot={false}>
-                  {t.type === 'generated' ? 'Auto-filled' : 'Ready PDF'}
-                </Pill>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={Sparkles}
-                  disabled={t.type === 'static'}
-                  title={
-                    t.type === 'static'
-                      ? 'This Template is a Ready-Made PDF'
-                      : 'Preview the Generated Document'
-                  }
-                  onClick={() => start(t, 'generate')}
-                >
-                  Generate
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  icon={Download}
-                  onClick={() => start(t, 'download')}
-                >
-                  Download
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
 
       {flow?.stage === 'collect' && (
         <CompleteDetailsModal

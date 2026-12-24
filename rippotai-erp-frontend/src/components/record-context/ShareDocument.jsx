@@ -17,10 +17,11 @@ export default function ShareDocument({ type, id, projectId, label = 'Share' }) 
   const [file, setFile] = useState(null);
   const [clientUrl, setClientUrl] = useState('');
   const [busy, setBusy] = useState(false);
-  const teamUrl = new URL(pathname, window.location.origin);
+  const teamUrl = new URL(type === 'consent-form' ? '/build/consent-form' : pathname, window.location.origin);
   for (const [key, value] of new URLSearchParams(search)) {
     if (recordParams.has(key)) teamUrl.searchParams.append(key, value);
   }
+  if (type === 'consent-form' && projectId) teamUrl.searchParams.set('projectId', projectId);
 
   const copy = async (url) => {
     try {

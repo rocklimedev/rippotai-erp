@@ -1,3 +1,4 @@
+import { ProcurementQuotationPdfService } from '../procurement-quotations/procurement-quotation-pdf.service';
 import {
   Injectable,
   Logger,
@@ -62,6 +63,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
     private readonly plans: PlanOfActionPdfService,
     private readonly recces: SiteReccePdfService,
     private readonly payments: PaymentSchedulePdfService,
+    private readonly quotations: ProcurementQuotationPdfService,
   ) {}
 
   onModuleInit() {
@@ -132,6 +134,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
       file.kind === 'recce' ||
       file.kind === 'scope' ||
       file.kind === 'payment' ||
+      file.kind === 'quotation' ||
       file.kind === 'plan'
     ) {
       const generator = {
@@ -141,7 +144,7 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
         payment: this.payments,
         plan: this.plans,
       };
-      const pdf = await generator[file.kind].export(file.id, {
+      const actor = {
         id: 'nas-archive',
         email: '',
         name: 'NAS Archive',
@@ -153,7 +156,10 @@ export class ProjectFileNasWorker implements OnModuleInit, OnModuleDestroy {
           'clients:read',
           PROJECT_FINANCIAL_VALUES_PERMISSION,
         ],
-      });
+      };
+      const pdf = file.kind === 'quotation'
+        ? await this.quotations.export(file.id, Number(file.revision), actor)
+        : await generator[file.kind].export(file.id, actor);
       await writeFile(stagedPath, pdf.bytes, { mode: 0o600 });
       return;
     }

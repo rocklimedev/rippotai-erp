@@ -1,10 +1,15 @@
+import { useSearchParams } from "react-router-dom";
 import { Calculator } from "lucide-react";
 import DocumentListPage from "@/components/doc-list/DocumentListPage";
 import { rowProjectId, rowProjectName, rowUpdated } from "@/components/doc-list/doc-utils";
 import { useGetBudgetGuidesQuery, useDeleteBudgetGuideMutation } from "@/api/documents/budget-guides.api";
 
 export default function BudgetGuideList() {
-  const { data, isLoading, error } = useGetBudgetGuidesQuery({ page: 1, limit: 100 });
+  const [params] = useSearchParams();
+  const projectId = params.get("projectId") || params.get("project_id");
+  const { currentData: data, isLoading, error } = useGetBudgetGuidesQuery({
+    page: 1, limit: 100, ...(projectId && { project_id: projectId }),
+  });
   const [remove] = useDeleteBudgetGuideMutation();
   const rows = Array.isArray(data) ? data : data?.items || [];
   return (
@@ -28,7 +33,8 @@ export default function BudgetGuideList() {
       viewTo={(r) => `/ledger/budget-guides/${r.id}`}
       editTo={(r) => `/ledger/budget-guides/${r.id}/edit`}
       onDelete={(r) => remove({ id: r.id, revision: r.raw.revision }).unwrap()}
-      createTo="/ledger/budget-guides/new"
+      projectId={projectId || undefined}
+      createTo={projectId ? `/ledger/budget-guides/new?projectId=${encodeURIComponent(projectId)}` : "/ledger/budget-guides/new"}
     />
   );
 }

@@ -139,6 +139,15 @@ export const IconTasks = make('tasks', {
   glyph: null,
 });
 
+const IconAgenda = make('agenda', {
+  back: <rect x="10" y="9" width="47" height="57" rx="9" />,
+  front: <rect x="22" y="18" width="48" height="54" rx="9" />,
+  glyph: (
+    <path d="M32 33h27M32 45l4 4 7-8m5 5h11M32 57l4 4 7-8m5 5h11"
+      stroke={W} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+});
+
 export const IconCalendar = make('calendar', {
   back: (
     <>
@@ -366,6 +375,7 @@ export const MODULE_ICONS = {
   automation: IconAutomation,
   documents: IconDocuments,
 
+  agenda: IconAgenda,
   tasks: IconTasks,
   notes: IconNotes,
   calendar: IconCalendar,

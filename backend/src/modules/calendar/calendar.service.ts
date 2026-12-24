@@ -155,6 +155,7 @@ export class CalendarService {
 
     const event = await this.calendarEventModel.create({
       title: dto.title,
+      is_architect_site_visit: dto.is_architect_site_visit ?? false,
       type: dto.type,
       starts_at: new Date(dto.starts_at),
       ends_at: dto.ends_at ? new Date(dto.ends_at) : new Date(dto.starts_at),

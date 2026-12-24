@@ -297,7 +297,7 @@ function TaskTable({ tasks, onOpen, onToggle }) {
   );
 }
 
-export default function TasksPage({ view = 'board' }) {
+export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
   const navigate = useNavigate();
   const mine = view === 'mine';
   const allQ = useGetWsTasksQuery(
@@ -394,7 +394,7 @@ export default function TasksPage({ view = 'board' }) {
     }
   };
   const toggle = (t) => move(t, t.status === 'completed' ? 'todo' : 'completed');
-  const open = (t) => navigate(`/tasks/${t.id}`);
+  const open = (t) => navigate(`${taskRoot}/${t.id}`);
   const filtersOn = q || project || assignee || priority;
 
   const titles = {
@@ -410,7 +410,7 @@ export default function TasksPage({ view = 'board' }) {
     <Page>
       <PageHeader
         crumbs={[
-          { label: 'Tasks', to: '/tasks' },
+          { label: 'Tasks', to: taskRoot },
           ...(view !== 'board' ? [{ label: titles[view] }] : []),
         ]}
         title={titles[view]}
@@ -425,7 +425,7 @@ export default function TasksPage({ view = 'board' }) {
             <Button
               variant="primary"
               icon={Plus}
-              onClick={() => navigate('/tasks/new')}
+              onClick={() => navigate(taskRoot + "/new")}
               data-testid="new-task"
             >
               New Task
@@ -439,7 +439,7 @@ export default function TasksPage({ view = 'board' }) {
           label="Open"
           value={stats.open}
           icon={<ListTodo size={16} />}
-          onClick={() => navigate(mine ? '/tasks/mine' : '/tasks/all')}
+          onClick={() => navigate(mine ? taskRoot + "/mine" : taskRoot + "/all")}
         />
         <StatTile label="Due Today" value={stats.today} icon={<Clock size={16} />} tone="warn" />
         <StatTile
@@ -447,7 +447,7 @@ export default function TasksPage({ view = 'board' }) {
           value={stats.overdue}
           icon={<AlertTriangle size={16} />}
           tone="bad"
-          onClick={() => navigate('/tasks/overdue')}
+          onClick={() => navigate(taskRoot + "/overdue")}
           active={view === 'overdue'}
         />
         <StatTile
@@ -455,7 +455,7 @@ export default function TasksPage({ view = 'board' }) {
           value={stats.blocked}
           icon={<Ban size={16} />}
           tone="peach"
-          onClick={() => navigate('/tasks/blocked')}
+          onClick={() => navigate(taskRoot + "/blocked")}
           active={view === 'blocked'}
         />
         <StatTile
@@ -463,14 +463,14 @@ export default function TasksPage({ view = 'board' }) {
           value={stats.done7}
           icon={<CheckCircle2 size={16} />}
           tone="ok"
-          onClick={() => navigate('/tasks/completed')}
+          onClick={() => navigate(taskRoot + "/completed")}
           active={view === 'completed'}
         />
       </Stats>
 
       <Tabs
         value={view}
-        onChange={(v) => navigate(VIEW_TABS.find((t) => t.value === v).to)}
+        onChange={(v) => navigate(VIEW_TABS.find((t) => t.value === v).to.replace('/tasks', taskRoot))}
         options={VIEW_TABS.map((t) => ({ value: t.value, label: t.label }))}
       />
 
@@ -575,7 +575,7 @@ export default function TasksPage({ view = 'board' }) {
             }
             action={
               !filtersOn && (
-                <Button variant="primary" icon={Plus} onClick={() => navigate('/tasks/new')}>
+                <Button variant="primary" icon={Plus} onClick={() => navigate(taskRoot + "/new")}>
                   New Task
                 </Button>
               )

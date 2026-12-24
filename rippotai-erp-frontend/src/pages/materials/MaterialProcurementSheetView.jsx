@@ -358,31 +358,31 @@ export default function MaterialProcurementSheetView() {
         .map((sheetDef) => ({
           name: sheetDef.name,
           customFields: sheetDef.customFields ?? [],
-          columnOrder: procurementColumnOrder(sheetDef, true),
+          ...sheetFields(sheetDef, procurementColumnOrder(sheetDef, true)),
           rows: (exportRecord.items || []).filter((item) => itemSheet(item, exportSheets) === sheetDef.name).map(resolveItem),
         }))
-        .filter((group) => group.rows.length || group.customFields.length);
+        .filter((group) => group.rows.length || group.customFields.length || !exportRecord.items?.length);
       if (!groups.length)
         groups.push({
           name: 'Material Procurement',
           rows: [],
           customFields: [],
-          columnOrder: RECORD_COLUMNS,
+          ...sheetFields(null, RECORD_COLUMNS),
         });
       const usedNames = new Set();
       let missingImages = 0;
       for (const group of groups) {
         const fromStandard = (values, customValue) =>
-          group.columnOrder.map((column) =>
+          group.visible.map((column) =>
             column.startsWith('custom-')
               ? customValue(customColumnIndex(column))
               : values[RECORD_COLUMNS.indexOf(column)],
           );
-        const columnNumber = (column) => group.columnOrder.indexOf(column) + 1;
+        const columnNumber = (column) => group.visible.indexOf(column) + 1;
         const groupHeaders = fromStandard(headers, (index) => group.customFields[index]);
         const last = groupHeaders.length;
         const formats = Object.fromEntries(
-          Object.entries(standardFormats).map(([column, format]) => [
+          Object.entries(standardFormats).filter(([column]) => group.visible.includes(column)).map(([column, format]) => [
             columnNumber(column),
             format,
           ]),
@@ -408,7 +408,7 @@ export default function MaterialProcurementSheetView() {
               : projectName,
           meta: [procurement.procurementNo, xlToday()].filter(Boolean).join(' · '),
           lastCol: last,
-          imageId,
+          imageId: last > 1 ? imageId : null,
         });
         sheet.getRow(HEADER).values = groupHeaders;
         styleHeaderRow(sheet.getRow(HEADER), 1, last, { right: Object.keys(formats).map(Number) });
@@ -435,12 +435,10 @@ export default function MaterialProcurementSheetView() {
             (fieldIndex) => item.customValues[fieldIndex] ?? '',
           );
           styleBodyRow(row, 1, last, formats);
-          row.getCell(columnNumber('serialNo')).alignment = {
-            vertical: 'top',
-            horizontal: 'center',
-          };
-          if (item.imageUrl) {
-            const col = columnNumber('imageUrl');
+          const serial = columnNumber('serialNo');
+          if (serial) row.getCell(serial).alignment = { vertical: 'top', horizontal: 'center' };
+          const col = columnNumber('imageUrl');
+          if (col && item.imageUrl) {
             try {
               await addProcurementImage(workbook, sheet, row, col, item.imageUrl);
             } catch {
@@ -451,19 +449,14 @@ export default function MaterialProcurementSheetView() {
         }
         const lastItem = HEADER + group.rows.length;
         const totals = sheet.getRow(lastItem + 1);
-        totals.getCell(columnNumber('ceilingArea')).value = 'Totals';
-        totals.getCell(columnNumber('totalArea')).value = group.rows.reduce(
-          (t, i) => t + numberValue(i.totalArea),
-          0,
-        );
-        totals.getCell(columnNumber('quantity')).value = group.rows.reduce(
-          (t, i) => t + numberValue(i.quantity),
-          0,
-        );
-        totals.getCell(columnNumber('amount')).value = group.rows.reduce(
-          (t, i) => t + numberValue(i.amount),
-          0,
-        );
+        if (group.totalsStart > 0) totals.getCell(group.totalsStart).value = 'Totals';
+        for (const field of ['totalArea', 'quantity', 'amount']) {
+          const col = columnNumber(field);
+          if (col) totals.getCell(col).value = group.rows.reduce(
+            (sum, item) => sum + numberValue(item[field]),
+            0,
+          );
+        }
         styleTotalsRow(totals, 1, last, formats);
         finishSheet(sheet, {
           headerRow: HEADER,

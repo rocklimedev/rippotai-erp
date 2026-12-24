@@ -165,11 +165,13 @@ export class WorkspaceService {
     from,
     to,
     mine,
+    agenda,
     user,
   }: {
     from?: string;
     to?: string;
     mine?: boolean;
+    agenda?: 'board' | 'calendar';
     user?: any;
   }) {
     const now = new Date();
@@ -180,15 +182,25 @@ export class WorkspaceService {
     );
     const r = { start, end, uid: user?.id ?? '', email: user?.email ?? '' };
     const items: any[] = [];
+    const board = agenda === 'board';
+    const excluded = agenda ? projectAccessContext.getStore()?.projectIds ?? [] : [];
+    const range = (column: string, project: string, dateOnly = false) => {
+      const dates = board
+        ? 'IS NOT NULL'
+        : dateOnly ? 'BETWEEN DATE(:start) AND DATE(:end)' : 'BETWEEN :start AND :end';
+      const access = excluded.length ? ` AND (${project} IS NULL OR ${project} NOT IN (:excluded))` : '';
+      return `${column} ${dates}${access}`;
+    };
+    const params = { ...r, excluded };
 
     const events = await this.q(
-      `SELECT e.id, e.title, e.type, e.starts_at, e.ends_at, e.all_day, e.location, e.description,
+      `SELECT e.id, e.title, e.type, e.is_architect_site_visit, e.starts_at, e.ends_at, e.all_day, e.location, e.description,
               e.project_id, e.attendees, e.created_by, p.name AS project_name
        FROM calendar_events e LEFT JOIN projects p ON p.id = e.project_id
-       WHERE e.starts_at BETWEEN :start AND :end
+       WHERE ${range('e.starts_at', 'e.project_id')}
        ${mine ? `AND (e.created_by = :uid OR JSON_CONTAINS(e.attendees, JSON_QUOTE(:email)) OR JSON_CONTAINS(e.attendees, JSON_QUOTE(:uid)))` : ''}
        ORDER BY e.starts_at`,
-      r,
+      params,
     );
     for (const e of events)
       items.push({
@@ -203,13 +215,14 @@ export class WorkspaceService {
           typeof e.attendees === 'string' ? safeJson(e.attendees) : e.attendees,
       });
 
-    const tasks = await this.q(
+    // Agenda reads the task register directly, including tasks without dates.
+    const tasks = agenda ? [] : await this.q(
       `SELECT t.id, t.title, t.status, t.priority, t.due_date, t.project_id, p.name AS project_name,
               u.name AS assignee_name
        FROM tasks t LEFT JOIN projects p ON p.id = t.project_id LEFT JOIN users u ON u.id = t.assigned_to
        WHERE t.due_date BETWEEN :start AND :end
        ${mine ? 'AND (t.created_by = :uid OR t.assigned_to = :uid)' : ''}`,
-      r,
+      params,
     );
     for (const t of tasks)
       items.push({
@@ -231,8 +244,8 @@ export class WorkspaceService {
       const ms = await this.q(
         `SELECT m.id, m.title, m.due_date, m.status, m.project_id, p.name AS project_name
          FROM milestones m JOIN projects p ON p.id = m.project_id
-         WHERE m.deleted_at IS NULL AND m.due_date BETWEEN :start AND :end`,
-        r,
+         WHERE m.deleted_at IS NULL AND ${range('m.due_date', 'm.project_id')}`,
+        params,
       );
       for (const m of ms)
         items.push({
@@ -252,8 +265,8 @@ export class WorkspaceService {
         `SELECT m.id, m.title, m.due_date, m.status, m.amount, s.project_id, p.name AS project_name
          FROM payment_schedule_milestones m JOIN payment_schedules s ON s.id = m.payment_schedule_id
          JOIN projects p ON p.id = s.project_id
-         WHERE s.deleted_at IS NULL AND m.due_date BETWEEN :start AND :end`,
-        r,
+         WHERE s.deleted_at IS NULL AND ${range('m.due_date', 's.project_id')}`,
+        params,
       );
       for (const m of pay)
         items.push({
@@ -274,8 +287,8 @@ export class WorkspaceService {
         const visits = await this.q(
           `SELECT l.id, l.visitor_name, l.visitor_type, l.scheduled_date, l.status, l.purpose, l.project_id, p.name AS project_name
            FROM site_visit_logs l LEFT JOIN projects p ON p.id = l.project_id
-           WHERE l.scheduled_date BETWEEN DATE(:start) AND DATE(:end)`,
-          r,
+           WHERE ${range('l.scheduled_date', 'l.project_id', true)}`,
+          params,
         );
         for (const v of visits)
           items.push({
@@ -300,7 +313,7 @@ export class WorkspaceService {
     items.sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
     );
-    return { from: start, to: end, items };
+    return { from: board ? null : start, to: board ? null : end, items };
   }
 
   /* ------------------------------------------------------------ site visits (list views) */

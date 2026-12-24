@@ -47,6 +47,11 @@ export const APP_META = {
     base: '/console',
     searchPh: 'Search Users, Roles, Permissions, Settings',
   },
+  // agenda: {
+  //   name: 'Agenda',
+  //   base: '/agenda',
+  //   searchPh: 'Search Tasks and Events',
+  // },
   tasks: {
     name: 'Tasks',
     base: '/tasks',
@@ -83,6 +88,7 @@ export const LANDING_ORDER = [
   'build',
   'tasks',
   'calendar',
+  // 'agenda',
   'commandCenter',
   'adminConsole',
   ...(AUTOMATION_APP_ENABLED ? ['automation'] : []),
@@ -115,6 +121,7 @@ export const APP_MENUS = {
         I('Site Recce', '/crm/recce/all'),
         I('Scope of Work', '/crm/scope-of-work/all'),
         I('Pre Design', '/design/pre-design'),
+        // I('Project Documents', '/design/project-documents'),
         I('Contract', '/design/contract'),
       ],
     },
@@ -210,6 +217,34 @@ export const APP_MENUS = {
       items: [I('Activity', 'activity')],
     },
   ],
+
+  // agenda: [
+  //   {
+  //     label: 'Agenda',
+  //     items: [
+  //       I('Calendar', '/agenda'),
+  //       I('Kanban', 'kanban'),
+  //       I('Architect Site Visits', 'architect-site-visits'),
+  //     ],
+  //   },
+  //   {
+  //     label: 'Tasks',
+  //     items: [
+  //       I('My Tasks', 'tasks/mine'),
+  //       I('All Tasks', 'tasks/all'),
+  //       I('Crucial Work', 'tasks/crucial-work'),
+  //       I('Overdue', 'tasks/overdue'),
+  //       I('Blocked', 'tasks/blocked'),
+  //       I('Done', 'tasks/completed'),
+  //       I('New Task', 'tasks/new'),
+  //       I('Notes', 'tasks/notes'),
+  //     ],
+  //   },
+  //   {
+  //     label: 'Connected',
+  //     items: [I('Zoho Tasks', 'tasks/zoho'), I('Connected Calendar', 'calendar/connected')],
+  //   },
+  // ],
 
   tasks: [
     {
@@ -323,7 +358,7 @@ export function sectionNameFor(app, slug) {
   return (
     (slug || '')
       .split('-')
-      .map((s, i) => i ? s : s[0]?.toUpperCase() + s.slice(1))
+      .map((s, i) => (i ? s : s[0]?.toUpperCase() + s.slice(1)))
       .join(' ') || 'Section'
   );
 }

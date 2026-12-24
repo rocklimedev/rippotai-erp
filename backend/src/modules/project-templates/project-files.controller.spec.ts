@@ -23,6 +23,7 @@ describe('Project file manager', () => {
   } as DocumentType;
   const query = jest.fn();
   const cdn = { streamFile: jest.fn() };
+  const quotations = { export: jest.fn() };
   const controller = new ProjectFilesController(
     { query } as unknown as Sequelize,
     cdn as never,
@@ -31,6 +32,7 @@ describe('Project file manager', () => {
     {} as never,
     {} as never,
     {} as never,
+    quotations as never,
   );
 
   beforeEach(() => {
@@ -83,6 +85,31 @@ describe('Project file manager', () => {
       },
     );
   });
+
+  it.each(['MAT_MATERIAL_QUOTATION', 'VENDOR_QUOTATION'])(
+    'lists %s in Build and generates its PDF with the requesting user permissions',
+    async (code) => {
+      jest.spyOn(DocumentType, 'findAll').mockResolvedValue([
+        { ...type, code, id: 'qt', name: 'Quotation' } as DocumentType,
+      ]);
+      const actor = { ...user, permissions: ['procurement-quotations:read'] };
+      query.mockResolvedValue([{
+        id: 'q1', kind: 'quotation', typeId: 'qt', revision: '2',
+        storageFilename: 'generated-pdf:2:1', approved: 1, archiveReady: 1,
+      }]);
+      const folders = await controller.list(project, { user: actor });
+      expect(folders).toMatchObject([{
+        id: 'qt', folder: 'Build', files: [{ approved: true, canDownload: true }],
+      }]);
+      const response = { setHeader: jest.fn(), end: jest.fn() };
+      const bytes = Buffer.from('quotation');
+      quotations.export.mockResolvedValue({ bytes, filename: 'QTN.pdf' });
+      await controller.download(project, 'quotation', 'q1', { user: actor }, response as unknown as Response);
+      expect(quotations.export).toHaveBeenCalledWith('q1', 2, actor);
+      expect(response.end).toHaveBeenCalledWith(bytes);
+      expect(cdn.streamFile).not.toHaveBeenCalled();
+    },
+  );
 
   it('checks the File Manager route restriction on direct downloads', async () => {
     await expect(

@@ -146,9 +146,9 @@ export const workspaceApi = api.injectEndpoints({
 
     /* ---------------- calendar ---------------- */
     getWsCalendarFeed: b.query({
-      query: ({ from, to, mine } = {}) => ({
+      query: ({ from, to, mine, agenda } = {}) => ({
         url: '/calendar/feed',
-        params: clean({ from, to, mine: mine ? 1 : undefined }),
+        params: clean({ from, to, agenda, mine: mine ? 1 : undefined }),
       }),
       providesTags: ['WsCalendar'],
     }),
