@@ -927,3 +927,61 @@
 .ds-docket-page--upload-open {
   visibility: hidden;
 }
+
+.ds-extract {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ds-page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ds-page-nav strong { margin-right: auto; }
+.ds-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 10px;
+}
+.ds-page-tile {
+  display: grid;
+  grid-template-rows: 112px auto;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+  color: #29443b;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ds-page-tile img { width: 100%; height: 100%; object-fit: contain; }
+.ds-page-tile:hover { border-color: #38765e; }
+.ds-page-tile[aria-pressed="true"] {
+  background: #e6f4ec;
+  box-shadow: inset 0 0 0 2px #166344;
+}
+
+.ds-page-viewer {
+  width: 96vw;
+  height: 94dvh;
+  max-width: 96vw;
+  max-height: 94dvh;
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  margin: auto;
+}
+.ds-page-viewer[open] { display: flex; flex-direction: column; gap: 10px; }
+.ds-page-viewer::backdrop { background: rgb(12 25 23 / 70%); }
+.ds-page-viewer strong { overflow-wrap: anywhere; }
+.ds-view-scroll { flex: 1; min-height: 0; overflow: auto; background: #edf1ef; }
+.ds-view-scroll img { max-width: none; max-height: none; object-fit: contain; display: block; }
+.ds-preview-tile { display: grid; gap: 4px; }
+.ds-preview-tile > button:last-child { cursor: pointer; color: #166344; font-size: 12px; }

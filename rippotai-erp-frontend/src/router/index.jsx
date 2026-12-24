@@ -4,6 +4,7 @@ import { approvalsRoutes } from './routes/approvals.routes';
 
 import { projectsRoutes } from './routes/projects.routes';
 
+import { agendaRoutes } from './routes/agenda.routes';
 import { calendarRoutes } from './routes/calendar.routes';
 import { tasksRoutes } from './routes/tasks.routes';
 import { settingsRoutes } from './routes/settings.routes';
@@ -26,6 +27,7 @@ import LocationRedirect from './LocationRedirect';
 import { flowRedirectRoutes } from './routes/flow-redirects.routes';
 import UploadDocListPage from '@/components/projects/upload-docs/UploadDocListPage';
 import DrawingProjectListPage from '@/components/projects/upload-docs/DrawingProjectListPage';
+import ProjectDocumentsPage from '@/components/projects/upload-docs/ProjectDocumentsPage';
 import { PreDesignList, PreDesignProject } from '@/components/projects/upload-docs/PreDesignPages';
 import MaterialPalettePage from '@/components/projects/upload-docs/MaterialPalettePage';
 import MaterialPaletteWorkspace from '@/components/material-palette/MaterialPaletteWorkspace';
@@ -46,6 +48,8 @@ const FLOW_PAGES = {
     { path: 'dock', element: <DrawingsRegister /> },
     { path: 'pre-design', element: <PreDesignList /> },
     { path: 'pre-design/:projectId', element: <PreDesignProject /> },
+    { path: 'project-documents', element: <ProjectDocumentsPage /> },
+    { path: 'project-documents/:projectId', element: <ProjectDocumentsPage /> },
     { path: 'contract', element: <UploadDocListPage key="contract" docKey="contract" /> },
     { path: 'design', element: <UploadDocListPage key="design" docKey="design" /> },
     { path: 'material-palette', element: <MaterialPalettePage /> },
@@ -89,6 +93,7 @@ const masterRoutes = [
 
   ...projectsRoutes,
   ...automationRoutes,
+  ...agendaRoutes,
   ...calendarRoutes,
   ...tasksRoutes,
   ...redirectRoutes,

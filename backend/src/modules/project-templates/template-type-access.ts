@@ -47,6 +47,12 @@ const sources = new Map<string, Source[]>(
     MAT_DELIVERY_CHALLANS: [
       { resource: 'delivery-challans', path: '/procurement/delivery-challans' },
     ],
+    VENDOR_QUOTATION: [
+      { resource: 'procurement-quotations', path: '/procurement/quotations' },
+    ],
+    MAT_MATERIAL_QUOTATION: [
+      { resource: 'procurement-quotations', path: '/procurement/quotations' },
+    ],
     MAT_VENDOR_QUOTATION: [
       { resource: 'procurement-quotations', path: '/procurement/quotations' },
     ],

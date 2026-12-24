@@ -1,7 +1,8 @@
 import { formatRevision } from '@/lib/format-revision';
 // Design Studio → Upload drawings.
-// Full-width batch uploader: drop zone + queue (left), details for the selected file(s) (right),
-// recent drawings of the chosen project underneath the queue so the page never sits empty.
+// Full-width batch uploader: drop zone + queue (left), details for the selected file(s) (right).
+import DrawingPageViewer from './DrawingPageViewer';
+import ExtractPagesCard from './ExtractPagesCard';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -23,7 +24,6 @@ import {
   Card,
   Button,
   Pill,
-  EmptyState,
   Field,
   TextInput,
   SelectInput,
@@ -50,20 +50,15 @@ import {
   ACCEPT,
   ACCEPT_EXT,
   PHASES,
-  STATUSES,
   extOf,
   fileKind,
   formatBytes,
-  formatDate,
-  latestRevision,
   maxSequence,
   nextRevisionLabel,
   projectCode,
   pad3,
   phaseLabel,
-  statusTone,
   titleFromFilename,
-  updatedAt,
 } from './drawingUtils';
 import './drawings.css';
 import {
@@ -118,11 +113,14 @@ export default function DrawingUploadPage({
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState([]);
   const [over, setOver] = useState(false);
+  const [previewFile, setPreviewFile] = useState(null);
+  const priorSelection = useRef([]);
+  const [extracting, setExtracting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [creatingCategory, setCreatingCategory] = useState(false);
   useEffect(() => {
-    onBusyChange?.(busy || creatingCategory);
-  }, [busy, creatingCategory, onBusyChange]);
+    onBusyChange?.(busy || extracting || creatingCategory);
+  }, [busy, extracting, creatingCategory, onBusyChange]);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const inputRef = useRef(null);
 
@@ -140,7 +138,7 @@ export default function DrawingUploadPage({
   const drawingTypes = (
     Array.isArray(typesResponse) ? typesResponse : typesResponse.items || typesResponse.data || []
   ).filter((type) => type.targetType === 'DRAWING');
-  const { data: projectDrawings = [], isFetching: drawingsLoading } = useGetDrawingsQuery(
+  const { data: projectDrawings = [] } = useGetDrawingsQuery(
     projectId ? { projectId } : {},
   );
   const [createDrawing] = useCreateDrawingMutation();
@@ -392,7 +390,7 @@ export default function DrawingUploadPage({
     );
 
   const uploadAll = async () => {
-    if (busy || creatingCategory) return;
+    if (busy || extracting || creatingCategory) return;
     setTriedSubmit(true);
     if (!projectId) {
       toast.error('Choose the project these drawings belong to');
@@ -500,21 +498,18 @@ export default function DrawingUploadPage({
     if (ok && !failed) onUploaded?.();
   };
 
-  /* ------------------------------------------------ recent panel data */
-
-  const recent = useMemo(
-    () =>
-      [...projectDrawings]
-        .sort((a, b) => new Date(updatedAt(b) || 0) - new Date(updatedAt(a) || 0))
-        .slice(0, 8),
-    [projectDrawings],
-  );
-  const statusCounts = useMemo(() => {
-    const c = {};
-    projectDrawings.forEach((d) => (c[d.status || 'Draft'] = (c[d.status || 'Draft'] || 0) + 1));
-    return c;
-  }, [projectDrawings]);
-  const projectName = (id) => projects.find((p) => p.id === id)?.name || '—';
+  const queueExtract = (source, file, title, type, pages) => {
+    const key = 'f' + ++keySeq;
+    setItems((list) => {
+      const original = list.find((item) => item.key === source.key) ?? source;
+      return [...list, {
+        ...original, key, file, title, extractedPages: pages, documentTypeId: type.id,
+        phaseCode: type.phaseCode || original.phaseCode, drawingNumber: '', autoNumber: true,
+        sheetNumber: '', revision: '', drawingId: null, state: 'ready', error: null,
+      }];
+    });
+    setSelected([key]);
+  };
 
   /* ------------------------------------------------ render */
 
@@ -568,7 +563,7 @@ export default function DrawingUploadPage({
     <Button
       variant="secondary"
       icon={LayoutGrid}
-      disabled={busy || creatingCategory}
+      disabled={busy || extracting || creatingCategory}
       onClick={openDocket}
     >
       Create Docket
@@ -619,8 +614,9 @@ export default function DrawingUploadPage({
         </p>
       )}
       <div className="ds-upload">
-        {/* ============================== LEFT: drop + queue + recent */}
+        {/* ============================== LEFT: drop + queue + extraction */}
         <div className="ds-upload__left">
+          {previewFile && <DrawingPageViewer file={previewFile} onClose={() => setPreviewFile(null)} />}
           <div
             role="button"
             tabIndex={0}
@@ -753,10 +749,16 @@ export default function DrawingUploadPage({
                       <div
                         key={it.key}
                         className={`ds-qrow ${isSel ? 'is-selected' : ''}`}
-                        onClick={(e) =>
-                          it.state !== 'done' &&
-                          toggleSelect(it.key, e.metaKey || e.ctrlKey || e.shiftKey)
-                        }
+                        onClick={(e) => {
+                          if (it.state === 'done' || (it.extractedPages && e.detail > 1)) return;
+                          priorSelection.current = selected;
+                          toggleSelect(it.key, e.metaKey || e.ctrlKey || e.shiftKey);
+                        }}
+                        onDoubleClick={(e) => {
+                          if (!it.extractedPages || e.target.closest('button, input')) return;
+                          if (it.state !== 'done') setSelected(priorSelection.current);
+                          setPreviewFile(it.file);
+                        }}
                         data-testid="queue-row"
                       >
                         <input
@@ -781,6 +783,12 @@ export default function DrawingUploadPage({
                               {formatRevision(it.revision || (existing ? nextRevisionLabel(existing) : 'A'))}
                             </span>
                             <span>{phaseLabel(it.phaseCode)}</span>
+                            {it.extractedPages && (
+                              <button type="button" className="inos-pill" onClick={(e) => {
+                                e.stopPropagation();
+                                setPreviewFile(it.file);
+                              }}>View pages {it.extractedPages}</button>
+                            )}
                             <span>{formatBytes(it.file.size)}</span>
                             {existing && <span>New Revision</span>}
                           </span>
@@ -824,7 +832,7 @@ export default function DrawingUploadPage({
                           icon={X}
                           aria-label="Remove File"
                           title="Remove from Queue"
-                          disabled={it.state === 'uploading'}
+                          disabled={extracting || it.state === 'uploading'}
                           onClick={(e) => {
                             e.stopPropagation();
                             removeItem(it.key);
@@ -838,86 +846,15 @@ export default function DrawingUploadPage({
             </Card>
           )}
 
-          {/* Recent drawings for the project */}
-          <Card
-            title={project ? `Recent in ${project.name}` : 'Recently Uploaded'}
-            subtitle={
-              project
-                ? `${projectDrawings.length} drawing${projectDrawings.length === 1 ? '' : 's'} in this project's register`
-                : 'Latest drawings across all projects — pick a project to focus'
-            }
-            actions={
-              !projectId && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={FolderOpen}
-                  onClick={() => nav(registerHref)}
-                >
-                  Open Register
-                </Button>
-              )
-            }
-          >
-            {Object.keys(statusCounts).length > 0 && (
-              <div className="ds-summary" style={{ marginBottom: 16 }}>
-                {STATUSES.filter((s) => statusCounts[s]).map((s) => (
-                  <Pill key={s} tone={statusTone(s)}>
-                    {s} · {statusCounts[s]}
-                  </Pill>
-                ))}
-              </div>
-            )}
-            {drawingsLoading && !recent.length ? (
-              <div style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading drawings…</div>
-            ) : !recent.length ? (
-              <EmptyState
-                icon={LayoutGrid}
-                title={project ? 'No Drawings in This Project Yet' : 'No Drawings Uploaded Yet'}
-                text="Your first uploads will appear here with their latest revision and status."
-              />
-            ) : (
-              <div className="ds-cards ds-cards--tight">
-                {recent.map((d) => {
-                  const rev = latestRevision(d);
-                  return (
-                    <button
-                      type="button"
-                      key={d.id}
-                      className="ds-dcard"
-                      onClick={() => nav(`/design-studio/${d.id}`)}
-                    >
-                      <FileThumb
-                        name={rev?.filename || d.drawingNumber}
-                        mime={rev?.mime}
-                        src={rev?.url}
-                        size="lg"
-                      />
-                      <div className="ds-dcard__body">
-                        <span className="ds-dcard__num">{d.drawingNumber}</span>
-                        <span className="ds-dcard__title">{d.title}</span>
-                        <span className="ds-dcard__sub">
-                          {[
-                            project ? d.discipline || '—' : projectName(d.projectId),
-                            d.roomName,
-                            formatDate(updatedAt(d)),
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                        <div className="ds-dcard__foot">
-                          <span className="ds-rev">{formatRevision(rev?.revision || '—')}</span>
-                          <Pill tone={statusTone(d.status)} size="sm">
-                            {d.status || 'Draft'}
-                          </Pill>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
+          {!presetDrawingId && !target && (
+            <ExtractPagesCard
+              items={items}
+              types={drawingTypes}
+              onAdd={queueExtract}
+              disabled={busy || extracting || creatingCategory}
+              setExtracting={setExtracting}
+            />
+          )}
         </div>
 
         {/* ============================== RIGHT: details */}
@@ -937,7 +874,7 @@ export default function DrawingUploadPage({
                     variant="secondary"
                     size="sm"
                     icon={FolderOpen}
-                    disabled={busy || creatingCategory}
+                    disabled={busy || extracting || creatingCategory}
                     onClick={() => nav(registerHref)}
                   >
                     Open Register
@@ -1184,7 +1121,7 @@ export default function DrawingUploadPage({
       </div>
 
       {embedded && (
-        <Button variant="ghost" disabled={busy || creatingCategory} onClick={onCancel}>
+        <Button variant="ghost" disabled={busy || extracting || creatingCategory} onClick={onCancel}>
           Cancel
         </Button>
       )}
@@ -1206,9 +1143,9 @@ export default function DrawingUploadPage({
               </Button>
             ) : null
           }
-          submitLabel={ready.length > 1 ? `Upload ${ready.length} drawings` : 'Upload Drawing'}
+          submitLabel={extracting ? "Extracting pages…" : ready.length > 1 ? `Upload ${ready.length} drawings` : 'Upload Drawing'}
           submitting={busy}
-          submitDisabled={!ready.length || busy || creatingCategory}
+          submitDisabled={!ready.length || busy || extracting || creatingCategory}
           onSubmit={uploadAll}
         />
       </div>

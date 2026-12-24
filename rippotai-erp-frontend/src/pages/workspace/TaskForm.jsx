@@ -10,9 +10,10 @@ import { ProjectPicker, UserPicker, ymd, Loading } from "./shared";
 
 const blank = { title: "", description: "", project_id: null, assigned_to: null, priority: "medium", status: "todo", start_date: "", due_date: "", workload_estimate_hours: "", is_crucial: false, crucial_reason: "" };
 
-export default function TaskForm() {
+export default function TaskForm({ taskRoot = "/tasks" }) {
   const { id } = useParams();
   const editing = !!id;
+  const agenda = taskRoot === "/agenda/tasks";
   const [sp] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function TaskForm() {
 
   const [f, setF] = useState(() => ({
     ...blank,
+    is_architect_site_visit: sp.get("visit") === "1",
     is_crucial: sp.get("crucial") === "1",
     project_id: sp.get("project_id") || null,
     assigned_to: user?.id || null,
@@ -33,6 +35,7 @@ export default function TaskForm() {
   useEffect(() => {
     if (task)
       setF({
+        is_architect_site_visit: !!task.is_architect_site_visit,
         title: task.title || "",
         description: task.description || "",
         is_crucial: !!task.is_crucial,
@@ -62,6 +65,7 @@ export default function TaskForm() {
     if (!validate()) return;
     const body = {
       title: f.title.trim(),
+      ...(agenda && { is_architect_site_visit: f.is_architect_site_visit }),
       description: f.description.trim() || null,
       is_crucial: f.is_crucial,
       crucial_reason: f.crucial_reason.trim() || null,
@@ -76,7 +80,7 @@ export default function TaskForm() {
     try {
       const saved = editing ? await updateTask({ id, ...body }).unwrap() : await createTask(body).unwrap();
       toast.success(editing ? "Task updated" : "Task created");
-      navigate(`/tasks/${saved?.id || id}`);
+      navigate(`${taskRoot}/${saved?.id || id}`);
     } catch (e) {
       const m = e?.data?.message;
       toast.error(Array.isArray(m) ? m.join(", ") : m || "Couldn't save the task");
@@ -88,7 +92,7 @@ export default function TaskForm() {
   return (
     <Page width="form">
       <PageHeader
-        crumbs={[{ label: "Tasks", to: "/tasks" }, ...(editing ? [{ label: task?.title || "Task", to: `/tasks/${id}` }] : []), { label: editing ? "Edit" : "New task" }]}
+        crumbs={[{ label: "Tasks", to: taskRoot }, ...(editing ? [{ label: task?.title || "Task", to: `${taskRoot}/${id}` }] : []), { label: editing ? "Edit" : "New task" }]}
         title={editing ? "Edit Task" : "New Task"}
         subtitle="Short title, one owner and a due date is all a task needs."
       />
@@ -109,6 +113,11 @@ export default function TaskForm() {
         </FormSection>
 
         <FormSection step={2} title="Priority and Status" columns={1}>
+          {agenda && (
+            <label>
+              <input type="checkbox" checked={f.is_architect_site_visit} onChange={(e) => set("is_architect_site_visit")(e.target.checked)} /> Architect Site Visit
+            </label>
+          )}
           <Field label="Crucial Work" hint="Keep this item in the crucial works register and include it in Word and PDF exports.">
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={f.is_crucial} onChange={(e) => setF((s) => ({ ...s, is_crucial: e.target.checked }))} data-testid="task-crucial" />
@@ -140,7 +149,7 @@ export default function TaskForm() {
 
         <FormActions
           note={editing ? "Changes are logged in Activity." : "The assignee is notified when you save."}
-          onCancel={() => navigate(editing ? `/tasks/${id}` : "/tasks")}
+          onCancel={() => navigate(editing ? `${taskRoot}/${id}` : taskRoot)}
           submitLabel={editing ? "Save Changes" : "Create Task"}
           submitting={creating || updating}
         />

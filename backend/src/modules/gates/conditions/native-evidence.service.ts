@@ -80,7 +80,22 @@ const boq: NativeSource = {
   approved: ['APPROVED'],
 };
 
+const quotation: NativeSource = {
+  table: 'procurement_quotations',
+  label: 'Vendor Quotation',
+  route: '/procurement/quotations',
+  filter: "vendor_kind = 'LABOUR'",
+  accepted: ['SUBMITTED', 'APPROVED', 'ORDERED'],
+  approved: ['APPROVED', 'ORDERED'],
+};
+
 export const NATIVE_EVIDENCE: Readonly<Record<string, NativeSource>> = {
+  VENDOR_QUOTATION: quotation,
+  MAT_MATERIAL_QUOTATION: {
+    ...quotation,
+    label: 'Material Quotation',
+    filter: "vendor_kind = 'MATERIAL'",
+  },
   BRIEF_CLIENT_BRIEF: brief,
   BRIEF_SCOPE_OF_WORK: {
     table: 'scope_of_work',
@@ -281,6 +296,7 @@ export class NativeEvidenceService {
               plan_of_actions: `/crm/plan-of-action/${row.id}`,
               payment_schedules: `/ledger/payment-schedule/${row.id}`,
               budget_estimates: `/ledger/budget-estimate/${row.id}`,
+              procurement_quotations: `/procurement/quotations/${row.id}`,
               boqs: `/ledger/boq/${row.id}`,
               project_planners: `/projects/planner/${row.id}`,
               material_procurements: `/procurement/material-procurement/${row.id}`,

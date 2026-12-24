@@ -233,6 +233,7 @@ export const viewPathFor = (row, back) => {
 export function backLabel(back) {
   if (!back) return null;
   const path = String(back).split('?')[0];
+  if (path.startsWith('/design/project-documents')) return 'Project Documents';
   if (path.startsWith('/design/pre-design')) return 'Pre Design';
   const hit = Object.values(UPLOAD_DOCUMENTS).find((c) => c.listPath === path);
   if (hit) return hit.name;

@@ -29,6 +29,10 @@ export enum TaskStatus {
 export class CreateTaskDto {
   @IsOptional()
   @IsBoolean()
+  is_architect_site_visit?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   is_crucial?: boolean;
 
   @IsOptional()

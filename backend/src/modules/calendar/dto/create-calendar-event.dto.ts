@@ -14,6 +14,10 @@ import {
 import { CalendarEventType } from '../models/calender-event.model';
 
 export class CreateCalendarEventDto {
+  @IsOptional()
+  @IsBoolean()
+  is_architect_site_visit?: boolean;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)

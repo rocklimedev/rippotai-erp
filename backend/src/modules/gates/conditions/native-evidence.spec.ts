@@ -141,6 +141,21 @@ describe('native evidence routing', () => {
     );
     expect(query.mock.calls[0][0]).toContain("milestone_code = 'TOKEN'");
   });
+  it.each([
+    ['VENDOR_QUOTATION', 'LABOUR', 'APPROVED', true],
+    ['MAT_MATERIAL_QUOTATION', 'MATERIAL', 'ORDERED', true],
+    ['MAT_MATERIAL_QUOTATION', 'MATERIAL', 'SUBMITTED', false],
+    ['VENDOR_QUOTATION', 'LABOUR', 'REJECTED', false],
+  ] as const)('checks %s for %s quotations in %s', async (code, kind, status, satisfied) => {
+    const { service, query } = setup([{ id: 'q1', status }]);
+    expect(await service.resolve('p', code, true)).toMatchObject({
+      satisfied,
+      actionUrl: '/procurement/quotations/q1',
+    });
+    expect(query.mock.calls[0][0]).toContain(
+      `FROM procurement_quotations WHERE project_id = :projectId AND vendor_kind = '${kind}'`,
+    );
+  });
   it('only uses reviewed source table identifiers', () => {
     for (const config of Object.values(NATIVE_EVIDENCE))
       expect(config.table).toMatch(/^[a-z_]+$/);

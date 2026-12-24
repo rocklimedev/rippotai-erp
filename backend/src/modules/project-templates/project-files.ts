@@ -23,6 +23,7 @@ export interface ProjectFile {
     | 'recce'
     | 'scope'
     | 'payment'
+    | 'quotation'
     | 'plan'
     | BuildFileKind;
   sourceId: string;
@@ -100,6 +101,19 @@ const files = `
          ${projectFileText('name')} AS name, ${projectFileText('storage_filename')} AS storage_filename,
          approved, phase_code, ${projectFileText('revision')} AS revision, uploaded_at, current_version_alias
     FROM (${legacyFiles}) legacy
+  UNION ALL
+  SELECT 'quotation', ${projectFileText('q.id')}, ${projectFileText('q.id')},
+         ${projectFileText('q.project_id')}, t.id,
+         ${projectFileText("CONCAT(q.quotation_number, '.pdf')")},
+         ${projectFileText("CONCAT('generated-pdf:', q.version, ':', UNIX_TIMESTAMP(q.updated_at))")},
+         (q.status IN ('APPROVED', 'ORDERED') AND q.approved_at IS NOT NULL
+          AND ${generatedFileApproved('quotation', 'q', 'TRUE')}),
+         NULL, ${projectFileText('q.version')}, q.updated_at, FALSE
+    FROM procurement_quotations q
+    JOIN document_types t ON t.code = CASE q.vendor_kind
+      WHEN 'LABOUR' THEN 'VENDOR_QUOTATION'
+      WHEN 'MATERIAL' THEN 'MAT_MATERIAL_QUOTATION'
+    END
   UNION ALL
   ${buildFileQueries}
 `;

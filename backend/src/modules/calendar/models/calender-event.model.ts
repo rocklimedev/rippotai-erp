@@ -38,6 +38,9 @@ export class CalendarEvent extends Model<CalendarEvent> {
   @Column({ type: DataType.STRING(255), allowNull: false })
   declare title: string;
 
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
+  declare is_architect_site_visit: boolean;
+
   @Index
   @Column({
     type: DataType.ENUM(...Object.values(CalendarEventType)),

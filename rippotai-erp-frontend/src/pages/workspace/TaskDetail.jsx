@@ -9,7 +9,7 @@ import { useGetWsTaskQuery, useUpdateWsTaskMutation, useDeleteWsTaskMutation, us
 import { TASK_STATUSES, priorityMeta, statusMeta, isOverdue } from "./taskMeta";
 import { fmtDate, fmtDateTime, relTime, daysFromToday, Loading, Meta } from "./shared";
 
-export default function TaskDetail() {
+export default function TaskDetail({ taskRoot = "/tasks" }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { data: t, isLoading, isError } = useGetWsTaskQuery(id);
@@ -22,7 +22,7 @@ export default function TaskDetail() {
   if (isError || !t)
     return (
       <Page>
-        <Card><EmptyState icon={ListTodo} title="Task Not Found" text="It may have been deleted." action={<Button onClick={() => navigate("/tasks")}>Back to tasks</Button>} /></Card>
+        <Card><EmptyState icon={ListTodo} title="Task Not Found" text="It may have been deleted." action={<Button onClick={() => navigate(taskRoot)}>Back to tasks</Button>} /></Card>
       </Page>
     );
 
@@ -38,7 +38,7 @@ export default function TaskDetail() {
     try {
       await deleteTask(id).unwrap();
       toast.success("Task deleted");
-      navigate("/tasks");
+      navigate(taskRoot);
     } catch (e) {
       toast.error(e?.data?.message || "Couldn't delete");
     }
@@ -51,7 +51,7 @@ export default function TaskDetail() {
   return (
     <Page>
       <PageHeader
-        crumbs={[{ label: "Tasks", to: "/tasks" }, { label: "Task" }]}
+        crumbs={[{ label: "Tasks", to: taskRoot }, { label: "Task" }]}
         title={t.title}
         subtitle={t.project?.name ? <>Part of <Link to={`/projects/${t.project.id}`} style={{ color: "var(--brand)", fontWeight: 600 }}>{t.project.name}</Link></> : "Not linked to a project"}
         actions={
@@ -61,7 +61,7 @@ export default function TaskDetail() {
               try { await updateTask({ id, is_crucial: !t.is_crucial }).unwrap(); toast.success(t.is_crucial ? "Crucial Work marker removed" : "Marked as Crucial Work"); }
               catch (e) { toast.error(e?.data?.message || "Couldn't change Crucial Work marker"); }
             }}>{t.is_crucial ? "Remove Crucial Work Marker" : "Mark as Crucial Work"}</Button>
-            <Button icon={Pencil} onClick={() => navigate(`/tasks/${id}/edit`)} data-testid="edit-task">Edit</Button>
+            <Button icon={Pencil} onClick={() => navigate(`${taskRoot}/${id}/edit`)} data-testid="edit-task">Edit</Button>
             {done ? (
               <Button icon={RotateCcw} onClick={() => setStatus("todo")} loading={saving}>Reopen</Button>
             ) : (
@@ -74,13 +74,13 @@ export default function TaskDetail() {
         <div style={{ display: "grid", gap: 20 }}>
           {t.is_crucial && <Card title={`Crucial work · ref ${t.crucial_ref}`}>
             <p style={{ whiteSpace: "pre-wrap" }}>{t.crucial_reason || "Add the reason in edit task."}</p>
-            <Link to="/tasks/crucial-work">Open Register and Exports</Link>
+            <Link to={taskRoot + "/crucial-work"}>Open Register and Exports</Link>
           </Card>}
           <Card title="Details">
             {t.description ? (
               <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.6, color: "var(--text)" }}>{t.description}</p>
             ) : (
-              <Meta>No details added. <Link to={`/tasks/${id}/edit`} style={{ color: "var(--brand)" }}>Add Some</Link></Meta>
+              <Meta>No details added. <Link to={`${taskRoot}/${id}/edit`} style={{ color: "var(--brand)" }}>Add Some</Link></Meta>
             )}
           </Card>
           <Card title="Move to">

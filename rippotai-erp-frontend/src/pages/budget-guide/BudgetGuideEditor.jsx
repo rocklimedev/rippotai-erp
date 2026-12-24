@@ -1,6 +1,6 @@
 import { appConfirm } from "@/lib/app-dialog";
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Save, Trash2, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Page, PageHeader, Card, Button } from "@/components/inos";
@@ -121,8 +121,8 @@ function NoteEditor({ title, notes, onChange }) {
   );
 }
 export default function BudgetGuideEditor() {
+  const [params] = useSearchParams();
   const { id } = useParams(),
-    navigate = useNavigate(),
     { user } = useAuth();
   const permissions = user?.permissions || [],
     canRead = permissions.includes("budget-guides:read");
@@ -134,35 +134,8 @@ export default function BudgetGuideEditor() {
   const template = useGetBudgetGuideTemplateQuery(undefined, {
     skip: !!id || !canRead,
   });
-  const projectQuery = useGetProjectsQuery(undefined, {
-    skip: !canProject || !canEdit,
-  });
-  const projects = Array.isArray(projectQuery.data)
-    ? projectQuery.data
-    : projectQuery.data?.items || projectQuery.data?.data || [];
-  const [loadTemplate, loadingTemplate] = useLazyGetBudgetGuideTemplateQuery();
-  const [create, creating] = useCreateBudgetGuideMutation(),
-    [update, updating] = useUpdateBudgetGuideMutation(),
-    [transfer, transferring] = useTransferBudgetGuideMutation();
-  const [draft, setDraft] = useState(null),
-    [tab, setTab] = useState(0),
-    [dirty, setDirty] = useState(false),
-    [transferProject, setTransferProject] = useState(""),
-    [conflict, setConflict] = useState(false);
   const source = id ? existing : template;
-  useEffect(() => {
-    setDraft(null);
-    setDirty(false);
-    setTransferProject("");
-    setConflict(false);
-  }, [id]);
-  useEffect(() => {
-    if (!draft && source.currentData) setDraft(clone(source.currentData));
-  }, [source.currentData, draft]);
-  const edit = (patch) => {
-    setDraft((old) => ({ ...old, ...patch }));
-    setDirty(true);
-  };
+  const initialProject = !id && canProject ? params.get("projectId") : null;
   if (!canRead || !canEdit)
     return (
       <Page>
@@ -171,7 +144,7 @@ export default function BudgetGuideEditor() {
         </Card>
       </Page>
     );
-  if (!draft)
+  if (!source.currentData)
     return (
       <Page>
         <Card>
@@ -186,6 +159,44 @@ export default function BudgetGuideEditor() {
         </Card>
       </Page>
     );
+  return (
+    <BudgetGuideForm
+      key={id || initialProject || "new"}
+      id={id}
+      initialData={source.currentData}
+      initialProject={initialProject}
+      permissions={permissions}
+      reload={existing.refetch}
+    />
+  );
+}
+
+function BudgetGuideForm({ id, initialData, initialProject, permissions, reload }) {
+  const navigate = useNavigate();
+  const canProject = permissions.includes("projects:read");
+  const projectQuery = useGetProjectsQuery(undefined, {
+    skip: !canProject,
+  });
+  const projects = Array.isArray(projectQuery.data)
+    ? projectQuery.data
+    : projectQuery.data?.items || projectQuery.data?.data || [];
+  const [loadTemplate, loadingTemplate] = useLazyGetBudgetGuideTemplateQuery();
+  const [create, creating] = useCreateBudgetGuideMutation(),
+    [update, updating] = useUpdateBudgetGuideMutation(),
+    [transfer, transferring] = useTransferBudgetGuideMutation();
+  const [draft, setDraft] = useState(() => {
+      const seed = clone(initialData);
+      if (initialProject) seed.project_id = initialProject;
+      return seed;
+    }),
+    [tab, setTab] = useState(0),
+    [dirty, setDirty] = useState(false),
+    [transferProject, setTransferProject] = useState(""),
+    [conflict, setConflict] = useState(false);
+  const edit = (patch) => {
+    setDraft((old) => ({ ...old, ...patch }));
+    setDirty(true);
+  };
   const plan = draft.plans[tab],
     busy =
       creating.isLoading ||
@@ -307,7 +318,7 @@ export default function BudgetGuideEditor() {
               )
                 return;
               try {
-                const latest = await existing.refetch().unwrap();
+                const latest = await reload().unwrap();
                 setDraft(clone(latest));
                 setDirty(false);
                 setConflict(false);
@@ -340,7 +351,7 @@ export default function BudgetGuideEditor() {
                       return;
                     try {
                       const seed = await loadTemplate("construction").unwrap();
-                      setDraft(clone(seed));
+                      setDraft({ ...clone(seed), project_id: draft.project_id });
                       setDirty(true);
                       toast.info(
                         "Reference prices loaded. Review them before publishing.",

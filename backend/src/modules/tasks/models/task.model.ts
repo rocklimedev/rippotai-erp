@@ -27,6 +27,7 @@ export interface TaskAttributes {
   id: string;
   title: string;
   crucial_ref: number;
+  is_architect_site_visit: boolean;
   is_crucial: boolean;
   crucial_reason: string | null;
   project_id: string | null;
@@ -48,6 +49,7 @@ export interface TaskCreationAttributes extends Optional<
   TaskAttributes,
   | 'id'
   | 'crucial_ref'
+  | 'is_architect_site_visit'
   | 'is_crucial'
   | 'crucial_reason'
   | 'project_id'
@@ -82,6 +84,9 @@ export class Task extends Model<TaskAttributes, TaskCreationAttributes> {
     allowNull: false,
   })
   declare title: string;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
+  declare is_architect_site_visit: boolean;
 
   @AutoIncrement
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false, unique: true })

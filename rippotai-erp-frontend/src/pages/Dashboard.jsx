@@ -25,6 +25,7 @@ const APP_BLURB = {
   build: 'Procurement, Ledger & Site',
   tasks: 'Your To-Dos',
   calendar: 'Visits & Meetings',
+  agenda: 'Tasks & Events',
   commandCenter: 'Live Portfolio View',
   adminConsole: 'Users, Roles, Setup',
   automation: 'Rules & Escalations',

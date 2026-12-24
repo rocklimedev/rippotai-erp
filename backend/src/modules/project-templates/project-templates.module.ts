@@ -1,3 +1,4 @@
+import { ProcurementQuotationsModule } from '../procurement-quotations/procurement-quotations.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { CdnModule } from '../cdn/cdn.module';
@@ -14,6 +15,7 @@ import { ProjectFileNasWorker } from './project-file-nas.worker';
 @Module({
   imports: [
     CdnModule,
+    ProcurementQuotationsModule,
     ProjectBriefsModule,
     SiteRecceModule,
     ScopeOfWorkModule,

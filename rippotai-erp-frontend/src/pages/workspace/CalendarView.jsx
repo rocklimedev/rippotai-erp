@@ -122,11 +122,12 @@ function Chip({ it, onClick, wide }) {
   );
 }
 
-function EventModal({ initial, onClose }) {
+export function EventModal({ initial, onClose, agenda = false }) {
   const editing = !!initial?.id;
   const { users } = useUsersList();
   const d0 = initial?.date ? new Date(initial.date) : new Date();
   const [f, setF] = useState(() => ({
+    is_architect_site_visit: !!initial?.is_architect_site_visit,
     title: initial?.title || '',
     type: initial?.kind || 'client_meeting',
     date: ymd(d0),
@@ -158,6 +159,7 @@ function EventModal({ initial, onClose }) {
         : null;
     const body = {
       title: f.title.trim(),
+      ...(agenda && { is_architect_site_visit: f.is_architect_site_visit }),
       type: f.type,
       starts_at: starts.toISOString(),
       ends_at: ends ? ends.toISOString() : undefined,
@@ -210,6 +212,11 @@ function EventModal({ initial, onClose }) {
           save();
         }}
       >
+        {agenda && (
+          <label>
+            <input type="checkbox" checked={f.is_architect_site_visit} onChange={(e) => set("is_architect_site_visit")(e.target.checked)} /> Architect Site Visit
+          </label>
+        )}
         <Field label="Title" required error={errors.title}>
           <TextInput
             autoFocus
@@ -306,7 +313,7 @@ function EventModal({ initial, onClose }) {
   );
 }
 
-function ItemModal({ it, onClose, onEdit }) {
+export function ItemModal({ it, onClose, onEdit, canDelete = true }) {
   const navigate = useNavigate();
   const [del, { isLoading }] = useDeleteWsEventMutation();
   const src = SOURCES[it.source];
@@ -340,7 +347,7 @@ function ItemModal({ it, onClose, onEdit }) {
       testId="item-modal"
       footer={
         <>
-          {it.source === 'event' && (
+          {it.source === 'event' && canDelete && (
             <Button variant="ghost" icon={Trash2} onClick={remove} loading={isLoading}>
               Delete
             </Button>
@@ -355,7 +362,7 @@ function ItemModal({ it, onClose, onEdit }) {
                   : 'project'}
             </Button>
           )}
-          {it.source === 'event' && (
+          {it.source === 'event' && onEdit && (
             <Button variant="primary" icon={Pencil} onClick={() => onEdit(it)}>
               Edit
             </Button>
