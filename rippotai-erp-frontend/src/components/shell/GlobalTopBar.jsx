@@ -128,16 +128,19 @@ function SubmissionsButton() {
   );
 }
 
-export default function GlobalTopBar({ app = 'dashboard', onOpenMenu, menuHidden = false }) {
+export default function GlobalTopBar({ app = 'dashboard', onOpenMenu, menuHidden = false, menuButtonRef, menuLabel, menuExpanded }) {
   return (
     <header className="inos-topbar" data-testid={`topheader-${app}`}>
       {onOpenMenu && (
         <button
+          ref={menuButtonRef}
           type="button"
           className="inos-topbar__menu"
           onClick={onOpenMenu}
-          aria-label={menuHidden ? 'Show Menu' : 'Open Menu'}
-          title={menuHidden ? 'Show Menu' : undefined}
+          aria-label={menuLabel || (menuHidden ? 'Show Menu' : 'Open Menu')}
+          title={menuLabel || (menuHidden ? 'Show Menu' : undefined)}
+          aria-expanded={menuExpanded}
+          aria-haspopup={menuExpanded !== undefined ? 'dialog' : undefined}
         >
           <Menu size={20} />
         </button>

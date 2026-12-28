@@ -4,6 +4,7 @@ import { useAccess } from '@/hooks/use-permission';
 import { agendaSources, canUseAgendaPath } from '@/lib/permissions';
 import { canOpenFrontendRoute } from '@/lib/frontend-route-access';
 import { useGetWsMyTasksQuery, useGetWsTasksQuery } from '@/api/workspace/workspace.api';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { calendarDays, dateKey, moveCalendar, sources } from './agenda-data';
 import './agenda.css';
 
@@ -11,7 +12,7 @@ const root = '/agenda';
 const taskPages = ['/agenda/tasks/all', '/agenda/tasks/mine'];
 const calendarPages = [root, root + '/kanban', root + '/architect-site-visits'];
 
-export default function AgendaRail({ rows }) {
+export default function AgendaRail({ rows, compact, mobileOpen, onCloseMobile, menuButtonRef }) {
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -46,6 +47,7 @@ export default function AgendaRail({ rows }) {
   const chooseDay = (day) => {
     const next = calendarParams(day);
     nav({ pathname: root, search: next.toString() });
+    onCloseMobile?.();
   };
   const changeMonth = (direction) => {
     const next = new URLSearchParams(params);
@@ -67,8 +69,8 @@ export default function AgendaRail({ rows }) {
   const newEvent = { pathname: pathname.endsWith('/architect-site-visits') ? pathname : root, search: eventParams.toString() };
   const visitPath = root + '/architect-site-visits';
 
-  return (
-    <aside className="ag-workspace-rail" aria-label="Agenda workspace">
+  const railContents = (
+    <>
       {(canCreateTask || canCreateEvent) && (
         <details className="ag-create-menu">
           <summary><Plus size={18} /> Create</summary>
@@ -128,6 +130,31 @@ export default function AgendaRail({ rows }) {
           <Link key={row.to} to={row.to} className={pathname === row.to ? 'ag-active' : ''}>{row.label}</Link>
         ))}
       </details>
-    </aside>
+    </>
   );
+
+  if (compact) {
+    return (
+      <Sheet open={mobileOpen} onOpenChange={(open) => !open && onCloseMobile?.()}>
+        <SheetContent
+          side="left"
+          className="ag-mobile-drawer"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            menuButtonRef?.current?.focus();
+          }}
+        >
+          <SheetTitle className="ag-mobile-drawer-title">Agenda menu</SheetTitle>
+          <div className="ag-workspace-rail ag-workspace-rail--drawer" onClick={(event) => {
+            if (event.target.closest('a')) onCloseMobile?.();
+          }}>
+            {railContents}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  return <aside className="ag-workspace-rail" aria-label="Agenda workspace">{railContents}</aside>;
 }

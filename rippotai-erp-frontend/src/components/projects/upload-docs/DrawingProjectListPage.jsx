@@ -23,7 +23,7 @@ function DrawingProjectActions({ phaseCode, project, stats, working, registerHre
     try {
       const params = new URLSearchParams({ projectId: project.id, phaseCode });
       if (working) params.set('construction', '1');
-      const docketName = working ? 'For Construction Docket' : 'Drawing Docket';
+      const docketName = working ? 'On Site Docket' : 'Drawing Docket';
       await saveBlob(`/drawings/docket?${params}`, `${project.name} - ${docketName}.pdf`);
     } catch (error) {
       toast.error(error.message);
@@ -52,7 +52,7 @@ function DrawingProjectActions({ phaseCode, project, stats, working, registerHre
         </DropdownMenuItem>
         {working && stats?.issued > 0 && (
           <DropdownMenuItem onSelect={() => navigate(`${registerHref}&set=construction`)}>
-            <FolderOpen size={16} /> For Construction Set
+            <FolderOpen size={16} /> On Site Set
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -125,7 +125,7 @@ export default function DrawingProjectListPage({ docKey }) {
                   <th scope="col">Project</th>
                   <th scope="col">{working ? 'Drawings' : 'Drawings Uploaded'}</th>
                   <th scope="col">{working ? 'Categories' : 'Categories with Uploads'}</th>
-                  {working && <th scope="col">Issued to Construction</th>}
+                  {working && <th scope="col">On Site</th>}
                   <th scope="col" className="dl-col-review">Actions</th>
                 </tr>
               </thead>
@@ -159,7 +159,7 @@ export default function DrawingProjectListPage({ docKey }) {
                             : 'No checklist configured'}
                       </td>
                       {working && (
-                        <td data-column-label="Issued to Construction">
+                        <td data-column-label="On Site">
                           {typesError
                             ? 'Unavailable'
                             : types.length

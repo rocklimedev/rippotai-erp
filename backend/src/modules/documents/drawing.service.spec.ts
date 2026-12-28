@@ -255,7 +255,7 @@ describe('Project phase drawing docket', () => {
       true,
     );
     expect(docket.count).toBe(1);
-    expect(docket.filename).toContain('For-Construction');
+    expect(docket.filename).toContain('On-Site');
   });
   it('scopes the docket to the project and includes typed and standalone drawings for the phase', async () => {
     const drawings = { findAll: jest.fn().mockResolvedValue([]) };

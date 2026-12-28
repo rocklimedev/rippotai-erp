@@ -10,6 +10,7 @@ import {
   Page,
   PageHeader,
   Pill,
+  prettyStatus,
   SearchInput,
   SelectInput,
 } from '@/components/inos';
@@ -226,9 +227,19 @@ export default function DrawingsRegister() {
   const filtersActive = Boolean(
     query.trim() || status || Object.values(advancedFilters).some(Boolean),
   );
-  const visibleFolders = folders.filter((item) => item.matching.length);
-  const emptyFolders =
-    filtersActive || constructionOnly ? [] : folders.filter((item) => !item.drawings.length);
+  const visibleFolders = folders
+    .filter(
+      (item) => item.matching.length || (!filtersActive && !constructionOnly && !item.drawings.length),
+    )
+    .sort((a, b) => Number(!a.drawings.length) - Number(!b.drawings.length));
+  const listEmptyFolders = listMode ? visibleFolders.filter((item) => !item.drawings.length) : EMPTY;
+  const listEmptyFolderIds = new Set(listEmptyFolders.map(({ id }) => id));
+  const reviewAlerts = alerts
+    ?.map(({ label, items }) => ({
+      label,
+      items: items.filter(({ id }) => !listEmptyFolderIds.has(id)),
+    }))
+    .filter(({ items }) => items.length);
 
   function registerHref(
     nextFolder,
@@ -271,7 +282,7 @@ export default function DrawingsRegister() {
   if (folder) breadcrumbTrail.push({ label: folder.name, to: registerHref(folder.id) });
   if (drawing) return <Navigate to={detailsHref(drawing.id)} replace />;
 
-  const categoryReview = alerts && (adminReview || alerts.length > 0) && (
+  const categoryReview = reviewAlerts && (reviewAlerts.length > 0 || (adminReview && !alerts.length)) && (
     <Card>
       <strong role="status">
         {adminReview ? 'Pending Drawing Categories' : 'Drawing Categories Needing Attention'} ·{' '}
@@ -281,7 +292,7 @@ export default function DrawingsRegister() {
       {adminReview && !projectId && alerts.length > 0 && (
         <p>Select a project to notify its architects and interior designers.</p>
       )}
-      {alerts.map(({ label, items }) => (
+      {reviewAlerts.map(({ label, items }) => (
         <details className="ds-register-empty-folders" key={label} open={!adminReview && items.length <= 5}>
           <summary>
             <ChevronRight size={16} aria-hidden="true" />
@@ -322,7 +333,7 @@ export default function DrawingsRegister() {
     <Page>
       <PageHeader
         breadcrumbTrail={breadcrumbTrail}
-        title={constructionOnly ? 'For Construction Set' : 'Drawing Register'}
+        title={constructionOnly ? 'On Site Set' : 'Drawing Register'}
         actions={
           <>
             <Button
@@ -356,7 +367,7 @@ export default function DrawingsRegister() {
             className="inos-btn inos-btn--secondary inos-btn--sm"
             to={registerHref(undefined, projectId, phase, !constructionOnly)}
           >
-            {constructionOnly ? 'All Working Drawings' : 'For Construction Set'}
+            {constructionOnly ? 'All Working Drawings' : 'On Site Set'}
           </Link>
           {constructionOnly && <span>Build from the issued revisions shown here.</span>}
         </div>
@@ -406,7 +417,7 @@ export default function DrawingsRegister() {
           >
             {STATUSES.map((value) => (
               <option key={value} value={value}>
-                {value}
+                {prettyStatus(value)}
               </option>
             ))}
           </SelectInput>
@@ -448,9 +459,9 @@ export default function DrawingsRegister() {
             action={<Button onClick={drawings.refetch}>Retry</Button>}
           />
         </Card>
-      ) : files?.length ? (
+      ) : files?.length || listEmptyFolders.length ? (
         <Card flush>
-          <ul className="ds-register-files" aria-label={listMode ? 'Drawings' : 'Drawings in This Category'}>
+          <ul className="ds-register-files" aria-label={listMode ? 'Drawings and empty categories' : 'Drawings in This Category'}>
             {files.slice(0, shown).map((item) => {
               const versions = sortedRevisions(item);
               const issued = constructionRevision(item, phase || undefined);
@@ -484,13 +495,13 @@ export default function DrawingsRegister() {
                   )}
                   {!constructionOnly && (item.status !== 'For Construction' || (listMode && !issued)) && (
                     <Pill tone={statusTone(item.status)} size="sm">
-                      {item.status || 'Draft'}
+                      {prettyStatus(item.status || 'Draft')}
                     </Pill>
                   )}
                   {issued && (
                     <Link to={detailsHref(item.id, issued.id)}>
                       <Pill tone="ok" size="sm">
-                        For Construction · {formatRevision(issued.revision)}
+                        On Site · {formatRevision(issued.revision)}
                       </Pill>
                     </Link>
                   )}
@@ -500,73 +511,76 @@ export default function DrawingsRegister() {
                 </li>
               );
             })}
+            {files.length > shown && (
+              <li className="ds-register-more">
+                <Button variant="secondary" onClick={() => setShown(shown + 30)}>
+                  Show More
+                </Button>
+              </li>
+            )}
+            {listEmptyFolders.map((item) => (
+              <li key={`folder-${item.id}`} className="ds-register-file--empty">
+                <Link
+                  className="ds-register-file-link"
+                  to={registerHref(item.id, projectId, phase, false, false)}
+                  onClick={() => setShown(30)}
+                >
+                  <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />
+                  <span className="ds-register-entry-text">
+                    <strong>{item.name}</strong>
+                    <span>0 drawings</span>
+                  </span>
+                </Link>
+                <Pill tone="mute" size="sm">Not Started</Pill>
+                {adminReview && projectId && alerts && types.has(item.id) && (
+                  <DrawingReminder
+                    key={`${projectId}-${item.id}`}
+                    projectId={projectId}
+                    projectName={projectNames.get(projectId)}
+                    category={item}
+                  />
+                )}
+              </li>
+            ))}
           </ul>
-          {files.length > shown && (
-            <div className="ds-register-more">
-              <Button variant="secondary" onClick={() => setShown(shown + 30)}>
-                Show More
-              </Button>
-            </div>
-          )}
         </Card>
-      ) : !listMode && !folder && (visibleFolders.length || emptyFolders.length) ? (
-        <>
-          {visibleFolders.length > 0 && (
-            <div className="ds-register-folders">
-              {visibleFolders.map((item) => {
-                const example = item.matching.find((record) => {
-                  const revision = constructionOnly
-                    ? constructionRevision(record, phase)
-                    : latestRevision(record);
-                  return revision?.storageFilename || revision?.url;
-                });
-                return (
-                  <button
-                    type="button"
-                    className="ds-register-folder"
-                    key={item.id}
-                    onClick={() => openFolder(item.id)}
-                  >
-                    {example ? (
-                      <FileThumbnail
-                        file={recordThumbnail(
-                          'drawing',
-                          example,
-                          constructionOnly ? constructionRevision(example, phase) : undefined,
-                        )}
-                      />
-                    ) : (
-                      <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />
+      ) : !listMode && !folder && visibleFolders.length ? (
+        <div className="ds-register-folders">
+          {visibleFolders.map((item) => {
+            const example = item.matching.find((record) => {
+              const revision = constructionOnly
+                ? constructionRevision(record, phase)
+                : latestRevision(record);
+              return revision?.storageFilename || revision?.url;
+            });
+            return (
+              <button
+                type="button"
+                className={`ds-register-folder${item.drawings.length ? '' : ' ds-register-folder--empty'}`}
+                key={item.id}
+                onClick={() => openFolder(item.id)}
+              >
+                {example ? (
+                  <FileThumbnail
+                    file={recordThumbnail(
+                      'drawing',
+                      example,
+                      constructionOnly ? constructionRevision(example, phase) : undefined,
                     )}
-                    <span className="ds-register-entry-text">
-                      <strong>{item.name}</strong>
-                      <span>
-                        {item.matching.length} {item.matching.length === 1 ? 'drawing' : 'drawings'}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {emptyFolders.length > 0 && (
-            <details className="ds-register-empty-folders" key={JSON.stringify([projectId, phase])}>
-              <summary>
-                <ChevronRight size={16} aria-hidden="true" />
-                {emptyFolders.length} empty {emptyFolders.length === 1 ? 'folder' : 'folders'}
-              </summary>
-              <ul>
-                {emptyFolders.map((item) => (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => openFolder(item.id)}>
-                      {item.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
+                  />
+                ) : (
+                  <Folder className="ds-register-folder-icon" size={26} aria-hidden="true" />
+                )}
+                <span className="ds-register-entry-text">
+                  <strong>{item.name}</strong>
+                  <span>
+                    {item.matching.length} {item.matching.length === 1 ? 'drawing' : 'drawings'}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       ) : (
         <Card>
           <EmptyState
@@ -575,7 +589,7 @@ export default function DrawingsRegister() {
               filtersActive
                 ? 'No Drawings Match These Filters'
                 : constructionOnly
-                  ? 'No drawings issued For Construction'
+                  ? 'No drawings issued to site'
                   : folder
                     ? 'This folder is empty'
                     : listMode

@@ -15,6 +15,7 @@ test('drawings display actual uploaded revision codes, details and linked review
   assert.deepEqual(items.map((i) => [i.version, i.label]), [['R1', 'Current'], ['R0', 'Returned'], ['R0', 'Uploaded']]);
   assert.equal(items[0].user, 'Ajay');
   assert.match(items[0].note, /new.pdf.*Tender issue/);
+  assert.match(items[0].note, /On Site/);
   assert.equal(items[1].comment, 'Update dimensions');
   assert.equal(items[2].file.id, 'old');
   assert.equal(getCurrentVersion({ files: [{ current: true, version: 0 }] }, {}), 0);

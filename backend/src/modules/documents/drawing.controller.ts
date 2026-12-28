@@ -68,7 +68,7 @@ export class DrawingsController {
     }
     if (construction === '1' && !phaseCode) {
       throw new BadRequestException(
-        'Choose the working drawings phase for a For Construction docket',
+        'Choose the working drawings phase for an On Site docket',
       );
     }
     const { buffer, filename } = phaseCode

@@ -1,26 +1,14 @@
-import { formatRevision } from '@/lib/format-revision';
 import { useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import {
-  Clock3,
-  CloudAlert,
-  CloudCheck,
-  CloudUpload,
-  Download,
-  FileText,
-  FolderOpen,
-  HardDriveUpload,
-  Search,
-  Upload,
-} from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, EmptyState } from '@/components/inos';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/inos';
 import { useAuth } from '@/context/AuthContext';
 import { saveBlob } from '@/components/projects/upload-docs/uploadDocs';
 import { baseApi } from '@/store/baseApi';
 import { requestErrorMessage, uploadSizeWarning } from '@/lib/upload-feedback';
-import FileManagerStaging, { SelectFiles } from './FileManagerStaging';
+import { canOpenFrontendRoute } from '@/lib/frontend-route-access';
+import ProjectFileManagerView from './ProjectFileManagerView';
 import { fileKey } from './file-manager-key';
 
 const templatesApi = baseApi.injectEndpoints({
@@ -63,30 +51,9 @@ const designSubfolders = [
   { id: 'drawings', name: 'Drawings' },
 ];
 
-const nasStates = {
-  queued: [Clock3, 'Queued for NAS'],
-  staging: [HardDriveUpload, 'Staging for NAS'],
-  uploading: [CloudUpload, 'Uploading to NAS'],
-  uploaded: [CloudCheck, 'Uploaded to NAS'],
-  retry: [CloudAlert, 'NAS upload will retry'],
-};
-
-function NasStatus({ status }) {
-  const state = nasStates[status];
-  if (!state) return null;
-  const [Icon, label] = state;
-  return (
-    <span role="img" aria-label={label} title={label}>
-      <Icon
-        className={`h-4 w-4 ${status === 'uploading' ? 'motion-safe:animate-pulse' : ''}`}
-        aria-hidden="true"
-      />
-    </span>
-  );
-}
-
 export default function FileManager({ projectFiles = false }) {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [downloading, setDownloading] = useState(null);
   const [archiving, setArchiving] = useState(null);
@@ -97,7 +64,6 @@ export default function FileManager({ projectFiles = false }) {
   const roleName =
     user?.roleName ?? (typeof user?.role === 'string' ? user.role : user?.role?.name);
   const canUpload = !projectFiles && roleName?.toUpperCase() === 'SUPERADMIN';
-  const collectionName = projectFiles ? 'File Manager' : 'Templates';
   const projects = templatesApi.useGetFileManagerProjectsQuery(undefined, { skip: !projectFiles });
   const project = showStaging
     ? undefined
@@ -170,6 +136,19 @@ export default function FileManager({ projectFiles = false }) {
     setSearch('');
     setSelected([]);
     setParams({ view: 'staging' });
+  }
+
+  function openEntry(entry) {
+    if (projectRoot) open(undefined, undefined, undefined, entry.id);
+    else if (!folder) open(entry.id);
+    else if (subfolders.includes(entry)) open(folder.id, entry.id);
+    else open(folder.id, subfolder?.id, entry.id);
+  }
+
+  function addFiles(projectId) {
+    const query = new URLSearchParams();
+    if (projectId) query.set('projectId', projectId);
+    navigate(`/projects/documents/upload${query.size ? `?${query}` : ''}`);
   }
 
   async function upload(event) {
@@ -247,261 +226,42 @@ export default function FileManager({ projectFiles = false }) {
   }
 
   return (
-    <section className="flex min-h-[560px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
-      <header className="space-y-3 border-b bg-background px-5 py-4">
-        {projectFiles && projectRoot && (
-          <nav aria-label="File Manager Views" className="flex gap-2">
-            <Button
-              variant={showStaging ? 'ghost' : 'secondary'}
-              aria-current={!showStaging ? 'page' : undefined}
-              icon={FolderOpen}
-              onClick={() => open(undefined, undefined, undefined, null)}
-            >
-              Projects
-            </Button>
-            <Button
-              variant={showStaging ? 'secondary' : 'ghost'}
-              aria-current={showStaging ? 'page' : undefined}
-              icon={HardDriveUpload}
-              onClick={openStaging}
-            >
-              Staging
-            </Button>
-          </nav>
-        )}
-        <nav aria-label="Folder Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
-          <button
-            type="button"
-            className="font-semibold hover:underline"
-            onClick={() => open(undefined, undefined, undefined, null)}
+    <ProjectFileManagerView
+      projectFiles={projectFiles}
+      showStaging={showStaging}
+      openStaging={openStaging}
+      open={open}
+      project={project}
+      folder={folder}
+      subfolder={subfolder}
+      type={type}
+      projectRoot={projectRoot}
+      projects={projects}
+      library={library}
+      staging={staging}
+      syncStaging={() => syncStaging().unwrap()}
+      queueFiles={queueFiles}
+      canAddFiles={Boolean(user?.permissions?.includes('documents:create') && canOpenFrontendRoute(user, '/projects/documents/upload'))}
+      addFiles={addFiles}
+      search={search}
+      setSearch={setSearch}
+      entries={entries}
+      matching={matching}
+      openEntry={openEntry}
+      fileActions={{ selected, setSelected, selectedFiles, downloadable, archivable, downloading, archiving, downloadFiles, archiveFiles }}
+      uploadControl={canUpload && type && (
+        <>
+          <input ref={picker} type="file" hidden onChange={upload} />
+          <Button
+            icon={Upload}
+            disabled={uploadState.isLoading}
+            loading={uploadState.isLoading}
+            onClick={() => picker.current?.click()}
           >
-            {collectionName}
-          </button>
-          {project && (
-            <>
-              <span aria-hidden="true">/</span>
-              <button
-                type="button"
-                className="font-semibold hover:underline"
-                onClick={() => open()}
-              >
-                {project.name}
-              </button>
-            </>
-          )}
-          {folder && (
-            <>
-              <span aria-hidden="true">/</span>
-              <button
-                type="button"
-                className="font-semibold hover:underline"
-                onClick={() => open(folder.id)}
-              >
-                {folder.name}
-              </button>
-            </>
-          )}
-          {subfolder && (
-            <>
-              <span aria-hidden="true">/</span>
-              <button
-                type="button"
-                className="font-semibold hover:underline"
-                onClick={() => open(folder.id, subfolder.id)}
-              >
-                {subfolder.name}
-              </button>
-            </>
-          )}
-          {type && (
-            <>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">{type.name}</span>
-            </>
-          )}
-        </nav>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-40 flex-1">
-            <Search
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              aria-label={showStaging ? 'Search Staging' : 'Search This Folder'}
-              placeholder={showStaging ? 'Search Files and projects…' : 'Search This folder…'}
-              className="pl-9"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          {canUpload && type && (
-            <>
-              <input ref={picker} type="file" hidden onChange={upload} />
-              <Button
-                icon={Upload}
-                disabled={uploadState.isLoading}
-                loading={uploadState.isLoading}
-                onClick={() => picker.current?.click()}
-              >
-                Upload Template
-              </Button>
-            </>
-          )}
-        </div>
-      </header>
-
-      <div className="p-5">
-        <h1 className="mb-4 text-lg font-semibold">
-          {showStaging
-            ? 'Staging'
-            : (type?.name ?? subfolder?.name ?? folder?.name ?? project?.name ?? collectionName)}
-        </h1>
-        {showStaging ? (
-          <FileManagerStaging
-            query={staging}
-            search={search}
-            sync={() => syncStaging().unwrap()}
-            queue={queueFiles}
-            openProject={(id) => open(undefined, undefined, undefined, id)}
-          />
-        ) : library.isLoading || (project && !library.currentData && library.isFetching) ? (
-          <p role="status">Loading…</p>
-        ) : library.isError ? (
-          <EmptyState
-            icon={FolderOpen}
-            title={`Could not load ${collectionName}`}
-            text={requestErrorMessage(library.error, 'Try loading this folder again.')}
-            action={<Button onClick={library.refetch}>Retry</Button>}
-          />
-        ) : !matching.length ? (
-          <EmptyState
-            icon={FolderOpen}
-            title={
-              search.trim()
-                ? 'No Matches'
-                : type
-                  ? projectFiles
-                    ? 'No project files'
-                    : 'No templates uploaded'
-                  : projectRoot
-                    ? 'No projects available'
-                    : 'No document types available'
-            }
-          />
-        ) : type ? (
-          <>
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 text-sm">
-                <SelectFiles
-                  label="Select All Files in This View"
-                  checked={selectedFiles.length === matching.length}
-                  mixed={selectedFiles.length > 0 && selectedFiles.length < matching.length}
-                  disabled={!!downloading || !!archiving}
-                  onChange={(checked) => setSelected(checked ? matching.map(fileKey) : [])}
-                />
-                {selectedFiles.length ? `${selectedFiles.length} selected` : 'Select All'}
-              </label>
-              {!!downloadable.length && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={Download}
-                  disabled={!!downloading || !!archiving}
-                  loading={downloading === 'selected'}
-                  onClick={() => downloadFiles(downloadable)}
-                >
-                  Download Selected ({downloadable.length})
-                </Button>
-              )}
-              {!!archivable.length && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={HardDriveUpload}
-                  disabled={!!archiving || !!downloading}
-                  loading={archiving === 'selected'}
-                  onClick={() => archiveFiles(archivable)}
-                >
-                  Upload Selected to NAS ({archivable.length})
-                </Button>
-              )}
-            </div>
-            <ul className="divide-y rounded-[var(--r-lg)] border bg-background">
-              {matching.map((file) => (
-                <li
-                  key={fileKey(file)}
-                  className={`flex flex-wrap items-center gap-3 px-4 py-3 ${selected.includes(fileKey(file)) ? 'bg-muted' : ''}`}
-                >
-                  <SelectFiles
-                    label={`Select ${file.name}`}
-                    checked={selected.includes(fileKey(file))}
-                    disabled={!!downloading || !!archiving}
-                    onChange={(checked) =>
-                      setSelected((current) =>
-                        checked
-                          ? [...current, fileKey(file)]
-                          : current.filter((key) => key !== fileKey(file)),
-                      )
-                    }
-                  />
-                  <FileText className="h-5 w-5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1 break-words text-sm">
-                    <div>{file.name}</div>
-                    {file.revision && (
-                      <div className="text-xs text-muted-foreground">
-                        {formatRevision(file.revision)}
-                        {' · '}
-                        {file.approved ? 'Approved' : 'Unapproved'}
-                      </div>
-                    )}
-                  </div>
-                  <NasStatus status={file.nasStatus} />
-                  {file.canQueueNas && (
-                    <Button
-                      icon={HardDriveUpload}
-                      disabled={!!archiving || !!downloading}
-                      loading={archiving === fileKey(file)}
-                      onClick={() => archiveFiles([file])}
-                    >
-                      Upload to NAS
-                    </Button>
-                  )}
-                  {(!projectFiles || file.canDownload) && (
-                    <Button
-                      icon={Download}
-                      disabled={!!downloading || !!archiving}
-                      loading={downloading === fileKey(file)}
-                      onClick={() => downloadFiles([file])}
-                    >
-                      Download
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-            {matching.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-3 rounded-[var(--r-lg)] border bg-background px-4 py-4 text-left hover:bg-muted"
-                  onClick={() => {
-                    if (projectRoot) open(undefined, undefined, undefined, entry.id);
-                    else if (!folder) open(entry.id);
-                    else if (subfolders.includes(entry)) open(folder.id, entry.id);
-                    else open(folder.id, subfolder?.id, entry.id);
-                  }}
-                >
-                  <FolderOpen className="h-6 w-6 shrink-0 text-[var(--brand)]" aria-hidden="true" />
-                  <span className="min-w-0 break-words text-sm font-semibold">{entry.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
+            Upload Template
+          </Button>
+        </>
+      )}
+    />
   );
 }

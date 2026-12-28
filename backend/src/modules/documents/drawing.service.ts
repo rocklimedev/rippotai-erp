@@ -450,7 +450,7 @@ export class DrawingsService {
         (drawing.documentType?.phaseCode || drawing.phaseCode) !== '07_WORKING'
       ) {
         throw new BadRequestException(
-          'Only working drawings can be issued For Construction',
+          'Only working drawings can be issued to site',
         );
       }
       const latest = await this.revisionModel.findOne({
@@ -477,7 +477,7 @@ export class DrawingsService {
         (!latest.storageFilename && !latest.url)
       ) {
         throw new BadRequestException(
-          'Approve this revision before issuing it For Construction',
+          'Approve this revision before issuing it to site',
         );
       }
       await this.revisionModel.update(
@@ -736,7 +736,7 @@ export class DrawingsService {
     if (!phaseName) throw new BadRequestException('Unsupported drawing phase');
     if (constructionOnly && phaseCode !== '07_WORKING') {
       throw new BadRequestException(
-        'For Construction sets contain working drawings only',
+        'On Site sets contain working drawings only',
       );
     }
     const types = await this.documentTypeModel.findAll({
@@ -755,8 +755,8 @@ export class DrawingsService {
     });
     return this.renderDocket(
       projectId,
-      constructionOnly ? 'For Construction' : phaseName,
-      constructionOnly ? 'For Construction Docket' : `${phaseName} Docket`,
+      constructionOnly ? 'On Site' : phaseName,
+      constructionOnly ? 'On Site Docket' : `${phaseName} Docket`,
       drawings,
       constructionOnly,
     );
@@ -784,7 +784,7 @@ export class DrawingsService {
     if (!entries.length)
       throw new NotFoundException(
         constructionOnly
-          ? 'No drawings have been issued For Construction'
+          ? 'No drawings have been issued to site'
           : 'No uploaded drawings for this docket yet',
       );
     const project = await this.projectName(projectId);

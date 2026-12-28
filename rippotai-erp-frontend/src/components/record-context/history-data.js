@@ -1,9 +1,10 @@
 import { formatRevision } from '../../lib/format-revision.js';
+import { statusLabel as formatStatusLabel } from '../../lib/status-label.js';
 
 const REVIEW_LABELS = { approve: 'Approved', revise: 'Returned', reject: 'Rejected', archive: 'Archived' };
 const time = (v) => v ? Date.parse(v) || 0 : 0;
 const label = (v) => v == null || v === '' ? null : formatRevision(v);
-const statusLabel = (v) => v ? String(v).replace(/[_-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : null;
+const statusLabel = (v) => v ? formatStatusLabel(v) : null;
 
 export function getCurrentFile(ctx) {
   return ctx?.files?.find((f) => f.current);

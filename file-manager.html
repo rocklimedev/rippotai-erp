@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager · Rippotai</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6f4;--card:#fff;--ink:#17261f;--mute:#66736c;--line:#e1e5e2;--brand:#1f4535;--tint:#e8efeb;--amber:#8a5a00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101613;--card:#18201c;--ink:#e8eeea;--mute:#9aa8a0;--line:#2b3631;--brand:#8fc7ab;--tint:#22332b;--amber:#e3b35c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{display:flex;justify-content:space-between;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line);font-weight:700}
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 50px)}
+nav{background:var(--card);border-right:1px solid var(--line);padding:16px 10px}nav span{display:block;padding:8px 12px;border-radius:8px}nav .on{background:var(--tint);font-weight:700}
+main{padding:24px 28px;min-width:0}h1{margin:0;font-size:28px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:14px 0}
+.tabs button{padding:8px 0;border-bottom:3px solid transparent;color:var(--mute)}.tabs .on{border-color:var(--brand);color:var(--ink);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar input,.bar select,.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.bar input{flex:1;min-width:180px}
+.crumbs{margin-bottom:12px}.crumbs button{padding:0 4px;color:var(--brand)}
+h2{font-size:15px;margin:20px 0 6px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.folder{background:var(--card);padding:12px 14px;text-align:left;display:flex;gap:10px;align-items:center}.folder:hover{background:var(--tint)}
+.folder::before{content:"";width:18px;height:13px;border-radius:2px;background:var(--brand);clip-path:polygon(0 0,40% 0,52% 20%,100% 20%,100% 100%,0 100%);flex:none}
+.dup{margin-left:auto;color:var(--amber);font-size:12px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+small{color:var(--mute)}.ready{color:var(--amber);font-weight:700}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:10px}
+@media(max-width:700px){.shell{grid-template-columns:1fr}nav{display:none}main{padding:16px}}
+</style></head><body>
+<header><span>RIPPŌTAI</span><span>Projects</span></header>
+<div class="shell"><nav><span>Projects</span><span>Pipeline</span><span>Clients</span><span>Templates</span><span class="on">File Manager</span></nav>
+<main><h1>File Manager</h1>
+<div class="tabs"><button id="t0">Project files</button><button id="t1">Staging</button></div>
+<div class="bar"><input id="q" type="search" aria-label="Search"><select id="proj" aria-label="Project"></select><button class="btn" id="add">Add files</button><button class="btn" id="up">Upload selected</button><input id="pick" type="file" multiple hidden></div>
+<div id="view"></div></main></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const projects=['102 Tagore Park','Fashion Studio','Katyal Residence'];
+const groups={'Brief and site':['Client Brief','CONSENT FORM','Scope of Work','Site Recce','Pre Design','Client Guide','Pitch Deck'],
+'Contracts, planning and costs':['Contract','Contract - Execution','Payment Schedule','Project Planner','Plan of Action','Estimate','Estimate'],
+'Design and drawings':['Concept Design 02 — 3D with Material + Furniture Layout','Design Development 01','Design Development 02','Design Development 02 — With Material','Design Development 03','Design Development 03 — With Material','Design presentation 03','Furniture Layout','Drawings','Material Palette','Material Palette']};
+const F='Fashion Studio',K='Katyal Residence',T='102 Tagore Park';
+const files=[['Site Recce.pdf',F,'25 Dec, 8:31 AM'],['17-12-26 Option -04.pdf',F,'19 Dec, 10:52 AM','Rev 1'],['Site Recce.pdf',K,'12 Dec, 3:19 PM'],['Plan of Action.pdf',K,'12 Dec, 3:19 PM'],['Payment Schedule.pdf',K,'12 Dec, 3:19 PM'],['11-10-26_Anekant_ LAYOUT-R4.pdf',T,'9 Dec, 5:39 PM','Rev 0'],['22-10-26_Anekant_FIRST FLOOR LAYOUT-R5.pdf',T,'9 Dec, 5:39 PM','Rev 0']].map(a=>({n:a[0],p:a[1],d:a[2],r:a[3]||'',s:'Uploaded'}));
+let tab=0,path=[];const sel=new Set();
+$('proj').innerHTML='<option value="">All projects</option>'+projects.map(p=>`<option>${p}</option>`).join('');
+const folder=(n,dup)=>`<button class="folder" data-open="${n}">${n}${dup?'<span class="dup">Same name twice</span>':''}</button>`;
+function render(){
+ const q=$('q').value.toLowerCase(),has=s=>s.toLowerCase().includes(q);
+ [0,1].forEach(i=>$('t'+i).className=tab==i?'on':'');
+ ['proj','add','up'].forEach(i=>$(i).hidden=!tab);
+ $('q').placeholder=tab?'Search staged files and projects':'Search this folder';
+ $('up').disabled=!sel.size;$('up').textContent=sel.size?`Upload selected (${sel.size})`:'Upload selected';
+ let h='';
+ if(tab){
+  const p=$('proj').value,rows=files.filter(f=>(!p||f.p==p)&&has(f.n+f.p));
+  h=rows.length?`<div class="list wrap"><table><tr><th></th><th>File</th><th>Project</th><th>Status</th><th>Updated (2026)</th></tr>${rows.map(f=>{const i=files.indexOf(f);return `<tr><td><input type="checkbox" data-i="${i}" aria-label="Select ${esc(f.n)}" ${sel.has(i)?'checked':''} ${f.s=='Uploaded'?'disabled':''}></td><td>${esc(f.n)}<br><small>${f.r}</small></td><td>${f.p}</td><td class="${f.s=='Uploaded'?'':'ready'}">${f.s}</td><td>${f.d}</td></tr>`}).join('')}</table></div><p><small>Sample: the 7 files visible in your screenshot, out of 64.</small></p>`:'<div class="empty">No files match. Clear the search or choose All projects.</div>';
+ }else{
+  h='<div class="crumbs">'+['All projects',...path].map((c,i)=>`<button data-up="${i}">${c}</button>`).join('/')+'</div>';
+  if(path.length==2&&path[0]==T){
+   const g=Object.entries(groups).map(([t,a])=>{const m=a.filter(has);return m.length?`<h2>${t}</h2><div class="grid">${m.map(n=>folder(n,a.indexOf(n)!=a.lastIndexOf(n))).join('')}</div>`:''}).join('');
+   h+=g||'<div class="empty">No folders match your search.</div>';
+  }else{
+   const list=(!path.length?projects:path.length==1?['Design']:[]).filter(has);
+   h+=list.length?`<div class="grid">${list.map(n=>folder(n)).join('')}</div>`:'<div class="empty">Nothing to show in this preview.</div>';
+  }
+ }
+ $('view').innerHTML=h;
+}
+$('view').onclick=e=>{const d=e.target.dataset;if(d.open){path.push(d.open);$('q').value=''}else if(d.up!==undefined){path.length=+d.up;$('q').value=''}else return;render()};
+$('view').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?sel.add(i):sel.delete(i);render()};
+$('t0').onclick=()=>{tab=0;$('q').value='';render()};$('t1').onclick=()=>{tab=1;$('q').value='';render()};
+$('q').oninput=$('proj').onchange=render;
+$('add').onclick=()=>$('pick').click();
+$('pick').onchange=e=>{for(const f of e.target.files)files.push({n:f.name,p:$('proj').value||'Unassigned',d:'Just now',r:'',s:'Ready to upload'});e.target.value='';render()};
+$('up').onclick=()=>{sel.forEach(i=>files[i].s='Uploaded');sel.clear();render()};
+render();
+</script></body></html>
