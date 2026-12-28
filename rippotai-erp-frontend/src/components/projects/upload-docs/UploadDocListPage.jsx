@@ -115,6 +115,7 @@ export default function UploadDocListPage({ docKey, actions }) {
         groupFilter={isDrawing ? 'All drawings' : undefined}
         areaFilter={isDrawing && !showRegister}
         advancedDrawingFilters={showRegister}
+        rightAlignedToolbar={['design', 'material-palette'].includes(docKey)}
         projectActions={
           showRegister
             ? (projectId) => (

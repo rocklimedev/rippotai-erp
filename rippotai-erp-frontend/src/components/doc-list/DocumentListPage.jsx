@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Archive, FileText, Plus, SlidersHorizontal } from 'lucide-react';
 import {
@@ -67,6 +67,7 @@ export default function DocumentListPage({
   groupFilter,
   areaFilter = false,
   advancedDrawingFilters = false,
+  rightAlignedToolbar = false,
 }) {
   const nav = useNavigate();
   const location = useLocation();
@@ -213,11 +214,14 @@ export default function DocumentListPage({
       </Button>
     ) : null;
 
+  const ToolbarControls = rightAlignedToolbar ? 'div' : Fragment;
+
   const table = (
     <Card flush className="dl-card">
-      <div className="dl-filters">
+      <div className={`dl-filters${rightAlignedToolbar ? ' dl-filters--right-aligned' : ''}`}>
         <Toolbar>
           <SearchInput value={q} onChange={setQ} placeholder={`Search ${title}`} />
+          <ToolbarControls {...(rightAlignedToolbar ? { className: 'dl-toolbar-controls' } : {})}>
           {!fixedProjectId && (
             <select
               className="inos-select dl-project"
@@ -307,7 +311,8 @@ export default function DocumentListPage({
               Show Archived Only
             </label>
           )}
-          <ToolbarSpacer />
+          </ToolbarControls>
+          {!rightAlignedToolbar && <ToolbarSpacer />}
           {embedded && createAction}
         </Toolbar>
         {advancedDrawingFilters && (

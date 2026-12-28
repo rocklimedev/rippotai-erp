@@ -1,7 +1,6 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useMemo, useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Ban, Check, ChevronDown, Download, Edit3, FileText, XCircle } from 'lucide-react';
@@ -316,7 +315,6 @@ export default function PurchaseOrderView() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <VersionHistory type="purchase-order" id={id} />
     </Page>
   );
 }

@@ -16,6 +16,30 @@
   flex: 1 1 260px;
   max-width: 420px;
 }
+.dl-filters--right-aligned .inos-search {
+  flex: 1 1 260px;
+  min-width: min(220px, 100%);
+  max-width: none;
+}
+.dl-filters--right-aligned .dl-toolbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+.dl-filters--right-aligned .dl-toolbar-controls .dl-project {
+  flex: 0 1 220px;
+  min-width: min(180px, 100%);
+  max-width: 100%;
+}
+.dl-filters--right-aligned .dl-toolbar-controls .dl-filter-actions {
+  flex: 0 0 auto;
+}
 .dl-project,
 .dl-group {
   width: auto;

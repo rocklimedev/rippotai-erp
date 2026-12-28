@@ -26,7 +26,6 @@ import {
 } from '@/components/quotation-documents/quotationModel';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { downloadXlsx } from '@/lib/xlsxTemplate';
 import { usePermission } from '@/hooks/use-permission';
@@ -231,6 +230,15 @@ export default function QuotationView() {
       <RecordContext
         type="quotation"
         id={id}
+        readOnly={!!older}
+        displayedVersion={older ? shownVersion : undefined}
+        historyItems={(q.history || []).map((h) => ({
+          key: `qv:${h.version}`,
+          version: `Rev ${h.version}`,
+          label: 'Saved quotation',
+          at: h.created_at || h.createdAt,
+          href: `${LIST}/${id}?version=${h.version}`,
+        }))}
         actions={
           <Pill tone={labour ? 'peach' : 'info'} dot={false} size="sm">
             {labour ? 'Labour' : 'Material'}
@@ -323,17 +331,6 @@ export default function QuotationView() {
       </Card>
 
       <DocumentPdfPreview pdf={pdf} title="Quotation" />
-      <VersionHistory
-        type="quotation"
-        id={id}
-        extraItems={(q.history || []).map((h) => ({
-          key: `qv:${h.version}`,
-          version: `Rev ${h.version}`,
-          label: 'Saved',
-          at: h.created_at || h.createdAt,
-          href: `${LIST}/${id}?version=${h.version}`,
-        }))}
-      />
     </Page>
   );
 }

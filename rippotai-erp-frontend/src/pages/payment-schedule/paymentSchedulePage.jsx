@@ -1,5 +1,4 @@
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Edit3, Download, FileText } from 'lucide-react';
@@ -70,7 +69,6 @@ function PaymentSchedulePage() {
       />
       <RecordContext type="payment-schedule" id={scheduleId} />
       <DocumentPdfPreview pdf={pdf} title="Payment Schedule" />
-      <VersionHistory type="payment-schedule" id={scheduleId} />
     </Page>
   );
 }

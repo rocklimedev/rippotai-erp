@@ -15,7 +15,6 @@ import {
 } from '@/components/procurement-sheet/columns';
 import '@/components/procurement-sheet/procurement-sheet.css';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import DeleteMaterialProcurement from '@/components/materials/DeleteMaterialProcurement';
 import {
@@ -739,7 +738,6 @@ export default function MaterialProcurementSheetView() {
           </div>
         </CardContent>
       </Card>
-      <VersionHistory type="procurement-sheet" id={id} />
       {sheetDialog && (
         <Modal
           open

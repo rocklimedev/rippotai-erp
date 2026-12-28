@@ -88,6 +88,33 @@ export class AdminDailyReport extends Model<AdminDailyReport> {
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   declare photos_attached: boolean;
 
+  @Column({ type: DataType.STRING(100), allowNull: true })
+  declare work_pointer: string | null;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  declare vendor_firm: string | null;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  declare contractor_lead: string | null;
+
+  @Column({ type: DataType.STRING(40), allowNull: true })
+  declare vendor_phone: string | null;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
+  declare follow_up: boolean;
+
+  @Column({ type: DataType.TEXT, allowNull: true })
+  declare follow_up_details: string | null;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  declare follow_up_pending_with: string | null;
+
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  declare follow_up_due_date: string | null;
+
+  @Column({ type: DataType.TEXT, allowNull: true })
+  declare follow_up_remarks: string | null;
+
   @ForeignKey(() => User)
   @Column({ type: DataType.CHAR(36), allowNull: true })
   declare created_by: string | null;

@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { History, Pencil } from 'lucide-react';
+import { formatRevision } from '@/lib/format-revision';
 import { Button, prettyStatus, toneFor } from '@/components/inos';
 import { appConfirm } from '@/lib/app-dialog';
 import { HistoryDrawer, ReviewMenu, ReviewStatusPill } from '@/components/doc-list/review';
@@ -77,6 +78,10 @@ export default function RecordContext({
   drawingTone,
   historicalDrawing = false,
   versionTerm = 'Revision',
+  readOnly = false,
+  displayedVersion,
+  historyItems,
+  initialHistory = null,
 }) {
   const nav = useNavigate();
   const { ctx, reviews } = useRecordContext(type, id);
@@ -84,13 +89,15 @@ export default function RecordContext({
   const cfg = DOC_ACTIONS[type] || {};
   const useDel = cfg.del || useNone;
   const [del, { isLoading: deleting }] = useDel();
-  const [history, setHistory] = useState(null);
+  const [history, setHistory] = useState(initialHistory);
   if (!type || !id) return null;
 
   const meta = docMeta(type);
+  const historical = readOnly || historicalDrawing;
+  const shownVersion = drawingRevision?.revision ?? displayedVersion;
   const level = RANK[caps?.level ?? 'view'] ?? 1;
-  const canEdit = !locked && !!cfg.edit && level >= RANK.edit;
-  const canDelete = !locked && !!del && level >= RANK.full;
+  const canEdit = !historical && !locked && !!cfg.edit && level >= RANK.edit;
+  const canDelete = !historical && !locked && !!del && level >= RANK.full;
   const name = ctx ? docCode(ctx.number) || meta.label : meta.label;
   const drawingState = drawingStatus === 'For Construction' ? undefined : reviews?.state?.state;
 
@@ -127,7 +134,7 @@ export default function RecordContext({
         data-testid="rc-version"
       >
         <History aria-hidden size={14} />
-        {versionLabel(ctx, reviews)}
+        {shownVersion != null ? formatRevision(shownVersion) : versionLabel(ctx, reviews)}
       </button>
       <span className="rc-bar__spacer" />
       {actions}
@@ -164,7 +171,7 @@ export default function RecordContext({
             />
           </span>
         )}
-      {type === 'drawing' && ['pending', 'resubmit'].includes(reviews?.state?.state) && (
+      {type === 'drawing' && !historical && ['pending', 'resubmit'].includes(reviews?.state?.state) && (
         <span role="status">
           <ReviewStatusPill
             state={reviews.state.state}
@@ -173,14 +180,16 @@ export default function RecordContext({
           />
         </span>
       )}
-      <ShareDocument key={`${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
+      <ShareDocument key={`share:${type}:${id}`} type={type} id={id} projectId={ctx?.project?.id} />
       <ReviewMenu
         type={type}
         id={id}
         name={name}
         canSubmit={!!caps?.canSubmit}
         revisionId={drawingRevision?.id}
-        readOnly={historicalDrawing}
+        readOnly={historical}
+        revisionLabel={shownVersion != null ? formatRevision(shownVersion) : undefined}
+        version={currentVersion(ctx, reviews)}
         count={type === 'drawing' ? reviews?.reviews?.length : undefined}
         onOpenHistory={() => setHistory(type === 'drawing' ? 'reviews' : 'revisions')}
         compact
@@ -207,6 +216,7 @@ export default function RecordContext({
       )}
       {history && (
         <HistoryDrawer
+          key={`history:${type}:${id}`}
           type={type}
           id={id}
           name={name}
@@ -214,6 +224,10 @@ export default function RecordContext({
           versionTerm={versionTerm}
           initialTab={history}
           locked={locked}
+          readOnly={historical}
+          revisionId={drawingRevision?.id}
+          displayedVersion={shownVersion}
+          extraItems={historyItems}
           onClose={() => setHistory(null)}
         />
       )}

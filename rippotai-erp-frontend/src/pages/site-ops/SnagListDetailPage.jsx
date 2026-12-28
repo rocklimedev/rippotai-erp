@@ -1,6 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import DeleteSnagList from './DeleteSnagList';
 import { toast } from 'sonner';
@@ -73,7 +72,6 @@ export default function SnagListDetailPage() {
       </SnagSummary>
       <RecordContext type="snag-list" id={id} />
       <SnagSheet key={id} items={data.items} />
-      <VersionHistory type="snag-list" id={id} />
     </Page>
   );
 }

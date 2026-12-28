@@ -12,6 +12,7 @@ export const lanes = [
   ['tomorrow', 'Tomorrow'],
   ['later', 'Later'],
   ['unscheduled', 'Unscheduled'],
+  ['past', 'Past Events & Closed Work'],
 ];
 
 export function dateKey(value) {
@@ -34,6 +35,7 @@ export function shiftDay(day, count) {
 }
 
 export function calendarDays(cursor, mode) {
+  if (mode === 'day') return [cursor];
   const start = new Date(cursor + 'T12:00:00');
   if (mode === 'month') start.setDate(1);
   if (mode !== 'schedule') start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
@@ -46,7 +48,7 @@ export function calendarDays(cursor, mode) {
 }
 
 export function moveCalendar(cursor, mode, direction) {
-  if (mode !== 'month') return shiftDay(cursor, direction * (mode === 'week' ? 7 : 30));
+  if (mode !== 'month') return shiftDay(cursor, direction * (mode === 'day' ? 1 : mode === 'week' ? 7 : 30));
   const date = new Date(cursor + 'T12:00:00');
   date.setMonth(date.getMonth() + direction, 1);
   return dateKey(date);
@@ -88,11 +90,12 @@ export function groupByDate(items, today) {
   const tomorrow = shiftDay(today, 1);
   const groups = { overdue: [], today: [], tomorrow: [], later: [], unscheduled: [], past: [] };
   for (const item of items) {
-    if (!item.day) groups.unscheduled.push(item);
+    if (item.closed) groups.past.push(item);
+    else if (!item.day) groups.unscheduled.push(item);
     else if (item.day === today) groups.today.push(item);
     else if (item.day === tomorrow) groups.tomorrow.push(item);
     else if (item.day > tomorrow) groups.later.push(item);
-    else if (item.closed || item.source === 'event' || item.source === 'site_visit') groups.past.push(item);
+    else if (item.source === 'event' || item.source === 'site_visit') groups.past.push(item);
     else groups.overdue.push(item);
   }
   groups.past.reverse();

@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/inos';
 import AppSidebar from './AppSidebar';
 import GlobalTopBar from './GlobalTopBar';
+import AgendaRail from '@/pages/workspace/AgendaRail';
 import { activeItem, sidebarItems } from './nav-items';
 import { PageTitleProvider } from './PageTitleContext';
 import { usePageTitleState } from './page-title';
@@ -137,6 +138,9 @@ export default function AppShell({ app, children }) {
   const { user } = useAuth();
   const rows = useMemo(() => sidebarItems(app, user), [app, user]);
   const active = activeItem(rows, location);
+  const agenda = app === 'agenda' && (location.pathname === '/agenda' || location.pathname.startsWith('/agenda/'));
+  const commandCenter = app === 'commandCenter' && (location.pathname === '/command-center' || location.pathname.startsWith('/command-center/'));
+  const noSidebar = agenda || commandCenter;
   const activeExact =
     !!active &&
     (active.to.includes('?')
@@ -164,22 +168,23 @@ export default function AppShell({ app, children }) {
   return (
     <PageTitleProvider app={app} rows={rows} active={active} activeExact={activeExact}>
       {/* The menu is either fully shown or fully hidden (no squeezed icon rail). */}
-      <div className={`inos-shell ${collapsed ? 'is-hidden' : ''}`}>
+      <div className={`inos-shell ${noSidebar || collapsed ? 'is-hidden' : ''} ${agenda ? 'inos-agenda-shell' : ''}`}>
         <GlobalTopBar
           app={app}
-          menuHidden={collapsed}
-          onOpenMenu={() =>
+          menuHidden={noSidebar || collapsed}
+          onOpenMenu={noSidebar ? undefined : () =>
             window.innerWidth >= 1024 && collapsed ? toggle() : setMobileOpen(true)
           }
         />
-        <AppSidebar
+        {!noSidebar && <AppSidebar
           app={app}
           collapsed={false}
           onToggle={toggle}
           mobileOpen={mobileOpen}
           onCloseMobile={() => setMobileOpen(false)}
-        />
+        />}
         <div className="inos-shell__main">
+          {agenda && <AgendaRail rows={rows} />}
           <ShellPage app={app}>{children}</ShellPage>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import AdminDprPage from "@/pages/site-ops/AdminDprPage";
-import AdminDprWorkspacePage from "@/pages/site-ops/AdminDprWorkspacePage";
+import AdminDprBoardPage from "@/pages/site-ops/AdminDprBoardPage";
+import AdminDprCoordinationPage from "@/pages/site-ops/AdminDprCoordinationPage";
 import AdminDprDetailPage from "@/pages/site-ops/AdminDprDetailPage";
 import SnagListsPage from "@/pages/site-ops/SnagListsPage";
 import SnagListDetailPage from "@/pages/site-ops/SnagListDetailPage";
@@ -29,7 +30,7 @@ export const siteOperationsRoutes = [
 
     children: [
       { path: "admin-dpr", element: <AdminDprPage /> },
-      { path: "admin-dpr/workspace", element: <AdminDprWorkspacePage /> },
+      { path: "admin-dpr/coordination", element: <AdminDprCoordinationPage /> },
       { path: "admin-dpr/:id", element: <AdminDprDetailPage /> },
       { path: "snag-lists", element: <SnagListsPage /> },
       { path: "snag-lists/workspace", element: <SnagListWorkspacePage /> },
@@ -95,4 +96,6 @@ export const siteOperationsRoutes = [
       },
     ],
   },
+  // Full-screen DPR board, outside the AppLayout shell.
+  { path: "/site-operations/admin-dpr/workspace", element: <AdminDprBoardPage />, blockRoles: ["client"] },
 ];

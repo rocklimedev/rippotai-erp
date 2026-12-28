@@ -1,18 +1,17 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PlannerDocument from '../../components/projects/PlannerDocument';
 import { OFFSCREEN_STYLE } from '@/components/print-document/commerce';
 import { useParams, useSearchParams } from 'react-router-dom';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { toast } from 'sonner';
-import { AlertCircle, Download, FileDown, Layers, Loader2, MapPin, RefreshCw } from 'lucide-react';
+import { AlertCircle, Download, FileDown, Layers, Loader2, MapPin, RefreshCw, Trash2 } from 'lucide-react';
 
 import { Page, PageHeader, Card, Button, Field, Tabs, EmptyState, SelectInput, TextInput } from '@/components/inos';
 import { Modal, Skeleton } from '@/components/projects/_projects-ui';
 import { useAccess } from '@/hooks/use-permission';
-import ProjectDrawingsTab from '@/components/projects/ProjectDrawingsTab';
 import PlannerFloorSelect from '@/components/projects/PlannerFloorSelect';
+import { appConfirm } from '@/lib/app-dialog';
 
 import { useGetProjectsQuery } from '../../api/projects/project.api';
 
@@ -24,11 +23,13 @@ import {
   useDownloadPlannerWorkbookMutation,
   useCreateLocationMutation,
   useUpdateLocationMutation,
+  useDeleteLocationMutation,
 } from '../../api/documents/project-planner.api';
 
 import { PlannerWorkbook } from '../../components/projects/PlannerWorkbook';
 import {
-  PLANNER_VIEWS,
+  activePlannerView,
+  availablePlannerViews,
   ALL_FLOORS,
   UNASSIGNED_FLOOR,
   projectFloors,
@@ -53,19 +54,16 @@ function FloorWorkbook({ overview, view, refresh }) {
   const [parentId, setParentId] = useState('');
   const [createLocation, { isLoading: creating }] = useCreateLocationMutation();
   const [updateLocation, { isLoading: moving }] = useUpdateLocationMutation();
+  const [deleteLocation, { isLoading: deleting }] = useDeleteLocationMutation();
   const floors = projectFloors(overview.locations);
   const groups = plannerLocationGroups(floors);
   const selected = floors.find(({ id }) => id === filter);
   const floorFilter = selected || filter === UNASSIGNED_FLOOR
     ? filter : ALL_FLOORS;
-  const options = [
-    { value: ALL_FLOORS, label: 'All Areas' },
-    ...groups.areas.map(({ id, name }) => ({ value: id, label: name })),
-    { value: UNASSIGNED_FLOOR, label: 'Unassigned' },
-  ];
   const activeFloorId = selected?.type === 'FLOOR' ? selected.id : selected?.parentFloorId;
   const unplacedSpace = groups.unplacedSpaces.find(({ id }) => id === filter);
   const locationName = { AREA: 'area', FLOOR: 'floor', ROOM: 'space' }[adding];
+  const selectedType = { AREA: 'Area', FLOOR: 'Floor', ROOM: 'Space' }[selected?.type];
 
   function openAdd(type) {
     setName('');
@@ -109,30 +107,52 @@ function FloorWorkbook({ overview, view, refresh }) {
     }
   }
 
+  async function removeSelectedLocation() {
+    if (!selected || !selectedType || deleting || !can('project-planners', 'delete')) return;
+    const confirmed = await appConfirm(
+      `Delete "${selected.name}"? Child locations will be kept and moved up one level. Linked planner rows, documents and drawings will be unassigned, and tracking specific to this location will be removed.`,
+      { title: `Delete ${selectedType}`, confirmLabel: `Delete ${selectedType}`, tone: 'danger' },
+    );
+    if (!confirmed) return;
+    try {
+      await deleteLocation({ projectId: overview.project.id, id: selected.id }).unwrap();
+      setFilter(ALL_FLOORS);
+      await refresh();
+      toast.success(`${selectedType} deleted`);
+    } catch (error) {
+      toast.error(error?.data?.message || `Could not delete the ${selectedType.toLowerCase()}`);
+    }
+  }
+
   return (
     <>
-      <Card title="Areas" actions={can('project-planners', 'create') && (
-        <Button icon={Layers} onClick={() => openAdd('AREA')}>Add Area</Button>
-      )}>
-        <Tabs value={floorFilter} onChange={setFilter} options={options} />
-      </Card>
-      <Card title="Floors" actions={can('project-planners', 'create') && (
+      <Card title="Area / Floor" actions={(
         <>
-          <Button variant="secondary" onClick={() => openAdd('FLOOR')}>Add Floor</Button>
-          <Button variant="secondary" onClick={() => openAdd('ROOM')} disabled={!groups.floors.length}>Add Space</Button>
+          {can('project-planners', 'create') && (
+            <>
+              <Button icon={Layers} disabled={deleting} onClick={() => openAdd('AREA')}>Add Area</Button>
+              <Button variant="secondary" disabled={deleting} onClick={() => openAdd('FLOOR')}>Add Floor</Button>
+              <Button variant="secondary" onClick={() => openAdd('ROOM')} disabled={deleting || !groups.floors.length}>Add Space</Button>
+            </>
+          )}
+          {selectedType && can('project-planners', 'delete') && (
+            <Button variant="danger" icon={Trash2} disabled={deleting || moving || creating} onClick={removeSelectedLocation}>
+              {deleting ? 'Deleting…' : `Delete ${selectedType}`}
+            </Button>
+          )}
         </>
       )}>
         <PlannerFloorSelect
           floors={floors}
           value={floorFilter}
-          onChange={(id) => setFilter(id || ALL_FLOORS)}
-          label="Filter by Floor or Space"
-          emptyLabel="Select a Floor or Space"
-          floorsOnly
+          onChange={setFilter}
+          label="Select Area / Floor or Combined Area"
+          filterMode
+          disabled={deleting}
         />
         {unplacedSpace && groups.floors.length > 0 && can('project-planners', 'update') && (
           <Field label={`Move ${unplacedSpace.name} to a floor`} htmlFor="planner-move-space">
-            <SelectInput id="planner-move-space" value="" placeholder="Choose a Floor" disabled={moving}
+            <SelectInput id="planner-move-space" value="" placeholder="Choose a Floor" disabled={moving || deleting}
               onChange={(event) => moveSpace(event.target.value)}>
               {groups.floors.map((floor) => <option key={floor.id} value={floor.id}>{floor.name}</option>)}
             </SelectInput>
@@ -140,9 +160,6 @@ function FloorWorkbook({ overview, view, refresh }) {
         )}
       </Card>
       <PlannerWorkbook overview={overview} view={view} refresh={refresh} floors={floors} floorFilter={floorFilter} />
-      {view !== 'Procurement' && can('drawings', 'read') && (
-        <ProjectDrawingsTab projectId={overview.project.id} floors={floors} floorFilter={floorFilter} onFloorChange={refresh} />
-      )}
       {adding && (
         <Modal open title={`Add ${locationName}`} onClose={() => { if (!creating) setAdding(null); }}>
           <form onSubmit={addLocation}>
@@ -182,7 +199,7 @@ export function ProjectPlannerWorkspace() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedProject = searchParams.get('projectId') || searchParams.get('project_id') || '';
-  const view = normalizeView(searchParams.get('view'));
+  const requestedView = searchParams.get('view');
   const setSelectedProject = (id) => setSearchParams((previous) => {
     const next = new URLSearchParams(previous);
     next.delete('project_id');
@@ -230,9 +247,25 @@ export function ProjectPlannerWorkspace() {
     refetch,
   } = useGetProjectPlannerOverviewQuery(projectId, {
     skip: !projectId,
+    refetchOnMountOrArgChange: true,
   });
 
   const overview = response?.data || response;
+  const views = availablePlannerViews(overview);
+  const view = activePlannerView(overview, requestedView);
+  const designOnly = overview?.project?.planner_mode === 'DESIGN';
+
+  // A saved Build/Procurement URL must also land on Design for a Design-only project.
+  useEffect(() => {
+    if (designOnly && normalizeView(requestedView) !== 'Design') {
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('sequence');
+        next.set('view', 'Design');
+        return next;
+      }, { replace: true });
+    }
+  }, [designOnly, requestedView, setSearchParams]);
 
   // ==========================================================
   // MUTATIONS
@@ -275,7 +308,7 @@ export function ProjectPlannerWorkspace() {
 
       await refetch();
 
-      toast.success('Project planner updated — design, build and procurement');
+      toast.success('Project planner updated');
     } catch (err) {
       toast.error(err?.data?.message || err?.message || 'Could not initialize planner');
     } finally {
@@ -435,7 +468,7 @@ export function ProjectPlannerWorkspace() {
           <Tabs
             value={view}
             onChange={setView}
-            options={PLANNER_VIEWS.map((name) => {
+            options={views.map((name) => {
               const c = viewCounts(viewRows(overview, name));
               return { value: name, label: c.late ? `${name} · ${c.late} late` : name };
             })}
@@ -455,7 +488,6 @@ export function ProjectPlannerWorkspace() {
           )}
         </>
       )}
-      {params.plannerId && <VersionHistory type="project-planner" id={params.plannerId} />}
     </Page>
   );
 }

@@ -35,6 +35,9 @@ import {
 import { Project } from '@/modules/projects/models/projects.model';
 import { SharedProjectDataService } from '../documents/shared-project-data.service';
 import { DocumentType } from '@/modules/documents/models/document-type.model';
+import { Document } from '@/modules/documents/models/document.model';
+import { Drawing } from '@/modules/documents/models/drawing.model';
+import { assertProjectAccess } from '@/common/security/project-access';
 import { User } from '@/modules/users/models/user.model';
 import { Vendor } from '@/modules/vendors/models/vendors.model';
 
@@ -50,6 +53,7 @@ import { WORKBOOK_TEMPLATE } from './planner-workbook-template';
 import { buildPlannerWorkbook } from './planner-excel';
 import { EvidenceRow, evidenceFor } from './planner-evidence';
 import { validateProjectFloor } from './project-floor';
+import { normalizePlannerProjectMode } from './planner-project-mode';
 
 @Injectable()
 export class ProjectPlannerService {
@@ -82,8 +86,20 @@ export class ProjectPlannerService {
 
     @InjectModel(DocumentType)
     private readonly documentTypeModel: typeof DocumentType,
+    @InjectModel(Document)
+    private readonly documentModel: typeof Document,
+    @InjectModel(Drawing)
+    private readonly drawingModel: typeof Drawing,
     @Optional() private readonly sharedProjectData?: SharedProjectDataService,
   ) {}
+
+  /** Explicit Design/Build project types take precedence over the linked deal's service. */
+  private async resolvePlannerMode(project: Project, transaction?: Transaction) {
+    const explicit = normalizePlannerProjectMode(project.project_type?.name)
+      ?? normalizePlannerProjectMode(project.project_type?.slug);
+    if (explicit) return explicit;
+    return normalizePlannerProjectMode(await this.sharedProjectData?.pipelineProjectMode?.(project.id, transaction));
+  }
 
   // ============================================================
   // PROJECT PLANNERS
@@ -341,10 +357,12 @@ export class ProjectPlannerService {
   async createPlannerItem(plannerId: string, payload: CreatePlannerItemDto) {
     return this.sequelize.transaction(async (transaction) => {
       const planner = await this.getPlannerOrFail(plannerId, transaction);
-      await this.projectModel.findByPk(planner.project_id, {
+      const project = await this.projectModel.findByPk(planner.project_id, {
+        include: ['project_type'],
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
+      if (!project) throw new NotFoundException('Project not found');
 
       this.ensureTaskPlanner(planner);
       if (payload.floor_id) await validateProjectFloor(planner.project_id, payload.floor_id, transaction);
@@ -354,6 +372,9 @@ export class ProjectPlannerService {
         payload.phase_id,
         transaction,
       );
+      if (phase.module === ProjectPhaseModule.PMC && await this.resolvePlannerMode(project, transaction) === 'DESIGN') {
+        throw new BadRequestException('Build is not available for a Design project');
+      }
 
       if (payload.document_type_id) {
         await this.validateDocumentType(payload.document_type_id, transaction);
@@ -716,6 +737,54 @@ export class ProjectPlannerService {
     return location.reload();
   }
 
+  /** Delete only the selected location; retain its children and all work/document records. */
+  async deleteLocation(projectId: string, locationId: string) {
+    assertProjectAccess(projectId);
+    return this.sequelize.transaction(async (transaction) => {
+      const project = await this.projectModel.findByPk(projectId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!project) throw new NotFoundException('Project not found');
+
+      const location = await this.locationModel.findOne({
+        where: { id: locationId, project_id: projectId },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!location) throw new NotFoundException('Project location not found');
+
+      // Move direct children up one level instead of deleting the subtree.
+      await this.locationModel.update(
+        { parent_id: location.parent_id ?? null },
+        { where: { project_id: projectId, parent_id: locationId }, transaction },
+      );
+
+      // The location model is paranoid, so explicitly clear nullable references.
+      await this.plannerItemModel.update(
+        { floor_id: null },
+        { where: { floor_id: locationId }, paranoid: false, transaction },
+      );
+      await this.procurementItemModel.update(
+        { floor_id: null },
+        { where: { floor_id: locationId }, paranoid: false, transaction },
+      );
+      await this.documentModel.update(
+        { floorId: null },
+        { where: { projectId, floorId: locationId }, transaction },
+      );
+      await this.drawingModel.update(
+        { floorId: null },
+        { where: { projectId, floorId: locationId }, transaction },
+      );
+
+      // Remove the obsolete per-location breakdown, not the parent task or its status.
+      await this.itemLocationModel.destroy({ where: { location_id: locationId }, transaction });
+      await location.destroy({ transaction });
+      return { success: true, message: 'Project location deleted successfully' };
+    });
+  }
+
   // ============================================================
   // ATTACH PLANNER ITEM TO LOCATIONS
   // ============================================================
@@ -1012,6 +1081,11 @@ export class ProjectPlannerService {
     const planner = await this.getPlannerOrFail(plannerId);
 
     this.ensureProcurementPlanner(planner);
+    const project = await this.projectModel.findByPk(planner.project_id, { include: ['project_type'] });
+    if (!project) throw new NotFoundException('Project not found');
+    if (await this.resolvePlannerMode(project) === 'DESIGN') {
+      throw new BadRequestException('Procurement is not available for a Design project');
+    }
     if (payload.floor_id) await validateProjectFloor(planner.project_id, payload.floor_id);
 
     if (payload.vendor_id) {
@@ -1153,12 +1227,13 @@ export class ProjectPlannerService {
   // ============================================================
 
   async getProjectPlannerOverview(projectId: string) {
-    const project = await this.projectModel.findByPk(projectId);
+    const project = await this.projectModel.findByPk(projectId, { include: ['project_type'] });
 
     if (!project) {
       throw new NotFoundException('Project not found');
     }
 
+    const plannerMode = await this.resolvePlannerMode(project);
     await this.ensurePlannerSpaces(project.id);
     const planners = await this.plannerModel.findAll({
       where: {
@@ -1231,10 +1306,11 @@ export class ProjectPlannerService {
     const evidenceRows = await this.projectEvidence(projectId);
     const plainPlanners = planners.map((planner) => {
       const plain: any = planner.get({ plain: true });
-      plain.items = (plain.items || []).map((item: any) => ({
+      plain.items = (plain.items || []).filter((item: any) => plannerMode !== 'DESIGN' || item.phase?.module !== ProjectPhaseModule.PMC).map((item: any) => ({
         ...item,
         evidence: evidenceFor(item, evidenceRows),
       }));
+      if (plannerMode === 'DESIGN') plain.procurement_items = [];
       return plain;
     });
 
@@ -1242,6 +1318,7 @@ export class ProjectPlannerService {
       project: {
         id: project.id,
         name: project.name,
+        planner_mode: plannerMode,
         status: project.status,
 
         current_phase: project.current_phase,
@@ -1366,12 +1443,18 @@ export class ProjectPlannerService {
       // ========================================================
 
       const planner = await this.getPlannerOrFail(plannerId, transaction);
-      await this.projectModel.findByPk(planner.project_id, {
+      const project = await this.projectModel.findByPk(planner.project_id, {
+        include: ['project_type'],
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
+      if (!project) throw new NotFoundException('Project not found');
+      const designOnly = await this.resolvePlannerMode(project, transaction) === 'DESIGN';
 
       this.ensureTaskPlanner(planner);
+      if (designOnly && planner.type === ProjectPlannerType.PMC) {
+        throw new BadRequestException('Build is not available for a Design project');
+      }
 
       // ========================================================
       // 2. Determine module
@@ -1380,7 +1463,7 @@ export class ProjectPlannerService {
       const module =
         planner.type === ProjectPlannerType.PROJECT
           ? {
-              [Op.in]: [ProjectPhaseModule.CONSULTANCY, ProjectPhaseModule.PMC],
+              [Op.in]: designOnly ? [ProjectPhaseModule.CONSULTANCY] : [ProjectPhaseModule.CONSULTANCY, ProjectPhaseModule.PMC],
             }
           : this.getPhaseModuleForPlanner(planner.type);
 
@@ -1577,7 +1660,7 @@ export class ProjectPlannerService {
       // 8. Return complete generated planner
       // ========================================================
 
-      if (planner.type === ProjectPlannerType.PROJECT) {
+      if (planner.type === ProjectPlannerType.PROJECT && !designOnly) {
         const defaults = WORKBOOK_TEMPLATE;
         for (const row of defaults.procurement) {
           const templateKey = row.item_type + '-' + row.sort_order;
@@ -1884,7 +1967,8 @@ export class ProjectPlannerService {
     if (!this.sharedProjectData) return;
     const spaces = await this.sharedProjectData.confirmedPlannerSpaces(projectId);
     if (!spaces.length) return;
-    const locations = await this.locationModel.findAll({ where: { project_id: projectId } });
+    // A deliberately deleted location must not be recreated by automatic space import.
+    const locations = await this.locationModel.findAll({ where: { project_id: projectId }, paranoid: false });
     const names = new Set(locations.map(({ name }) => this.normalizeTemplateValue(name)));
     if (spaces.every(({ name }) => names.has(this.normalizeTemplateValue(name)))) return;
 
@@ -1903,7 +1987,7 @@ export class ProjectPlannerService {
     transaction: Transaction,
   ) {
     if (!spaces.length) return;
-    const locations = await this.locationModel.findAll({ where: { project_id: projectId }, transaction });
+    const locations = await this.locationModel.findAll({ where: { project_id: projectId }, paranoid: false, transaction });
     const names = new Set(locations.map(({ name }) => this.normalizeTemplateValue(name)));
     let sortOrder = Math.max(0, ...locations.map(({ sort_order }) => sort_order));
     const missing: ProjectLocationCreationAttributes[] = [];

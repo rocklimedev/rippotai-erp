@@ -5,10 +5,20 @@ import { dashboardRefreshOptions, useGetAppBadgesQuery } from '@/api/reports/das
 import { useAuth } from '@/context/AuthContext';
 import { MODULE_ICONS } from '@/components/icons/ModuleIcons';
 import { APP_META, LANDING_ORDER } from '@/config/appNav';
-import { canAccessMyApprovals, canAccessMySubmissions, canOpenApp, canUseDocumentRoute } from '@/lib/permissions';
+import {
+  canAccessMyApprovals,
+  canAccessMySubmissions,
+  canOpenApp,
+  canUseDocumentRoute,
+} from '@/lib/permissions';
 import GlobalTopBar from '@/components/shell/GlobalTopBar';
 import { useRecent } from '@/components/shell/recent';
-import { approvalPath, useGetMyApprovalsQuery, useGetMySubmissionsQuery, useMyApprovalsCount } from '@/api/doc-flow/approvals.api';
+import {
+  approvalPath,
+  useGetMyApprovalsQuery,
+  useGetMySubmissionsQuery,
+  useMyApprovalsCount,
+} from '@/api/doc-flow/approvals.api';
 import { submissionLabel } from '@/pages/approvals/MySubmissions';
 import { usePollingInterval } from '@/hooks/use-polling-interval';
 import '../components/shell/shell.css';
@@ -92,11 +102,15 @@ function PendingApprovals() {
     refetchOnFocus: true,
   });
   if (!show) return null;
-  const items = Array.isArray(currentData) ? currentData.filter((item) => item.can_decide).slice(0, 3) : [];
+  const items = Array.isArray(currentData)
+    ? currentData.filter((item) => item.can_decide).slice(0, 3)
+    : [];
   return (
     <section className="inos-continue" aria-labelledby="home-pending-approvals">
       <div className="inos-home-approvals__header">
-        <h2 id="home-pending-approvals">Pending Approvals <span>{count}</span></h2>
+        <h2 id="home-pending-approvals">
+          Pending Approvals <span>{count}</span>
+        </h2>
         <Link to="/approvals" className="inos-chip" data-testid="continue-approvals">
           <CheckCircle2 size={15} aria-hidden />
           Open Approvals Queue
@@ -112,7 +126,9 @@ function PendingApprovals() {
                 <Link to={destination}>
                   <span>
                     <strong>{item.name || item.type_label}</strong>
-                    <small>{[item.type_label, item.project_name].filter(Boolean).join(' · ')}</small>
+                    <small>
+                      {[item.type_label, item.project_name].filter(Boolean).join(' · ')}
+                    </small>
                   </span>
                   <ArrowUpRight size={15} aria-hidden />
                 </Link>
@@ -130,13 +146,18 @@ function RecentSubmissions() {
   const allowed = canAccessMySubmissions(user);
   const pollingInterval = usePollingInterval(60_000, allowed);
   const { currentData } = useGetMySubmissionsQuery(user?.id, {
-    skip: !allowed, pollingInterval, refetchOnMountOrArgChange: 60, refetchOnFocus: true,
+    skip: !allowed,
+    pollingInterval,
+    refetchOnMountOrArgChange: 60,
+    refetchOnFocus: true,
   });
   if (!allowed) return null;
   return (
     <section className="inos-continue" aria-labelledby="home-submissions">
       <div className="inos-home-approvals__header">
-        <h2 id="home-submissions">My Submissions {currentData && <span>{currentData.length}</span>}</h2>
+        <h2 id="home-submissions">
+          My Submissions {currentData && <span>{currentData.length}</span>}
+        </h2>
         <Link to="/submissions" className="inos-chip" data-testid="continue-submissions">
           <ClipboardList size={15} aria-hidden />
           Open Submissions Queue
@@ -151,7 +172,11 @@ function RecentSubmissions() {
                 <Link to={canUseDocumentRoute(user, path) ? path : '/submissions'}>
                   <span>
                     <strong>{item.name || item.code || item.type_label}</strong>
-                    <small>{[item.type_label, item.project_name, submissionLabel(item.status)].filter(Boolean).join(' · ')}</small>
+                    <small>
+                      {[item.type_label, item.project_name, submissionLabel(item.status)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
                   </span>
                   <ArrowUpRight size={15} aria-hidden />
                 </Link>

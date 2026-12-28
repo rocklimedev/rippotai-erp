@@ -47,11 +47,11 @@ export const APP_META = {
     base: '/console',
     searchPh: 'Search Users, Roles, Permissions, Settings',
   },
-  // agenda: {
-  //   name: 'Agenda',
-  //   base: '/agenda',
-  //   searchPh: 'Search Tasks and Events',
-  // },
+  agenda: {
+    name: 'Agenda',
+    base: '/agenda',
+    searchPh: 'Search Tasks and Events',
+  },
   tasks: {
     name: 'Tasks',
     base: '/tasks',
@@ -86,9 +86,9 @@ export const LANDING_ORDER = [
   'projects',
   'design',
   'build',
-  'tasks',
-  'calendar',
-  // 'agenda',
+  // 'tasks',
+  // 'calendar',
+  'agenda',
   'commandCenter',
   'adminConsole',
   ...(AUTOMATION_APP_ENABLED ? ['automation'] : []),
@@ -121,8 +121,8 @@ export const APP_MENUS = {
         I('Site Recce', '/crm/recce/all'),
         I('Scope of Work', '/crm/scope-of-work/all'),
         I('Pre Design', '/design/pre-design'),
-        // I('Project Documents', '/design/project-documents'),
-        I('Contract', '/design/contract'),
+        I('Project Documents', '/design/project-documents'),
+        // I('Contract', '/design/contract'),
       ],
     },
     {
@@ -148,10 +148,10 @@ export const APP_MENUS = {
   // BUILD (FLOW-SPEC): Contracts → Procurement → Ledger → Operations
   // ------------------------------------------------------------
   build: [
-    {
-      label: 'Contracts',
-      items: [I('Agreement', '/build/agreement'), I('Consent Form', '/build/consent-form')],
-    },
+    // {
+    //   label: 'Contracts',
+    //   items: [I('Agreement', '/build/agreement'), I('Consent Form', '/build/consent-form')],
+    // },
     {
       label: 'Procurement',
       items: [
@@ -166,7 +166,7 @@ export const APP_MENUS = {
         I('BOQ', '/ledger/boq/all'),
         I('PO', '/procurement/purchase-orders'),
         I('WO', '/procurement/work-order/all'),
-        I('Budget Guide', '/ledger/budget-guides/all'),
+        // I('Budget Guide', '/ledger/budget-guides/all'),
       ],
     },
     {
@@ -175,7 +175,7 @@ export const APP_MENUS = {
         I('Site Inventory', '/inventory/site-inventory/all'),
         I('Delivery Challan', '/procurement/delivery-challans'),
         I('Checklist', '/site-operations/checklists'),
-        I('Architect Site Visit Schedule', '/site-operations/visit-assignments'),
+        // I('Architect Site Visit Schedule', '/site-operations/visit-assignments'),
         I('Snag List', '/site-operations/snag-lists'),
         I('Daily Site Report', '/site-operations/daily-reports'),
         I('Admin DPR', '/site-operations/admin-dpr'),
@@ -218,33 +218,29 @@ export const APP_MENUS = {
     },
   ],
 
-  // agenda: [
-  //   {
-  //     label: 'Agenda',
-  //     items: [
-  //       I('Calendar', '/agenda'),
-  //       I('Kanban', 'kanban'),
-  //       I('Architect Site Visits', 'architect-site-visits'),
-  //     ],
-  //   },
-  //   {
-  //     label: 'Tasks',
-  //     items: [
-  //       I('My Tasks', 'tasks/mine'),
-  //       I('All Tasks', 'tasks/all'),
-  //       I('Crucial Work', 'tasks/crucial-work'),
-  //       I('Overdue', 'tasks/overdue'),
-  //       I('Blocked', 'tasks/blocked'),
-  //       I('Done', 'tasks/completed'),
-  //       I('New Task', 'tasks/new'),
-  //       I('Notes', 'tasks/notes'),
-  //     ],
-  //   },
-  //   {
-  //     label: 'Connected',
-  //     items: [I('Zoho Tasks', 'tasks/zoho'), I('Connected Calendar', 'calendar/connected')],
-  //   },
-  // ],
+  agenda: [
+    {
+      label: 'Agenda',
+      items: [
+        I('Calendar', '/agenda'),
+        I('Kanban', 'kanban'),
+        I('Architect Site Visits', 'architect-site-visits'),
+      ],
+    },
+    {
+      label: 'Tasks',
+      items: [
+        I('My Tasks', 'tasks/mine'),
+        I('All Tasks', 'tasks/all'),
+        I('Crucial Work', 'tasks/crucial-work'),
+        I('Overdue', 'tasks/overdue'),
+        I('Blocked', 'tasks/blocked'),
+        I('Done', 'tasks/completed'),
+        I('New Task', 'tasks/new'),
+        I('Notes', 'tasks/notes'),
+      ],
+    },
+  ],
 
   tasks: [
     {

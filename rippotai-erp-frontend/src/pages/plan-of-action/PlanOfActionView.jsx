@@ -2,7 +2,6 @@ import DestructiveActionMenu from '@/components/record-context/DestructiveAction
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -123,7 +122,6 @@ export function PlanOfActionView() {
       />
       <RecordContext type="plan-of-action" id={id} />
       <DocumentPdfPreview pdf={pdf} title="Plan of Action" />
-      <VersionHistory type="plan-of-action" id={id} />
     </Page>
   );
 }

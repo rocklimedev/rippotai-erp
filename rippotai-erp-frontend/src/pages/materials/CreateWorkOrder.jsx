@@ -1,11 +1,11 @@
 import { termsToText, textToTermsHtml } from "@/lib/terms";
+import { EditorHeader, EditorHero, ActionRow } from '@/components/commerce-documents/EditorShell';
 import { PrefillNotice } from "@/components/PrefillNotice";
 import { TermsFullDisplay } from "@/components/settings/TermsDisplay";
 import React, { useEffect, useMemo, useState } from "react";
 import { useSharedProjectData } from "../../hooks/use-shared-project-data";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft,
   Plus,
   Trash2,
   Save,
@@ -881,88 +881,29 @@ export default function WorkOrderForm() {
   ========================================================= */
 
   return (
-    <div className="min-h-screen bg-[#EAEEF0] p-4 md:p-6">
-      <div className="mx-auto max-w-[1400px]">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* =================================================
-              HEADER
-          ================================================= */}
+    <div className="min-h-screen bc-page-bg">
+      <form onSubmit={handleSubmit}>
+        <EditorHeader back="Work Orders" onBack={() => navigate("/procurement/work-order/all")} busy={isLoading} crumb={isEditMode ? "Edit" : "New"}>
+          <button type="button" onClick={() => navigate("/procurement/work-order/all")} className="h-9 px-3 rounded-lg border border-[#B5C4B6] text-[12.5px] font-semibold text-[#6B7B7C]">
+            Cancel
+          </button>
+          <button type="submit" disabled={isLoading} className="h-9 px-3 rounded-lg bg-[#1F453B] text-white text-[12.5px] font-semibold flex items-center gap-1.5 disabled:opacity-60">
+            {isLoading ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+            {isEditMode ? "Update work order" : "Create work order"}
+          </button>
+        </EditorHeader>
 
-          <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigate("/procurement/work-order/all")}
-                className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
-              >
-                <ArrowLeft size={19} />
-              </button>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1F453B] text-white">
-                <FileText size={20} />
-              </div>
-
-              <div>
-                <h1 className="text-xl font-semibold text-slate-900">
-                  {isEditMode ? "Edit Work Order" : "Create Work Order"}
-                </h1>
-
-                <p className="text-sm text-slate-500">
-                  {isEditMode
-                    ? "Update the vendor work order details."
-                    : "Create a vendor work order for a project."}
-                  <PrefillNotice prefill={prefill} />
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => navigate("/procurement/work-order/all")}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1F453B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#17382f] disabled:opacity-60"
-              >
-                {isLoading ? (
-                  <Loader2 size={17} className="animate-spin" />
-                ) : (
-                  <Save size={17} />
-                )}
-
-                {isLoading
-                  ? isEditMode
-                    ? "Updating..."
-                    : "Creating..."
-                  : isEditMode
-                    ? "Update work order"
-                    : "Create work order"}
-              </button>
-            </div>
-          </div>
-
-          {/* =================================================
-              BASIC INFORMATION
-          ================================================= */}
-
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="mb-5">
-              <h2 className="font-semibold text-slate-900">
-                Basic Information
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Select the project and vendor for this work order.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <PrefillNotice prefill={prefill} />
+          <EditorHero
+            kind="Work order"
+            status={isEditMode ? "editing" : "new"}
+            title={getVendorName(vendors.find((v) => String(getId(v)) === String(form.vendor_id)) || {}) || "Select a vendor"}
+            totalLabel="Work order total"
+            total={currency(grandTotal)}
+            sub={`Subtotal ${currency(itemsTotal)} · GST ${currency(gstAmount)}`}
+          >
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <Field label="Project" required>
                 <select
                   value={form.project_id}
@@ -1052,120 +993,18 @@ export default function WorkOrderForm() {
                 />
               </Field>
             </div>
-          </section>
+          </EditorHero>
 
-          {/* =================================================
-              SITE INFORMATION
-          ================================================= */}
+          <ActionRow label="Add item" onAdd={addItem} hint="Add work, services or deliverables." count={form.items.length} />
+          <section className="bc-card overflow-hidden">
+            
 
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="mb-5">
-              <h2 className="font-semibold text-slate-900">Site Information</h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Site and project contact details captured on the work order.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Field label="Site Contact Person">
-                <input
-                  value={form.site_contact_person}
-                  onChange={(event) =>
-                    updateField("site_contact_person", event.target.value)
-                  }
-                  className="input"
-                />
-              </Field>
-
-              <Field label="Site Lead">
-                <input
-                  value={form.site_lead}
-                  onChange={(event) =>
-                    updateField("site_lead", event.target.value)
-                  }
-                  className="input"
-                />
-              </Field>
-
-              <Field label="Site Phone">
-                <input
-                  value={form.site_phone}
-                  onChange={(event) =>
-                    updateField("site_phone", event.target.value)
-                  }
-                  className="input"
-                />
-              </Field>
-
-              <Field label="Site Email">
-                <input
-                  type="email"
-                  value={form.site_email}
-                  onChange={(event) =>
-                    updateField("site_email", event.target.value)
-                  }
-                  className="input"
-                />
-              </Field>
-
-              <Field label="Site GSTIN">
-                <input
-                  value={form.site_gstin}
-                  onChange={(event) =>
-                    updateField("site_gstin", event.target.value)
-                  }
-                  className="input"
-                />
-              </Field>
-
-              <Field
-                label="Site Address"
-                className="md:col-span-2 lg:col-span-3"
-              >
-                <textarea
-                  value={form.site_address}
-                  onChange={(event) =>
-                    updateField("site_address", event.target.value)
-                  }
-                  className="input min-h-[90px] resize-y"
-                />
-              </Field>
-            </div>
-          </section>
-
-          {/* =================================================
-              ITEMS
-          ================================================= */}
-
-          <section className="rounded-2xl bg-white shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-semibold text-slate-900">
-                  Work Order Items
-                </h2>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Add work, services or deliverables.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={addItem}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#1F453B] px-3 py-2 text-sm font-medium text-[#1F453B] hover:bg-[#1F453B]/5"
-              >
-                <Plus size={16} />
-                Add Item
-              </button>
-            </div>
-
-            <div className="overflow-x-auto p-5">
+            <div className="overflow-x-auto">
               <table className="min-w-[1050px] w-full">
-                <thead>
+                <thead className="bg-[#EAEEF0]">
                   <tr className="border-b border-slate-200">
-                    <th className="w-8 px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
-                      #
+                    <th className="w-16 whitespace-nowrap px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
+                      S. No.
                     </th>
 
                     <th className="w-[140px] px-2 py-3 text-left text-xs font-semibold normal-case text-slate-500">
@@ -1313,104 +1152,7 @@ export default function WorkOrderForm() {
             </div>
           </section>
 
-          {/* =================================================
-              COMMERCIALS
-          ================================================= */}
-
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="mb-5">
-              <h2 className="font-semibold text-slate-900">Commercials</h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Configure discount, GST, cartage and payment terms.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Field label="Discount">
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.discount}
-                  onChange={(event) =>
-                    updateField("discount", event.target.value)
-                  }
-                  className="input text-right"
-                />
-              </Field>
-
-              <Field label="GST %">
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.gst_percentage}
-                  onChange={(event) =>
-                    updateField("gst_percentage", event.target.value)
-                  }
-                  className="input text-right"
-                />
-              </Field>
-
-              <Field label="Cartage">
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.cartage}
-                  onChange={(event) =>
-                    updateField("cartage", event.target.value)
-                  }
-                  className="input text-right"
-                />
-              </Field>
-
-              <Field label="Payment Terms">
-                <input
-                  value={form.payment_terms}
-                  onChange={(event) =>
-                    updateField("payment_terms", event.target.value)
-                  }
-                  className="input"
-                  placeholder="e.g. As per payment stages"
-                />
-              </Field>
-            </div>
-
-            <div className="mt-5 ml-auto max-w-md space-y-2 border-t border-slate-100 pt-4">
-              <SummaryRow label="Subtotal" value={currency(itemsTotal)} />
-
-              <SummaryRow
-                label="Discount"
-                value={`- ${currency(discountAmount)}`}
-              />
-
-              <SummaryRow
-                label="Taxable Amount"
-                value={currency(taxableAmount)}
-              />
-
-              <SummaryRow
-                label={`GST (${Number(form.gst_percentage || 0)}%)`}
-                value={currency(gstAmount)}
-              />
-
-              <SummaryRow label="Cartage" value={currency(cartage)} />
-
-              <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-[#1F453B]">
-                <span>Total</span>
-
-                <span>{currency(grandTotal)}</span>
-              </div>
-            </div>
-          </section>
-
-          {/* =================================================
-              PAYMENT STAGES
-          ================================================= */}
-
-          <section className="rounded-2xl bg-white shadow-sm">
+          <section className="bc-card overflow-hidden">
             <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-semibold text-slate-900">Payment Stages</h2>
@@ -1514,11 +1256,84 @@ export default function WorkOrderForm() {
             </div>
           </section>
 
-          {/* =================================================
-              TERMS
-          ================================================= */}
+          <section className="bc-card p-5 md:p-6">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900">Site Information</h2>
 
-          <section className="rounded-2xl bg-white shadow-sm">
+              <p className="mt-1 text-sm text-slate-500">
+                Site and project contact details captured on the work order.
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <Field label="Site Contact Person">
+                <input
+                  value={form.site_contact_person}
+                  onChange={(event) =>
+                    updateField("site_contact_person", event.target.value)
+                  }
+                  className="input"
+                />
+              </Field>
+
+              <Field label="Site Lead">
+                <input
+                  value={form.site_lead}
+                  onChange={(event) =>
+                    updateField("site_lead", event.target.value)
+                  }
+                  className="input"
+                />
+              </Field>
+
+              <Field label="Site Phone">
+                <input
+                  value={form.site_phone}
+                  onChange={(event) =>
+                    updateField("site_phone", event.target.value)
+                  }
+                  className="input"
+                />
+              </Field>
+
+              <Field label="Site Email">
+                <input
+                  type="email"
+                  value={form.site_email}
+                  onChange={(event) =>
+                    updateField("site_email", event.target.value)
+                  }
+                  className="input"
+                />
+              </Field>
+
+              <Field label="Site GSTIN">
+                <input
+                  value={form.site_gstin}
+                  onChange={(event) =>
+                    updateField("site_gstin", event.target.value)
+                  }
+                  className="input"
+                />
+              </Field>
+
+              <Field
+                label="Site Address"
+                className="md:col-span-2 lg:col-span-3"
+              >
+                <textarea
+                  value={form.site_address}
+                  onChange={(event) =>
+                    updateField("site_address", event.target.value)
+                  }
+                  className="input min-h-[90px] resize-y"
+                />
+              </Field>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
+            <section className="bc-card overflow-hidden">
             <div className="border-b border-slate-100 p-5">
               <h2 className="font-semibold text-slate-900">
                 Terms & Conditions
@@ -1647,51 +1462,106 @@ export default function WorkOrderForm() {
               </div>
             </div>
           </section>
+            <section className="bc-card p-5 md:p-6">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900">Commercials</h2>
 
-          {/* =================================================
-              BOTTOM ACTIONS
-          ================================================= */}
+              <p className="mt-1 text-sm text-slate-500">
+                Configure discount, GST, cartage and payment terms.
+              </p>
+            </div>
 
-          <div className="flex justify-end gap-3 pb-6">
-            <button
-              type="button"
-              onClick={() => navigate("/procurement/work-order/all")}
-              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+              <Field label="Discount">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.discount}
+                  onChange={(event) =>
+                    updateField("discount", event.target.value)
+                  }
+                  className="input text-right"
+                />
+              </Field>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1F453B] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#17382f] disabled:opacity-60"
-            >
-              {isLoading ? (
-                <Loader2 size={17} className="animate-spin" />
-              ) : (
-                <Save size={17} />
-              )}
+              <Field label="GST %">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.gst_percentage}
+                  onChange={(event) =>
+                    updateField("gst_percentage", event.target.value)
+                  }
+                  className="input text-right"
+                />
+              </Field>
 
-              {isLoading
-                ? isEditMode
-                  ? "Updating..."
-                  : "Creating..."
-                : isEditMode
-                  ? "Update work order"
-                  : "Create work order"}
-            </button>
+              <Field label="Cartage">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.cartage}
+                  onChange={(event) =>
+                    updateField("cartage", event.target.value)
+                  }
+                  className="input text-right"
+                />
+              </Field>
+
+              <Field label="Payment Terms">
+                <input
+                  value={form.payment_terms}
+                  onChange={(event) =>
+                    updateField("payment_terms", event.target.value)
+                  }
+                  className="input"
+                  placeholder="e.g. As per payment stages"
+                />
+              </Field>
+            </div>
+
+            <div className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+              <SummaryRow label="Subtotal" value={currency(itemsTotal)} />
+
+              <SummaryRow
+                label="Discount"
+                value={`- ${currency(discountAmount)}`}
+              />
+
+              <SummaryRow
+                label="Taxable Amount"
+                value={currency(taxableAmount)}
+              />
+
+              <SummaryRow
+                label={`GST (${Number(form.gst_percentage || 0)}%)`}
+                value={currency(gstAmount)}
+              />
+
+              <SummaryRow label="Cartage" value={currency(cartage)} />
+
+              <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-[#1F453B]">
+                <span>Total</span>
+
+                <span>{currency(grandTotal)}</span>
+              </div>
+            </div>
+          </section>
           </div>
-        </form>
-      </div>
+        </main>
+      </form>
 
       <style>{`
         .input {
           width: 100%;
-          border-radius: 0.75rem;
-          border: 1px solid rgb(226 232 240);
+          border-radius: 0.5rem;
+          border: 1px solid #B5C4B6;
           background: white;
-          padding: 0.625rem 0.75rem;
-          font-size: 0.875rem;
+          padding: 0.4rem 0.75rem;
+          font-size: 0.8125rem;
           color: rgb(30 41 59);
           outline: none;
         }
@@ -1708,7 +1578,7 @@ export default function WorkOrderForm() {
         .table-input {
           width: 100%;
           border-radius: 0.625rem;
-          border: 1px solid rgb(226 232 240);
+          border: 1px solid #B5C4B6;
           background: white;
           padding: 0.5rem 0.625rem;
           font-size: 0.8125rem;
@@ -1736,7 +1606,7 @@ export default function WorkOrderForm() {
 function Field({ label, required, children, className = "" }) {
   return (
     <div className={className}>
-      <label className="mb-1.5 block text-sm font-medium text-slate-700">
+      <label className="mb-1 block text-[11px] tracking-widest text-[#6B7B7C]">
         {label}
 
         {required && <span className="ml-1 text-red-500">*</span>}

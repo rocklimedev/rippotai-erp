@@ -3,7 +3,6 @@ import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { appConfirm } from '@/lib/app-dialog';
 import { useAuth } from '@/context/AuthContext';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { BRIEF_STATUS_LABELS, briefTransitions } from './brief-status';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -147,7 +146,6 @@ export function ProjectBriefView() {
       <RecordContext type="client-brief" id={id} />
 
       <DocumentPdfPreview pdf={pdf} title="Client Brief" />
-      <VersionHistory type="client-brief" id={id} />
     </Page>
   );
 }

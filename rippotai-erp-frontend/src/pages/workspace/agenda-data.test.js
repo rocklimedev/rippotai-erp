@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agendaItems, calendarDays, dateKey, groupByDate, moveCalendar, shiftDay } from './agenda-data.js';
+import { agendaItems, calendarDays, dateKey, groupByDate, lanes, moveCalendar, shiftDay } from './agenda-data.js';
 
 test('the task register wins over copies in the calendar feed and keeps undated tasks', () => {
   const result = agendaItems(
@@ -54,6 +54,26 @@ test('month, week and schedule ranges cross local dates without skipping Februar
   assert.equal(days.at(-1), '2026-04-05');
   assert.equal(calendarDays('2026-03-08', 'week').length, 7);
   assert.equal(calendarDays('2026-03-08', 'schedule').length, 30);
+  assert.deepEqual(calendarDays('2026-03-08', 'day'), ['2026-03-08']);
+  assert.equal(moveCalendar('2026-03-08', 'day', -1), '2026-03-07');
+});
+
+test('closed work always goes to the visible past lane regardless of its scheduled date', () => {
+  const today = '2026-12-31';
+  const items = agendaItems(
+    [
+      { id: 'done-today', status: 'completed', due_date: today },
+      { id: 'done-future', status: 'completed', due_date: '2027-01-05' },
+      { id: 'done-undated', status: 'completed' },
+      { id: 'open-today', status: 'todo', due_date: today },
+    ],
+    [{ id: 'cancelled', source: 'event', status: 'cancelled', date: '2027-01-01' }],
+  );
+  const groups = groupByDate(items, today);
+  assert.equal(lanes.at(-1)[0], 'past');
+  assert.deepEqual(groups.past.map((item) => item.id).sort(), ['cancelled', 'done-future', 'done-today', 'done-undated']);
+  assert.deepEqual(groups.today.map((item) => item.id), ['open-today']);
+  assert.equal(Object.values(groups).flat().length, items.length);
 });
 
 test('architect visits include marked tasks and events only, independent of event type and date', () => {

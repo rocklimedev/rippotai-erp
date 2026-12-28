@@ -1,8 +1,8 @@
 // Create / edit a native task. /tasks/new (?project_id=&due=) and /tasks/:id/edit
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Page, PageHeader, FormSection, Field, TextInput, TextArea, ChoiceGroup, FormActions, Card, Button } from "@/components/inos";
+import { Page, PageHeader, FormSection, Field, TextInput, TextArea, ChoiceGroup, FormActions, Card } from "@/components/inos";
 import { useAuth } from "@/context/AuthContext";
 import { useGetWsTaskQuery, useCreateWsTaskMutation, useUpdateWsTaskMutation } from "@/api/workspace/workspace.api";
 import { TASK_STATUSES, TASK_PRIORITIES } from "./taskMeta";
@@ -16,6 +16,10 @@ export default function TaskForm({ taskRoot = "/tasks" }) {
   const agenda = taskRoot === "/agenda/tasks";
   const [sp] = useSearchParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const kanbanReturn = agenda && !editing && state?.fromAgendaKanban
+    ? { pathname: "/agenda/kanban", search: state.agendaSearch || "" }
+    : null;
   const { user } = useAuth();
   const { data: task, isLoading } = useGetWsTaskQuery(id, { skip: !editing });
   const [createTask, { isLoading: creating }] = useCreateWsTaskMutation();
@@ -27,12 +31,14 @@ export default function TaskForm({ taskRoot = "/tasks" }) {
     is_crucial: sp.get("crucial") === "1",
     project_id: sp.get("project_id") || null,
     assigned_to: user?.id || null,
-    due_date: sp.get("due") || ymd(new Date(Date.now() + 2 * 86400000)),
+    due_date: sp.has("due") ? sp.get("due") : ymd(new Date(Date.now() + 2 * 86400000)),
   }));
   const [errors, setErrors] = useState({});
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
 
-  useEffect(() => {
+  const [loadedTask, setLoadedTask] = useState(null);
+  if (task !== loadedTask) {
+    setLoadedTask(task);
     if (task)
       setF({
         is_architect_site_visit: !!task.is_architect_site_visit,
@@ -48,7 +54,7 @@ export default function TaskForm({ taskRoot = "/tasks" }) {
         due_date: task.due_date ? ymd(task.due_date) : "",
         workload_estimate_hours: task.workload_estimate_hours || "",
       });
-  }, [task]);
+  }
 
   const validate = () => {
     const e = {};
@@ -80,7 +86,7 @@ export default function TaskForm({ taskRoot = "/tasks" }) {
     try {
       const saved = editing ? await updateTask({ id, ...body }).unwrap() : await createTask(body).unwrap();
       toast.success(editing ? "Task updated" : "Task created");
-      navigate(`${taskRoot}/${saved?.id || id}`);
+      navigate(kanbanReturn || `${taskRoot}/${saved?.id || id}`);
     } catch (e) {
       const m = e?.data?.message;
       toast.error(Array.isArray(m) ? m.join(", ") : m || "Couldn't save the task");
@@ -149,7 +155,7 @@ export default function TaskForm({ taskRoot = "/tasks" }) {
 
         <FormActions
           note={editing ? "Changes are logged in Activity." : "The assignee is notified when you save."}
-          onCancel={() => navigate(editing ? `${taskRoot}/${id}` : taskRoot)}
+          onCancel={() => navigate(kanbanReturn || (editing ? `${taskRoot}/${id}` : taskRoot))}
           submitLabel={editing ? "Save Changes" : "Create Task"}
           submitting={creating || updating}
         />

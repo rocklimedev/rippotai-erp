@@ -33,6 +33,15 @@ export class CreateAdminDailyReportDto {
   @IsOptional() @IsString() material_sent_from_inventory?: string;
   @IsOptional() @IsString() issues_blockers?: string;
   @IsOptional() @IsBoolean() photos_attached?: boolean;
+  @IsOptional() @IsString() @MaxLength(100) work_pointer?: string;
+  @IsOptional() @IsString() @MaxLength(255) vendor_firm?: string;
+  @IsOptional() @IsString() @MaxLength(255) contractor_lead?: string;
+  @IsOptional() @IsString() @MaxLength(40) vendor_phone?: string;
+  @IsOptional() @IsBoolean() follow_up?: boolean;
+  @IsOptional() @IsString() follow_up_details?: string;
+  @IsOptional() @IsString() @MaxLength(255) follow_up_pending_with?: string;
+  @IsOptional() @IsDateString({ strict: true }) follow_up_due_date?: string;
+  @IsOptional() @IsString() follow_up_remarks?: string;
 }
 
 export class UpdateAdminDailyReportDto extends PartialType(
@@ -57,6 +66,12 @@ export class QueryAdminDailyReportDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   @IsDateString({ strict: true })
   to_date?: string;
+  /** Only rows marked for follow-up */
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  follow_up?: boolean;
+
   /** Only rows that have an issue/blocker filled in */
   @IsOptional()
   @Transform(({ value }) => value === true || value === 'true')

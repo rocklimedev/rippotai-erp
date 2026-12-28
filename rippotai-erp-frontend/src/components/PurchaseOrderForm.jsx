@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EditorHeader, EditorHero, ActionRow, inputCls, labelCls, thCls } from '@/components/commerce-documents/EditorShell';
 import { PrefillNotice } from '@/components/PrefillNotice';
 import { useSearchParams } from 'react-router-dom';
 import { useSharedProjectData } from '../hooks/use-shared-project-data';
@@ -7,7 +8,6 @@ import {
   Plus,
   Copy,
   Trash2,
-  ArrowLeft,
   Save,
   ShoppingCart,
   Calculator,
@@ -22,33 +22,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-import {
-  Page,
-  PageHeader,
-  Button,
-  Field,
-  TextInput,
-  SelectInput,
-  TextArea,
-  FormActions,
-} from '@/components/inos';
-import {
-  DocSection,
-  DocLayout,
-  Grid,
-  LineTable,
-  IconAction,
-  RemoveRow,
-  AddRow,
-  Affix,
-  TotalsCard,
-  Callout,
-  LoadingBlock,
-  Check as CheckBox,
-  Disclosure,
-  inr,
-  todayISO,
-} from '@/components/forms/commerce-form-ui';
+import { inr, todayISO } from '@/components/forms/commerce-form-ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 import { cn } from '@/lib/utils';
@@ -925,632 +899,355 @@ export default function PurchaseOrderForm({
 
   const lineCount = calculatedItems.filter((item) => item.material_id).length;
 
+
+  const projectLabel = selectedProject ? getProjectName(selectedProject) : '';
+  const vendorLabel = selectedVendor
+    ? selectedVendor.name || selectedVendor.agency_name || '—'
+    : form.agency_name || '—';
+
   return (
-    <Page>
-      <PageHeader
-        crumbs={[
-          { label: 'Procurement', to: '/procurement' },
-          { label: 'Purchase Orders', to: '/procurement/purchase-orders' },
-          { label: isEdit ? 'Edit' : 'New' },
-        ]}
-        title={
-          isEdit
-            ? `Edit purchase order${form.po_number ? ` ${form.po_number}` : ''}`
-            : 'New Purchase Order'
-        }
-        subtitle={
-          <>
-            Pick the project and vendor, add materials, then review the totals before saving.
-            <PrefillNotice prefill={prefill} />
-          </>
-        }
-        actions={
-          <Button variant="ghost" icon={ArrowLeft} onClick={onBack} disabled={isSaving}>
-            Back to list
-          </Button>
-        }
-      />
-
-      <form
-        className="inos-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          handleSave();
-        }}
-      >
-        {/* 1 — Vendor & project */}
-        <DocSection
-          step={1}
-          title="Vendor & Project"
-          description="Who you are ordering from and which project it is charged to."
-        >
-          <Grid cols={4}>
-            <Field label="Project" required htmlFor="po-project">
-              <SelectInput
-                id="po-project"
-                value={form.project_id || ''}
-                onChange={(event) => updateForm('project_id', event.target.value)}
-                disabled={projectsLoading}
-                placeholder={projectsLoading ? 'Loading projects…' : 'Select Project'}
-              >
-                {projects.map((project) => {
-                  const id = getId(project);
-                  if (!id) return null;
-                  return (
-                    <option key={id} value={String(id)}>
-                      {getProjectName(project)}
-                    </option>
-                  );
-                })}
-              </SelectInput>
-            </Field>
-
-            <Field
-              label="Site"
-              optional
-              htmlFor="po-site"
-              hint={
-                form.project_id && !(selectedProject?.sites || []).length
-                  ? 'This project has no sites set up.'
-                  : undefined
-              }
+    <div className="min-h-screen bc-page-bg">
+      <EditorHeader back="Purchase Orders" onBack={onBack} busy={isSaving} crumb={isEdit ? 'Edit' : 'New'}>
+            <button
+              type="button"
+              onClick={onBack}
+              disabled={isSaving}
+              className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C]"
             >
-              <SelectInput
-                id="po-site"
-                value={form.site_id || ''}
-                onChange={(event) => updateForm('site_id', event.target.value)}
-                disabled={!form.project_id}
-                placeholder={form.project_id ? 'Select Site' : 'Pick a Project First'}
-              >
-                {Array.isArray(selectedProject?.sites) &&
-                  selectedProject.sites.map((site) => {
-                    const id = getId(site);
-                    if (!id) return null;
-                    return (
-                      <option key={id} value={String(id)}>
-                        {getSiteName(site)}
-                      </option>
-                    );
-                  })}
-              </SelectInput>
-            </Field>
-
-            <div className="span-2">
-              <Field label="Vendor" required htmlFor="po-vendor">
-                <SelectInput
-                  id="po-vendor"
-                  value={form.vendor_id || ''}
-                  onChange={(event) => updateForm('vendor_id', event.target.value)}
-                  disabled={vendorsLoading}
-                  placeholder={vendorsLoading ? 'Loading vendors…' : 'Select Vendor'}
-                >
-                  {vendors.map((vendor) => {
-                    const id = getId(vendor);
-                    if (!id) return null;
-                    return (
-                      <option key={id} value={String(id)}>
-                        {getVendorName(vendor)}
-                      </option>
-                    );
-                  })}
-                </SelectInput>
-              </Field>
-            </div>
-
-            <Field
-              label="PO Number"
-              optional
-              hint="Leave blank to auto-generate."
-              htmlFor="po-number"
-            >
-              <TextInput
-                id="po-number"
-                value={form.po_number || ''}
-                onChange={(event) => updateForm('po_number', event.target.value)}
-                placeholder="e.g. PO-2026-014"
-              />
-            </Field>
-
-            <Field label="PO Date" htmlFor="po-date">
-              <TextInput
-                id="po-date"
-                type="date"
-                value={form.po_date || ''}
-                onChange={(event) => updateForm('po_date', event.target.value)}
-              />
-            </Field>
-
-            <Field label="Status" htmlFor="po-status">
-              <SelectInput
-                id="po-status"
-                value={form.status || 'DRAFT'}
-                onChange={(event) => updateForm('status', event.target.value)}
-              >
-                <option value="DRAFT">Draft</option>
-                <option value="PENDING_APPROVAL">Pending approval</option>
-                <option value="APPROVED">Approved</option>
-                <option value="SENT">Sent</option>
-                <option value="PARTIALLY_RECEIVED">Partially received</option>
-                <option value="RECEIVED">Received</option>
-                <option value="CANCELLED">Cancelled</option>
-                <option value="CLOSED">Closed</option>
-              </SelectInput>
-            </Field>
-
-            <Field label="Source" htmlFor="po-source">
-              <SelectInput
-                id="po-source"
-                value={form.source_type || 'MANUAL'}
-                onChange={(event) => updateForm('source_type', event.target.value)}
-              >
-                {['MANUAL', 'ESTIMATE', 'BOQ'].map((value) => (
-                  <option key={value} value={value}>
-                    {getSourceLabel(value)}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
-          </Grid>
-
-          <Disclosure
-            title="Vendor Contact"
-            icon={Building2}
-            summary={
-              [form.contact_person, form.phone, form.email].filter(Boolean).join(' · ') ||
-              (form.vendor_id
-                ? 'No contact details on the vendor record — add them here.'
-                : 'Fills in when you pick a vendor.')
-            }
-          >
-            <Grid cols={4}>
-              <Field label="Agency / Company">
-                <TextInput
-                  value={form.agency_name || ''}
-                  onChange={(event) => updateForm('agency_name', event.target.value)}
-                  placeholder="e.g. Shree tiles & co."
-                />
-              </Field>
-              <Field label="Contact Person">
-                <TextInput
-                  value={form.contact_person || ''}
-                  onChange={(event) => updateForm('contact_person', event.target.value)}
-                  placeholder="e.g. Rakesh Gupta"
-                />
-              </Field>
-              <Field label="Phone">
-                <TextInput
-                  type="tel"
-                  value={form.phone || ''}
-                  onChange={(event) => updateForm('phone', event.target.value)}
-                  placeholder="e.g. 98100 12345"
-                />
-              </Field>
-              <Field label="Email">
-                <TextInput
-                  type="email"
-                  value={form.email || ''}
-                  onChange={(event) => updateForm('email', event.target.value)}
-                  placeholder="name@vendor.com"
-                />
-              </Field>
-              <Field label="Address" full>
-                <TextInput
-                  value={form.address || ''}
-                  onChange={(event) => updateForm('address', event.target.value)}
-                  placeholder="Billing / Dispatch Address"
-                />
-              </Field>
-            </Grid>
-          </Disclosure>
-        </DocSection>
-
-        {/* 2 — Line items */}
-        <DocSection
-          step={2}
-          flush
-          title="Line Items"
-          description="Pick a material to fill its unit, brand and master rate. Adjust quantity and rate per line."
-          actions={
-            <Button variant="secondary" size="sm" icon={Plus} onClick={addItem}>
-              Add item
-            </Button>
-          }
-          footer={
-            <>
-              <AddRow onClick={addItem}>Add Item</AddRow>
-              <span className="inos-hint tabular">
-                {lineCount} of {calculatedItems.length}{' '}
-                {calculatedItems.length === 1 ? 'line' : 'lines'} with a material · subtotal{' '}
-                <strong style={{ color: 'var(--text)' }}>{inr(subtotal)}</strong>
-              </span>
-            </>
-          }
-        >
-          <LineTable minWidth={1180}>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th style={{ minWidth: 240 }}>Material</th>
-                <th style={{ minWidth: 170 }}>Description</th>
-                <th style={{ minWidth: 110 }}>Brand</th>
-                <th style={{ minWidth: 150 }}>Specification</th>
-                <th style={{ width: 80 }}>Unit</th>
-                <th className="num" style={{ width: 96 }}>
-                  Qty
-                </th>
-                <th className="num" style={{ width: 124 }}>
-                  Rate
-                </th>
-                <th className="num" style={{ width: 120 }}>
-                  Amount
-                </th>
-                <th className="actions" aria-label="Row Actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {calculatedItems.map((item, index) => {
-                const filteredMaterials = getFilteredMaterials(index);
-                const selectedMaterial = item.material_id ? findMaterial(item.material_id) : null;
-                const isMasterUpdating =
-                  item.material_id && savingMasterIds.includes(item.material_id);
-
-                return (
-                  <tr
-                    key={item.id || `new-${index}`}
-                    className={item.update_master ? 'is-flagged' : undefined}
-                  >
-                    <td className="cf-idx">{index + 1}</td>
-
-                    <td>
-                      <Popover
-                        open={Boolean(materialOpen[index])}
-                        onOpenChange={(open) =>
-                          setMaterialOpen((previous) => ({ ...previous, [index]: open }))
-                        }
-                      >
-                        <PopoverTrigger asChild>
-                          <button
-                            type="button"
-                            role="combobox"
-                            className="cf-combo"
-                            aria-expanded={Boolean(materialOpen[index])}
-                          >
-                            <span style={{ minWidth: 0 }}>
-                              {item.material_id ? (
-                                <>
-                                  <span className="block truncate" style={{ fontWeight: 600 }}>
-                                    {getMaterialName(selectedMaterial) ||
-                                      item.description ||
-                                      'Selected Material'}
-                                  </span>
-                                  {getMaterialCode(selectedMaterial) && (
-                                    <span className="block cf-option__meta">
-                                      {getMaterialCode(selectedMaterial)}
-                                    </span>
-                                  )}
-                                </>
-                              ) : (
-                                <span className="cf-combo__placeholder">Search materials…</span>
-                              )}
-                            </span>
-                            <ChevronsUpDown aria-hidden />
-                          </button>
-                        </PopoverTrigger>
-
-                        <PopoverContent align="start" className="w-[400px] p-2">
-                          <div style={{ display: 'grid', gap: 8 }}>
-                            <TextInput
-                              autoFocus
-                              placeholder="Search by Name, Code or Brand"
-                              value={materialSearch[index] || ''}
-                              onChange={(event) =>
-                                setMaterialSearch((previous) => ({
-                                  ...previous,
-                                  [index]: event.target.value,
-                                }))
-                              }
-                            />
-                            <div style={{ maxHeight: 320, overflowY: 'auto' }}>
-                              {materialsLoading ? (
-                                <LoadingBlock label="Loading materials…" />
-                              ) : filteredMaterials.length === 0 ? (
-                                <p
-                                  className="inos-hint"
-                                  style={{ padding: '24px 8px', textAlign: 'center' }}
-                                >
-                                  No materials match. Add it in the material master first.
-                                </p>
-                              ) : (
-                                filteredMaterials.map((material) => {
-                                  const id = getId(material);
-                                  const selected = String(id) === String(item.material_id);
-                                  return (
-                                    <button
-                                      key={id}
-                                      type="button"
-                                      className={`cf-option${selected ? ' is-selected' : ''}`}
-                                      onClick={() => populateMaterial(index, id)}
-                                    >
-                                      <span className="inos-icon-tile inos-icon-tile--sm">
-                                        <Package aria-hidden />
-                                      </span>
-                                      <span style={{ minWidth: 0, flex: 1 }}>
-                                        <span
-                                          style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 6,
-                                            fontWeight: 600,
-                                          }}
-                                        >
-                                          <span className="truncate">
-                                            {getMaterialName(material)}
-                                          </span>
-                                          {selected && (
-                                            <Check size={14} color="var(--brand)" aria-hidden />
-                                          )}
-                                        </span>
-                                        <span className="cf-option__meta">
-                                          {getMaterialCode(material) && (
-                                            <span>{getMaterialCode(material)}</span>
-                                          )}
-                                          {getMaterialBrand(material) && (
-                                            <span>{getMaterialBrand(material)}</span>
-                                          )}
-                                          {getMaterialUnitCode(material) && (
-                                            <span>per {getMaterialUnitCode(material)}</span>
-                                          )}
-                                          <span className="tabular">
-                                            {inr(getMaterialPrice(material))}
-                                          </span>
-                                        </span>
-                                      </span>
-                                    </button>
-                                  );
-                                })
-                              )}
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-
-                      {item.material_id && (
-                        <div style={{ marginTop: 8 }}>
-                          <CheckBox
-                            checked={item.update_master}
-                            onChange={(event) =>
-                              updateItem(index, 'update_master', event.target.checked)
-                            }
-                          >
-                            Save Edits to Material Master
-                          </CheckBox>
-                          {item.update_master && (
-                            <div className="cf-sub" style={{ color: 'var(--brand)' }}>
-                              {isMasterUpdating
-                                ? 'Updating master…'
-                                : 'Description, brand, spec, unit and rate will sync on save.'}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </td>
-
-                    <td>
-                      <TextInput
-                        value={item.description || ''}
-                        onChange={(event) => updateItem(index, 'description', event.target.value)}
-                        placeholder="e.g. 600×600 matt vitrified"
-                      />
-                    </td>
-                    <td>
-                      <TextInput
-                        value={item.brand || ''}
-                        onChange={(event) => updateItem(index, 'brand', event.target.value)}
-                        placeholder="Brand"
-                      />
-                    </td>
-                    <td>
-                      <TextInput
-                        value={item.specification || ''}
-                        onChange={(event) => updateItem(index, 'specification', event.target.value)}
-                        placeholder="Size, Grade, Finish"
-                      />
-                    </td>
-                    <td>
-                      <TextInput
-                        value={item.unit || ''}
-                        onChange={(event) => updateItem(index, 'unit', event.target.value)}
-                        placeholder="Nos"
-                      />
-                      {item.unit_id && <div className="cf-sub">Linked to Master</div>}
-                    </td>
-                    <td className="num">
-                      <TextInput
-                        type="number"
-                        min="0"
-                        step="0.001"
-                        inputMode="decimal"
-                        value={item.ordered_quantity ?? ''}
-                        onChange={(event) =>
-                          updateItem(index, 'ordered_quantity', event.target.value)
-                        }
-                        invalid={item.material_id && toNumber(item.ordered_quantity) <= 0}
-                      />
-                    </td>
-                    <td className="num">
-                      <Affix pre="₹">
-                        <TextInput
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          inputMode="decimal"
-                          value={item.rate ?? ''}
-                          onChange={(event) => updateItem(index, 'rate', event.target.value)}
-                          placeholder="0.00"
-                        />
-                      </Affix>
-                      {item.material_id && (
-                        <div className="cf-sub" style={{ textAlign: 'right' }}>
-                          Master {inr(getMaterialPrice(selectedMaterial))}
-                        </div>
-                      )}
-                    </td>
-                    <td className="cf-amount">{inr(item.amount)}</td>
-                    <td className="actions">
-                      <div style={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                        <IconAction
-                          icon={Copy}
-                          label="Duplicate Line"
-                          onClick={() => duplicateItem(index)}
-                        />
-                        <RemoveRow onClick={() => removeItem(index)} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </LineTable>
-        </DocSection>
-
-        {/* 3 — Terms + 4 — Review */}
-        <DocLayout
-          aside={
-            <DocSection step={4} title="Review" description="Totals update as you edit lines.">
-              <TotalsCard
-                plain
-                title={null}
-                rows={[
-                  { label: 'Subtotal', value: inr(subtotal) },
-                  {
-                    label: 'Discount (₹)',
-                    control: (
-                      <TextInput
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputMode="decimal"
-                        aria-label="Discount in Rupees"
-                        value={form.discount ?? ''}
-                        onChange={(event) => updateForm('discount', event.target.value)}
-                      />
-                    ),
-                  },
-                  { label: 'Taxable Amount', value: inr(taxableAmount) },
-                  {
-                    label: 'GST',
-                    control: (
-                      <Affix post="%">
-                        <TextInput
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          inputMode="decimal"
-                          aria-label="GST Percentage"
-                          value={form.gst_percentage ?? ''}
-                          onChange={(event) => updateForm('gst_percentage', event.target.value)}
-                        />
-                      </Affix>
-                    ),
-                    value: inr(gstAmount),
-                  },
-                  {
-                    label: 'Cartage (₹)',
-                    control: (
-                      <TextInput
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputMode="decimal"
-                        aria-label="Cartage in Rupees"
-                        value={form.cartage ?? ''}
-                        onChange={(event) => updateForm('cartage', event.target.value)}
-                      />
-                    ),
-                  },
-                ]}
-                totalLabel="Grand Total"
-                total={inr(grandTotal)}
-              />
-              {missing.length > 0 && (
-                <Callout tone="warn" title="Before Saving">
-                  Add {missing.join(', ')}.
-                </Callout>
-              )}
-              {hasMasterUpdates && (
-                <Callout tone="brand" title="Material Master Will be Updated">
-                  Checked lines sync their description, brand, spec, unit and rate to the master.
-                  This PO keeps its own rates.
-                </Callout>
-              )}
-            </DocSection>
-          }
-        >
-          <DocSection
-            step={3}
-            title="Terms & Delivery"
-            description="When it should arrive and anything the vendor must follow."
-          >
-            <Grid cols={2}>
-              <Field label="Expected Delivery" optional htmlFor="po-delivery">
-                <TextInput
-                  id="po-delivery"
-                  type="date"
-                  min={form.po_date || undefined}
-                  value={form.expected_delivery_date || ''}
-                  onChange={(event) => updateForm('expected_delivery_date', event.target.value)}
-                />
-              </Field>
-              <div />
-              <Field
-                label="Notes"
-                optional
-                full
-                hint="Internal or vendor-facing notes printed on the PO."
-              >
-                <TextArea
-                  rows={3}
-                  value={form.notes || ''}
-                  onChange={(event) => updateForm('notes', event.target.value)}
-                  placeholder="e.g. Deliver to site gate 2, call supervisor on arrival"
-                />
-              </Field>
-              <Field label="Terms & Conditions" optional full>
-                <TextArea
-                  rows={5}
-                  value={form.terms_and_conditions || ''}
-                  onChange={(event) => updateForm('terms_and_conditions', event.target.value)}
-                  placeholder={
-                    'e.g. 50% advance, balance on delivery\nPrices inclusive of loading\nWarranty as per manufacturer'
-                  }
-                />
-              </Field>
-            </Grid>
-          </DocSection>
-        </DocLayout>
-
-        <FormActions
-          note={
-            <span className="tabular">
-              {lineCount} {lineCount === 1 ? 'item' : 'items'} · Grand total{' '}
-              <strong style={{ color: 'var(--brand)' }}>{inr(grandTotal)}</strong>
-            </span>
-          }
-          onCancel={onBack}
-          extra={
-            <Button
-              variant="secondary"
-              icon={Save}
+              Cancel
+            </button>
+            <button
+              type="button"
               onClick={() => handleSave({ status: 'DRAFT' })}
               disabled={isSaving}
+              className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C] flex items-center gap-1.5"
             >
-              Save draft
-            </Button>
-          }
-          submitLabel={isEdit ? 'Update Purchase Order' : 'Create Purchase Order'}
-          submitting={isSaving}
-        />
-      </form>
-    </Page>
+              <Save size={13} /> Save draft
+            </button>
+            <button
+              type="submit"
+              form="po-workspace-form"
+              disabled={isSaving}
+              className="h-9 px-3 rounded-lg bg-[#1F453B] hover:opacity-90 text-white text-[12.5px] font-semibold flex items-center gap-1.5 disabled:opacity-60"
+            >
+              {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+              {isEdit ? 'Update PO' : 'Create PO'}
+            </button>
+          </EditorHeader>
+
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <form
+          id="po-workspace-form"
+          className="space-y-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
+          {/* Vendor & project */}
+          <EditorHero
+            kind="Purchase order"
+            status={String(form.status || 'DRAFT').toLowerCase()}
+            number={form.po_number}
+            title={vendorLabel === '—' ? 'Select a vendor' : vendorLabel}
+            totalLabel="Order total"
+            total={inr(grandTotal)}
+            sub={`${projectLabel || 'No project'} · Subtotal ${inr(subtotal)} · GST ${inr(gstAmount)}`}
+          >
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div>
+                <div className={labelCls}>
+                  Project <span className="text-[#333333]">*</span>
+                </div>
+                <select
+                  className={inputCls}
+                  value={form.project_id || ''}
+                  onChange={(e) => updateForm('project_id', e.target.value)}
+                  disabled={projectsLoading}
+                >
+                  <option value="">{projectsLoading ? 'Loading…' : 'Select project'}</option>
+                  {projects.map((p) => {
+                    const id = getId(p);
+                    if (!id) return null;
+                    return (
+                      <option key={id} value={String(id)}>
+                        {getProjectName(p)}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div>
+                <div className={labelCls}>Site</div>
+                <select
+                  className={inputCls}
+                  value={form.site_id || ''}
+                  onChange={(e) => updateForm('site_id', e.target.value)}
+                  disabled={!form.project_id}
+                >
+                  <option value="">
+                    {form.project_id ? 'Select site' : 'Pick a project first'}
+                  </option>
+                  {Array.isArray(selectedProject?.sites) &&
+                    selectedProject.sites.map((site) => {
+                      const id = getId(site);
+                      if (!id) return null;
+                      return (
+                        <option key={id} value={String(id)}>
+                          {site.name || site.site_name || id}
+                        </option>
+                      );
+                    })}
+                </select>
+              </div>
+              <div>
+                <div className={labelCls}>
+                  Vendor <span className="text-[#333333]">*</span>
+                </div>
+                <select
+                  className={inputCls}
+                  value={form.vendor_id || ''}
+                  onChange={(e) => updateForm('vendor_id', e.target.value)}
+                  disabled={vendorsLoading}
+                >
+                  <option value="">{vendorsLoading ? 'Loading…' : 'Select vendor'}</option>
+                  {vendors.map((v) => {
+                    const id = getId(v);
+                    if (!id) return null;
+                    return (
+                      <option key={id} value={String(id)}>
+                        {v.name || v.agency_name || id}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div>
+                <div className={labelCls}>PO number</div>
+                <input
+                  className={inputCls}
+                  value={form.po_number || ''}
+                  onChange={(e) => updateForm('po_number', e.target.value)}
+                  placeholder="Auto or enter"
+                />
+              </div>
+              <div>
+                <div className={labelCls}>PO date</div>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.po_date || ''}
+                  onChange={(e) => updateForm('po_date', e.target.value)}
+                />
+              </div>
+              <div>
+                <div className={labelCls}>Status</div>
+                <select
+                  className={inputCls}
+                  value={form.status || 'DRAFT'}
+                  onChange={(e) => updateForm('status', e.target.value)}
+                >
+                  <option value="DRAFT">Draft</option>
+                  <option value="ISSUED">Issued</option>
+                  <option value="PARTIAL">Partial</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+              <div>
+                <div className={labelCls}>Expected delivery</div>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.expected_delivery_date || ''}
+                  onChange={(e) => updateForm('expected_delivery_date', e.target.value)}
+                />
+              </div>
+            </div>
+          </EditorHero>
+
+          <ActionRow onAdd={addItem} hint="Materials, quantities, rates and tax." count={lineCount} />
+
+          {/* Line items */}
+          <section className="bc-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px] min-w-[900px]">
+                <thead className="bg-[#EAEEF0] border-b border-[#B5C4B6]">
+                  <tr>
+                    <th className={cn(thCls, 'w-16 text-center whitespace-nowrap')}>S. No.</th>
+                    <th className={cn(thCls, 'min-w-[200px]')}>Material</th>
+                    <th className={cn(thCls, 'w-[72px]')}>Unit</th>
+                    <th className={cn(thCls, 'w-[100px] text-right')}>Qty</th>
+                    <th className={cn(thCls, 'w-[110px] text-right')}>Rate</th>
+                    <th className={cn(thCls, 'w-[90px] text-right')}>Tax %</th>
+                    <th className={cn(thCls, 'w-[120px] text-right')}>Amount</th>
+                    <th className={cn(thCls, 'w-11')} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {calculatedItems.map((item, index) => (
+                    <tr
+                      key={index}
+                      className="border-b border-[#B5C4B6]/60 hover:bg-[#EAEEF0]/40 align-top"
+                    >
+                      <td className="p-2 text-center text-[#6B7B7C] tabular-nums">{index + 1}</td>
+                      <td className="p-2">
+                        <select
+                          className={inputCls}
+                          value={item.material_id || ''}
+                          onChange={(e) => populateMaterial(index, e.target.value)}
+                        >
+                          <option value="">Select material</option>
+                          {materials.map((m) => {
+                            const id = getId(m);
+                            if (!id) return null;
+                            return (
+                              <option key={id} value={String(id)}>
+                                {m.name || m.material_name || id}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </td>
+                      <td className="p-2">
+                        <input
+                          className={inputCls}
+                          value={item.unit || ''}
+                          onChange={(e) => updateItem(index, 'unit', e.target.value)}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className={cn(inputCls, 'text-right tabular-nums')}
+                          value={item.ordered_quantity ?? ''}
+                          onChange={(e) => updateItem(index, 'ordered_quantity', e.target.value)}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className={cn(inputCls, 'text-right tabular-nums')}
+                          value={item.rate ?? ''}
+                          onChange={(e) => updateItem(index, 'rate', e.target.value)}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className={cn(inputCls, 'text-right tabular-nums')}
+                          value={item.tax_percent ?? item.gst_percentage ?? ''}
+                          onChange={(e) => updateItem(index, 'tax_percent', e.target.value)}
+                        />
+                      </td>
+                      <td className="p-2 text-right tabular-nums text-[#333333] font-medium py-3">
+                        {inr(item.amount)}
+                      </td>
+                      <td className="p-2">
+                        <button
+                          type="button"
+                          onClick={() => removeItem(index)}
+                          disabled={calculatedItems.length <= 1}
+                          className="h-9 w-9 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] flex items-center justify-center text-[#6B7B7C] disabled:opacity-40"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Totals & terms */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+            <section className="bc-card p-5 md:p-6 space-y-4">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
+                Notes & terms
+              </div>
+              <div>
+                <div className={labelCls}>Notes</div>
+                <textarea
+                  rows={3}
+                  className={cn(inputCls, 'h-auto py-2')}
+                  value={form.notes || ''}
+                  onChange={(e) => updateForm('notes', e.target.value)}
+                  placeholder="Internal notes"
+                />
+              </div>
+              <div>
+                <div className={labelCls}>Terms & conditions</div>
+                <textarea
+                  rows={4}
+                  className={cn(inputCls, 'h-auto py-2')}
+                  value={form.terms_and_conditions || ''}
+                  onChange={(e) => updateForm('terms_and_conditions', e.target.value)}
+                  placeholder="Payment terms, warranty, delivery conditions…"
+                />
+              </div>
+            </section>
+            <section className="bc-card p-5 md:p-6 space-y-3 h-fit">
+              <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6]">
+                Cost summary
+              </div>
+              <div className="flex justify-between text-[13px] text-[#6B7B7C]">
+                <span>Subtotal</span>
+                <span className="tabular-nums text-[#333333]">{inr(subtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-[#6B7B7C]">Discount</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className={cn(inputCls, 'w-28 text-right tabular-nums')}
+                  value={form.discount ?? ''}
+                  onChange={(e) => updateForm('discount', e.target.value)}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-[#6B7B7C]">GST %</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className={cn(inputCls, 'w-28 text-right tabular-nums')}
+                  value={form.gst_percentage ?? ''}
+                  onChange={(e) => updateForm('gst_percentage', e.target.value)}
+                />
+              </div>
+              <div className="flex justify-between text-[13px] text-[#6B7B7C]">
+                <span>GST amount</span>
+                <span className="tabular-nums text-[#333333]">{inr(gstAmount)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-[#6B7B7C]">Cartage</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className={cn(inputCls, 'w-28 text-right tabular-nums')}
+                  value={form.cartage ?? ''}
+                  onChange={(e) => updateForm('cartage', e.target.value)}
+                />
+              </div>
+              <div className="border-t border-[#B5C4B6] pt-3 flex justify-between items-baseline">
+                <span className="text-[13px] font-semibold text-[#333333]">Grand total</span>
+                <span className="text-[22px] font-bold text-[#333333] tabular-nums">
+                  {inr(grandTotal)}
+                </span>
+              </div>
+            </section>
+          </div>
+        </form>
+      </main>
+    </div>
   );
 }

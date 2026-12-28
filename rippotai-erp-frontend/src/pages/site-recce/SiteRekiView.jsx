@@ -2,7 +2,6 @@ import { VideoLinks } from '@/components/VideoLinks';
 import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useGetDocReviewsQuery } from '@/api/doc-flow/doc-flow.api';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -95,7 +94,6 @@ export function SiteRekiView() {
       <RecordContext type="site-recce" id={id} />
       <VideoLinks links={recce.video_links} />
       <DocumentPdfPreview pdf={pdf} title="Site Recce" />
-      <VersionHistory type="site-recce" id={id} />
     </Page>
   );
 }

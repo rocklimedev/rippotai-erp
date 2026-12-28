@@ -178,7 +178,7 @@ const projectLine = (ws: Worksheet, name: string) => {
 
 export async function buildPlannerWorkbook(
   overview: {
-    project: { name: string };
+    project: { name: string; planner_mode?: 'DESIGN' | 'BUILD' | null };
     planners: any[];
     locations: any[];
   },
@@ -359,6 +359,14 @@ export async function buildPlannerWorkbook(
     })),
     { lastCol: 10, titleCol: 'B' },
   );
+
+  if (overview.project.planner_mode === 'DESIGN') {
+    for (const name of ['EXECUTION PLANNER', 'PROCUREMENT PLANNER', 'PROCUREMENT SCHEDULE']) {
+      const sheet = workbook.getWorksheet(name);
+      if (sheet) workbook.removeWorksheet(sheet.id);
+    }
+    return writeXlsx(workbook);
+  }
 
   // ---------------------------------------------------------- PROCUREMENT
   const procurement = overview.planners

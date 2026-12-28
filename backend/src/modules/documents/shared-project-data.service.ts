@@ -31,6 +31,20 @@ export class SharedProjectDataService implements OnModuleInit {
   private readonly logger = new Logger(SharedProjectDataService.name);
   constructor(@InjectConnection() private readonly sequelize: Sequelize) {}
 
+  /** Design / Build engagement from the latest linked pipeline deal. */
+  async pipelineProjectMode(projectId: string, transaction?: Transaction) {
+    try {
+      const [deal] = await this.sequelize.query<{ service: string | null }>(
+        'SELECT service FROM leads WHERE project_id = ? AND service IS NOT NULL ORDER BY updated_at DESC, id DESC LIMIT 1',
+        { replacements: [projectId], type: QueryTypes.SELECT, transaction },
+      );
+      return deal?.service ?? null;
+    } catch {
+      // Older databases may not have the pipeline service column.
+      return null;
+    }
+  }
+
   /** Client + project master facts, used only where documents left a gap. */
   private async masterFacts(projectId: string, transaction?: Transaction) {
     const facts: Record<string, unknown> = {};
@@ -54,15 +68,8 @@ export class SharedProjectDataService implements OnModuleInit {
       clientAddress: client?.get('address'),
     });
     // Design / Build chosen on the pipeline deal -> Scope of Work "Project mode".
-    try {
-      const [deal] = await this.sequelize.query<{ service: string | null }>(
-        'SELECT service FROM leads WHERE project_id = ? AND service IS NOT NULL ORDER BY updated_at DESC LIMIT 1',
-        { replacements: [projectId], type: QueryTypes.SELECT, transaction },
-      );
-      if (deal?.service) facts.projectMode = deal.service;
-    } catch {
-      // leads table / column not present: no mode to offer
-    }
+    const mode = await this.pipelineProjectMode(projectId, transaction);
+    if (mode) facts.projectMode = mode;
     return facts;
   }
 

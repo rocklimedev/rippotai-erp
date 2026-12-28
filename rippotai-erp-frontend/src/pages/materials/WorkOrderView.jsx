@@ -1,7 +1,6 @@
 import { useGetDocCapabilitiesQuery } from '@/api/doc-flow/doc-flow.api';
 import { useRef, useState } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -355,7 +354,6 @@ export default function WorkOrderView() {
         <PrintPdfPreview pdf={pdf} title="Work Order">
           <WorkOrderPrintDocument ref={documentRef} workOrder={workOrder} />
         </PrintPdfPreview>
-        <VersionHistory type="work-order" id={id} />
       </Page>
 
       {/* Status Confirmation */}
