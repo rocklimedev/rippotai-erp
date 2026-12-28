@@ -16,6 +16,7 @@ import { LAST_APP_KEY } from './last-app';
 import './shell.css';
 
 const COLLAPSE_KEY = 'inos.sidebar.collapsed';
+const COMPACT_AGENDA = '(max-width: 1023px)';
 const readCollapsed = () => {
   try {
     return localStorage.getItem(COLLAPSE_KEY) === '1';
@@ -134,6 +135,9 @@ function ShellPage({ app, children }) {
 export default function AppShell({ app, children }) {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [agendaMobileOpen, setAgendaMobileOpen] = useState(false);
+  const [compactAgenda, setCompactAgenda] = useState(() => window.matchMedia(COMPACT_AGENDA).matches);
+  const agendaMenuRef = useRef(null);
   const location = useLocation();
   const { user } = useAuth();
   const rows = useMemo(() => sidebarItems(app, user), [app, user]);
@@ -155,6 +159,16 @@ export default function AppShell({ app, children }) {
     }
   }, [app, location.pathname]);
 
+  useEffect(() => {
+    const media = window.matchMedia(COMPACT_AGENDA);
+    const onChange = (event) => {
+      setCompactAgenda(event.matches);
+      setAgendaMobileOpen(false);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
   const toggle = () =>
     setCollapsed((c) => {
       try {
@@ -172,9 +186,14 @@ export default function AppShell({ app, children }) {
         <GlobalTopBar
           app={app}
           menuHidden={noSidebar || collapsed}
-          onOpenMenu={noSidebar ? undefined : () =>
-            window.innerWidth >= 1024 && collapsed ? toggle() : setMobileOpen(true)
+          onOpenMenu={agenda
+            ? compactAgenda ? () => setAgendaMobileOpen(true) : undefined
+            : noSidebar ? undefined : () =>
+              window.innerWidth >= 1024 && collapsed ? toggle() : setMobileOpen(true)
           }
+          menuButtonRef={agenda ? agendaMenuRef : undefined}
+          menuLabel={agenda ? 'Open Agenda menu' : undefined}
+          menuExpanded={agenda && compactAgenda ? agendaMobileOpen : undefined}
         />
         {!noSidebar && <AppSidebar
           app={app}
@@ -184,7 +203,13 @@ export default function AppShell({ app, children }) {
           onCloseMobile={() => setMobileOpen(false)}
         />}
         <div className="inos-shell__main">
-          {agenda && <AgendaRail rows={rows} />}
+          {agenda && <AgendaRail
+            rows={rows}
+            compact={compactAgenda}
+            mobileOpen={agendaMobileOpen}
+            onCloseMobile={() => setAgendaMobileOpen(false)}
+            menuButtonRef={agendaMenuRef}
+          />}
           <ShellPage app={app}>{children}</ShellPage>
         </div>
       </div>

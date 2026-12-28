@@ -48,7 +48,7 @@ export default function DocketModal({
     if (phaseCode && count) {
       const wholePhase = {
         id: WHOLE_PHASE,
-        name: constructionOnly ? 'For Construction set' : 'All drawings in this phase',
+        name: constructionOnly ? 'On Site Set' : 'All drawings in this phase',
         count,
       };
       return constructionOnly ? [wholePhase] : [wholePhase, ...categories];

@@ -159,21 +159,21 @@ export default function DrawingsView() {
                   const confirmed = await appConfirm(
                     `The site team will build from ${formatRevision(revision.revision)}.`,
                     {
-                      title: 'Issue drawing for construction?',
-                      confirmLabel: 'Issue for Construction',
+                      title: 'Issue drawing to site?',
+                      confirmLabel: 'Issue to Site',
                       tone: 'danger',
                     },
                   );
                   if (!confirmed) return;
                   try {
                     await issue({ drawingId: drawing.id, revisionId: revision.id }).unwrap();
-                    toast.success(`${formatRevision(revision.revision)} issued For Construction`);
+                    toast.success(`${formatRevision(revision.revision)} marked On Site`);
                   } catch (error) {
                     toast.error(error?.data?.message || 'Could not issue this revision');
                   }
                 }}
               >
-                {issuing.isLoading ? 'Issuing…' : 'Issue for Construction'}
+                {issuing.isLoading ? 'Issuing…' : 'Issue to Site'}
               </Button>
             )}
             <RecordEditDelete kind="drawing" record={drawing} backTo={back} />
@@ -184,11 +184,11 @@ export default function DrawingsView() {
         <Card>
           <div className="ds-filters">
             {showingIssued ? (
-              <strong>For Construction · {formatRevision(issued.revision)} · Build from this revision</strong>
+              <strong>On Site · {formatRevision(issued.revision)} · Build from this revision</strong>
             ) : issued ? (
               <>
                 <span>
-                  Site Issue: <strong>{formatRevision(issued.revision)} · For construction</strong>
+                  Site Issue: <strong>{formatRevision(issued.revision)} · On Site</strong>
                 </span>
                 <Link
                   className="inos-btn inos-btn--secondary inos-btn--sm"
@@ -198,7 +198,7 @@ export default function DrawingsView() {
                 </Link>
               </>
             ) : (
-              <span>No Revision Issued for Construction</span>
+              <span>No Revision Issued to Site</span>
             )}
           </div>
         </Card>

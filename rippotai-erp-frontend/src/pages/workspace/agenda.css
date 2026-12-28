@@ -563,9 +563,50 @@
 .ag-day[data-selected='true'] {
   box-shadow: inset 0 0 0 1px var(--brand);
 }
+.ag-mobile-drawer {
+  width: min(340px, calc(100vw - 32px));
+  max-width: 100%;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px;
+  background: var(--surface);
+}
+.ag-mobile-drawer-title {
+  padding-right: 36px;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+.ag-workspace-rail--drawer {
+  position: static;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  gap: 16px;
+}
+.ag-workspace-rail--drawer .ag-mini-head button {
+  width: 36px;
+  height: 36px;
+}
+.ag-workspace-rail--drawer .ag-mini-grid button {
+  min-width: 0;
+  min-height: 32px;
+}
+.ag-workspace-rail--drawer .ag-rail-section a,
+.ag-workspace-rail--drawer .ag-source-toggle,
+.ag-workspace-rail--drawer .ag-create-menu a {
+  min-height: 40px;
+}
+.ag-workspace-rail--drawer .ag-create-menu > div {
+  position: static;
+  min-width: 0;
+  margin-top: 6px;
+  box-shadow: none;
+}
 @media (max-width: 1023px) {
   .inos-agenda-shell .inos-shell__main {
-    grid-template-columns: 195px minmax(0, 1fr);
+    display: block;
   }
   .inos-agenda-shell .inos-shell__content {
     padding: 18px 16px 32px;
@@ -573,14 +614,10 @@
   .inos-agenda-shell .ag-kanban-page {
     height: calc(100dvh - var(--topbar-h, 60px) - 18px - 16px);
   }
-  .ag-workspace-rail {
-    padding: 18px 12px;
-  }
 }
 @media (max-width: 767px) {
   .inos-agenda-shell .inos-shell__main {
-    display: flex;
-    flex-direction: column;
+    display: block;
   }
   .inos-agenda-shell .inos-shell__content {
     width: 100%;
@@ -595,29 +632,8 @@
     height: 75dvh;
     min-height: 340px;
   }
-  .ag-workspace-rail {
-    position: static;
-    min-height: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 12px;
-    gap: 14px;
-  }
-  .ag-mini-calendar {
-    width: 208px;
-  }
-  .ag-rail-section {
-    border-top: 0;
-    padding-top: 0;
-    flex: 1 1 150px;
-  }
 }
 @media print {
-  .ag-workspace-rail { display: none; }
+  .ag-workspace-rail, .ag-mobile-drawer { display: none; }
   .inos-agenda-shell .inos-shell__main { display: block; }
 }

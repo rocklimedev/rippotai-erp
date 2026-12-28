@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowUpRight, CheckCircle2, CloudUpload, Eye, LayoutGrid } from 'lucide-react';
-import { Button, Card, EmptyState, Pill, SearchInput } from '@/components/inos';
+import { Button, Card, EmptyState, Pill, prettyStatus, SearchInput } from '@/components/inos';
 import {
   useApproveDrawingMutation,
   useGetDrawingsQuery,
@@ -55,7 +55,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
       .filter(
         ({ d }) =>
           !t ||
-          `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status} ${d.area?.name || ''}`
+          `${d.drawingNumber} ${d.title} ${d.discipline} ${d.status} ${prettyStatus(d.status)} ${d.area?.name || ''}`
             .toLowerCase()
             .includes(t),
       )
@@ -162,7 +162,7 @@ export default function ProjectDrawingsTab({ projectId, floors, floorFilter, onF
                     <td className="tabular" data-column-label="Rev">{rev?.revision || '—'}</td>
                     <td data-column-label="Status">
                       <Pill tone={statusTone(d.status)} size="sm">
-                        {d.status || 'Draft'}
+                        {prettyStatus(d.status || 'Draft')}
                       </Pill>
                     </td>
                     <td className="muted" data-column-label="Date">{formatDay(rev?.created_at || d.updated_at)}</td>

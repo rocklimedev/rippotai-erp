@@ -3,7 +3,7 @@ import { formatRevision } from '@/lib/format-revision';
 import { useNavigate } from "react-router-dom";
 import { CloudUpload, FolderOpen, LayoutGrid } from "lucide-react";
 
-import { Card, Button, Pill, EmptyState } from "@/components/inos";
+import { Card, Button, Pill, EmptyState, prettyStatus } from "@/components/inos";
 import { useGetDrawingsQuery } from "@/api/documents/drawing.api";
 import { FileThumb } from "./DrawingBits";
 import { STATUSES, formatDate, latestRevision, statusTone, updatedAt } from "./drawingUtils";
@@ -36,7 +36,7 @@ export default function ProjectDrawingsPanel({ projectId, limit }) {
         <div className="ds-summary" style={{ marginBottom: 16 }}>
           {STATUSES.filter((s) => counts[s]).map((s) => (
             <Pill key={s} tone={statusTone(s)}>
-              {s} · {counts[s]}
+              {prettyStatus(s)} · {counts[s]}
             </Pill>
           ))}
         </div>
@@ -70,7 +70,7 @@ export default function ProjectDrawingsPanel({ projectId, limit }) {
                   <div className="ds-dcard__foot">
                     <span className="ds-rev">{formatRevision(rev?.revision || '—')}</span>
                     <Pill tone={statusTone(d.status)} size="sm">
-                      {d.status || "Draft"}
+                      {prettyStatus(d.status || "Draft")}
                     </Pill>
                   </div>
                 </div>
