@@ -86,6 +86,8 @@ export const projectPlannerApi = baseApi.injectEndpoints({
     getProjectPlannerOverview: builder.query({
       query: (projectId) => `/projects/${projectId}/planners/overview`,
       providesTags: (result, error, projectId) => [
+        'Projects',
+        'ProjectTypes',
         {
           type: 'ProjectPlannerOverview',
           id: projectId,
@@ -237,6 +239,25 @@ export const projectPlannerApi = baseApi.injectEndpoints({
           type: 'ProjectLocation',
           id: 'LIST',
         },
+      ],
+    }),
+
+    deleteLocation: builder.mutation({
+      query: ({ projectId, id }) => ({
+        url: `/projects/${projectId}/locations/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, error, { projectId, id }) => error ? [] : [
+        { type: 'ProjectLocation', id },
+        { type: 'ProjectLocation', id: `PROJECT-${projectId}` },
+        { type: 'ProjectLocation', id: 'LIST' },
+        { type: 'ProjectPlannerOverview', id: projectId },
+        'ProjectPlanner',
+        'PlannerItem',
+        'PlannerItemLocation',
+        'ProcurementItem',
+        'Document',
+        'Drawing',
       ],
     }),
 
@@ -555,6 +576,7 @@ export const {
   useCreateLocationMutation,
   useGetProjectLocationsQuery,
   useUpdateLocationMutation,
+  useDeleteLocationMutation,
 
   // Planner items
   useCreatePlannerItemMutation,

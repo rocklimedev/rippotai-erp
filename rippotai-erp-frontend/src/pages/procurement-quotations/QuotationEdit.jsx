@@ -1,25 +1,14 @@
 // Edit a quotation. Saving creates the next version (v2, v3 …); earlier versions stay viewable.
-import { useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Plus, Trash2 } from 'lucide-react';
-import {
-  Button,
-  Card,
-  Field,
-  FormActions,
-  FormSection,
-  Page,
-  PageHeader,
-  SelectInput,
-  TextArea,
-  TextInput,
-} from '@/components/inos';
+import { ArrowLeft, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { lineAmount, quotationTotals } from '@/components/quotation-documents/quotationModel';
 import {
   useGetProcurementQuotationQuery,
   useUpdateProcurementQuotationMutation,
 } from '@/api/procuerment/procurement-quotation.api';
+import { cn } from '@/lib/utils';
 
 const LIST = '/procurement/quotations';
 const money = (v) =>
@@ -79,10 +68,13 @@ export default function QuotationEdit() {
     refetchOnMountOrArgChange: true,
   });
   const [save, { isLoading: saving }] = useUpdateProcurementQuotationMutation();
-  const [edited, setForm] = useState(null);
-  // The saved quotation fills the form (refill); edits are kept locally until "Save as vN".
-  const form = edited ?? (q ? fromQuotation(q) : null);
-  const update = (fn) => setForm((prev) => fn(prev ?? fromQuotation(q)));
+  const [form, setForm] = useState(null);
+
+  useEffect(() => {
+    if (q) setForm(fromQuotation(q));
+  }, [q]);
+
+  const update = (fn) => setForm((prev) => (prev ? fn(prev) : prev));
 
   const totals = useMemo(
     () =>
@@ -99,10 +91,11 @@ export default function QuotationEdit() {
 
   if (isLoading || !form)
     return (
-      <Page width="form">
-        <PageHeader title="Edit Quotation" />
-        <Card>Loading…</Card>
-      </Page>
+      <div className="min-h-screen bc-page-bg flex items-center justify-center">
+        <div className="flex items-center gap-2 text-[#6B7B7C]">
+          <Loader2 size={16} className="animate-spin" /> Loading quotation…
+        </div>
+      </div>
     );
 
   const set = (key) => (e) => update((f) => ({ ...f, [key]: e.target.value }));
@@ -153,285 +146,355 @@ export default function QuotationEdit() {
     }
   };
 
-  const cell = { padding: '6px 4px', verticalAlign: 'top' };
+  const inputCls =
+    'w-full h-9 px-3 rounded-lg border border-[#B5C4B6] bg-white text-[13px] text-[#333333] placeholder:text-[#9AA8A0] focus:outline-none focus:ring-2 focus:ring-[#1F453B]/20 focus:border-[#1F453B]';
+  const labelCls = 'text-[11px] normal-case tracking-widest text-[#6B7B7C] mb-1';
+  const thCls =
+    'p-2.5 text-left text-[11px] normal-case tracking-widest text-[#6B7B7C] font-semibold';
+
+  // Consecutive lines that share a category form one group, so the table reads
+  // like the BOQ: category band, lines, subtotal. Indices stay the same as form.items.
+  const lineValue = (l) =>
+    lineAmount({ ...l, quantity: n(l.quantity), rate: n(l.rate), tax_percent: n(l.tax_percent) });
+  const runs = [];
+  form.items.forEach((line, i) => {
+    const name = line.category_name || '';
+    const last = runs[runs.length - 1];
+    if (last && last.name === name) last.indices.push(i);
+    else runs.push({ name, indices: [i] });
+  });
+  const setRunCategory = (indices, value) =>
+    update((f) => ({
+      ...f,
+      items: f.items.map((l, k) => (indices.includes(k) ? { ...l, category_name: value } : l)),
+    }));
+  const lineCount = form.items.length;
+
   return (
-    <Page>
-      <PageHeader
-        crumbs={[
-          { label: 'Quotation', to: LIST },
-          { label: q.quotation_number, to: `${LIST}/${id}` },
-          { label: 'Edit' },
-        ]}
-        title={`Edit ${q.quotation_number}`}
-      />
-      <Card>
-        <FormSection step={1} title="Vendor">
-          <Field label="Vendor Name">
-            <TextInput value={form.vendor_name} onChange={set('vendor_name')} />
-          </Field>
-          <Field label="Vendor Type">
-            <TextInput value={form.vendor_type} onChange={set('vendor_type')} />
-          </Field>
-          <Field label="Phone Number">
-            <TextInput value={form.vendor_phone} onChange={set('vendor_phone')} />
-          </Field>
-          <Field label="Order Type">
-            <SelectInput value={form.vendor_kind} onChange={set('vendor_kind')}>
-              <option value="MATERIAL">Material — purchase order</option>
-              <option value="LABOUR">Labour — work order</option>
-            </SelectInput>
-          </Field>
-          <Field label="Address" full>
-            <TextInput value={form.vendor_address} onChange={set('vendor_address')} />
-          </Field>
-        </FormSection>
-        <FormSection step={2} title="Project">
-          <Field label="Project Name">
-            <TextInput value={form.project_name} onChange={set('project_name')} />
-          </Field>
-          <Field label="Client">
-            <TextInput value={form.client_name} onChange={set('client_name')} />
-          </Field>
-          <Field label="Project Address" full>
-            <TextInput value={form.project_address} onChange={set('project_address')} />
-          </Field>
-          <Field label="Date">
-            <TextInput type="date" value={form.quotation_date} onChange={set('quotation_date')} />
-          </Field>
-          <Field label="Valid Until" optional>
-            <TextInput type="date" value={form.valid_until} onChange={set('valid_until')} />
-          </Field>
-        </FormSection>
-        <FormSection step={3} title="Lines" columns={1} tick={false}>
-          <div className="inos-table-wrap">
-            <table className="inos-table" data-testid="quotation-lines">
-              <thead>
+    <div className="min-h-screen bc-page-bg">
+      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-[#B5C4B6]">
+        <div className="h-14 px-4 lg:px-8 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => nav(`${LIST}/${id}`)}
+            disabled={saving}
+            className="flex items-center gap-2 text-[13px] text-[#6B7B7C] hover:text-[#333333]"
+          >
+            <ArrowLeft size={15} /> Quotation
+          </button>
+          <div className="text-[12px] text-[#B5C4B6] hidden md:flex items-center gap-2 min-w-0">
+            <span>/</span>
+            <span className="text-[#6B7B7C] truncate max-w-[180px]">{q.quotation_number}</span>
+            <span>/</span>
+            <span className="text-[#333333] font-medium">Edit</span>
+          </div>
+          <div className="ml-auto flex items-center gap-2 shrink-0">
+            <span className="text-[12px] text-[#6B7B7C] hidden lg:inline">
+              Rev {q.version} → {q.version + 1} ·{' '}
+              <strong className="text-[#333333]">₹{money(totals.total)}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => nav(`${LIST}/${id}`)}
+              disabled={saving}
+              className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={submit}
+              disabled={saving}
+              className="h-9 px-3 rounded-lg bg-[#1F453B] hover:opacity-90 text-white text-[12.5px] font-semibold flex items-center gap-1.5 disabled:opacity-60"
+            >
+              {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+              Save as rev {q.version + 1}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Hero: document identity, vendor and project, total */}
+        <section className="bc-card p-6 md:p-7">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] normal-case tracking-widest text-[#6B7B7C]">Quotation</span>
+                <span className="text-[11.5px] font-semibold text-[#333333] bg-[#EAEEF0] px-2.5 py-0.5 rounded-full">
+                  {String(q.status || 'draft').toLowerCase()}
+                </span>
+                <span className="text-[11.5px] font-semibold text-[#1F453B] bg-white border border-[#B5C4B6] px-2.5 py-0.5 rounded-md">
+                  {q.quotation_number}
+                </span>
+              </div>
+              <h2 className="text-[26px] font-bold text-[#333333] mt-2 truncate">
+                {form.vendor_name || 'Untitled vendor'}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-5">
+                <div>
+                  <div className={labelCls}>Vendor type</div>
+                  <input className={inputCls} value={form.vendor_type} onChange={set('vendor_type')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Vendor phone</div>
+                  <input className={inputCls} value={form.vendor_phone} onChange={set('vendor_phone')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Order type</div>
+                  <select className={inputCls} value={form.vendor_kind} onChange={set('vendor_kind')}>
+                    <option value="MATERIAL">Material — purchase order</option>
+                    <option value="LABOUR">Labour — work order</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2 xl:col-span-3">
+                  <div className={labelCls}>Vendor name</div>
+                  <input className={inputCls} value={form.vendor_name} onChange={set('vendor_name')} />
+                </div>
+                <div className="sm:col-span-2">
+                  <div className={labelCls}>Vendor address</div>
+                  <input className={inputCls} value={form.vendor_address} onChange={set('vendor_address')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Project name</div>
+                  <input className={inputCls} value={form.project_name} onChange={set('project_name')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Client name</div>
+                  <input className={inputCls} value={form.client_name} onChange={set('client_name')} />
+                </div>
+                <div className="sm:col-span-2">
+                  <div className={labelCls}>Project address</div>
+                  <input className={inputCls} value={form.project_address} onChange={set('project_address')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Quotation date</div>
+                  <input type="date" className={inputCls} value={form.quotation_date} onChange={set('quotation_date')} />
+                </div>
+                <div>
+                  <div className={labelCls}>Valid until</div>
+                  <input type="date" className={inputCls} value={form.valid_until} onChange={set('valid_until')} />
+                </div>
+              </div>
+            </div>
+            <div className="lg:border-l lg:border-[#B5C4B6]/60 lg:pl-8 flex flex-col justify-end lg:self-end">
+              <div className="text-[11px] normal-case tracking-widest text-[#6B7B7C]">Quotation total</div>
+              <div className="text-[36px] font-bold text-[#333333] tabular-nums leading-tight mt-1">
+                ₹{money(totals.total)}
+              </div>
+              <div className="text-[12px] text-[#6B7B7C] mt-1 tabular-nums">
+                Subtotal ₹{money(totals.subtotal)} · Tax ₹{money(totals.tax)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Action row, as on the BOQ workspace */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            type="button"
+            onClick={() => update((f) => ({ ...f, items: [...f.items, blankLine()] }))}
+            className="h-10 px-4 rounded-xl border-2 border-[#1F453B] text-[#333333] hover:bg-[#EAEEF0] text-[13px] font-semibold flex items-center gap-2"
+          >
+            <Plus size={14} /> Add line
+          </button>
+          <span className="text-[12px] text-[#6B7B7C]">
+            Lines with the same category name are grouped. Tax is applied per line.
+          </span>
+          <span className="ml-auto text-[12px] text-[#6B7B7C] tabular-nums">
+            {runs.length} {runs.length === 1 ? 'category' : 'categories'} · {lineCount} line items
+          </span>
+        </div>
+
+        {/* Line items */}
+        <section className="bc-card overflow-hidden" data-testid="quotation-line-table">
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px] min-w-[960px]">
+              <thead className="bg-[#EAEEF0] border-b border-[#B5C4B6] sticky top-0">
                 <tr>
-                  <th style={{ width: 40 }}>#</th>
-                  <th style={{ minWidth: 260 }}>Particular</th>
-                  <th style={{ width: 80 }}>Unit</th>
-                  <th style={{ width: 100 }}>Qty</th>
-                  <th style={{ width: 110 }}>Rate (₹)</th>
-                  <th style={{ width: 80 }}>GST %</th>
-                  <th style={{ width: 120, textAlign: 'right' }}>Amount (₹)</th>
-                  <th style={{ minWidth: 140 }}>Remarks</th>
-                  <th style={{ width: 40 }} aria-label="Remove" />
+                  <th className={cn(thCls, 'w-16 text-center whitespace-nowrap')}>S. No.</th>
+                  <th className={cn(thCls, 'min-w-[220px]')}>Item</th>
+                  <th className={cn(thCls, 'w-[84px]')}>Unit</th>
+                  <th className={cn(thCls, 'w-[96px] text-right')}>Quantity</th>
+                  <th className={cn(thCls, 'w-[110px] text-right')}>Rate</th>
+                  <th className={cn(thCls, 'w-[84px] text-right')}>Tax %</th>
+                  <th className={cn(thCls, 'w-[128px] text-right')}>Amount</th>
+                  <th className={cn(thCls, 'min-w-[140px]')}>Remarks</th>
+                  <th className={cn(thCls, 'w-11')} />
                 </tr>
               </thead>
               <tbody>
-                {form.items.map((l, i) => (
-                  <tr key={i}>
-                    <td style={cell}>{i + 1}</td>
-                    <td style={cell}>
-                      <TextInput
-                        value={l.item_name}
-                        onChange={(e) => setLine(i, 'item_name', e.target.value)}
-                        placeholder="Item"
-                        aria-label={`Item ${i + 1}`}
-                      />
-                      <TextInput
-                        style={{ marginTop: 4 }}
-                        value={l.description}
-                        onChange={(e) => setLine(i, 'description', e.target.value)}
-                        placeholder="Description"
-                        aria-label={`Description ${i + 1}`}
-                      />
-                      <TextInput
-                        style={{ marginTop: 4 }}
-                        value={l.category_name}
-                        onChange={(e) => setLine(i, 'category_name', e.target.value)}
-                        placeholder="Trade"
-                        aria-label={`Trade ${i + 1}`}
-                      />
+                {runs.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="p-10 text-center text-[#6B7B7C]">
+                      No line items yet. Use “Add line” to start the quotation.
                     </td>
-                    <td style={cell}>
-                      <TextInput
-                        value={l.unit}
-                        onChange={(e) => setLine(i, 'unit', e.target.value)}
-                        aria-label={`Unit ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={l.quantity}
-                        onChange={(e) => setLine(i, 'quantity', e.target.value)}
-                        aria-label={`Quantity ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        type="number"
-                        step="any"
-                        value={l.rate}
-                        onChange={(e) => setLine(i, 'rate', e.target.value)}
-                        aria-label={`Rate ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="any"
-                        value={l.tax_percent}
-                        onChange={(e) => setLine(i, 'tax_percent', e.target.value)}
-                        aria-label={`GST ${i + 1}`}
-                      />
-                    </td>
-                    <td style={{ ...cell, textAlign: 'right', fontWeight: 600, paddingTop: 14 }}>
-                      {money(lineAmount({ quantity: n(l.quantity), rate: n(l.rate) }))}
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        value={l.remarks}
-                        onChange={(e) => setLine(i, 'remarks', e.target.value)}
-                        aria-label={`Remarks ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={Trash2}
-                        aria-label="Remove Line"
-                        onClick={() =>
-                          update((f) => ({ ...f, items: f.items.filter((_, k) => k !== i) }))
-                        }
-                      />
+                  </tr>
+                )}
+                {runs.map((run, r) => {
+                  const runTotal = run.indices.reduce((sum, i) => sum + lineValue(form.items[i]), 0);
+                  return (
+                    <Fragment key={`run-${r}`}>
+                      <tr className="bg-[#EAEEF0]/70 border-b border-[#B5C4B6]">
+                        <td colSpan={9} className="px-3 py-2.5">
+                          <div className="flex items-center gap-3">
+                            <span className="h-7 min-w-[28px] px-1.5 rounded-md bg-[#1F453B] text-white text-[12px] font-semibold flex items-center justify-center tabular-nums">
+                              {String(r + 1).padStart(2, '0')}
+                            </span>
+                            <input
+                              className={cn(inputCls, 'h-8 max-w-[280px] font-semibold')}
+                              value={run.name}
+                              placeholder="Category name"
+                              onChange={(e) => setRunCategory(run.indices, e.target.value)}
+                            />
+                            <span className="ml-auto text-[12px] text-[#6B7B7C] tabular-nums">
+                              {run.indices.length} {run.indices.length === 1 ? 'item' : 'items'} · Subtotal{' '}
+                              <strong className="text-[#333333]">₹{money(runTotal)}</strong>
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                      {run.indices.map((i) => {
+                        const line = form.items[i];
+                        return (
+                          <tr key={i} className="border-b border-[#B5C4B6]/60 hover:bg-[#EAEEF0]/40 align-top">
+                            <td className="p-2 text-center text-[#6B7B7C] tabular-nums pt-3">{i + 1}</td>
+                            <td className="p-2">
+                              <input
+                                className={inputCls}
+                                value={line.item_name}
+                                onChange={(e) => setLine(i, 'item_name', e.target.value)}
+                                placeholder="Item name"
+                              />
+                              <input
+                                className={cn(inputCls, 'mt-1 text-[12px]')}
+                                value={line.description}
+                                onChange={(e) => setLine(i, 'description', e.target.value)}
+                                placeholder="Description"
+                              />
+                            </td>
+                            <td className="p-2">
+                              <input className={inputCls} value={line.unit} onChange={(e) => setLine(i, 'unit', e.target.value)} />
+                            </td>
+                            <td className="p-2">
+                              <input type="number" className={cn(inputCls, 'text-right tabular-nums')} value={line.quantity} onChange={(e) => setLine(i, 'quantity', e.target.value)} />
+                            </td>
+                            <td className="p-2">
+                              <input type="number" className={cn(inputCls, 'text-right tabular-nums')} value={line.rate} onChange={(e) => setLine(i, 'rate', e.target.value)} />
+                            </td>
+                            <td className="p-2">
+                              <input type="number" className={cn(inputCls, 'text-right tabular-nums')} value={line.tax_percent} onChange={(e) => setLine(i, 'tax_percent', e.target.value)} />
+                            </td>
+                            <td className="p-2 text-right tabular-nums font-semibold text-[#333333] pt-3">
+                              ₹{money(lineValue(line))}
+                            </td>
+                            <td className="p-2">
+                              <input className={inputCls} value={line.remarks} onChange={(e) => setLine(i, 'remarks', e.target.value)} />
+                            </td>
+                            <td className="p-2">
+                              <button
+                                type="button"
+                                aria-label="Remove line"
+                                onClick={() => update((f) => ({ ...f, items: f.items.filter((_, k) => k !== i) }))}
+                                className="h-9 w-9 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] flex items-center justify-center text-[#6B7B7C]"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Payment stages */}
+        <section className="bc-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#B5C4B6] flex items-center gap-3">
+            <div className="text-[13px] font-semibold text-[#333333]">Payment stages</div>
+            <div className="text-[12px] text-[#6B7B7C]">Optional schedule the vendor will invoice against</div>
+            <button
+              type="button"
+              onClick={() => update((f) => ({ ...f, payment_terms: [...f.payment_terms, blankStage()] }))}
+              className="ml-auto h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C] flex items-center gap-1.5"
+            >
+              <Plus size={14} /> Add stage
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead className="bg-[#EAEEF0] border-b border-[#B5C4B6]">
+                <tr>
+                  <th className={thCls}>Stage</th>
+                  <th className={thCls}>Date</th>
+                  <th className={cn(thCls, 'text-right')}>Amount</th>
+                  <th className={thCls}>Remarks</th>
+                  <th className={cn(thCls, 'w-11')} />
+                </tr>
+              </thead>
+              <tbody>
+                {(form.payment_terms || []).map((stage, i) => (
+                  <tr key={i} className="border-b border-[#B5C4B6]/60">
+                    <td className="p-2"><input className={inputCls} value={stage.stage} onChange={(e) => setStage(i, 'stage', e.target.value)} placeholder="e.g. Advance" /></td>
+                    <td className="p-2"><input type="date" className={inputCls} value={stage.date} onChange={(e) => setStage(i, 'date', e.target.value)} /></td>
+                    <td className="p-2"><input type="number" className={cn(inputCls, 'text-right tabular-nums')} value={stage.amount} onChange={(e) => setStage(i, 'amount', e.target.value)} /></td>
+                    <td className="p-2"><input className={inputCls} value={stage.remarks} onChange={(e) => setStage(i, 'remarks', e.target.value)} /></td>
+                    <td className="p-2">
+                      <button
+                        type="button"
+                        aria-label="Remove stage"
+                        onClick={() => update((f) => ({ ...f, payment_terms: f.payment_terms.filter((_, k) => k !== i) }))}
+                        className="h-9 w-9 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] flex items-center justify-center text-[#6B7B7C]"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={6} style={{ textAlign: 'right', fontWeight: 600 }}>
-                    Subtotal
-                  </td>
-                  <td style={{ textAlign: 'right', fontWeight: 600 }}>{money(totals.subtotal)}</td>
-                  <td colSpan={2} />
-                </tr>
-                {totals.taxes.map((t) => (
-                  <tr key={t.rate}>
-                    <td colSpan={6} style={{ textAlign: 'right' }}>
-                      GST {t.rate}%
-                    </td>
-                    <td style={{ textAlign: 'right' }}>{money(t.value)}</td>
-                    <td colSpan={2} />
-                  </tr>
-                ))}
-                <tr>
-                  <td colSpan={6} style={{ textAlign: 'right', fontWeight: 700 }}>
-                    Grand Total
-                  </td>
-                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{money(totals.total)}</td>
-                  <td colSpan={2} />
-                </tr>
-              </tfoot>
             </table>
           </div>
-          <div>
-            <Button
-              size="sm"
-              icon={Plus}
-              onClick={() => update((f) => ({ ...f, items: [...f.items, blankLine()] }))}
-            >
-              Add Line
-            </Button>
-          </div>
-        </FormSection>
-        <FormSection step={4} title="Payment Terms" columns={1} tick={false}>
-          <div className="inos-table-wrap">
-            <table className="inos-table">
-              <thead>
-                <tr>
-                  <th>Stage</th>
-                  <th style={{ width: 160 }}>Date</th>
-                  <th style={{ width: 140 }}>Amount (₹)</th>
-                  <th>Remarks</th>
-                  <th style={{ width: 40 }} aria-label="Remove" />
-                </tr>
-              </thead>
-              <tbody>
-                {form.payment_terms.map((p, i) => (
-                  <tr key={i}>
-                    <td style={cell}>
-                      <TextInput
-                        value={p.stage}
-                        onChange={(e) => setStage(i, 'stage', e.target.value)}
-                        aria-label={`Stage ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        type="date"
-                        value={p.date}
-                        onChange={(e) => setStage(i, 'date', e.target.value)}
-                        aria-label={`Stage date ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={p.amount}
-                        onChange={(e) => setStage(i, 'amount', e.target.value)}
-                        aria-label={`Stage amount ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <TextInput
-                        value={p.remarks}
-                        onChange={(e) => setStage(i, 'remarks', e.target.value)}
-                        aria-label={`Stage remarks ${i + 1}`}
-                      />
-                    </td>
-                    <td style={cell}>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={Trash2}
-                        aria-label="Remove Stage"
-                        onClick={() =>
-                          update((f) => ({
-                            ...f,
-                            payment_terms: f.payment_terms.filter((_, k) => k !== i),
-                          }))
-                        }
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <Button
-              size="sm"
-              icon={Plus}
-              onClick={() =>
-                update((f) => ({ ...f, payment_terms: [...f.payment_terms, blankStage()] }))
-              }
-            >
-              Add Stage
-            </Button>
-          </div>
-        </FormSection>
-        <FormSection step={5} title="Terms & Conditions" columns={1}>
-          <Field label="Terms" full>
-            <TextArea rows={4} value={form.terms} onChange={set('terms')} />
-          </Field>
-        </FormSection>
-        <FormActions
-          onCancel={() => nav(`${LIST}/${id}`)}
-          submitLabel={`Save as rev ${q.version + 1}`}
-          submitting={saving}
-          onSubmit={submit}
-        />
-      </Card>
-    </Page>
+        </section>
+
+        {/* Bottom row: notes and terms, cost summary */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+          <section className="bc-card p-5 md:p-6 space-y-4">
+            <div className="text-[13px] font-semibold text-[#333333]">Notes & terms</div>
+            <div>
+              <div className={labelCls}>Terms & conditions</div>
+              <textarea rows={4} className={cn(inputCls, 'h-auto py-2')} value={form.terms} onChange={set('terms')} />
+            </div>
+            <div>
+              <div className={labelCls}>Notes</div>
+              <textarea rows={3} className={cn(inputCls, 'h-auto py-2')} value={form.notes} onChange={set('notes')} />
+            </div>
+          </section>
+
+          <section className="bc-card p-5 md:p-6">
+            <div className="text-[11px] normal-case tracking-widest text-[#6B7B7C] mb-4">Cost summary</div>
+            <div className="space-y-2.5 text-[13px] tabular-nums">
+              <div className="flex justify-between text-[#333333]">
+                <span>Subtotal</span>
+                <span>₹{money(totals.subtotal)}</span>
+              </div>
+              {totals.taxes.map((t) => (
+                <div key={t.rate} className="flex justify-between text-[#6B7B7C]">
+                  <span>GST {t.rate}%</span>
+                  <span>₹{money(t.value)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between items-baseline border-t border-[#B5C4B6] pt-3 mt-3">
+                <span className="text-[13px] font-semibold text-[#333333]">Total</span>
+                <span className="text-[22px] font-bold text-[#333333]">₹{money(totals.total)}</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }

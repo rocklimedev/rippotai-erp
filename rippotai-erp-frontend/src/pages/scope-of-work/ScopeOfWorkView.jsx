@@ -1,7 +1,6 @@
 import DestructiveActionMenu from '@/components/record-context/DestructiveActionMenu';
 import { appConfirm } from '@/lib/app-dialog';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -87,7 +86,6 @@ export function ScopeOfWorkView() {
       />
       <RecordContext type="scope-of-work" id={id} />
       <DocumentPdfPreview pdf={pdf} title="Scope of Work" />
-      <VersionHistory type="scope-of-work" id={id} />
     </Page>
   );
 }

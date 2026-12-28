@@ -15,6 +15,9 @@ import {
 } from '@/api/doc-flow/doc-flow.api';
 import { REVIEW_ACTIONS, REVIEW_STATE, fmtDateTime } from './doc-utils';
 import RevisionViewer from './RevisionViewer';
+import RecordHistoryTimeline from '@/components/record-context/RecordHistoryTimeline';
+import { useGetRecordContextQuery } from '@/api/doc-flow/record-context.api';
+import { buildHistory, canReviewHistory, canRestoreHistory, getCurrentFile, getCurrentVersion, reviewRevisionLabel } from '@/components/record-context/history-data';
 import './doc-list.css';
 
 const cx = (...c) => c.filter(Boolean).join(' ');
@@ -192,14 +195,14 @@ export function ReviewMenu({
 
 /* ------------------------------------------------------------ dialog */
 
-function Overlay({ children, onClose, side }) {
+function Overlay({ children, onClose, side, closeOnEscape = true }) {
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onClose?.();
+    const k = (e) => closeOnEscape && e.key === 'Escape' && onClose?.();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+  }, [onClose, closeOnEscape]);
   return createPortal(
-    <div className={cx('dl-overlay', side && 'dl-overlay--side')} onMouseDown={onClose}>
+    <div className={cx('dl-overlay', side && 'dl-overlay--side')} onMouseDown={(e) => { e.stopPropagation(); onClose?.(); }}>
       <div
         onMouseDown={(e) => e.stopPropagation()}
         className={side ? 'dl-drawer' : 'dl-dialog'}
@@ -213,14 +216,15 @@ function Overlay({ children, onClose, side }) {
   );
 }
 
-export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel, version, onClose, onDone }) {
+export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel, onClose, onDone }) {
   const [decision, setDecision] = useState(action === 'choose' ? '' : action);
   const a = ACTION[decision];
   const Icon = a?.icon || MessageSquare;
   const [comment, setComment] = useState('');
   const [touched, setTouched] = useState(false);
   const [review, { isLoading }] = useReviewDocumentMutation();
-  const { data } = useGetDocReviewsQuery({ type, id }, { skip: !id });
+  const { currentData: data } = useGetDocReviewsQuery({ type, id }, { skip: !id });
+  const { currentData: context } = useGetRecordContextQuery({ type, id }, { skip: type !== 'drawing' || !id });
   const missing = a?.needsComment && !comment.trim();
   const submit = async () => {
     setTouched(true);
@@ -244,7 +248,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
         </span>
         <div style={{ minWidth: 0 }}>
           <h2 className="dl-dialog__title">{type === 'drawing' ? 'Drawing Review' : a.label}</h2>
-          {name && <p className="dl-dialog__sub">{name}</p>}
+          {(name || revisionLabel) && <p className="dl-dialog__sub">{[name, revisionLabel].filter(Boolean).join(" · ")}</p>}
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
           <X size={16} aria-hidden />
@@ -284,7 +288,7 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
         {data?.reviews?.length > 0 && (
           <div className="dl-dialog__history">
             <div className="dl-subtitle">Previous Comments</div>
-            <ReviewTimeline reviews={data.reviews.slice(0, 3)} revisionLabel={revisionLabel} version={version} />
+            <ReviewTimeline reviews={data.reviews.slice(0, 3)} type={type} files={context?.files} />
           </div>
         )}
       </div>
@@ -300,16 +304,13 @@ export function ReviewDialog({ type, id, name, action, revisionId, revisionLabel
 
 /* ------------------------------------------------------------ history */
 
-export function ReviewTimeline({ reviews = [], revisionLabel, version }) {
+export function ReviewTimeline({ reviews = [], type, files }) {
   if (!reviews.length) return <p className="dl-empty">No reviews yet.</p>;
-  const current = /^([rv])(\d+)$/i.exec(revisionLabel || '');
   return (
     <ol className="dl-timeline">
       {reviews.map((r) => {
-        const a = ACTION[r.action] || ACTION.approve;
-        const label = r.version == null ? null : current && version != null
-          ? `${current[1]}${Number(current[2]) + Number(r.version) - Number(version)}`
-          : formatRevision(r.version);
+        const a = ACTION[r.action] || { past: REVIEW_STATE[r.action]?.label || r.action, icon: MessageSquare, tone: 'mute' };
+        const label = reviewRevisionLabel(r, type, files);
         return (
           <li key={r.id} className="dl-timeline__item">
             <span className={cx('dl-timeline__dot', `dl-tone--${a.tone}`)}>
@@ -336,145 +337,93 @@ export function ReviewTimeline({ reviews = [], revisionLabel, version }) {
  * earlier: other saved rows of the same document (row-based versions), [{id, version, updatedAt, viewTo}]
  */
 export function HistoryDrawer({
-  type,
-  id,
-  name,
-  version,
-  revisionLabel,
-  versionTerm = 'Revision',
-  onClose,
-  earlier = [],
-  onViewEarlier,
-  initialTab = 'reviews',
-  locked = false,
+  type, id, name, version, revisionLabel, versionTerm = 'Revision',
+  onClose, earlier = [], onViewEarlier, initialTab = 'reviews', locked = false,
+  readOnly = false, revisionId, displayedVersion, extraItems = [],
 }) {
   const [tab, setTab] = useState(initialTab);
-  const {
-    currentData: data,
-    isFetching,
-    isError,
-  } = useGetDocReviewsQuery({ type, id }, { skip: !id, refetchOnMountOrArgChange: true });
-  const canReview = !isFetching && !isError && data?.canReview === true;
+  const options = { skip: !type || !id, refetchOnMountOrArgChange: true };
+  const reviewQuery = useGetDocReviewsQuery({ type, id }, options);
+  const contextQuery = useGetRecordContextQuery({ type, id }, options);
+  const capabilityQuery = useGetDocCapabilitiesQuery({ type, id }, options);
+  const data = reviewQuery.currentData;
+  const ctx = contextQuery.currentData;
+  const caps = capabilityQuery.currentData;
+  const currentFile = getCurrentFile(ctx);
+  const currentVersion = getCurrentVersion(ctx, data, revisionLabel ?? version);
+  const pending = [reviewQuery, contextQuery, capabilityQuery].some((q) => q.isFetching || q.isError);
+  const historical = readOnly || (type === 'drawing' && !!revisionId && !!currentFile && revisionId !== currentFile.id);
+  const canReview = canReviewHistory({ caps, reviews: data, readOnly: historical, type, currentFile, revisionId, pending });
+  const canRestore = canRestoreHistory({ caps, reviews: data, context: ctx, locked, readOnly: historical, type, pending });
   const [action, setAction] = useState(null);
   const [viewing, setViewing] = useState(null);
-  const revisions = data?.revisions ?? [];
+  const items = buildHistory({ type, id, ctx, reviews: data, version, revisionLabel, versionTerm, earlier, extraItems });
+  const count = items.filter((it) => it.kind === 'revision').length;
+  const loading = (reviewQuery.isFetching && !data) || (contextQuery.isFetching && !ctx);
+  const historyError = reviewQuery.isError || contextQuery.isError;
+  const openReview = (key) => setAction({ key, revisionId: type === 'drawing' ? currentFile?.id : undefined });
   return (
-    <Overlay onClose={onClose} side>
+    <Overlay onClose={onClose} side closeOnEscape={!action && !viewing}>
       <div className="dl-dialog__head">
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 className="dl-dialog__title">{name || 'Document'}</h2>
           <p className="dl-dialog__sub">
-            {type === 'boq' ? 'Open Revision' : `Current ${revisionLabel ? 'revision' : versionTerm.toLowerCase()}`} {revisionLabel || formatRevision(version ?? 1)}
+            {type === 'boq' ? 'Open revision' : 'Current ' + versionTerm.toLowerCase()} {currentVersion == null ? '—' : formatRevision(currentVersion)}
           </p>
+          {historical && <p className="dl-dialog__sub">Viewing {formatRevision(displayedVersion ?? revisionLabel ?? '') || 'an earlier revision'} · Read-only</p>}
         </div>
         <button type="button" className="dl-x" onClick={onClose} aria-label="Close">
           <X size={16} aria-hidden />
         </button>
       </div>
       <div className="dl-drawer__tabs inos-segmented" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'reviews'}
-          onClick={() => setTab('reviews')}
-        >
-          Reviews {data?.reviews?.length ? `(${data.reviews.length})` : ''}
+        <button type="button" role="tab" aria-selected={tab === 'reviews'} onClick={() => setTab('reviews')}>
+          Reviews {data ? '(' + (data.reviews?.length ?? 0) + ')' : ''}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'revisions'}
-          onClick={() => setTab('revisions')}
-        >
-          Revisions{' '}
-          {revisions.length + earlier.length ? `(${revisions.length + earlier.length})` : ''}
+        <button type="button" role="tab" aria-selected={tab === 'revisions'} onClick={() => setTab('revisions')}>
+          {versionTerm}s {count ? '(' + count + ')' : ''}
         </button>
       </div>
-      <div className="dl-drawer__body">
+      <div className="dl-drawer__body" role="tabpanel">
+        {(historyError || capabilityQuery.isError) && (
+          <div role="alert" className="dl-empty">
+            {historyError ? 'Some history could not be loaded.' : 'Review permissions could not be verified.'}{' '}
+            <button type="button" className="dl-link" onClick={() => {
+              if (reviewQuery.isError) reviewQuery.refetch();
+              if (contextQuery.isError) contextQuery.refetch();
+              if (capabilityQuery.isError) capabilityQuery.refetch();
+            }}>Retry</button>
+          </div>
+        )}
         {tab === 'reviews' ? (
           <>
             {canReview && (
               <div className="dl-drawer__actions">
-                {REVIEW_ACTIONS.map((a) => (
-                  <Button key={a.key} size="sm" icon={a.icon} onClick={() => setAction(a.key)}>
-                    {a.label}
-                  </Button>
+                {type === 'drawing' ? (
+                  <Button size="sm" icon={MessageSquare} onClick={() => openReview('choose')}>Give Review</Button>
+                ) : REVIEW_ACTIONS.map((a) => (
+                  <Button key={a.key} size="sm" icon={a.icon} onClick={() => openReview(a.key)}>{a.label}</Button>
                 ))}
               </div>
             )}
-            {isFetching && !data ? (
-              <p className="dl-empty">Loading…</p>
-            ) : (
-              <ReviewTimeline reviews={data?.reviews} revisionLabel={revisionLabel} version={version} />
-            )}
+            {reviewQuery.isFetching && !data ? <p className="dl-empty">Loading reviews…</p> :
+              data && <ReviewTimeline reviews={data.reviews} type={type} files={ctx?.files} />}
           </>
         ) : (
-          <ol className="dl-revisions">
-            <li className="dl-revisions__item is-current">
-              <strong>{revisionLabel || formatRevision(version ?? 1)}</strong>
-              <span>{type === 'boq' ? 'Open Revision' : 'Current'}</span>
-            </li>
-            {earlier.map((e) => (
-              <li key={e.id} className="dl-revisions__item">
-                <strong>{formatRevision(e.version)}</strong>
-                <span>{fmtDateTime(e.updatedAt)}</span>
-                {onViewEarlier && (
-                  <button type="button" className="dl-link" onClick={() => onViewEarlier(e)}>
-                    View
-                  </button>
-                )}
-              </li>
-            ))}
-            {revisions.map((r) => (
-              <li key={r.id} className="dl-revisions__item">
-                <strong>{type === 'boq' ? `Rev ${version ?? 1} · Saved copy` : formatRevision(r.version)}</strong>
-                <span>
-                  Saved {fmtDateTime(r.created_at)}
-                  {r.user_name ? ` · replaced by ${r.user_name}` : ''}
-                </span>
-                <span className="dl-revisions__actions">
-                  <button
-                    type="button"
-                    className="dl-link"
-                    onClick={() => setViewing(r)}
-                    data-testid="revision-view"
-                  >
-                    View
-                  </button>
-                </span>
-              </li>
-            ))}
-            {!revisions.length && !earlier.length && (
-              <p className="dl-empty">
-                No earlier {versionTerm.toLowerCase()}s. Saving this document again keeps the
-                previous one here.
-              </p>
-            )}
-          </ol>
+          loading ? <p className="dl-empty">Loading history…</p> :
+            (items.length > 0 || !historyError) && <RecordHistoryTimeline type={type} id={id} items={items}
+              onViewSnapshot={setViewing} onViewEarlier={onViewEarlier} />
         )}
       </div>
       {viewing && (
-        <RevisionViewer
-          type={type}
-          id={id}
-          name={name}
-          revision={viewing}
-          versionTerm={versionTerm}
-          canRestore={!locked && (type !== 'site-recce' ||
-            (!isFetching && !isError && data?.reviews?.every(({ action }) => action !== 'approve')))}
-          onClose={() => setViewing(null)}
-          onRestored={() => window.location.reload()}
-        />
+        <RevisionViewer type={type} id={id} name={name} revision={viewing.snapshot} displayLabel={viewing.version}
+          versionTerm={versionTerm} canRestore={canRestore} onClose={() => setViewing(null)}
+          onRestored={() => { setViewing(null); window.location.reload(); }} />
       )}
-      {action && canReview && (
-        <ReviewDialog
-          type={type}
-          id={id}
-          name={name}
-          action={action}
-          onClose={() => setAction(null)}
-          onDone={() => setAction(null)}
-        />
+      {action && (
+        <ReviewDialog type={type} id={id} name={name} action={action.key} revisionId={action.revisionId}
+          revisionLabel={formatRevision(currentVersion)} version={currentVersion}
+          onClose={() => setAction(null)} onDone={() => setAction(null)} />
       )}
     </Overlay>
   );

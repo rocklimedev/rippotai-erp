@@ -51,6 +51,7 @@ export class AdminDailyReportService {
         ...(q.to_date && { [Op.lte]: q.to_date }),
       };
     }
+    if (q.follow_up) where.follow_up = true;
     if (q.has_blockers) and.push({ issues_blockers: NOT_EMPTY });
     if (q.search) {
       const like = { [Op.like]: `%${q.search}%` };

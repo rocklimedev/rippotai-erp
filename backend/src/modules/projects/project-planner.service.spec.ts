@@ -1,6 +1,9 @@
 import ExcelJS from 'exceljs';
+import { Op } from 'sequelize';
 import { ProjectPlannerService } from './project-planner.service';
 import { WORKBOOK_TEMPLATE } from './planner-workbook-template';
+import { projectAccessContext } from '@/common/security/project-access';
+import { normalizePlannerProjectMode } from './planner-project-mode';
 import {
   PlannerItemStatus,
   ProjectPlannerType,
@@ -28,6 +31,66 @@ describe('unified project planner', () => {
       ...models,
     }) as ProjectPlannerService;
   }
+
+  it.each([
+    ['Design-based', 'BUILD', 'DESIGN'],
+    ['Build', 'DESIGN', 'BUILD'],
+    ['Residential Interior', 'DESIGN', 'DESIGN'],
+    ['Commercial Office', 'BUILD', 'BUILD'],
+    ['Hospitality', null, null],
+  ])('resolves project type %s and pipeline service %s as %s without deleting rows', async (name, deal, expected) => {
+    const items = [{ id: 'design', phase: { module: 'CONSULTANCY' } }, { id: 'build', phase: { module: 'PMC' } }];
+    const procurement_items = [{ id: 'vendor' }];
+    const pipelineProjectMode = jest.fn().mockResolvedValue(deal);
+    const instance = service({
+      projectModel: { findByPk: jest.fn().mockResolvedValue({ id: 'project', name: 'Residence', project_type: { name } }) },
+      plannerModel: { findAll: jest.fn().mockResolvedValue([{ get: () => ({ type: 'PROJECT', items, procurement_items }) }]) },
+      locationModel: { findAll: jest.fn().mockResolvedValue([]) },
+      sharedProjectData: { pipelineProjectMode, confirmedPlannerSpaces: jest.fn().mockResolvedValue([]) },
+    });
+    const result = await instance.getProjectPlannerOverview('project');
+    expect(result.project.planner_mode).toBe(expected);
+    expect(result.planners[0].items.map(({ id }) => id)).toEqual(expected === 'DESIGN' ? ['design'] : ['design', 'build']);
+    expect(result.planners[0].procurement_items).toHaveLength(expected === 'DESIGN' ? 0 : 1);
+    expect(items).toHaveLength(2);
+    expect(procurement_items).toHaveLength(1);
+    if (normalizePlannerProjectMode(name)) expect(pipelineProjectMode).not.toHaveBeenCalled();
+  });
+
+  it('syncs only consultancy templates and skips procurement for Design projects', async () => {
+    const planner = record({ id: 'planner', project_id: 'project', type: 'PROJECT' });
+    const templateModel = { findAll: jest.fn().mockResolvedValue([{ id: 'design-template', phase_id: 'phase', work_name: 'Layout' }]) };
+    const procurementItemModel = { findOne: jest.fn(), create: jest.fn() };
+    const plannerItemModel = { findAll: jest.fn().mockResolvedValue([]), create: jest.fn().mockResolvedValue({ id: 'item' }) };
+    const instance = service({
+      projectModel: { findByPk: jest.fn().mockResolvedValue({ id: 'project', project_type: { name: 'Design' } }) },
+      plannerModel: { findByPk: jest.fn().mockResolvedValue(planner) },
+      plannerTaskTemplateModel: templateModel,
+      plannerItemModel,
+      procurementItemModel,
+      locationModel: { findAll: jest.fn().mockResolvedValue([]) },
+    });
+    (instance as any).ensureWorkbookTemplates = jest.fn();
+    instance.getPlannerById = jest.fn().mockResolvedValue(planner);
+    await instance.generatePlannerFromTemplate('planner');
+    expect(templateModel.findAll.mock.calls[0][0].include[0].where.module[Op.in]).toEqual(['CONSULTANCY']);
+    expect(plannerItemModel.create).toHaveBeenCalledTimes(1);
+    expect(procurementItemModel.findOne).not.toHaveBeenCalled();
+    expect(procurementItemModel.create).not.toHaveBeenCalled();
+  });
+
+  it('exports only the design worksheet for Design projects', async () => {
+    const instance = service();
+    instance.getProjectPlannerOverview = jest.fn().mockResolvedValue({
+      project: { name: 'Residence', planner_mode: 'DESIGN' },
+      planners: [{ type: 'PROJECT', items: [], procurement_items: [] }],
+      locations: [],
+    });
+    const { buffer } = await instance.exportProjectWorkbook('project');
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer as any);
+    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(['CONSULTANCY PLANNER']);
+  });
 
   it('consolidates legacy tasks and procurement into one planner, retaining record IDs', async () => {
     const consultancy = record({ id: 'design', type: 'CONSULTANCY' });
@@ -127,6 +190,59 @@ describe('unified project planner', () => {
     await instance.getProjectLocations(project.id);
     expect(await instance.getProjectLocations(project.id)).toHaveLength(2);
     expect(locationModel.bulkCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['FLOOR', null],
+    ['AREA', 'parent-floor'],
+  ])('deletes a %s without deleting child locations or linked records', async (type, parent_id) => {
+    const location = record({ id: 'location', project_id: 'project', type, parent_id });
+    const locationModel = { findOne: jest.fn().mockResolvedValue(location), update: jest.fn() };
+    const plannerItemModel = { update: jest.fn(), destroy: jest.fn() };
+    const procurementItemModel = { update: jest.fn(), destroy: jest.fn() };
+    const documentModel = { update: jest.fn(), destroy: jest.fn() };
+    const drawingModel = { update: jest.fn(), destroy: jest.fn() };
+    const itemLocationModel = { destroy: jest.fn() };
+    const instance = service({ locationModel, plannerItemModel, procurementItemModel, documentModel, drawingModel, itemLocationModel });
+
+    expect(await instance.deleteLocation('project', 'location')).toMatchObject({ success: true });
+    expect(locationModel.findOne).toHaveBeenCalledWith({ where: { id: 'location', project_id: 'project' }, transaction, lock: 'UPDATE' });
+    expect(locationModel.update).toHaveBeenCalledWith({ parent_id }, { where: { project_id: 'project', parent_id: 'location' }, transaction });
+    for (const model of [plannerItemModel, procurementItemModel]) {
+      expect(model.update).toHaveBeenCalledWith({ floor_id: null }, { where: { floor_id: 'location' }, paranoid: false, transaction });
+      expect(model.destroy).not.toHaveBeenCalled();
+    }
+    for (const model of [documentModel, drawingModel]) {
+      expect(model.update).toHaveBeenCalledWith({ floorId: null }, { where: { projectId: 'project', floorId: 'location' }, transaction });
+      expect(model.destroy).not.toHaveBeenCalled();
+    }
+    expect(itemLocationModel.destroy).toHaveBeenCalledWith({ where: { location_id: 'location' }, transaction });
+    expect(location.destroy).toHaveBeenCalledWith({ transaction });
+  });
+
+  it('rejects missing or cross-project locations before changing any records', async () => {
+    const locationModel = { findOne: jest.fn().mockResolvedValue(null), update: jest.fn() };
+    const instance = service({ locationModel });
+    await expect(instance.deleteLocation('project', 'other-location')).rejects.toThrow('Project location not found');
+    expect(locationModel.update).not.toHaveBeenCalled();
+    await projectAccessContext.run({ projectIds: ['project'], clientIds: [] }, async () => {
+      await expect(instance.deleteLocation('project', 'location')).rejects.toThrow('You do not have access to this project');
+    });
+    expect(locationModel.findOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not recreate a deliberately deleted space from confirmed brief data', async () => {
+    const deleted = { id: 'removed', name: 'Kitchen', type: 'AREA', sort_order: 1 };
+    const locationModel = {
+      findAll: jest.fn(async (options) => options.paranoid === false ? [deleted] : []),
+      bulkCreate: jest.fn(),
+    };
+    const instance = service({
+      locationModel,
+      sharedProjectData: { confirmedPlannerSpaces: jest.fn().mockResolvedValue([{ name: 'Kitchen' }]) },
+    });
+    expect(await instance.getProjectLocations('project')).toEqual([]);
+    expect(locationModel.bulkCreate).not.toHaveBeenCalled();
   });
 
   it('syncs an edited template row without duplicating it or resetting progress', async () => {

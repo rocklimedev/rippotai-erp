@@ -2020,6 +2020,306 @@
     "file": "src/modules/doc-flow/doc-flow.controller.ts"
   },
   {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "activity",
+    "method": "GET",
+    "path": "/workspaces/delivery-challans/:id/activity",
+    "permission": "delivery-challans:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "detail",
+    "method": "GET",
+    "path": "/workspaces/delivery-challans/:id",
+    "permission": "delivery-challans:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "exportExcel",
+    "method": "GET",
+    "path": "/workspaces/delivery-challans/:id/export/excel",
+    "permission": "delivery-challans:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "revisions",
+    "method": "GET",
+    "path": "/workspaces/delivery-challans/:id/revisions",
+    "permission": "delivery-challans:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "submit",
+    "method": "POST",
+    "path": "/workspaces/delivery-challans/:id/submit",
+    "permission": "delivery-challans:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "DeliveryChallanWorkspaceController",
+    "handler": "summary",
+    "method": "GET",
+    "path": "/workspaces/delivery-challans/summary",
+    "permission": "delivery-challans:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "activity",
+    "method": "GET",
+    "path": "/workspaces/purchase-orders/:id/activity",
+    "permission": "purchase-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "approve",
+    "method": "POST",
+    "path": "/workspaces/purchase-orders/:id/approve",
+    "permission": "purchase-orders:approve",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "detail",
+    "method": "GET",
+    "path": "/workspaces/purchase-orders/:id",
+    "permission": "purchase-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "exportExcel",
+    "method": "GET",
+    "path": "/workspaces/purchase-orders/:id/export/excel",
+    "permission": "purchase-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "returnForRevision",
+    "method": "POST",
+    "path": "/workspaces/purchase-orders/:id/return",
+    "permission": "purchase-orders:approve",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "revisions",
+    "method": "GET",
+    "path": "/workspaces/purchase-orders/:id/revisions",
+    "permission": "purchase-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "submit",
+    "method": "POST",
+    "path": "/workspaces/purchase-orders/:id/submit",
+    "permission": "purchase-orders:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "PurchaseOrderWorkspaceController",
+    "handler": "summary",
+    "method": "GET",
+    "path": "/workspaces/purchase-orders/summary",
+    "permission": "purchase-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "activity",
+    "method": "GET",
+    "path": "/workspaces/procurement-quotations/:id/activity",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "approve",
+    "method": "POST",
+    "path": "/workspaces/procurement-quotations/:id/approve",
+    "permission": "procurement-quotations:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "detail",
+    "method": "GET",
+    "path": "/workspaces/procurement-quotations/:id",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "exportExcel",
+    "method": "GET",
+    "path": "/workspaces/procurement-quotations/:id/export/excel",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "returnForRevision",
+    "method": "POST",
+    "path": "/workspaces/procurement-quotations/:id/return",
+    "permission": "procurement-quotations:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "revisions",
+    "method": "GET",
+    "path": "/workspaces/procurement-quotations/:id/revisions",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "submit",
+    "method": "POST",
+    "path": "/workspaces/procurement-quotations/:id/submit",
+    "permission": "procurement-quotations:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "QuotationWorkspaceController",
+    "handler": "summary",
+    "method": "GET",
+    "path": "/workspaces/procurement-quotations/summary",
+    "permission": "procurement-quotations:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "activity",
+    "method": "GET",
+    "path": "/workspaces/work-orders/:id/activity",
+    "permission": "work-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "approve",
+    "method": "POST",
+    "path": "/workspaces/work-orders/:id/approve",
+    "permission": "work-orders:approve",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "detail",
+    "method": "GET",
+    "path": "/workspaces/work-orders/:id",
+    "permission": "work-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "exportExcel",
+    "method": "GET",
+    "path": "/workspaces/work-orders/:id/export/excel",
+    "permission": "work-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "returnForRevision",
+    "method": "POST",
+    "path": "/workspaces/work-orders/:id/return",
+    "permission": "work-orders:reject",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "revisions",
+    "method": "GET",
+    "path": "/workspaces/work-orders/:id/revisions",
+    "permission": "work-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "submit",
+    "method": "POST",
+    "path": "/workspaces/work-orders/:id/submit",
+    "permission": "work-orders:update",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
+    "module": "document-workspace",
+    "controller": "WorkOrderWorkspaceController",
+    "handler": "summary",
+    "method": "GET",
+    "path": "/workspaces/work-orders/summary",
+    "permission": "work-orders:read",
+    "public": false,
+    "file": "src/modules/document-workspace/document-workspace.controller.ts"
+  },
+  {
     "module": "documents",
     "controller": "ContractTemplatesController",
     "handler": "download",
@@ -5396,6 +5696,16 @@
     "method": "POST",
     "path": "/planners/:plannerId/procurement",
     "permission": "project-planners:create",
+    "public": false,
+    "file": "src/modules/projects/project-planner.controller.ts"
+  },
+  {
+    "module": "projects",
+    "controller": "ProjectPlannerController",
+    "handler": "deleteLocation",
+    "method": "DELETE",
+    "path": "/projects/:projectId/locations/:locationId",
+    "permission": "project-planners:delete",
     "public": false,
     "file": "src/modules/projects/project-planner.controller.ts"
   },

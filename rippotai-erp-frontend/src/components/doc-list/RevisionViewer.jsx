@@ -1,6 +1,8 @@
 // A past version of any flow document, read from its revision snapshot, with
 // "Restore this version" (it becomes current again and can then be edited).
 import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
+import { formatRevision } from '@/lib/format-revision';
 import { toast } from 'sonner';
 import { History, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/inos';
@@ -93,25 +95,34 @@ export default function RevisionViewer({
   onRestored,
   canRestore = true,
   versionTerm = 'Revision',
+  displayLabel,
 }) {
-  const { data, isLoading, isError } = useGetDocRevisionQuery({ type, snapshotId: revision.id });
+  const { currentData: data, isLoading, isError } = useGetDocRevisionQuery({ type, snapshotId: revision.id });
   const [restore, { isLoading: restoring }] = useRestoreDocRevisionMutation();
   const snapshot = data?.data || {};
   const [mainTable, ...childTables] = Object.keys(snapshot);
   const main = snapshot[mainTable] || {};
   const term = versionTerm.toLowerCase();
+  const revisionName = displayLabel || formatRevision(revision.version);
+  const restorable = canRestore && !!data && data.entity_id === id && !isError;
+  useEffect(() => {
+    const close = (e) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [onClose]);
 
   const doRestore = async () => {
+    if (!restorable) return;
     if (
       !(await appConfirm(
-        `Restore Rev ${revision.version} of ${name || 'this document'}? The current ${term} is kept in the history.`,
+        `Restore ${revisionName} of ${name || 'this document'}? The current ${term} is kept in the history.`,
       ))
     )
       return;
     try {
       await restore({ type, id, snapshotId: revision.id }).unwrap();
       toast.success(
-        `Rev ${revision.version} restored — it is now the current ${term} and can be edited.`,
+        `${revisionName} restored — it is now the current ${term} and can be edited.`,
       );
       onRestored?.();
     } catch (e) {
@@ -125,14 +136,14 @@ export default function RevisionViewer({
         className="rv-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label={`${versionTerm} ${revision.version}`}
+        aria-label={revisionName}
         onClick={(e) => e.stopPropagation()}
         data-testid="revision-viewer"
       >
         <div className="rv-head">
           <div>
             <h2>
-              <History aria-hidden /> {name || 'Document'} · Rev {revision.version}
+              <History aria-hidden /> {name || 'Document'} · {revisionName}
             </h2>
             <p>
               Saved {fmtDateTime(revision.created_at)}
@@ -140,7 +151,7 @@ export default function RevisionViewer({
             </p>
           </div>
           <div className="rv-head__actions">
-            {canRestore && <Button
+            {restorable && <Button
               variant="primary"
               size="sm"
               icon={RotateCcw}

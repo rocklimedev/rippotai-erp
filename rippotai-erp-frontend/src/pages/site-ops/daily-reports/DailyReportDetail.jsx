@@ -1,7 +1,6 @@
 import { VideoLinks } from '@/components/VideoLinks';
 // Daily site report — read view + A4 PDF (print kit). Tabs: Report | PDF preview.
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import React, { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -400,7 +399,6 @@ export default function DailyReportDetail() {
           </div>
         </>
       )}
-      <VersionHistory type="daily-site-report" id={id} />
     </Page>
   );
 }

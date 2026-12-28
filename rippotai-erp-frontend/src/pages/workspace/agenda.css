@@ -132,15 +132,63 @@
 }
 .ag-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  grid-template-columns: repeat(6, minmax(210px, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 280px;
   gap: 12px;
   padding-bottom: 8px;
 }
 .ag-lane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: 10px;
-  min-height: 340px;
+  min-height: 0;
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
+}
+.ag-lane-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-bottom: 3px;
+  scrollbar-width: thin;
+}
+.ag-lane-items > * {
+  flex-shrink: 0;
+}
+.ag-lane-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.ag-lane-actions button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  color: var(--brand);
+  border-radius: var(--r-md);
+  padding: 6px 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ag-lane-actions button:hover {
+  border-color: var(--brand);
+  background: var(--brand-50);
+}
+.ag-lane[data-lane='past'] h2 {
+  color: var(--text-2);
 }
 .ag-lane h2,
 .ag-schedule h2 {
@@ -177,7 +225,7 @@
   border-color: var(--source);
 }
 .ag-lane .ag-entry + .ag-entry {
-  margin-top: 9px;
+  margin-top: 0;
 }
 .ag-open {
   display: grid;
@@ -256,4 +304,320 @@
 }
 .ag-schedule + .ag-schedule {
   margin-top: 24px;
+}
+
+/* Agenda has its own working rail instead of the standard application menu. */
+.inos-agenda-shell .inos-shell__main {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  align-items: start;
+}
+.inos-agenda-shell .inos-shell__content {
+  padding: 22px 26px 40px;
+}
+.inos-agenda-shell .ag-workspace-page {
+  max-width: none;
+}
+.inos-agenda-shell .inos-shell__content:has(.ag-kanban-page) {
+  padding-bottom: 16px;
+}
+.inos-agenda-shell .ag-kanban-page {
+  height: calc(100dvh - var(--topbar-h, 60px) - 22px - 16px);
+  min-height: 460px;
+  padding-bottom: 0;
+  gap: 16px;
+}
+.ag-kanban-page .ag-filters {
+  margin-bottom: 0;
+}
+.ag-workspace-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  position: sticky;
+  top: var(--topbar-h, 64px);
+  min-height: calc(100vh - var(--topbar-h, 64px));
+  padding: 24px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+}
+.ag-create-menu {
+  position: relative;
+}
+.ag-create-menu summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--brand);
+  color: white;
+  font-weight: 650;
+  border-radius: 9px;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+.ag-create-menu summary::-webkit-details-marker {
+  display: none;
+}
+.ag-create-menu > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 175px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  z-index: 5;
+}
+.ag-create-menu a,
+.ag-rail-section a,
+.ag-source-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border-radius: 6px;
+  color: var(--text-2);
+  text-align: left;
+  width: 100%;
+  text-decoration: none;
+}
+.ag-create-menu a:hover,
+.ag-rail-section a:hover,
+.ag-source-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.ag-rail-section a.ag-active {
+  color: var(--brand);
+  background: var(--brand-50);
+  font-weight: 650;
+}
+.ag-rail-count {
+  margin-left: auto;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.ag-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px 10px;
+}
+.ag-mini-head strong {
+  font-size: 13px;
+}
+.ag-mini-head > div {
+  display: flex;
+  gap: 3px;
+}
+.ag-mini-head button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.ag-mini-head button:hover {
+  background: var(--surface-2);
+}
+.ag-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+  align-items: center;
+}
+.ag-mini-grid span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  padding: 4px 0;
+}
+.ag-mini-grid button {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ag-mini-grid button[data-outside='true'] {
+  color: var(--text-3);
+}
+.ag-mini-grid button[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--brand);
+  color: var(--brand);
+}
+.ag-mini-grid button:hover {
+  background: var(--brand-50);
+}
+.ag-mini-grid button[aria-pressed='true'] {
+  background: var(--brand);
+  color: white;
+}
+.ag-rail-section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.ag-rail-section summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--text);
+  padding: 3px 6px 8px;
+}
+.ag-source-toggle {
+  cursor: pointer;
+  --source: var(--brand);
+}
+.ag-source-toggle[data-source='task'],
+.ag-list-source[data-source='task'] { --source: #4276aa; }
+.ag-source-toggle[data-source='milestone'],
+.ag-list-source[data-source='milestone'] { --source: #8963ba; }
+.ag-source-toggle[data-source='payment'],
+.ag-list-source[data-source='payment'] { --source: #b16d20; }
+.ag-source-toggle[data-source='site_visit'],
+.ag-list-source[data-source='site_visit'] { --source: #138879; }
+.ag-source-check {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid var(--source);
+  color: #fff;
+}
+.ag-source-toggle[aria-pressed='true'] .ag-source-check {
+  background: var(--source);
+}
+.ag-day .ag-day-items {
+  min-width: 0;
+}
+.ag-calendar.ag-day {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  min-width: 0;
+}
+.ag-calendar.ag-day > .ag-day {
+  min-height: 340px;
+  padding: 12px;
+}
+.ag-calendar.ag-day .ag-day-items {
+  max-height: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.ag-list-table td {
+  vertical-align: middle;
+}
+.ag-list-title {
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.ag-list-title:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.ag-list-date {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.ag-list-source {
+  --source: var(--brand);
+  color: var(--source);
+  font-weight: 600;
+}
+.ag-task-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+}
+.ag-task-kanban {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(205px, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 280px;
+  gap: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 8px;
+}
+.ag-task-kanban > div {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.ag-task-kanban > div > * {
+  flex-shrink: 0;
+}
+.ag-day[data-selected='true'] {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+@media (max-width: 1023px) {
+  .inos-agenda-shell .inos-shell__main {
+    grid-template-columns: 195px minmax(0, 1fr);
+  }
+  .inos-agenda-shell .inos-shell__content {
+    padding: 18px 16px 32px;
+  }
+  .inos-agenda-shell .ag-kanban-page {
+    height: calc(100dvh - var(--topbar-h, 60px) - 18px - 16px);
+  }
+  .ag-workspace-rail {
+    padding: 18px 12px;
+  }
+}
+@media (max-width: 767px) {
+  .inos-agenda-shell .inos-shell__main {
+    display: flex;
+    flex-direction: column;
+  }
+  .inos-agenda-shell .inos-shell__content {
+    width: 100%;
+  }
+  .inos-agenda-shell .ag-kanban-page {
+    height: auto;
+    min-height: 0;
+  }
+  .ag-kanban-page .ag-board,
+  .ag-kanban-page .ag-task-kanban {
+    flex: none;
+    height: 75dvh;
+    min-height: 340px;
+  }
+  .ag-workspace-rail {
+    position: static;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 12px;
+    gap: 14px;
+  }
+  .ag-mini-calendar {
+    width: 208px;
+  }
+  .ag-rail-section {
+    border-top: 0;
+    padding-top: 0;
+    flex: 1 1 150px;
+  }
+}
+@media print {
+  .ag-workspace-rail { display: none; }
+  .inos-agenda-shell .inos-shell__main { display: block; }
 }

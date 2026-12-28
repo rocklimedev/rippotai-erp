@@ -45,6 +45,7 @@ export const baseApi = createApi({
     "VisitStages",
     "QualityChecklists",
     "SnagLists",
+    "DocumentWorkspace",
     // auth
     "AuthUser",
     "AuthTokens",

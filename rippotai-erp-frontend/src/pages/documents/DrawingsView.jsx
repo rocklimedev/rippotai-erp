@@ -28,7 +28,6 @@ import {
 import '../design-studio/drawings.css';
 import RecordContext from '@/components/record-context/RecordContext';
 import RecordComments from '@/components/record-context/RecordComments';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import RecordEditDelete from '@/components/record-context/RecordEditDelete';
 
@@ -277,7 +276,6 @@ export default function DrawingsView() {
         </Card>
       </div>
 
-      <VersionHistory type="drawing" id={drawing.id} />
     </Page>
   );
 }

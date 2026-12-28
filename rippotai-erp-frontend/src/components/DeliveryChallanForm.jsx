@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EditorHeader, EditorHero, ActionRow, inputCls, labelCls, thCls } from '@/components/commerce-documents/EditorShell';
 import { PrefillNotice } from '@/components/PrefillNotice';
 import { useSearchParams } from 'react-router-dom';
 import { useSharedProjectData } from '../hooks/use-shared-project-data';
@@ -28,28 +29,6 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import {
-  Page,
-  PageHeader,
-  Button,
-  Field,
-  TextInput,
-  SelectInput,
-  TextArea,
-  FormActions,
-  ChoiceGroup,
-} from '@/components/inos';
-import {
-  DocSection,
-  DocLayout,
-  Grid,
-  LineTable,
-  RemoveRow,
-  AddRow,
-  TotalsCard,
-  Callout,
-  Check as CheckBox,
-} from '@/components/forms/commerce-form-ui';
 
 import {
   useCreateDeliveryChallanMutation,
@@ -1105,453 +1084,304 @@ export default function DeliveryChallanForm({
 
   const accountedTotal = totals.accepted + totals.shortage + totals.damaged + totals.rejected;
 
+
   return (
-    <Page>
-      <PageHeader
-        crumbs={[
-          { label: 'Procurement', to: '/procurement' },
-          { label: 'Delivery Challans', to: '/procurement/delivery-challans' },
-          { label: isEditMode ? 'Edit' : 'New' },
-        ]}
-        title={isEditMode ? 'Edit Delivery Challan' : 'New Delivery Challan'}
-        subtitle={
-          <>
-            Record what arrived on site — link a purchase order to load its lines automatically.
-            <PrefillNotice prefill={prefill} />
-          </>
-        }
-        actions={
-          onCancel && (
-            <Button variant="ghost" icon={ArrowLeft} onClick={onCancel} disabled={isSubmitting}>
-              Back to List
-            </Button>
-          )
-        }
-      />
-
-      <form onSubmit={handleSubmit} className="inos-form" noValidate>
-        {/* 1 — Challan details */}
-        <DocSection
-          step={1}
-          title="Challan Details"
-          description="Start with the purchase order — project, vendor and lines fill in from it."
-        >
-          <Grid cols={2}>
-            <Field
-              label="Purchase Order"
-              optional
-              full
-              hint={
-                selectedPurchaseOrder
-                  ? `${getDisplayString(selectedPurchaseOrder.status) || '—'} · PO date ${getDisplayString(selectedPurchaseOrder.po_date) || '—'}`
-                  : purchaseOrderOptions.length
-                    ? 'Selecting a PO loads its pending material lines.'
-                    : 'No purchase orders yet — add lines manually below.'
-              }
-            >
-              <Combobox
-                options={purchaseOrderOptions}
-                value={form.purchase_order_id}
-                onChange={handlePurchaseOrderChange}
-                placeholder="Search Purchase Orders"
-                searchPlaceholder="PO number…"
-                emptyText="No purchase orders found."
-              />
-            </Field>
-
-            <Field label="Project" required error={getError('project_id')}>
-              <Combobox
-                options={projectOptions}
-                value={form.project_id}
-                onChange={handleProjectChange}
-                invalid={Boolean(getError('project_id'))}
-                placeholder="Select Project"
-                searchPlaceholder="Search projects…"
-                emptyText="No projects found."
-              />
-            </Field>
-
-            <Field label="Vendor" optional>
-              <Combobox
-                options={vendorOptions}
-                value={form.vendor_id}
-                onChange={(value) => updateField('vendor_id', value)}
-                placeholder="Select Vendor"
-                searchPlaceholder="Search vendors…"
-                emptyText="No vendors found."
-              />
-            </Field>
-
-            <Field
-              label="Challan Date"
-              htmlFor="challan_date"
-              required
-              error={getError('challan_date')}
-            >
-              <TextInput
-                id="challan_date"
-                type="date"
-                value={form.challan_date}
-                onChange={(event) => updateField('challan_date', event.target.value)}
-                invalid={Boolean(getError('challan_date'))}
-              />
-            </Field>
-
-            <Field label="Site" optional htmlFor="dc-site">
-              <SelectInput
-                id="dc-site"
-                value={form.site_id || ''}
-                onChange={(event) => updateField('site_id', event.target.value)}
-                placeholder={availableSites.length ? 'No Site' : 'No Sites Set Up'}
-                disabled={!availableSites.length}
+    <div className="min-h-screen bc-page-bg">
+      {/* ── Sticky workspace chrome (BOQ language) ── */}
+      <EditorHeader back="Delivery Challans" onBack={onCancel} busy={isSubmitting} crumb={isEditMode ? 'Edit' : 'New'}>
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={isSubmitting}
+                className="h-9 px-3 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] text-[12.5px] font-semibold text-[#6B7B7C]"
               >
-                {availableSites.map((site) => (
-                  <option key={site.id} value={String(site.id)}>
-                    {getDisplayString(site.name) || getDisplayString(site.site_name) || site.id}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              form="dc-workspace-form"
+              disabled={isSubmitting}
+              className="h-9 px-3 rounded-lg bg-[#1F453B] hover:opacity-90 text-white text-[12.5px] font-semibold flex items-center gap-1.5 disabled:opacity-60"
+            >
+              {isSubmitting ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+              {isEditMode ? 'Update Challan' : 'Save Challan'}
+            </button>
+          </EditorHeader>
 
-            <Field label="Delivery Address" optional full htmlFor="site_address">
-              <TextInput
-                id="site_address"
-                value={form.site_address}
-                onChange={(event) => updateField('site_address', event.target.value)}
-                placeholder="e.g. Plot 14, Sector 44, Gurugram — site gate 2"
-              />
-            </Field>
-          </Grid>
-        </DocSection>
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <form id="dc-workspace-form" onSubmit={handleSubmit} noValidate className="space-y-6">
+          {/* ── Details strip ── */}
+          <EditorHero
+            kind="Delivery challan"
+            status={isEditMode ? 'editing' : 'new'}
+            number={initialData?.challan_number}
+            title={vendorLabel || 'Select a vendor'}
+            totalLabel="Delivered quantity"
+            total={totals.quantity.toLocaleString('en-IN')}
+            sub={`${projectLabel || 'No project'} · Accepted ${totals.accepted} · Accounted ${accountedTotal}`}
+          >
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div>
+                <div className={labelCls}>Purchase order</div>
+                <Combobox
+                  options={purchaseOrderOptions}
+                  value={form.purchase_order_id}
+                  onChange={handlePurchaseOrderChange}
+                  placeholder="Search purchase orders"
+                  searchPlaceholder="PO number…"
+                  emptyText="No purchase orders found."
+                />
+              </div>
+              <div>
+                <div className={labelCls}>
+                  Project <span className="text-[#333333]">*</span>
+                </div>
+                <Combobox
+                  options={projectOptions}
+                  value={form.project_id}
+                  onChange={handleProjectChange}
+                  invalid={Boolean(getError('project_id'))}
+                  placeholder="Select project"
+                  searchPlaceholder="Search projects…"
+                  emptyText="No projects found."
+                />
+                {getError('project_id') && (
+                  <p className="text-[11.5px] text-[#333333] mt-1">{getError('project_id')}</p>
+                )}
+              </div>
+              <div>
+                <div className={labelCls}>Vendor</div>
+                <Combobox
+                  options={vendorOptions}
+                  value={form.vendor_id}
+                  onChange={(value) => updateField('vendor_id', value)}
+                  placeholder="Select vendor"
+                  searchPlaceholder="Search vendors…"
+                  emptyText="No vendors found."
+                />
+              </div>
+              <div>
+                <div className={labelCls}>
+                  Challan date <span className="text-[#333333]">*</span>
+                </div>
+                <input
+                  type="date"
+                  className={cn(inputCls, getError('challan_date') && 'border-[#333333]')}
+                  value={form.challan_date}
+                  onChange={(e) => updateField('challan_date', e.target.value)}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <div className={labelCls}>Site address</div>
+                <input
+                  className={inputCls}
+                  value={form.site_address}
+                  onChange={(e) => updateField('site_address', e.target.value)}
+                  placeholder="Delivery location on site"
+                />
+              </div>
+            </div>
+          </EditorHero>
 
-        {/* 2 — Delivered materials */}
-        <DocSection
-          step={2}
-          flush
-          title="Delivered Materials"
-          description="Enter what arrived, then split it into accepted, short, damaged and rejected."
-          actions={
-            <Button variant="secondary" size="sm" icon={Plus} onClick={addItem}>
-              Add item
-            </Button>
-          }
-          footer={
-            <>
-              <AddRow onClick={addItem}>Add Item</AddRow>
-              <span className="inos-hint tabular">
-                {form.items.length} {form.items.length === 1 ? 'line' : 'lines'} · Delivered{' '}
-                <strong style={{ color: 'var(--text)' }}>{qty(totals.quantity)}</strong>
-              </span>
-            </>
-          }
-        >
-          <LineTable minWidth={1120}>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th style={{ minWidth: 220 }}>Material</th>
-                <th style={{ minWidth: 160 }}>Description</th>
-                <th className="num" style={{ width: 100 }}>
-                  Delivered
-                </th>
-                <th className="num" style={{ width: 92 }}>
-                  Accepted
-                </th>
-                <th className="num" style={{ width: 92 }}>
-                  Short
-                </th>
-                <th className="num" style={{ width: 92 }}>
-                  Damaged
-                </th>
-                <th className="num" style={{ width: 92 }}>
-                  Rejected
-                </th>
-                <th style={{ width: 150 }}>Condition</th>
-                <th style={{ minWidth: 130 }}>Stored at</th>
-                <th className="actions" aria-label="Row Actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {form.items.map((item, index) => {
-                const materialError = getError(`items.${index}.material_id`);
-                const quantityError = getError(`items.${index}.quantity`);
-                const breakdownError = getError(`items.${index}.quantity_breakdown`);
-                const numCell = (field, placeholder = '0') => (
-                  <td className="num">
-                    <TextInput
-                      type="number"
-                      min="0"
-                      step="0.001"
-                      inputMode="decimal"
-                      value={item[field]}
-                      onChange={(event) => updateItem(index, field, event.target.value)}
-                      placeholder={placeholder}
-                      invalid={Boolean(getError(`items.${index}.${field}`) || breakdownError)}
-                      aria-label={`${field.replace(/_/g, ' ')} line ${index + 1}`}
-                    />
-                  </td>
-                );
+          <ActionRow onAdd={addItem} hint="What arrived: quantities and condition per material." count={form.items.length} />
 
-                return (
-                  <React.Fragment
-                    key={item.purchase_order_item_id || `${item.material_id}-${index}`}
-                  >
-                    <tr>
-                      <td className="cf-idx">{index + 1}</td>
-                      <td>
-                        <Combobox
-                          options={materialOptions}
-                          value={item.material_id}
-                          onChange={(value) => handleMaterialChange(index, value)}
-                          invalid={Boolean(materialError)}
-                          placeholder="Search Materials"
-                          searchPlaceholder="Name or code…"
-                          emptyText="No materials found."
-                        />
-                        <FieldError message={materialError} />
-                        {item.purchase_order_item_id && (
-                          <div className="cf-sub">Linked to PO Line</div>
-                        )}
-                      </td>
-                      <td>
-                        <TextInput
-                          value={item.description}
-                          onChange={(event) => updateItem(index, 'description', event.target.value)}
-                          placeholder="e.g. 20mm aggregate"
-                        />
-                      </td>
-                      <td className="num">
-                        <TextInput
-                          type="number"
-                          min="0.001"
-                          step="0.001"
-                          inputMode="decimal"
-                          value={item.quantity}
-                          onChange={(event) => updateItem(index, 'quantity', event.target.value)}
-                          placeholder="0"
-                          invalid={Boolean(quantityError)}
-                          aria-label={`Delivered quantity line ${index + 1}`}
-                        />
-                        {item.unit && (
-                          <div className="cf-sub" style={{ textAlign: 'right' }}>
-                            {item.unit}
-                          </div>
-                        )}
-                        <FieldError message={quantityError} />
-                      </td>
-                      {numCell('accepted_quantity')}
-                      {numCell('shortage_quantity')}
-                      {numCell('damaged_quantity')}
-                      {numCell('rejected_quantity')}
-                      <td>
-                        <SelectInput
-                          value={item.condition_status}
-                          onChange={(event) =>
-                            updateItem(index, 'condition_status', event.target.value)
-                          }
-                          aria-label={`Condition line ${index + 1}`}
-                        >
-                          {CONDITION_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </SelectInput>
-                      </td>
-                      <td>
-                        <TextInput
-                          value={item.stored_at}
-                          onChange={(event) => updateItem(index, 'stored_at', event.target.value)}
-                          placeholder="e.g. Store room B"
-                        />
-                      </td>
-                      <td className="actions">
-                        <RemoveRow
-                          onClick={() => removeItem(index)}
-                          label={`Remove line ${index + 1}`}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="cf-subrow">
-                      <td />
-                      <td colSpan={10} style={{ paddingTop: 0 }}>
-                        <div className="cf-subrow__grid">
-                          <TextInput
-                            value={item.brand}
-                            onChange={(event) => updateItem(index, 'brand', event.target.value)}
-                            placeholder="Brand"
-                            aria-label="Brand"
+          {/* ── Line items table (BOQ table language) ── */}
+          <section className="bc-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px] min-w-[960px]">
+                <thead className="bg-[#EAEEF0] border-b border-[#B5C4B6]">
+                  <tr>
+                    <th className={cn(thCls, 'w-16 text-center whitespace-nowrap')}>S. No.</th>
+                    <th className={cn(thCls, 'min-w-[180px]')}>Material</th>
+                    <th className={cn(thCls, 'w-[72px]')}>Unit</th>
+                    <th className={cn(thCls, 'w-[88px] text-right')}>Delivered</th>
+                    <th className={cn(thCls, 'w-[88px] text-right')}>Accepted</th>
+                    <th className={cn(thCls, 'w-[80px] text-right')}>Short</th>
+                    <th className={cn(thCls, 'w-[88px] text-right')}>Damaged</th>
+                    <th className={cn(thCls, 'w-[88px] text-right')}>Rejected</th>
+                    <th className={cn(thCls, 'w-[120px]')}>Condition</th>
+                    <th className={cn(thCls, 'min-w-[120px]')}>Notes</th>
+                    <th className={cn(thCls, 'w-11')} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {form.items.map((item, index) => {
+                    const breakdownError = getError(`items.${index}.quantity_breakdown`);
+                    return (
+                      <tr
+                        key={index}
+                        className="border-b border-[#B5C4B6]/60 hover:bg-[#EAEEF0]/40 align-top"
+                      >
+                        <td className="p-2 text-center text-[#6B7B7C] tabular-nums">{index + 1}</td>
+                        <td className="p-2">
+                          <Combobox
+                            options={materialOptions}
+                            value={item.material_id}
+                            onChange={(value) => handleMaterialChange(index, value)}
+                            invalid={Boolean(getError(`items.${index}.material_id`))}
+                            placeholder="Select material"
+                            searchPlaceholder="Search materials…"
+                            emptyText="No materials found."
                           />
-                          <TextInput
-                            value={item.specification}
-                            onChange={(event) =>
-                              updateItem(index, 'specification', event.target.value)
-                            }
-                            placeholder="Specification"
-                            aria-label="Specification"
-                          />
-                          <TextInput
+                          {item.description ? (
+                            <div className="text-[11px] text-[#6B7B7C] mt-1 truncate max-w-[220px]">
+                              {item.description}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="p-2">
+                          <input
+                            className={inputCls}
                             value={item.unit}
-                            onChange={(event) => updateItem(index, 'unit', event.target.value)}
-                            placeholder="Unit (e.g. Bags)"
-                            aria-label="Unit"
+                            onChange={(e) => updateItem(index, 'unit', e.target.value)}
+                            placeholder="Unit"
                           />
-                          <TextInput
+                        </td>
+                        {[
+                          ['quantity', 'Delivered'],
+                          ['accepted_quantity', 'Accepted'],
+                          ['shortage_quantity', 'Short'],
+                          ['damaged_quantity', 'Damaged'],
+                          ['rejected_quantity', 'Rejected'],
+                        ].map(([field]) => (
+                          <td key={field} className="p-2">
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              className={cn(inputCls, 'text-right tabular-nums')}
+                              value={item[field]}
+                              onChange={(e) => updateItem(index, field, e.target.value)}
+                              aria-label={field}
+                            />
+                          </td>
+                        ))}
+                        <td className="p-2">
+                          <select
+                            className={inputCls}
+                            value={item.condition_status || 'GOOD'}
+                            onChange={(e) => updateItem(index, 'condition_status', e.target.value)}
+                          >
+                            {CONDITION_OPTIONS.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="p-2">
+                          <input
+                            className={inputCls}
                             value={item.condition_notes}
-                            onChange={(event) =>
-                              updateItem(index, 'condition_notes', event.target.value)
-                            }
-                            placeholder="Condition Notes"
-                            aria-label="Condition Notes"
+                            onChange={(e) => updateItem(index, 'condition_notes', e.target.value)}
+                            placeholder="Condition notes"
                           />
-                          <TextInput
-                            value={item.remarks}
-                            onChange={(event) => updateItem(index, 'remarks', event.target.value)}
-                            placeholder="Line Remarks"
-                            aria-label="Line Remarks"
-                          />
-                        </div>
-                        {breakdownError && <FieldError message={breakdownError} />}
-                      </td>
-                    </tr>
-                  </React.Fragment>
+                          {breakdownError ? (
+                            <p className="text-[11px] text-[#333333] mt-1">{breakdownError}</p>
+                          ) : null}
+                        </td>
+                        <td className="p-2">
+                          <button
+                            type="button"
+                            onClick={() => removeItem(index)}
+                            disabled={form.items.length <= 1}
+                            className="h-9 w-9 rounded-lg border border-[#B5C4B6] hover:bg-[#EAEEF0] flex items-center justify-center text-[#6B7B7C] disabled:opacity-40"
+                            aria-label="Remove line"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {getError('items') && (
+              <div className="px-5 py-3 text-[12.5px] text-[#333333] bg-[#EAEEF0] border-t border-[#B5C4B6]">
+                {getError('items')}
+              </div>
+            )}
+          </section>
+
+          {/* ── Receiving checks & notes ── */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+          <section className="bc-card p-5 md:p-6">
+            <div className="text-[10.5px] normal-case tracking-widest text-[#B5C4B6] mb-4">
+              Receiving checks & notes
+            </div>
+            <div className="flex flex-wrap gap-2 mb-5">
+              {[
+                ['gate_pass_received', 'Gate pass received'],
+                ['material_checked', 'Material checked'],
+              ].map(([key, label]) => {
+                const on = Boolean(form[key]);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => updateField(key, !on)}
+                    className={cn(
+                      'h-9 px-3 rounded-lg text-[12.5px] font-semibold flex items-center gap-1.5 border',
+                      on
+                        ? 'bg-[#1F453B] text-white border-[#1F453B]'
+                        : 'bg-white text-[#6B7B7C] border-[#B5C4B6] hover:bg-[#EAEEF0]',
+                    )}
+                  >
+                    <Check size={14} style={{ opacity: on ? 1 : 0.35 }} />
+                    {label}
+                  </button>
                 );
               })}
-            </tbody>
-          </LineTable>
-        </DocSection>
-
-        <DocLayout
-          aside={
-            <>
-              <DocSection step={4} title="Review" description="Live totals across all lines.">
-                <TotalsCard
-                  plain
-                  title={null}
-                  rows={[
-                    { label: 'Project', value: projectLabel || '—' },
-                    {
-                      label: 'Purchase Order',
-                      value: getDisplayString(selectedPurchaseOrder?.po_number) || 'Not linked',
-                    },
-                    { label: 'Vendor', value: vendorLabel || '—' },
-                    { label: 'Challan Date', value: form.challan_date || '—' },
-                  ]}
-                />
-                <TotalsCard
-                  plain
-                  title={null}
-                  rows={[
-                    { label: 'Accepted', value: qty(totals.accepted) },
-                    { label: 'Short', value: qty(totals.shortage) },
-                    { label: 'Damaged', value: qty(totals.damaged) },
-                    { label: 'Rejected', value: qty(totals.rejected) },
-                  ]}
-                  totalLabel="Delivered"
-                  total={qty(totals.quantity)}
-                  meta={
-                    totals.quantity > 0 && accountedTotal < totals.quantity
-                      ? `${qty(totals.quantity - accountedTotal)} not yet split into accepted / short / damaged / rejected.`
-                      : null
-                  }
-                />
-                {(getError('items') || itemErrorCount > 0) && (
-                  <Callout tone="bad" title="Check the Material Lines">
-                    {getError('items') ||
-                      `${itemErrorCount} field${itemErrorCount === 1 ? '' : 's'} need fixing.`}
-                  </Callout>
-                )}
-              </DocSection>
-            </>
-          }
-        >
-          {/* 3 — Receiving checks & notes */}
-          <DocSection
-            step={3}
-            title="Receiving Checks & Notes"
-            description="Confirm the checks done at the gate and note any discrepancies."
-          >
-            <Grid cols={2}>
-              <Field label="Checks Done" full>
-                <div
-                  className="inos-choices"
-                  style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}
-                >
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={Boolean(form.gate_pass_received)}
-                    className="inos-choice"
-                    onClick={() => updateField('gate_pass_received', !form.gate_pass_received)}
-                  >
-                    <Check
-                      size={16}
-                      style={{ opacity: form.gate_pass_received ? 1 : 0.25 }}
-                      aria-hidden
-                    />
-                    Gate Pass Received
-                  </button>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={Boolean(form.material_checked)}
-                    className="inos-choice"
-                    onClick={() => updateField('material_checked', !form.material_checked)}
-                  >
-                    <Check
-                      size={16}
-                      style={{ opacity: form.material_checked ? 1 : 0.25 }}
-                      aria-hidden
-                    />
-                    Material Checked
-                  </button>
-                </div>
-              </Field>
-              <Field label="General Remarks" optional>
-                <TextArea
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <div className={labelCls}>General remarks</div>
+                <textarea
                   rows={3}
+                  className={cn(inputCls, 'h-auto py-2')}
                   value={form.general_remarks}
-                  onChange={(event) => updateField('general_remarks', event.target.value)}
-                  placeholder="e.g. Received by site supervisor, unloaded by vendor"
+                  onChange={(e) => updateField('general_remarks', e.target.value)}
+                  placeholder="e.g. Received by site supervisor"
                 />
-              </Field>
-              <Field label="Discrepancy Notes" optional>
-                <TextArea
+              </div>
+              <div>
+                <div className={labelCls}>Discrepancy notes</div>
+                <textarea
                   rows={3}
+                  className={cn(inputCls, 'h-auto py-2')}
                   value={form.discrepancy_notes}
-                  onChange={(event) => updateField('discrepancy_notes', event.target.value)}
-                  placeholder="Shortages, Damages or Rejections and Why"
+                  onChange={(e) => updateField('discrepancy_notes', e.target.value)}
+                  placeholder="Shortages, damages or rejections"
                 />
-              </Field>
-              <Field
-                label="Attachment Link"
-                optional
-                full
-                hint="Link to the scanned challan or photos."
-              >
-                <TextInput
+              </div>
+              <div className="md:col-span-2">
+                <div className={labelCls}>Attachment link</div>
+                <input
                   type="url"
+                  className={inputCls}
                   value={form.attachment_url}
-                  onChange={(event) => updateField('attachment_url', event.target.value)}
-                  placeholder="https://drive.google.com/…"
+                  onChange={(e) => updateField('attachment_url', e.target.value)}
+                  placeholder="https://…"
                 />
-              </Field>
-            </Grid>
-          </DocSection>
-        </DocLayout>
-
-        <FormActions
-          note={
-            <span className="tabular">
-              {form.items.length} {form.items.length === 1 ? 'line' : 'lines'} · Delivered{' '}
-              <strong style={{ color: 'var(--brand)' }}>{qty(totals.quantity)}</strong>
-            </span>
-          }
-          onCancel={onCancel}
-          submitLabel={isEditMode ? 'Update Challan' : 'Save Challan'}
-          submitting={isSubmitting}
-        />
-      </form>
-    </Page>
+              </div>
+            </div>
+          </section>
+          <section className="bc-card p-5 md:p-6 h-fit">
+            <div className={cn(labelCls, 'mb-4')}>Quantity summary</div>
+            <div className="space-y-2.5 text-[13px] text-[#333333] tabular-nums">
+              <div className="flex justify-between"><span>Delivered</span><span>{totals.quantity}</span></div>
+              <div className="flex justify-between"><span>Accepted</span><span>{totals.accepted}</span></div>
+              <div className="flex justify-between"><span>Short</span><span>{totals.shortage}</span></div>
+              <div className="flex justify-between"><span>Damaged</span><span>{totals.damaged}</span></div>
+              <div className="flex justify-between"><span>Rejected</span><span>{totals.rejected}</span></div>
+            </div>
+          </section>
+          </div>
+        </form>
+      </main>
+    </div>
   );
 }

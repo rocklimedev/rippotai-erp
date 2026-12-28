@@ -1,5 +1,4 @@
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useHeaderPresence, usePageTitle } from '@/components/shell/page-title';
 import './quality-workspace.css';
 import { Fragment, useState, useMemo } from 'react';
@@ -609,6 +608,7 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
   const [drafts, setDrafts] = useState({});
   const [phaseFilter, setPhaseFilter] = useState('');
   const [query, setQuery] = useState('');
+  const [openIds, setOpenIds] = useState(() => new Set());
 
   const dirtyIds = useMemo(() => {
     return items
@@ -697,86 +697,111 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
       [item.serial_number, item.checkpoint_name, item.remarks].join(' ').toLowerCase().includes(search),
   );
   const dirty = new Set(dirtyIds);
+  const tickedCount = items.filter((item) => {
+    const d = drafts[item.id];
+    const accepted = d ? d.accepted : item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '';
+    return accepted === 'yes';
+  }).length;
+  const pct = items.length ? Math.round((100 * tickedCount) / items.length) : 0;
+
+  const toggleOpen = (itemId) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
+      return next;
+    });
+  };
+
+  const toggleTick = (item, draft) => {
+    const next = draft.accepted === 'yes' ? '' : 'yes';
+    updateDraft(item.id, draft, {
+      accepted: next,
+      status: next === 'yes' ? 'ACCEPTED' : next === 'no' ? 'REJECTED' : 'NOT_STARTED',
+      date: draft.date || dateInput(new Date().toISOString()),
+    });
+  };
+
   return (
-    <>
-      <section className="bc-card qc-summary">
+    <div className="qc-field">
+      {/* Progress */}
+      <div className="qc-field-summary">
+        <b className="qc-field-pct">{pct}%</b>
+        <span className="qc-field-counts">
+          {tickedCount} of {items.length} ticked
+          {dirtyIds.length ? ` · ${dirtyIds.length} unsaved` : ''}
+        </span>
+      </div>
+      <div className="qc-field-track" aria-hidden>
+        <i style={{ width: `${pct}%` }} />
+      </div>
+
+      {/* Title row */}
+      <div className="qc-field-title-row">
         <div>
-          <div className="qc-labels">
-            <span className="qc-eyebrow">Quality Checklist</span>
+          <div className="qc-field-eyebrow">
+            Quality checklist
             <StatusPill status={checklist.status} />
           </div>
-          <h1>{checklist.checklist_name}</h1>
-          {checklist.description && <p>{checklist.description}</p>}
-          <dl className="qc-counts">
-            <div>
-              <dt>Checkpoints</dt>
-              <dd>{items.length}</dd>
-            </div>
-            <div>
-              <dt>Accepted</dt>
-              <dd>{accepted}</dd>
-            </div>
-            <div>
-              <dt>Rejected</dt>
-              <dd>{rejected}</dd>
-            </div>
-            <div>
-              <dt>Pending</dt>
-              <dd>{items.length - accepted - rejected}</dd>
-            </div>
-          </dl>
+          <h1 className="qc-field-h1">{checklist.checklist_name}</h1>
+          {checklist.description ? <p className="qc-field-desc">{checklist.description}</p> : null}
         </div>
-        <InspectionProgress value={checklist.completion_percentage} />
-      </section>
-      <RecordContext type="checklist" id={id} />
-      <div className="qc-actions qc-document-actions">
-        <PrintChecklistButton checklist={checklist} projectName={projectName} />
-        <Button icon={Plus} aria-expanded={showAdd} onClick={() => setShowAdd(!showAdd)}>
-          Add Checkpoint
-        </Button>
-        <Button
-          icon={Download}
-          disabled={exportState.isFetching}
-          onClick={async () => {
-            try {
-              const data = await exportJson(id, false).unwrap();
-              const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
-              await downloadQualityWorkbook(data, {
-                project: projectName,
-                document: checklist.checklist_name,
-                date: checklist.created_at,
-                version: checklist.version,
-              });
-            } catch (error) {
-              toast.error(message(error));
+        <div className="qc-field-title-actions">
+          <PrintChecklistButton checklist={checklist} projectName={projectName} />
+          <button
+            type="button"
+            className="qc-field-btn"
+            aria-expanded={showAdd}
+            onClick={() => setShowAdd(!showAdd)}
+          >
+            <Plus size={15} /> Add checkpoint
+          </button>
+          <button
+            type="button"
+            className="qc-field-btn"
+            disabled={exportState.isFetching}
+            onClick={async () => {
+              try {
+                const data = await exportJson(id, false).unwrap();
+                const { downloadQualityWorkbook } = await import('./qualityChecklistExcel');
+                await downloadQualityWorkbook(data, {
+                  project: projectName,
+                  document: checklist.checklist_name,
+                });
+                toast.success('Excel ready');
+              } catch (error) {
+                toast.error(message(error));
+              }
+            }}
+          >
+            <Download size={15} /> {exportState.isFetching ? 'Preparing…' : 'Excel'}
+          </button>
+          <button
+            type="button"
+            className="qc-field-btn qc-field-btn--primary"
+            disabled={
+              dirtyIds.length > 0 ||
+              savingItems ||
+              completeState.isLoading ||
+              checklist.status === 'PASSED'
             }
-          }}
-        >
-          {exportState.isFetching ? 'Preparing Excel…' : 'Download Excel'}
-        </Button>
-        <Button
-          variant="primary"
-          disabled={
-            !items.length ||
-            accepted !== items.length ||
-            dirtyIds.length > 0 ||
-            savingItems ||
-            completeState.isLoading ||
-            checklist.status === 'PASSED'
-          }
-          onClick={async () => {
-            try {
-              await complete(id).unwrap();
-              toast.success('Checklist passed');
-            } catch (error) {
-              toast.error(message(error));
-            }
-          }}
-        >
-          Mark Passed
-        </Button>
-        <DeleteChecklist checklist={checklist} onDeleted={onBack} />
+            onClick={async () => {
+              try {
+                await complete(id).unwrap();
+                toast.success('Checklist passed');
+              } catch (error) {
+                toast.error(message(error));
+              }
+            }}
+          >
+            Mark passed
+          </button>
+          <DeleteChecklist checklist={checklist} onDeleted={onBack} />
+        </div>
       </div>
+
+      <RecordContext type="checklist" id={id} />
+
       {showAdd && (
         <AddCheckpoint
           checklistId={id}
@@ -789,159 +814,208 @@ function ChecklistDetail({ id, projectId, projectName, onBack }) {
           onClose={() => setShowAdd(false)}
         />
       )}
-      <div className="qc-edit-bar">
-        <div className="qc-tabs" role="group" aria-label="Execution Phase">
-          <button aria-pressed={!phaseFilter} onClick={() => setPhaseFilter('')}>
-            All ({items.length})
-          </button>
-          {PHASES.map(([phase, label]) => (
-            <button key={phase} aria-pressed={phaseFilter === phase} onClick={() => setPhaseFilter(phase)}>
-              {label.split(' ')[0]} ({items.filter((item) => item.phase === phase).length})
+
+      {/* Phase chips */}
+      <div className="qc-field-phases" role="group" aria-label="Execution phase">
+        <button
+          type="button"
+          className="qc-chip"
+          aria-pressed={!phaseFilter}
+          onClick={() => setPhaseFilter('')}
+        >
+          All · {items.length}
+        </button>
+        {PHASES.map(([phase, label]) => {
+          const n = items.filter((item) => item.phase === phase);
+          const t = n.filter((item) => {
+            const d = drafts[item.id];
+            const a = d ? d.accepted : item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '';
+            return a === 'yes';
+          }).length;
+          return (
+            <button
+              key={phase}
+              type="button"
+              className="qc-chip"
+              aria-pressed={phaseFilter === phase}
+              onClick={() => setPhaseFilter(phase)}
+            >
+              {label} · {t}/{n.length}
             </button>
-          ))}
-        </div>
-        <TextInput
+          );
+        })}
+        <input
           type="search"
-          aria-label="Search Checkpoints"
-          placeholder="Search Checkpoints"
+          className="qc-field-search"
+          aria-label="Search checkpoints"
+          placeholder="Search checkpoints"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <Button variant="primary" icon={Save} disabled={savingItems || !dirtyIds.length} onClick={saveAll}>
-          {savingItems ? 'Saving…' : dirtyIds.length ? `Save all (${dirtyIds.length})` : 'Save all'}
-        </Button>
       </div>
-      <Card className="bc-card qc-sheet" flush>
+
+      {/* Checkpoint cards */}
+      <div className="qc-field-list">
         {!visible.length ? (
-          <EmptyState
-            icon={ClipboardCheck}
-            title={search ? 'No Matching Checkpoints' : 'No Checkpoints in This Selection'}
-            text={
-              search
-                ? 'Try a different checkpoint name or observation.'
-                : 'Use add checkpoint to start this phase.'
-            }
-          />
-        ) : (
-          <div className="inos-table-wrap">
-            <table className="inos-table qc-table" aria-label="Checkpoints">
-              <thead>
-                <tr>
-                  <th>S. No.</th>
-                  <th>Checkpoint</th>
-                  <th>Accepted</th>
-                  <th>Status</th>
-                  <th>Observation</th>
-                  <th>Inspection Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PHASES.filter(([phase]) => visible.some((item) => item.phase === phase)).map(
-                  ([phase, label]) => (
-                    <Fragment key={phase}>
-                      <tr className="qc-phase">
-                        <th colSpan={6} className="text-left">
-                          {label}
-                        </th>
-                      </tr>
-                      {visible
-                        .filter((item) => item.phase === phase)
-                        .sort((a, b) => a.serial_number - b.serial_number)
-                        .map((item) => {
-                          const draft = drafts[item.id] || {
-                            accepted:
-                              item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '',
-                            status: item.status,
-                            remarks: item.remarks || '',
-                            date: dateInput(item.inspection_date),
-                          };
-                          return (
-                            <tr key={item.id} className={dirty.has(item.id) ? 'qc-dirty' : undefined}>
-                              <td>{item.serial_number}</td>
-                              <td>{item.checkpoint_name}</td>
-                              <td data-label="Accepted">
-                                <SelectInput
-                                  aria-label={`Acceptance for checkpoint ${item.serial_number}`}
-                                  data-result={draft.accepted}
-                                  value={draft.accepted}
-                                  onChange={(event) => {
-                                    const next = event.target.value;
-                                    updateDraft(item.id, draft, {
-                                      accepted: next,
-                                      status:
-                                        next === 'yes'
-                                          ? 'ACCEPTED'
-                                          : next === 'no'
-                                            ? 'REJECTED'
-                                            : 'NOT_STARTED',
-                                    });
-                                  }}
-                                >
-                                  <option value="">Pending</option>
-                                  <option value="yes">Yes</option>
-                                  <option value="no">No</option>
-                                </SelectInput>
-                              </td>
-                              <td data-label="Status">
-                                <SelectInput
-                                  aria-label={`Status for checkpoint ${item.serial_number}`}
-                                  value={draft.status}
-                                  onChange={(event) => {
-                                    const next = event.target.value;
-                                    const patch = { status: next };
-                                    if (next !== 'COMPLETED') {
-                                      patch.accepted =
-                                        next === 'ACCEPTED' ? 'yes' : next === 'REJECTED' ? 'no' : '';
-                                    }
-                                    updateDraft(item.id, draft, patch);
-                                  }}
-                                >
-                                  {Object.entries(STATUSES).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                      {label}
-                                    </option>
-                                  ))}
-                                </SelectInput>
-                              </td>
-                              <td data-label="Observation">
-                                <TextArea
-                                  placeholder="Add Remarks"
-                                  aria-label={`Remarks for checkpoint ${item.serial_number}`}
-                                  rows={2}
-                                  maxLength={2000}
-                                  value={draft.remarks}
-                                  onChange={(event) =>
-                                    updateDraft(item.id, draft, {
-                                      remarks: event.target.value,
-                                    })
-                                  }
-                                />
-                              </td>
-                              <td data-label="Inspection date">
-                                <TextInput
-                                  aria-label={`Inspection date for checkpoint ${item.serial_number}`}
-                                  type="date"
-                                  value={draft.date}
-                                  onChange={(event) =>
-                                    updateDraft(item.id, draft, {
-                                      date: event.target.value,
-                                    })
-                                  }
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                    </Fragment>
-                  ),
-                )}
-              </tbody>
-            </table>
+          <div className="qc-field-empty">
+            {search
+              ? 'No matching checkpoints. Try a different search.'
+              : 'No checkpoints in this phase. Tap Add checkpoint.'}
           </div>
+        ) : (
+          visible
+            .slice()
+            .sort((a, b) => a.serial_number - b.serial_number)
+            .map((item) => {
+              const draft = drafts[item.id] || {
+                accepted:
+                  item.is_accepted === true ? 'yes' : item.is_accepted === false ? 'no' : '',
+                status: item.status,
+                remarks: item.remarks || '',
+                date: dateInput(item.inspection_date),
+              };
+              const ticked = draft.accepted === 'yes';
+              const isOpen = openIds.has(item.id);
+              const phaseLabel = (PHASES.find(([p]) => p === item.phase) || [, item.phase])[1];
+              return (
+                <article
+                  key={item.id}
+                  className={`qc-cp${ticked ? ' is-done' : ''}${dirty.has(item.id) ? ' is-dirty' : ''}`}
+                >
+                  <div className="qc-cp-row">
+                    <button
+                      type="button"
+                      className="qc-tick"
+                      aria-pressed={ticked}
+                      aria-label={`${ticked ? 'Unmark' : 'Mark as passed'}: ${item.checkpoint_name}`}
+                      onClick={() => toggleTick(item, draft)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    </button>
+                    <div className="qc-cp-name">
+                      <div className="qc-cp-title">
+                        <span className="qc-cp-sn">{item.serial_number}.</span> {item.checkpoint_name}
+                      </div>
+                      <small>
+                        {phaseLabel}
+                        {draft.date ? ` · Inspected ${draft.date}` : ''}
+                        {draft.accepted === 'no' ? ' · Rejected' : ''}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      className="qc-plus"
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? 'Hide details' : 'Add observation and remarks'}
+                      onClick={() => toggleOpen(item.id)}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  {isOpen ? (
+                    <div className="qc-cp-more">
+                      <div>
+                        <label htmlFor={`qc-status-${item.id}`}>Status</label>
+                        <select
+                          id={`qc-status-${item.id}`}
+                          value={draft.status || 'NOT_STARTED'}
+                          onChange={(event) => {
+                            const next = event.target.value;
+                            const patch = { status: next };
+                            if (next !== 'COMPLETED') {
+                              patch.accepted =
+                                next === 'ACCEPTED' ? 'yes' : next === 'REJECTED' ? 'no' : '';
+                            }
+                            updateDraft(item.id, draft, patch);
+                          }}
+                        >
+                          {Object.entries(STATUSES).map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor={`qc-accept-${item.id}`}>Acceptance</label>
+                        <select
+                          id={`qc-accept-${item.id}`}
+                          value={draft.accepted}
+                          onChange={(event) => {
+                            const next = event.target.value;
+                            updateDraft(item.id, draft, {
+                              accepted: next,
+                              status:
+                                next === 'yes'
+                                  ? 'ACCEPTED'
+                                  : next === 'no'
+                                    ? 'REJECTED'
+                                    : 'NOT_STARTED',
+                            });
+                          }}
+                        >
+                          <option value="">Pending</option>
+                          <option value="yes">Accepted</option>
+                          <option value="no">Rejected</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor={`qc-date-${item.id}`}>Inspection date</label>
+                        <input
+                          id={`qc-date-${item.id}`}
+                          type="date"
+                          value={draft.date}
+                          onChange={(event) =>
+                            updateDraft(item.id, draft, { date: event.target.value })
+                          }
+                        />
+                      </div>
+                      <div className="qc-cp-more-full">
+                        <label htmlFor={`qc-rem-${item.id}`}>Observation / remarks</label>
+                        <textarea
+                          id={`qc-rem-${item.id}`}
+                          rows={3}
+                          maxLength={2000}
+                          placeholder="What did you see? Action taken…"
+                          value={draft.remarks}
+                          onChange={(event) =>
+                            updateDraft(item.id, draft, { remarks: event.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })
         )}
-      </Card>
-      <VersionHistory type="checklist" id={id} />
-    </>
+      </div>
+
+      {/* Fixed bottom bar */}
+      <div className="qc-field-bar">
+        <div className="qc-field-bar-info">
+          <b>{tickedCount}</b> ticked · <b>{items.length - tickedCount}</b> to go
+          {dirtyIds.length ? (
+            <>
+              {' '}
+              · <b>{dirtyIds.length}</b> unsaved
+            </>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="qc-field-bar-btn"
+          disabled={savingItems || !dirtyIds.length}
+          onClick={saveAll}
+        >
+          {savingItems ? 'Saving…' : dirtyIds.length ? `Save (${dirtyIds.length})` : 'Saved'}
+        </button>
+      </div>
+
+    </div>
   );
 }
 

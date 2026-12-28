@@ -11,7 +11,7 @@ Deployment: apply backend/migrations/20261010_staff_route_permissions.sql before
 
 Maintenance: add an explicit @RequirePermission(resource:action) to each new HTTP method, review the action and module, then run `node scripts/catalogue-routes.cjs`. Run `node scripts/catalogue-routes.cjs --check` in CI. Generation never assigns permissions. The unit audit rejects missing/invalid annotations and stale catalogue/docs/migration. Public and account capabilities are descriptive policies, not staff grants. No changes here add project/entity ownership checks beyond the existing service checks and the profile ownership fix; module RBAC is distinct from row visibility.
 
-There are 1025 routes, 981 staff routes and 382 assignable staff capabilities.
+There are 1056 routes, 1012 staff routes and 382 assignable staff capabilities.
 
 ## Catalogue by module
 
@@ -30,6 +30,7 @@ There are 1025 routes, 981 staff routes and 382 assignable staff capabilities.
 | clients | `clients:create`, `clients:delete`, `clients:read`, `clients:restore`, `clients:update` |
 | dashboard | `dashboards:read`, `dashboards:reset`, `dashboards:update` |
 | doc-flow | `documents:read`, `projects:read`, `role-permissions:assign` |
+| document-workspace | `delivery-challans:read`, `delivery-challans:update`, `procurement-quotations:read`, `procurement-quotations:update`, `purchase-orders:approve`, `purchase-orders:read`, `purchase-orders:update`, `work-orders:approve`, `work-orders:read`, `work-orders:reject`, `work-orders:update` |
 | documents | `document-requirements:create`, `document-requirements:delete`, `document-requirements:read`, `document-requirements:update`, `document-types:create`, `document-types:delete`, `document-types:read`, `document-types:update`, `documents:approve`, `documents:create`, `documents:delete`, `documents:deliver`, `documents:read`, `documents:update`, `drawings:create`, `drawings:delete`, `drawings:read`, `drawings:update`, `projects:read`, `settings:update` |
 | engagement | `activity-logs:create`, `activity-logs:read`, `notifications:delete`, `notifications:read`, `notifications:update` |
 | gates | `gates:clear`, `gates:read`, `gates:reopen`, `phase-definitions:read` |
@@ -265,6 +266,36 @@ There are 1025 routes, 981 staff routes and 382 assignable staff capabilities.
 | doc-flow | `GET /document-reviews/submissions` | DocumentReviewsController.submissions | `documents:read` | staff |
 | doc-flow | `POST /document-reviews/submit/:type/:id` | DocumentReviewsController.submit | `documents:read` | staff |
 | doc-flow | `GET /projects/:id/recent-activity` | ProjectRecentActivityController.recentActivity | `projects:read` | staff |
+| document-workspace | `GET /workspaces/delivery-challans/:id/activity` | DeliveryChallanWorkspaceController.activity | `delivery-challans:read` | staff |
+| document-workspace | `GET /workspaces/delivery-challans/:id` | DeliveryChallanWorkspaceController.detail | `delivery-challans:read` | staff |
+| document-workspace | `GET /workspaces/delivery-challans/:id/export/excel` | DeliveryChallanWorkspaceController.exportExcel | `delivery-challans:read` | staff |
+| document-workspace | `GET /workspaces/delivery-challans/:id/revisions` | DeliveryChallanWorkspaceController.revisions | `delivery-challans:read` | staff |
+| document-workspace | `POST /workspaces/delivery-challans/:id/submit` | DeliveryChallanWorkspaceController.submit | `delivery-challans:update` | staff |
+| document-workspace | `GET /workspaces/delivery-challans/summary` | DeliveryChallanWorkspaceController.summary | `delivery-challans:read` | staff |
+| document-workspace | `GET /workspaces/purchase-orders/:id/activity` | PurchaseOrderWorkspaceController.activity | `purchase-orders:read` | staff |
+| document-workspace | `POST /workspaces/purchase-orders/:id/approve` | PurchaseOrderWorkspaceController.approve | `purchase-orders:approve` | staff |
+| document-workspace | `GET /workspaces/purchase-orders/:id` | PurchaseOrderWorkspaceController.detail | `purchase-orders:read` | staff |
+| document-workspace | `GET /workspaces/purchase-orders/:id/export/excel` | PurchaseOrderWorkspaceController.exportExcel | `purchase-orders:read` | staff |
+| document-workspace | `POST /workspaces/purchase-orders/:id/return` | PurchaseOrderWorkspaceController.returnForRevision | `purchase-orders:approve` | staff |
+| document-workspace | `GET /workspaces/purchase-orders/:id/revisions` | PurchaseOrderWorkspaceController.revisions | `purchase-orders:read` | staff |
+| document-workspace | `POST /workspaces/purchase-orders/:id/submit` | PurchaseOrderWorkspaceController.submit | `purchase-orders:update` | staff |
+| document-workspace | `GET /workspaces/purchase-orders/summary` | PurchaseOrderWorkspaceController.summary | `purchase-orders:read` | staff |
+| document-workspace | `GET /workspaces/procurement-quotations/:id/activity` | QuotationWorkspaceController.activity | `procurement-quotations:read` | staff |
+| document-workspace | `POST /workspaces/procurement-quotations/:id/approve` | QuotationWorkspaceController.approve | `procurement-quotations:update` | staff |
+| document-workspace | `GET /workspaces/procurement-quotations/:id` | QuotationWorkspaceController.detail | `procurement-quotations:read` | staff |
+| document-workspace | `GET /workspaces/procurement-quotations/:id/export/excel` | QuotationWorkspaceController.exportExcel | `procurement-quotations:read` | staff |
+| document-workspace | `POST /workspaces/procurement-quotations/:id/return` | QuotationWorkspaceController.returnForRevision | `procurement-quotations:update` | staff |
+| document-workspace | `GET /workspaces/procurement-quotations/:id/revisions` | QuotationWorkspaceController.revisions | `procurement-quotations:read` | staff |
+| document-workspace | `POST /workspaces/procurement-quotations/:id/submit` | QuotationWorkspaceController.submit | `procurement-quotations:update` | staff |
+| document-workspace | `GET /workspaces/procurement-quotations/summary` | QuotationWorkspaceController.summary | `procurement-quotations:read` | staff |
+| document-workspace | `GET /workspaces/work-orders/:id/activity` | WorkOrderWorkspaceController.activity | `work-orders:read` | staff |
+| document-workspace | `POST /workspaces/work-orders/:id/approve` | WorkOrderWorkspaceController.approve | `work-orders:approve` | staff |
+| document-workspace | `GET /workspaces/work-orders/:id` | WorkOrderWorkspaceController.detail | `work-orders:read` | staff |
+| document-workspace | `GET /workspaces/work-orders/:id/export/excel` | WorkOrderWorkspaceController.exportExcel | `work-orders:read` | staff |
+| document-workspace | `POST /workspaces/work-orders/:id/return` | WorkOrderWorkspaceController.returnForRevision | `work-orders:reject` | staff |
+| document-workspace | `GET /workspaces/work-orders/:id/revisions` | WorkOrderWorkspaceController.revisions | `work-orders:read` | staff |
+| document-workspace | `POST /workspaces/work-orders/:id/submit` | WorkOrderWorkspaceController.submit | `work-orders:update` | staff |
+| document-workspace | `GET /workspaces/work-orders/summary` | WorkOrderWorkspaceController.summary | `work-orders:read` | staff |
 | documents | `POST /contract-templates/:kind/:id/download` | ContractTemplatesController.download | `documents:read` | staff |
 | documents | `GET /contract-templates/:kind` | ContractTemplatesController.list | `documents:read` | staff |
 | documents | `POST /contract-templates/:kind` | ContractTemplatesController.save | `settings:update` | staff |
@@ -603,6 +634,7 @@ There are 1025 routes, 981 staff routes and 382 assignable staff capabilities.
 | projects | `POST /planners/:plannerId/items` | ProjectPlannerController.createPlannerItem | `project-planners:create` | staff |
 | projects | `POST /planner-phases` | ProjectPlannerController.createPlannerPhase | `project-planners:create` | staff |
 | projects | `POST /planners/:plannerId/procurement` | ProjectPlannerController.createProcurementItem | `project-planners:create` | staff |
+| projects | `DELETE /projects/:projectId/locations/:locationId` | ProjectPlannerController.deleteLocation | `project-planners:delete` | staff |
 | projects | `DELETE /planners/:plannerId` | ProjectPlannerController.deletePlanner | `project-planners:delete` | staff |
 | projects | `DELETE /planner-items/:itemId` | ProjectPlannerController.deletePlannerItem | `project-planners:delete` | staff |
 | projects | `DELETE /procurement-items/:itemId` | ProjectPlannerController.deleteProcurementItem | `project-planners:delete` | staff |

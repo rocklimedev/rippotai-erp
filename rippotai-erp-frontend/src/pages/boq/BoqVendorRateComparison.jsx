@@ -31,7 +31,6 @@ import {
   useGetRateComparisonsQuery,
 } from '../../api/procuerment/vendor-rate-comparison.api';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import DeleteRateComparison from '@/components/materials/DeleteRateComparison';
 import { usePermission } from '@/hooks/use-permission';
 import { useCreateQuotationFromComparisonMutation, useGetMissingQuotationVendorsQuery } from '@/api/procuerment/procurement-quotation.api';
@@ -164,7 +163,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
   );
   const requestedTab = searchParams.get('tab');
   const [workspaceTab, setWorkspaceTab] = useState(() => {
-    if (requestedTab === 'history') return 'history';
     if (requestedTab === 'comparison' || searchParams.has('trade')) return 'comparison';
     return 'overview';
   });
@@ -790,7 +788,7 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
           </>
         }
       />
-      {initialSheet && <RecordContext type="vendor-comparison" id={initialSheet.id} />}
+      {initialSheet && <RecordContext type="vendor-comparison" id={initialSheet.id} initialHistory={requestedTab === 'history' ? 'revisions' : null} />}
       {checkingProject && <p role="status">Checking for an existing vendor comparison…</p>}
       {projectLookup.isError && (
         <p role="alert">
@@ -810,7 +808,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
         options={[
           { value: 'overview', label: 'Overview' },
           { value: 'comparison', label: 'Sheet' },
-          { value: 'history', label: 'Revision History' },
         ]}
       />
       {workspaceTab === 'overview' && (
@@ -1290,23 +1287,6 @@ function Workspace({ initialSheet, catalogue, catalogueError, retryCatalogue, pr
               </Card>
             )}
           </div>
-        </div>
-      )}
-      {workspaceTab === 'history' && (
-        <div role="tabpanel" aria-label="Revision History">
-          {initialSheet ? (
-            <VersionHistory
-              type="vendor-comparison"
-              id={initialSheet.id}
-              title="Revision & Approval History"
-            />
-          ) : (
-            <Card title="Revision & Approval History">
-              <p className="inos-hint">
-                Save this vendor comparison to start its revision and approval history.
-              </p>
-            </Card>
-          )}
         </div>
       )}
       {vendorDialog && active && (

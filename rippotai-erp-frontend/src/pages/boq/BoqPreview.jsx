@@ -1,6 +1,5 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Download, Edit3, FileText } from 'lucide-react';
@@ -136,7 +135,6 @@ export default function BoqPreview() {
         <BoqDocument key={variant} ref={documentRef} boq={boq} variant={variant} />
       </div>
 
-      <VersionHistory type="boq" id={id} />
     </Page>
   );
 }

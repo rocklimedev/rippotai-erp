@@ -6,7 +6,6 @@ import { Page, PageHeader, Card, EmptyState } from '@/components/inos';
 import DrawingPreview from '../design-studio/DrawingPreview';
 import { fileKind } from '../design-studio/drawingUtils';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import OpenFileLink from '@/components/record-context/OpenFileLink';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import RecordEditDelete from '@/components/record-context/RecordEditDelete';
@@ -100,7 +99,6 @@ export default function DocumentView() {
         )}
         {document?.remarks && <p>{document.remarks}</p>}
       </Card>
-      {document?.id && <VersionHistory type="document" id={id} versionTerm={versionTerm} />}
     </Page>
   );
 }

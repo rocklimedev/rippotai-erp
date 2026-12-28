@@ -9,7 +9,6 @@ import { useGetBusinessProposalQuery } from "@/api/documents/business-proposals.
 import { Button, PageHeader } from "@/components/inos";
 import { Download, Pencil } from "lucide-react";
 import RecordContext from "@/components/record-context/RecordContext";
-import VersionHistory from "@/components/record-context/VersionHistory";
 import { useRecordInfo } from "@/components/record-context/useRecordInfo";
 export default function BusinessProposalView() {
   const { id } = useParams();
@@ -64,7 +63,6 @@ export default function BusinessProposalView() {
       <DocumentPreview>
         <ProposalDocument ref={ref} projectDetail={snapshot.proposal?.projectDetail} {...(snapshot.docs || {})} />
       </DocumentPreview>
-      <VersionHistory type="business-proposal" id={id} />
     </div>
   );
 }

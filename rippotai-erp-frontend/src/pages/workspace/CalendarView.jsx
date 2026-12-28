@@ -214,7 +214,12 @@ export function EventModal({ initial, onClose, agenda = false }) {
       >
         {agenda && (
           <label>
-            <input type="checkbox" checked={f.is_architect_site_visit} onChange={(e) => set("is_architect_site_visit")(e.target.checked)} /> Architect Site Visit
+            <input
+              type="checkbox"
+              checked={f.is_architect_site_visit}
+              onChange={(e) => set('is_architect_site_visit')(e.target.checked)}
+            />{' '}
+            Architect Site Visit
           </label>
         )}
         <Field label="Title" required error={errors.title}>
@@ -222,7 +227,7 @@ export function EventModal({ initial, onClose, agenda = false }) {
             autoFocus
             value={f.title}
             onChange={set('title')}
-            placeholder="e.g. Material selection with Mrs Sagar"
+            placeholder="e.g. Material selection with Mr Sagar"
             invalid={!!errors.title}
             data-testid="event-title"
           />

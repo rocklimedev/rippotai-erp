@@ -3,26 +3,20 @@ import { formatRevision } from '@/lib/format-revision';
 import { useGetRecordContextQuery } from '@/api/doc-flow/record-context.api';
 import { useGetDocReviewsQuery } from '@/api/doc-flow/doc-flow.api';
 import { docCode } from './codes';
+import { getCurrentVersion } from './history-data';
 
 export function useRecordContext(type, id) {
   const skip = !type || !id;
   const ctx = useGetRecordContextQuery({ type, id }, { skip });
   const reviews = useGetDocReviewsQuery({ type, id }, { skip });
-  return { ctx: ctx.data, reviews: reviews.data, isLoading: ctx.isLoading, isError: ctx.isError };
+  return { ctx: ctx.currentData, reviews: reviews.currentData, isLoading: ctx.isLoading, isError: ctx.isError };
 }
 
-export const currentVersion = (ctx, reviews) => {
-  const fileV = ctx?.files?.find((f) => f.current)?.version;
-  const n =
-    ctx?.version ??
-    reviews?.state?.snapshotVersion ??
-    (fileV ? parseInt(String(fileV).replace(/\D/g, ''), 10) || null : null);
-  return n || 1;
-};
+export const currentVersion = (ctx, reviews) => getCurrentVersion(ctx, reviews);
 
 export function versionLabel(ctx, reviews) {
-  const file = ctx?.files?.find((f) => f.current)?.version;
-  return formatRevision(file || currentVersion(ctx, reviews));
+  const version = currentVersion(ctx, reviews);
+  return version == null ? 'History' : formatRevision(version);
 }
 
 /** Line under a document's title: "Kapoor Farmhouse · BOQ-024" (project name and document code only). */

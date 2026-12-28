@@ -9,6 +9,43 @@ import { priorityMeta, statusMeta } from './taskMeta';
 const prettyDay = (day) => fmtDate(day + 'T12:00:00', { weekday: 'short', day: 'numeric', month: 'short' });
 const dragType = 'application/x-agenda-task';
 
+export function AgendaList({ items, open, canMove, move }) {
+  if (!items.length) return <EmptyState title="Nothing scheduled in this period" />;
+  const ordered = [...items].sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999'));
+  return (
+    <Card flush>
+      <div className="inos-table-wrap">
+        <table className="inos-table ag-list-table">
+          <thead><tr><th>Date</th><th>Title</th><th>Type</th><th>Project</th><th>Assignee / Location</th><th>Status</th></tr></thead>
+          <tbody>
+            {ordered.map((item) => (
+              <tr key={item.key}>
+                <td>{canMove(item) ? (
+                  <input className="ag-list-date" type="date" aria-label={'Due date for ' + item.title}
+                    value={item.day} onChange={(e) => { if (e.target.validity.valid) move(item, e.target.value); }} />
+                ) : item.day ? prettyDay(item.day) : 'Unscheduled'}</td>
+                <td>
+                  <button className="ag-list-title" type="button" onClick={() => open(item)}>
+                    {item.title}
+                  </button>
+                  {item.source === 'event' && !item.all_day && <div className="ag-detail">{fmtTime(item.date)}</div>}
+                  {item.is_architect_site_visit && <div className="ag-detail">Architect site visit</div>}
+                </td>
+                <td><span className="ag-list-source" data-source={item.source}>{sources[item.source]}</span></td>
+                <td>{item.project_name || '—'}</td>
+                <td>{[item.assignee_name, item.location].filter(Boolean).join(' · ') || '—'}</td>
+                <td>{item.status && <Pill size="sm" tone={item.source === 'task' ? statusMeta(item.status).tone : 'mute'}>
+                  {item.source === 'task' ? statusMeta(item.status).label : String(item.status).replaceAll('_', ' ')}
+                </Pill>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 function dropProps(items, onDrop) {
   if (!onDrop) return {};
   return {
@@ -153,12 +190,13 @@ export function ArchitectVisits({ items, today, ...controls }) {
   );
 }
 
-export function AgendaBoard({ items, today, ...controls }) {
+export function AgendaBoard({ items, today, createTask, createEvent, ...controls }) {
   const groups = groupByDate(items, today);
-  const [pastOpen, setPastOpen] = useState(false);
   const [later, setLater] = useState(null);
   const [due, setDue] = useState('');
   const targets = { today, tomorrow: shiftDay(today, 1), unscheduled: '' };
+  const addDates = { overdue: shiftDay(today, -1), ...targets, later: shiftDay(today, 2) };
+  const activeControls = { ...controls, canMove: (item) => !item.closed && controls.canMove(item) };
   return (
     <>
       <div className="ag-board">
@@ -170,7 +208,7 @@ export function AgendaBoard({ items, today, ...controls }) {
             aria-label={label}
             {...dropProps(
               items,
-              key === 'overdue'
+              key === 'overdue' || key === 'past'
                 ? null
                 : (task) => {
                     if (key === 'later') {
@@ -184,19 +222,29 @@ export function AgendaBoard({ items, today, ...controls }) {
               {label}
               <span>{groups[key].length}</span>
             </h2>
-            {groups[key].map((item) => (
-              <Entry key={item.key} item={item} {...controls} />
-            ))}
-            {!groups[key].length && <div className="ag-empty">No items</div>}
+            {key !== 'past' && (createTask || (createEvent && addDates[key] && key !== 'overdue')) && (
+              <div className="ag-lane-actions">
+                {createTask && (
+                  <button type="button" aria-label={'Add task to ' + label} onClick={() => createTask(addDates[key])}>
+                    <Plus size={14} /> Add Task
+                  </button>
+                )}
+                {createEvent && addDates[key] && key !== 'overdue' && (
+                  <button type="button" aria-label={'Add event to ' + label} onClick={() => createEvent(addDates[key])}>
+                    <Plus size={14} /> Add Event
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="ag-lane-items">
+              {groups[key].map((item) => (
+                <Entry key={item.key} item={item} {...activeControls} />
+              ))}
+              {!groups[key].length && <div className="ag-empty">No items</div>}
+            </div>
           </section>
         ))}
       </div>
-      {groups.past.length > 0 && (
-        <details className="ag-extra" onToggle={(e) => setPastOpen(e.currentTarget.open)}>
-          <summary>Past events and closed work ({groups.past.length})</summary>
-          {pastOpen && <EntryList entries={groups.past} controls={controls} />}
-        </details>
-      )}
       {later && (
         <Modal
           title="Choose a due date"
@@ -251,7 +299,7 @@ export function AgendaCalendar({ items, days, today, cursor, mode, createEvent, 
       ) : (
         <div className="ag-scroll">
           <div className={'ag-calendar ag-' + mode}>
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => (
+            {(mode === 'day' ? [prettyDay(cursor)] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map((name) => (
               <div className="ag-weekday" key={name}>
                 {name}
               </div>
@@ -261,6 +309,7 @@ export function AgendaCalendar({ items, days, today, cursor, mode, createEvent, 
                 key={day}
                 className="ag-day"
                 aria-label={prettyDay(day)}
+                data-selected={day === cursor && day !== today}
                 data-outside={mode === 'month' && day.slice(0, 7) !== cursor.slice(0, 7)}
                 {...dropProps(items, (task) => controls.move(task, day))}
               >
@@ -280,7 +329,7 @@ export function AgendaCalendar({ items, days, today, cursor, mode, createEvent, 
                 </div>
                 <div className="ag-day-items">
                   {(byDay.get(day) || []).map((item) => (
-                    <Entry key={item.key} item={item} compact {...controls} />
+                    <Entry key={item.key} item={item} compact={mode !== 'day'} {...controls} />
                   ))}
                 </div>
               </section>

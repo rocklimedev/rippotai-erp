@@ -9,6 +9,7 @@ import VendorProfile from '@/pages/vendors/VendorProfile';
 
 import CreatePurchaseOrderPage from '../../pages/materials/CreatePurchaseOrderPage';
 import PurchaseOrderView from '../../pages/materials/PurchaseOrderView';
+import DocumentWorkspacePage from '../../pages/workspace/DocumentWorkspacePage';
 
 import CreateDeliveryChallanPage from '../../pages/materials/CreateDeliveryChallanPage';
 import DeliveryChallanView from '../../pages/materials/DeliveryChallanView';
@@ -99,16 +100,13 @@ export const materialsRoutes = [
       },
 
       {
-        path: 'purchase-orders/new',
-        element: <CreatePurchaseOrderPage />,
-      },
-      {
-        path: 'purchase-orders/:id/edit',
-        element: <CreatePurchaseOrderPage />,
-      },
-      {
         path: 'purchase-orders/:id',
         element: <PurchaseOrderView />,
+      },
+
+      {
+        path: 'workspaces/:docType/:id',
+        element: <DocumentWorkspacePage />,
       },
 
       // ------------------------------------------------------------
@@ -120,30 +118,14 @@ export const materialsRoutes = [
         element: <DeliveryChallanList />,
       },
 
-      {
-        path: 'delivery-challans/new',
-        element: <CreateDeliveryChallanPage />,
-      },
 
       {
         path: 'delivery-challans/:id',
         element: <DeliveryChallanView />,
       },
       {
-        path: 'delivery-challans/:id/edit',
-        element: <CreateDeliveryChallanPage />,
-      },
-      {
         path: 'work-order/all',
         element: <WorkOrderList />,
-      },
-      {
-        path: 'work-order/new',
-        element: <CreateWorkOrder />,
-      },
-      {
-        path: 'work-order/:id/edit',
-        element: <CreateWorkOrder />,
       },
       {
         path: 'work-order/:id',
@@ -194,4 +176,11 @@ export const materialsRoutes = [
       },
     ],
   },
+  // Full-screen editors outside the AppLayout shell, like the Quotation editor.
+  { path: '/procurement/purchase-orders/new', element: <CreatePurchaseOrderPage /> },
+  { path: '/procurement/purchase-orders/:id/edit', element: <CreatePurchaseOrderPage /> },
+  { path: '/procurement/delivery-challans/new', element: <CreateDeliveryChallanPage /> },
+  { path: '/procurement/delivery-challans/:id/edit', element: <CreateDeliveryChallanPage /> },
+  { path: '/procurement/work-order/new', element: <CreateWorkOrder /> },
+  { path: '/procurement/work-order/:id/edit', element: <CreateWorkOrder /> },
 ];

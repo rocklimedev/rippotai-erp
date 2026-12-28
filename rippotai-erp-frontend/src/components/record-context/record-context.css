@@ -47,3 +47,6 @@
   font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer;
 }
 .rc-version:hover { border-color: var(--brand); color: var(--brand); }
+.rc-history-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rc-history-actions .dl-link { margin-top: 6px; }
+.dl-drawer .rc-timeline__meta, .dl-drawer .rc-timeline__comment { overflow-wrap: anywhere; }

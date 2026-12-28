@@ -300,6 +300,15 @@ export class ProjectPlannerController {
     return this.projectPlannerService.updateLocation(locationId, dto);
   }
 
+  @RequirePermission('project-planners:delete')
+  @Delete('projects/:projectId/locations/:locationId')
+  deleteLocation(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('locationId', ParseUUIDPipe) locationId: string,
+  ) {
+    return this.projectPlannerService.deleteLocation(projectId, locationId);
+  }
+
   // ============================================================
   // CONSULTANCY + PMC PLANNER ITEMS
   // ============================================================

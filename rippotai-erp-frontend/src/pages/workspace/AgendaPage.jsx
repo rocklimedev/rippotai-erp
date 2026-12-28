@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Columns3, ListPlus } from 'lucide-react';
+import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Columns3, List, ListPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
@@ -24,7 +24,7 @@ import {
   useUpdateWsTaskMutation,
 } from '@/api/workspace/workspace.api';
 import { EventModal, ItemModal } from './CalendarView';
-import { ArchitectVisits, AgendaBoard, AgendaCalendar } from './AgendaViews';
+import { ArchitectVisits, AgendaBoard, AgendaCalendar, AgendaList } from './AgendaViews';
 import { agendaItems, calendarDays, dateKey, moveCalendar, sources } from './agenda-data';
 import { Loading } from './shared';
 import './agenda.css';
@@ -33,10 +33,12 @@ const refresh = { refetchOnMountOrArgChange: true, refetchOnFocus: true, refetch
 const modes = [
   { value: 'month', label: 'Month' },
   { value: 'week', label: 'Week' },
+  { value: 'day', label: 'Day' },
   { value: 'schedule', label: 'Schedule' },
 ];
 const views = [
-  { value: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { value: 'board', label: 'Board', icon: CalendarDays },
+  { value: 'list', label: 'List', icon: List },
   { value: 'kanban', label: 'Kanban', icon: Columns3 },
 ];
 
@@ -62,6 +64,7 @@ export default function AgendaPage({ board = false, visits = false }) {
   const hidden = new Set(params.getAll('hide'));
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
+    if (key === 'date') next.delete('miniMonth');
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
@@ -160,13 +163,31 @@ export default function AgendaPage({ board = false, visits = false }) {
           })
       : null;
   const createTask = tasksAllowed && can('tasks', 'create') && canUseAgendaPath(user, '/agenda/tasks/new');
+  const openNewTask = (day) => {
+    const next = new URLSearchParams({
+      ...(project && { project_id: project }),
+      ...(visits && { visit: '1' }),
+      ...(day !== undefined && { due: day }),
+    });
+    nav('/agenda/tasks/new?' + next, board ? {
+      state: { fromAgendaKanban: true, agendaSearch: params.toString() },
+    } : undefined);
+  };
   const dateLabel = (day, options) => new Date(day + 'T12:00:00').toLocaleDateString('en-IN', options);
-  const view = board ? 'kanban' : 'calendar';
+  const view = board ? 'kanban' : params.get('layout') === 'list' ? 'list' : 'board';
+  const requestedEvent = params.get('create') === 'event' && createEvent
+    ? {
+        kind: visits ? 'site_visit' : undefined,
+        is_architect_site_visit: visits,
+        date: new Date(cursor + 'T11:00:00'),
+        project_id: project || null,
+      }
+    : null;
   const loading = tasks.isLoading || events.isLoading;
   const controls = { items, today, open, canMove, move };
 
   return (
-    <Page>
+    <Page className={'ag-workspace-page' + (board ? ' ag-kanban-page' : '')}>
       <PageHeader
         title={visits ? 'Architect Site Visits' : 'Agenda'}
         actions={
@@ -174,21 +195,13 @@ export default function AgendaPage({ board = false, visits = false }) {
             {createTask && (
               <Button
                 icon={ListPlus}
-                onClick={() =>
-                  nav(
-                    '/agenda/tasks/new?' +
-                      new URLSearchParams({
-                        ...(project && { project_id: project }),
-                        ...(visits && { visit: '1' }),
-                      }),
-                  )
-                }
+                onClick={() => openNewTask()}
               >
                 New Task
               </Button>
             )}
             {createEvent && (
-              <Button variant="primary" icon={CalendarPlus} onClick={() => createEvent(today)}>
+              <Button variant="primary" icon={CalendarPlus} onClick={() => createEvent(cursor)}>
                 New Event
               </Button>
             )}
@@ -202,9 +215,12 @@ export default function AgendaPage({ board = false, visits = false }) {
             options={views.filter(
               (v) => v.value !== 'kanban' || canOpenFrontendRoute(user, '/agenda/kanban'),
             )}
-            onChange={(value) =>
-              nav({ pathname: value === 'kanban' ? '/agenda/kanban' : '/agenda', search: params.toString() })
-            }
+            onChange={(value) => {
+              const next = new URLSearchParams(params);
+              if (value === 'list') next.set('layout', 'list');
+              else next.delete('layout');
+              nav({ pathname: value === 'kanban' ? '/agenda/kanban' : '/agenda', search: next.toString() });
+            }}
           />
         )}
         <Segmented
@@ -250,7 +266,9 @@ export default function AgendaPage({ board = false, visits = false }) {
           <h2 className="inos-section-title">
             {mode === 'month'
               ? dateLabel(cursor, { month: 'long', year: 'numeric' })
-              : dateLabel(days[0], { day: 'numeric', month: 'short' }) +
+              : mode === 'day'
+                ? dateLabel(cursor, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                : dateLabel(days[0], { day: 'numeric', month: 'short' }) +
                 ' – ' +
                 dateLabel(days.at(-1), { day: 'numeric', month: 'short', year: 'numeric' })}
           </h2>
@@ -313,11 +331,18 @@ export default function AgendaPage({ board = false, visits = false }) {
       ) : visits ? (
         <ArchitectVisits {...controls} />
       ) : board ? (
-        <AgendaBoard {...controls} />
+        <AgendaBoard {...controls} createTask={createTask ? openNewTask : null} createEvent={createEvent} />
+      ) : view === 'list' ? (
+        <AgendaList {...controls} />
       ) : (
         <AgendaCalendar {...controls} days={days} cursor={cursor} mode={mode} createEvent={createEvent} />
       )}
-      {event && <EventModal agenda initial={event} onClose={() => setEvent(null)} />}
+      {(event || requestedEvent) && (
+        <EventModal agenda initial={event || requestedEvent} onClose={() => {
+          setEvent(null);
+          if (requestedEvent) setParam('create', '');
+        }} />
+      )}
       {viewing && (
         <ItemModal
           it={viewing}

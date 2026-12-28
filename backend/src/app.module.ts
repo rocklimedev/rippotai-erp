@@ -57,6 +57,7 @@ import { ProcessWorkflowModule } from './modules/process-workflow/process-workfl
 import { SiteOperationsModule } from './modules/site-operations/site-operations.module';
 import { MaterialProcurementModule } from './modules/material-procurement/material-procurement.module';
 import { ProcurementQuotationsModule } from './modules/procurement-quotations/procurement-quotations.module';
+import { DocumentWorkspaceModule } from './modules/document-workspace/document-workspace.module';
 import { ScopeOfWorkModule } from './modules/scope-of-work/scope-of-work.module';
 import { BudgetEstimateModule } from './modules/budget-estimate/budget-estimate.module';
 import { BudgetGuideModule } from './modules/budget-guide/budget-guide.module';
@@ -165,6 +166,7 @@ import { ExportJobsModule } from './modules/exports/export-jobs.module';
     SiteOperationsModule,
     MaterialProcurementModule,
     ProcurementQuotationsModule,
+    DocumentWorkspaceModule,
     // ============================================================
     // Integrations
     // ============================================================

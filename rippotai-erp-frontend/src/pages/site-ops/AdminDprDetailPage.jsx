@@ -1,7 +1,6 @@
 import { VideoLinks } from '@/components/VideoLinks';
 import { useNavigate, useParams } from 'react-router-dom';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import DeleteAdminDpr from './DeleteAdminDpr';
 import { toast } from 'sonner';
@@ -10,18 +9,7 @@ import {
   useGetAdminDprDocumentQuery,
   useDownloadSavedAdminDprMutation,
 } from '@/api/site-ops/admin-dpr.api';
-const reportFields = [
-  ['report_date', 'Date'],
-  ['project', 'Project'],
-  ['work_status', 'Work status'],
-  ['work_details', 'Work details'],
-  ['contractor_working', 'Contractor working'],
-  ['work_planned_tomorrow', 'Work planned tomorrow'],
-  ['material_required_tomorrow', 'Material required tomorrow'],
-  ['material_sent_from_vendor', 'Material sent from vendor'],
-  ['material_sent_from_inventory', 'Material sent from inventory'],
-  ['issues_blockers', 'Issues / blockers'],
-];
+import { DprCard } from './DprCard';
 const logFields = [
   ['work_type', 'Work type'],
   ['project', 'Project'],
@@ -110,6 +98,15 @@ export default function AdminDprDetailPage() {
               document={data}
               onDeleted={() => navigate('/site-operations/admin-dpr')}
             />
+            <Button
+              onClick={() =>
+                navigate(
+                  `/site-operations/admin-dpr/workspace?date=${data.from_date || ''}&project=${data.project_id || ''}`,
+                )
+              }
+            >
+              Edit entries
+            </Button>
             <Button onClick={() => navigate('/site-operations/admin-dpr')}>Back to Records</Button>
             <Button
               variant="primary"
@@ -129,9 +126,13 @@ export default function AdminDprDetailPage() {
       />
       <RecordContext type="admin-dpr" id={id} />
 
-      <DocumentSection title="Project Progress" rows={data.reports || []} fields={reportFields} />
+      <div className="adpr" style={{ minHeight: 0, paddingBottom: 0, background: 'transparent' }}>
+        {(data.reports || []).map((row, index) => (
+          <DprCard key={row.id || index} row={row} index={index} showDate />
+        ))}
+        {!data.reports?.length && <div className="empty">No work fronts in this DPR.</div>}
+      </div>
       <DocumentSection title="Admin Coordination" rows={data.logs || []} fields={logFields} />
-      <VersionHistory type="admin-dpr" id={id} />
     </Page>
   );
 }

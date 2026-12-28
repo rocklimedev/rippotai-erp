@@ -1,57 +1,41 @@
-import { plannerLocationGroups } from './plannerModel';
+import { ALL_FLOORS, UNASSIGNED_FLOOR, plannerLocationOptions } from './plannerModel';
 
 export default function PlannerFloorSelect({
   floors,
   value,
   onChange,
-  label = 'Area',
-  emptyLabel = 'Unassigned',
-  floorsOnly = false,
+  label = 'Area / Floor',
+  filterMode = false,
   disabled,
   form,
 }) {
-  const groups = plannerLocationGroups(floors);
-  const visible =
-    floors.some(({ id }) => id === value) &&
-    (!floorsOnly || !groups.areas.some(({ id }) => id === value));
+  const groups = plannerLocationOptions(floors);
+  const visible = floors.some(({ id }) => id === value) ||
+    (filterMode && [ALL_FLOORS, UNASSIGNED_FLOOR].includes(value));
   return (
     <select
       aria-label={label}
       className="inos-select"
       form={form}
-      value={visible ? value : ''}
+      value={visible ? value : filterMode ? ALL_FLOORS : ''}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">{emptyLabel}</option>
-      {!floorsOnly && groups.areas.length > 0 && (
-        <optgroup label="Areas">
-          {groups.areas.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </optgroup>
+      {filterMode ? (
+        <option value={ALL_FLOORS}>Combined Area (All Areas / Floors)</option>
+      ) : (
+        <option value="">Unassigned</option>
       )}
-      {groups.floors.map((floor) => (
-        <optgroup key={floor.id} label={floor.name}>
-          <option value={floor.id}>{floor.name} (entire floor)</option>
-          {floor.spaces.map(({ id, name }) => (
+      {groups.filter(({ options }) => options.length > 0).map(({ label, options }) => (
+        <optgroup key={label} label={label}>
+          {options.map(({ id, label: name }) => (
             <option key={id} value={id}>
               {name}
             </option>
           ))}
         </optgroup>
       ))}
-      {groups.unplacedSpaces.length > 0 && (
-        <optgroup label="Spaces Without a Floor">
-          {groups.unplacedSpaces.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </optgroup>
-      )}
+      {filterMode && <option value={UNASSIGNED_FLOOR}>Unassigned</option>}
     </select>
   );
 }

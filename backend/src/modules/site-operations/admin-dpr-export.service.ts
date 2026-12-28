@@ -163,6 +163,23 @@ export class AdminDprExportService {
         });
       });
     }
+    // Vendor and follow-up columns sit after the video columns.
+    const extra = [['work_pointer', 'WORK POINTER'], ['vendor_firm', 'VENDOR FIRM'], ['contractor_lead', 'CONTRACTOR LEAD'], ['vendor_phone', 'VENDOR PHONE'], ['follow_up', 'FOLLOW-UP'], ['follow_up_details', 'WAITING FOR'], ['follow_up_pending_with', 'PENDING WITH'], ['follow_up_due_date', 'FOLLOW-UP DUE'], ['follow_up_remarks', 'FOLLOW-UP REMARKS']];
+    const start =
+      12 + Math.max(0, ...reports.map((r) => safeVideoLinks(r.video_links).length));
+    // Added only when used, so the template is unchanged for older data.
+    const used = reports.some((r) => extra.some(([key]) => r[key]));
+    (used ? extra : []).forEach(([key, label], index) => {
+      const header = report.getCell(5, start + index);
+      header.style = JSON.parse(JSON.stringify(report.getCell(5, 2).style));
+      header.value = label;
+      report.getColumn(start + index).width = 22;
+      reports.forEach((entry, row) => {
+        const value = entry[key];
+        report.getCell(row + 6, start + index).value =
+          key === 'follow_up' ? (value ? 'Y' : 'N') : (text(value) as string | null);
+      });
+    });
     return writeXlsx(workbook);
   }
 }

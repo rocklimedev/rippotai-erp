@@ -1,11 +1,11 @@
-// Native INOS tasks: board by status (drag & drop) + list, with My tasks / All / Overdue / Blocked / Done views.
-import React, { useMemo, useState } from 'react';
-import ZohoSyncControl from './ZohoSyncControl';
+// Native INOS tasks: cards, status Kanban and list; scoped by task workflow.
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Plus,
   LayoutGrid,
+  Columns3,
   List,
   CheckCircle2,
   Circle,
@@ -38,6 +38,8 @@ import {
   useUpdateWsTaskMutation,
 } from '@/api/workspace/workspace.api';
 import { TASK_STATUSES, TASK_PRIORITIES, statusMeta, priorityMeta, isOverdue } from './taskMeta';
+import { useAccess } from '@/hooks/use-permission';
+import { canUseAgendaPath } from '@/lib/permissions';
 import { fmtDate, daysFromToday, useProjectsList, useUsersList, Loading, Meta } from './shared';
 
 const VIEW_TABS = [
@@ -49,6 +51,7 @@ const VIEW_TABS = [
   { value: 'blocked', label: 'Blocked', to: '/tasks/blocked' },
   { value: 'completed', label: 'Done', to: '/tasks/completed' },
 ];
+const EMPTY_TASKS = [];
 
 function DueLabel({ task }) {
   if (!task.due_date) return <Meta>No Due Date</Meta>;
@@ -79,11 +82,20 @@ function DueLabel({ task }) {
 
 function TaskCard({ task, onOpen, onDragStart }) {
   const p = priorityMeta(task.priority);
+  const s = statusMeta(task.status);
   return (
     <div
-      draggable
-      onDragStart={(e) => onDragStart(e, task)}
+      draggable={!!onDragStart}
+      onDragStart={onDragStart ? (e) => onDragStart(e, task) : undefined}
       onClick={() => onOpen(task)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(task);
+        }
+      }}
       data-testid="task-card"
       style={{
         background: 'var(--surface)',
@@ -123,6 +135,7 @@ function TaskCard({ task, onOpen, onDragStart }) {
         <Pill tone={p.tone} size="sm">
           {p.label}
         </Pill>
+        <Pill tone={s.tone} size="sm">{s.label}</Pill>
         <DueLabel task={task} />
         <span style={{ marginLeft: 'auto' }} title={task.assignee?.name || 'Unassigned'}>
           {task.assignee ? <Avatar name={task.assignee.name} size={24} /> : <Meta>—</Meta>}
@@ -132,14 +145,14 @@ function TaskCard({ task, onOpen, onDragStart }) {
   );
 }
 
-function Board({ tasks, onOpen, onMove }) {
+function Board({ tasks, onOpen, onMove, canMove = () => true, agenda = false }) {
   const [over, setOver] = useState(null);
   const onDragStart = (e, t) => {
     e.dataTransfer.setData('text/task', t.id);
     e.dataTransfer.effectAllowed = 'move';
   };
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 pb-1">
+    <div className={agenda ? 'ag-task-kanban' : 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 pb-1'}>
       {TASK_STATUSES.map((s) => {
         const col = tasks.filter((t) => t.status === s.value);
         return (
@@ -157,7 +170,7 @@ function Board({ tasks, onOpen, onMove }) {
               setOver(null);
               const id = e.dataTransfer.getData('text/task');
               const t = tasks.find((x) => x.id === id);
-              if (t && t.status !== s.value) onMove(t, s.value);
+              if (t && canMove(t) && t.status !== s.value) onMove(t, s.value);
             }}
             style={{
               background: over === s.value ? 'var(--brand-50)' : 'var(--surface-2)',
@@ -181,7 +194,7 @@ function Board({ tasks, onOpen, onMove }) {
               <Meta>{col.length}</Meta>
             </div>
             {col.map((t) => (
-              <TaskCard key={t.id} task={t} onOpen={onOpen} onDragStart={onDragStart} />
+              <TaskCard key={t.id} task={t} onOpen={onOpen} onDragStart={canMove(t) ? onDragStart : undefined} />
             ))}
             {!col.length && (
               <div
@@ -204,7 +217,7 @@ function Board({ tasks, onOpen, onMove }) {
   );
 }
 
-function TaskTable({ tasks, onOpen, onToggle }) {
+function TaskTable({ tasks, onOpen, onToggle, canMove = () => true }) {
   return (
     <div className="inos-table-wrap">
       <table className="inos-table">
@@ -233,7 +246,7 @@ function TaskTable({ tasks, onOpen, onToggle }) {
                 <td
                   onClick={(e) => {
                     e.stopPropagation();
-                    onToggle(t);
+                    if (canMove(t)) onToggle(t);
                   }}
                   title={done ? 'Mark as Not Done' : 'Mark as Done'}
                 >
@@ -299,6 +312,8 @@ function TaskTable({ tasks, onOpen, onToggle }) {
 
 export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
   const navigate = useNavigate();
+  const agenda = taskRoot === '/agenda/tasks';
+  const { user, can } = useAccess();
   const mine = view === 'mine';
   const allQ = useGetWsTasksQuery(
     {},
@@ -323,6 +338,13 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
   const [q, setQ] = useState('');
   // ?project=<id or slug> (e.g. from the Command Center) pre-filters the list and stays in the URL
   const [params, setParams] = useSearchParams();
+  const statusFilter = agenda && view !== 'completed' ? params.get('status') || '' : '';
+  const setStatusFilter = (value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('status', value);
+    else next.delete('status');
+    setParams(next, { replace: true });
+  };
   const projectParam = params.get('project') || params.get('project_id') || '';
   const project = useMemo(() => {
     if (!projectParam) return '';
@@ -338,14 +360,31 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
   };
   const [assignee, setAssignee] = useState('');
   const [priority, setPriority] = useState('');
-  const [layout, setLayout] = useState(view === 'board' ? 'board' : 'list');
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const [legacyLayout, setLegacyLayout] = useState(view === 'board' ? 'board' : 'list');
+  const layout = agenda
+    ? (['board', 'list', 'kanban'].includes(params.get('layout')) ? params.get('layout') : view === 'board' ? 'kanban' : 'list')
+    : legacyLayout;
+  const setLayout = (value) => {
+    if (!agenda) return setLegacyLayout(value);
+    const next = new URLSearchParams(params);
+    next.set('layout', value);
+    setParams(next, { replace: true });
+  };
+  const canCreate = !agenda || (can('tasks', 'create') && canUseAgendaPath(user, taskRoot + '/new'));
+  const canMove = (task) => !agenda || (can('tasks', 'update') && canUseAgendaPath(user, taskRoot + '/' + task.id + '/edit'));
 
-  const all = Array.isArray(data) ? data : [];
+  const all = Array.isArray(data) ? data : EMPTY_TASKS;
   const tasks = useMemo(() => {
     let r = all;
     if (view === 'overdue') r = r.filter(isOverdue);
     if (view === 'blocked') r = r.filter((t) => t.status === 'blocked');
     if (view === 'completed') r = r.filter((t) => t.status === 'completed');
+    if (statusFilter === 'open') r = r.filter((t) => t.status !== 'completed');
     if (project) r = r.filter((t) => t.project_id === project);
     if (assignee)
       r = r.filter((t) => (assignee === 'none' ? !t.assigned_to : t.assigned_to === assignee));
@@ -368,12 +407,12 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
           (b.due_date ? new Date(b.due_date) : Infinity) ||
         rank[a.priority] - rank[b.priority],
     );
-  }, [all, view, project, assignee, priority, q]);
+  }, [all, view, project, assignee, priority, q, statusFilter]);
 
   const stats = useMemo(() => {
     const all_ = project ? all.filter((t) => t.project_id === project) : all;
     const open = all_.filter((t) => t.status !== 'completed');
-    const weekAgo = Date.now() - 7 * 86400000;
+    const weekAgo = now - 7 * 86400000;
     return {
       open: open.length,
       today: open.filter((t) => t.due_date && daysFromToday(t.due_date) === 0).length,
@@ -383,9 +422,10 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
         (t) => t.status === 'completed' && new Date(t.updated_at).getTime() > weekAgo,
       ).length,
     };
-  }, [all, project]);
+  }, [all, project, now]);
 
   const move = async (t, status) => {
+    if (!canMove(t)) return;
     try {
       await updateTask({ id: t.id, status }).unwrap();
       toast.success(`Moved to ${statusMeta(status).label}`);
@@ -394,8 +434,11 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
     }
   };
   const toggle = (t) => move(t, t.status === 'completed' ? 'todo' : 'completed');
-  const open = (t) => navigate(`${taskRoot}/${t.id}`);
-  const filtersOn = q || project || assignee || priority;
+  const open = (t) => {
+    if (!agenda || canUseAgendaPath(user, taskRoot + '/' + t.id)) navigate(`${taskRoot}/${t.id}`);
+    else toast.error('You do not have access to this task.');
+  };
+  const filtersOn = q || project || assignee || priority || statusFilter;
 
   const titles = {
     board: 'Tasks',
@@ -407,7 +450,7 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
   };
 
   return (
-    <Page>
+    <Page className={agenda ? 'ag-workspace-page ag-tasks-page' + (layout === 'kanban' ? ' ag-kanban-page' : '') : undefined}>
       <PageHeader
         crumbs={[
           { label: 'Tasks', to: taskRoot },
@@ -421,15 +464,14 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
         }
         actions={
           <>
-            {/* <ZohoSyncControl kind="tasks" /> */}
-            <Button
+            {canCreate && <Button
               variant="primary"
               icon={Plus}
               onClick={() => navigate(taskRoot + "/new")}
               data-testid="new-task"
             >
               New Task
-            </Button>
+            </Button>}
           </>
         }
       />
@@ -439,7 +481,13 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
           label="Open"
           value={stats.open}
           icon={<ListTodo size={16} />}
-          onClick={() => navigate(mine ? taskRoot + "/mine" : taskRoot + "/all")}
+          onClick={() => {
+            if (!agenda) return navigate(mine ? taskRoot + "/mine" : taskRoot + "/all");
+            const path = mine ? taskRoot + '/mine' : taskRoot + '/all';
+            const next = new URLSearchParams(params);
+            next.set('status', 'open');
+            if (canUseAgendaPath(user, path)) navigate({ pathname: path, search: next.toString() });
+          }}
         />
         <StatTile label="Due Today" value={stats.today} icon={<Clock size={16} />} tone="warn" />
         <StatTile
@@ -470,11 +518,22 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
 
       <Tabs
         value={view}
-        onChange={(v) => navigate(VIEW_TABS.find((t) => t.value === v).to.replace('/tasks', taskRoot))}
-        options={VIEW_TABS.map((t) => ({ value: t.value, label: t.label }))}
+        onChange={(v) => {
+          const path = VIEW_TABS.find((t) => t.value === v).to.replace('/tasks', taskRoot);
+          const next = new URLSearchParams(params);
+          next.delete('status');
+          navigate(agenda ? { pathname: path, search: next.toString() } : path);
+        }}
+        options={VIEW_TABS
+          .filter((t) => !agenda || canUseAgendaPath(user, t.to.replace('/tasks', taskRoot)))
+          .map((t) => ({ value: t.value, label: agenda && t.value === 'board' ? 'Overview' : t.label }))}
       />
 
       <Toolbar>
+        {agenda && ['board', 'mine', 'all'].includes(view) && (
+          <Segmented value={statusFilter === 'open' ? 'open' : 'all'} onChange={(v) => setStatusFilter(v === 'open' ? 'open' : '')}
+            options={[{ value: 'all', label: 'All' }, { value: 'open', label: 'Open' }]} />
+        )}
         <SearchInput value={q} onChange={setQ} placeholder="Search Tasks" />
         <SelectInput
           value={project}
@@ -524,7 +583,11 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
             size="sm"
             onClick={() => {
               setQ('');
-              setProject('');
+              const next = new URLSearchParams(params);
+              next.delete('project');
+              next.delete('project_id');
+              next.delete('status');
+              setParams(next, { replace: true });
               setAssignee('');
               setPriority('');
             }}
@@ -539,6 +602,7 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
           options={[
             { value: 'board', label: 'Board', icon: LayoutGrid },
             { value: 'list', label: 'List', icon: List },
+            ...(agenda ? [{ value: 'kanban', label: 'Kanban', icon: Columns3 }] : []),
           ]}
         />
       </Toolbar>
@@ -574,7 +638,7 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
                 : 'Create a task, give it a due date and assign it to someone on the team.'
             }
             action={
-              !filtersOn && (
+              !filtersOn && canCreate && (
                 <Button variant="primary" icon={Plus} onClick={() => navigate(taskRoot + "/new")}>
                   New Task
                 </Button>
@@ -582,11 +646,15 @@ export default function TasksPage({ view = 'board', taskRoot = '/tasks' }) {
             }
           />
         </Card>
+      ) : layout === 'kanban' || (!agenda && layout === 'board') ? (
+        <Board tasks={tasks} onOpen={open} onMove={move} canMove={canMove} agenda={agenda} />
       ) : layout === 'board' ? (
-        <Board tasks={tasks} onOpen={open} onMove={move} />
+        <div className="ag-task-card-grid">
+          {tasks.map((t) => <TaskCard key={t.id} task={t} onOpen={open} />)}
+        </div>
       ) : (
         <Card flush title={`${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`}>
-          <TaskTable tasks={tasks} onOpen={open} onToggle={toggle} />
+          <TaskTable tasks={tasks} onOpen={open} onToggle={toggle} canMove={canMove} />
         </Card>
       )}
     </Page>

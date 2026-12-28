@@ -30,7 +30,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 
 import {
@@ -952,7 +951,6 @@ export default function DeliveryChallanView() {
           )}
         </DialogContent>
       </Dialog>
-      <VersionHistory type="delivery-challan" id={id} />
     </Page>
   );
 }

@@ -1,27 +1,30 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CloudUpload, Download, FolderOpen } from 'lucide-react';
+import { ChevronDown, CloudUpload, Download, FolderOpen, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useGetDrawingsQuery } from '@/api/documents/drawing.api';
 import { Button, Card, EmptyState, Page, PageHeader, SearchInput } from '@/components/inos';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { UPLOAD_DOCUMENTS } from '@/config/projectDocuments';
 import { WORKING_DRAWINGS_PHASE } from '@/pages/design-studio/drawingUtils';
 import { drawingProjectProgress } from './drawing-project-progress';
 import UploadDocModal from './UploadDocModal';
 import { asList, saveBlob, useFlowTypes, useProjectsList, useUploadRows } from './uploadDocs';
+import '@/components/doc-list/doc-list.css';
 
 const EMPTY_DRAWINGS = [];
 
-function DownloadDocketButton({ phaseCode, projectId, projectName, disabled, construction }) {
+function DrawingProjectActions({ phaseCode, project, stats, working, registerHref, onUpload }) {
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
 
   async function download() {
     setBusy(true);
     try {
-      const params = new URLSearchParams({ projectId, phaseCode });
-      if (construction) params.set('construction', '1');
-      const docketName = construction ? 'For Construction Docket' : 'Drawing Docket';
-      await saveBlob(`/drawings/docket?${params}`, `${projectName} - ${docketName}.pdf`);
+      const params = new URLSearchParams({ projectId: project.id, phaseCode });
+      if (working) params.set('construction', '1');
+      const docketName = working ? 'For Construction Docket' : 'Drawing Docket';
+      await saveBlob(`/drawings/docket?${params}`, `${project.name} - ${docketName}.pdf`);
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -30,16 +33,30 @@ function DownloadDocketButton({ phaseCode, projectId, projectName, disabled, con
   }
 
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon={Download}
-      loading={busy}
-      disabled={disabled || busy}
-      onClick={download}
-    >
-      {construction ? 'Download Docket' : 'Download Docket'}
-    </Button>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="dl-review__btn" aria-label={`Actions for ${project.name}`} aria-busy={busy}>
+          Actions
+          {busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <ChevronDown size={14} aria-hidden />}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[210px]" onClick={(event) => event.stopPropagation()}>
+        <DropdownMenuItem onSelect={onUpload}>
+          <CloudUpload size={16} /> Upload
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={download}
+          disabled={busy || (working ? !stats?.canDownloadIssued : !stats?.canDownload)}
+        >
+          <Download size={16} /> {busy ? 'Downloading…' : 'Download Docket'}
+        </DropdownMenuItem>
+        {working && stats?.issued > 0 && (
+          <DropdownMenuItem onSelect={() => navigate(`${registerHref}&set=construction`)}>
+            <FolderOpen size={16} /> For Construction Set
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -101,15 +118,15 @@ export default function DrawingProjectListPage({ docKey }) {
         </Card>
       ) : (
         <Card flush>
-          <div className="inos-table-wrap">
-            <table className="inos-table">
+          <div className="inos-table-wrap inos-table-wrap--stacked">
+            <table className="inos-table dl-table inos-table--stacked">
               <thead>
                 <tr>
                   <th scope="col">Project</th>
                   <th scope="col">{working ? 'Drawings' : 'Drawings Uploaded'}</th>
                   <th scope="col">{working ? 'Categories' : 'Categories with Uploads'}</th>
                   {working && <th scope="col">Issued to Construction</th>}
-                  <th scope="col">Actions</th>
+                  <th scope="col" className="dl-col-review">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,16 +142,16 @@ export default function DrawingProjectListPage({ docKey }) {
                       key={project.id}
                       className="is-clickable"
                       onClick={(event) => {
-                        if (!event.target.closest('a, button')) navigate(registerHref);
+                        if (!event.target.closest('a, button, [role="menu"]')) navigate(registerHref);
                       }}
                     >
-                      <td>
+                      <td className="dl-name inos-table__record">
                         <strong>
                           <Link to={registerHref}>{project.name}</Link>
                         </strong>
                       </td>
-                      <td>{stats?.uploaded ?? 0}</td>
-                      <td>
+                      <td data-column-label={working ? 'Drawings' : 'Drawings Uploaded'}>{stats?.uploaded ?? 0}</td>
+                      <td data-column-label={working ? 'Categories' : 'Categories with Uploads'}>
                         {typesError
                           ? 'Unavailable'
                           : types.length
@@ -142,7 +159,7 @@ export default function DrawingProjectListPage({ docKey }) {
                             : 'No checklist configured'}
                       </td>
                       {working && (
-                        <td>
+                        <td data-column-label="Issued to Construction">
                           {typesError
                             ? 'Unavailable'
                             : types.length
@@ -150,31 +167,16 @@ export default function DrawingProjectListPage({ docKey }) {
                               : 'No checklist configured'}
                         </td>
                       )}
-                      <td>
-                        <div className="ds-filters">
-                          <DownloadDocketButton
+                      <td className="dl-col-review inos-table__actions">
+                        <div className="dl-review-cell">
+                          <DrawingProjectActions
                             phaseCode={cfg.phaseCode}
-                            projectId={project.id}
-                            projectName={project.name}
-                            construction={working}
-                            disabled={working ? !stats?.canDownloadIssued : !stats?.canDownload}
+                            project={project}
+                            stats={stats}
+                            working={working}
+                            registerHref={registerHref}
+                            onUpload={() => setUploadProject(project)}
                           />
-                          {working && stats?.issued > 0 && (
-                            <Link
-                              className="inos-btn inos-btn--secondary inos-btn--sm"
-                              to={`${registerHref}&set=construction`}
-                            >
-                              For Construction Set
-                            </Link>
-                          )}
-                          <Button
-                            icon={CloudUpload}
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setUploadProject(project)}
-                          >
-                            Upload
-                          </Button>
                         </div>
                       </td>
                     </tr>

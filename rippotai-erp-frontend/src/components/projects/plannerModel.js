@@ -1,6 +1,14 @@
 import { workbookRows } from './plannerWorkbookFormat.js';
 
 export const PLANNER_VIEWS = ['Design', 'Build', 'Procurement'];
+export function availablePlannerViews(overview) {
+  return overview?.project?.planner_mode === 'DESIGN' ? ['Design'] : PLANNER_VIEWS;
+}
+
+export function activePlannerView(overview, requestedView) {
+  const view = normalizeView(requestedView);
+  return availablePlannerViews(overview).includes(view) ? view : 'Design';
+}
 export const ALL_FLOORS = 'all';
 export const UNASSIGNED_FLOOR = 'unassigned';
 
@@ -26,12 +34,31 @@ export function plannerLocationGroups(locations) {
   );
   for (const location of locations) {
     if (location.type === 'FLOOR') continue;
+    // An area remains an area even when it belongs to a floor.
+    if (location.type === 'AREA') {
+      areas.push(location);
+      continue;
+    }
     const floor = floors.get(location.parentFloorId);
     if (floor) floor.spaces.push(location);
-    else if (location.type === 'AREA') areas.push(location);
     else unplacedSpaces.push(location);
   }
   return { areas, floors: [...floors.values()], unplacedSpaces };
+}
+
+/** Keep the location types separate, but show their ancestry to distinguish repeated room names. */
+export function plannerLocationOptions(locations) {
+  const groups = plannerLocationGroups(locations);
+  const byId = new Map(locations.map((location) => [location.id, location]));
+  const option = ({ id, name, ancestorIds }) => {
+    const parents = (ancestorIds || []).map((parentId) => byId.get(parentId)?.name).filter(Boolean);
+    return { id, label: parents.length ? `${name} (${parents.join(' / ')})` : name };
+  };
+  return [
+    { label: 'Areas', options: [...groups.areas, ...groups.floors.flatMap(({ spaces }) => spaces)].map(option) },
+    { label: 'Floors', options: groups.floors.map(option) },
+    { label: 'Spaces Without a Floor', options: groups.unplacedSpaces.map(option) },
+  ];
 }
 
 export function matchesPlannerFloor(floorId, filter, floors) {
@@ -98,6 +125,7 @@ export function mainPlanner(overview) {
 
 /** Rows of one planner view, without the duplicate rows of legacy split planners. */
 export function viewRows(overview, view) {
+  if (!availablePlannerViews(overview).includes(view)) return [];
   const planners = overview?.planners || [];
   if (view === 'Procurement') {
     const owner =

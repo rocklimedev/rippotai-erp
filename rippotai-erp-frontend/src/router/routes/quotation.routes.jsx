@@ -14,7 +14,8 @@ export const quotationRoutes = [
     children: [
       { index: true, element: <QuotationList /> },
       { path: ':id', element: <QuotationView /> },
-      { path: ':id/edit', element: <QuotationEdit /> },
     ],
   },
+  // Full-bleed editor outside the AppLayout shell, like the BOQ workspace.
+  { path: '/procurement/quotations/:id/edit', element: <QuotationEdit /> },
 ];

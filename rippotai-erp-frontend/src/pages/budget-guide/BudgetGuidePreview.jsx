@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { Download, Pencil } from 'lucide-react';
 import { Button, Card, PageHeader } from '@/components/inos';
 import RecordContext from '@/components/record-context/RecordContext';
-import VersionHistory from '@/components/record-context/VersionHistory';
 import { useRecordInfo } from '@/components/record-context/useRecordInfo';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -490,7 +489,6 @@ export default function BudgetGuidePreview() {
             <DocumentPreview>
               <BudgetGuideDocument ref={docRef} guide={data} />
             </DocumentPreview>
-            <VersionHistory type="budget-guide" id={id} />
           </>
         )
       )}
